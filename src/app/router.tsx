@@ -5,7 +5,7 @@ import { isDefined } from "#utils/is-defined.ts";
 
 export type Tab = "traces" | "metrics" | "logs";
 
-export type To =
+type To =
   | { page: "traces"; service?: string; operation?: string }
   | { page: "trace"; traceId: string; spanId?: string }
   | { page: "compare"; before: string; after: string }
@@ -26,7 +26,7 @@ const PAGE_TABS: Record<Page, Tab> = {
   logs: "logs",
 };
 
-export interface Location {
+interface Location {
   tab: Tab;
   stacks: Record<Tab, To[]>;
 }

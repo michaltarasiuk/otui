@@ -30,7 +30,7 @@ const AGE_UNITS = [
   ["s", SECOND_MS],
 ] as const;
 
-export type Precision = "minute" | "second" | "millisecond";
+type Precision = "minute" | "second" | "millisecond";
 
 export function formatDuration(ms: number) {
   if (ms < 0) {

@@ -37,7 +37,7 @@ export const Metric = z.object({
 export type Metric = z.infer<typeof Metric>;
 
 export const METRIC_SORT_COLUMNS = ["name", "series_count", "last_time"] as const;
-export type MetricSortColumn = (typeof METRIC_SORT_COLUMNS)[number];
+type MetricSortColumn = (typeof METRIC_SORT_COLUMNS)[number];
 
 export type MetricSort = Sort<MetricSortColumn>;
 

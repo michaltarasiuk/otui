@@ -1,7 +1,7 @@
 import { AvailableSizeProvider, useAvailableSize } from "./available-size.tsx";
 import { THEME } from "./theme.ts";
 
-export const SPLIT_PADDING_X = 1;
+const SPLIT_PADDING_X = 1;
 
 interface SplitProps {
   children: [React.ReactNode, React.ReactNode];
