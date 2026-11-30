@@ -32,6 +32,6 @@ export const TRACE_SORT_COLUMNS = [
   "error_count",
   "duration_ms",
 ] as const;
-export type TraceSortColumn = (typeof TRACE_SORT_COLUMNS)[number];
+type TraceSortColumn = (typeof TRACE_SORT_COLUMNS)[number];
 
 export type TraceSort = Sort<TraceSortColumn>;

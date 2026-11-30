@@ -5,7 +5,7 @@ import { fakeSpanId, fakeTraceId, SPAN_KIND, STATUS_CODE, tracesRequest } from "
 export const nestedTraceId = fakeTraceId("1");
 export const failedTraceId = fakeTraceId("2");
 export const singleTraceId = fakeTraceId("3");
-export const rootlessTraceId = fakeTraceId("4");
+const rootlessTraceId = fakeTraceId("4");
 export const missingParentId = fakeSpanId("5");
 export const slowNestedTraceId = fakeTraceId("6");
 

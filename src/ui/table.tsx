@@ -9,7 +9,7 @@ import { useIsSelected } from "./rows.tsx";
 import { THEME } from "./theme.ts";
 
 type Align = "left" | "right";
-export type SortDirection = "ascending" | "descending";
+type SortDirection = "ascending" | "descending";
 
 const SORT_ARROWS = { ascending: "▲", descending: "▼" } satisfies Record<SortDirection, string>;
 
