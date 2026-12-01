@@ -42,7 +42,7 @@ interface TracesPageProps {
   operation?: string;
   onServiceChange: (service: string | undefined) => void;
   marked?: MarkedTrace;
-  onOpen: (traceId: string, spanId: string | undefined) => void;
+  onOpen: (traceId: string, spanId: string | null) => void;
   onMark: (marked: MarkedTrace | undefined) => void;
   onCompare: (before: string, after: string) => void;
   onBack?: () => void;
@@ -142,7 +142,7 @@ export function TracesPage({
             <>
               <Key
                 name="return"
-                onPress={() => onOpen(selected.trace_id, selected.operation_span_id ?? undefined)}
+                onPress={() => onOpen(selected.trace_id, selected.operation_span_id)}
               >
                 open
               </Key>

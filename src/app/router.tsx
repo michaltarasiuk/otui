@@ -7,7 +7,7 @@ export type Tab = "traces" | "metrics" | "logs";
 
 type To =
   | { page: "traces"; service?: string; operation?: string }
-  | { page: "trace"; traceId: string; spanId?: string }
+  | { page: "trace"; traceId: string; spanId: string | null }
   | { page: "compare"; before: string; after: string }
   | { page: "metrics" }
   | { page: "series"; metric: Metric }

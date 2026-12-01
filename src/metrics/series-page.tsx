@@ -32,7 +32,7 @@ const CHART_WINDOWS = [undefined, 15 * MINUTE_MS, 5 * MINUTE_MS, MINUTE_MS] as c
 interface SeriesPageProps {
   metric: Metric;
   onBack: () => void;
-  onOpenTrace: (traceId: string, spanId: string | undefined) => void;
+  onOpenTrace: (traceId: string, spanId: string | null) => void;
 }
 
 export function SeriesPage({ metric, onBack, onOpenTrace }: SeriesPageProps) {
@@ -57,7 +57,7 @@ export function SeriesPage({ metric, onBack, onOpenTrace }: SeriesPageProps) {
   const exemplar = exemplarSelection.selected;
   const exemplarTrace =
     isDefined(exemplar) && exemplar.has_trace && isDefined(exemplar.trace_id)
-      ? { traceId: exemplar.trace_id, spanId: exemplar.span_id ?? undefined }
+      ? { traceId: exemplar.trace_id, spanId: exemplar.span_id }
       : undefined;
 
   const regions = exemplars.length > 0 ? (["series", "exemplars"] as const) : (["series"] as const);
