@@ -57,7 +57,7 @@ export function Tabs({ current, onSelect }: TabsProps) {
       onMouseDown={(event) => {
         if (event.button === MouseButton.LEFT) {
           requestFocus();
-          select(Math.floor((event.x - (event.currentTarget?.x ?? 0)) / TAB_WIDTH));
+          select(Math.floor((event.x - event.currentTarget!.x) / TAB_WIDTH));
         }
       }}
       onChange={(index) => select(index)}

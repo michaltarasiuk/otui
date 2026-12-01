@@ -63,10 +63,12 @@ export function visibleSpans(spans: Span[], collapsed: ReadonlySet<string>) {
 export function ancestorIds(spans: Span[], spanId: string) {
   const byId = new Map(spans.map((span) => [span.span_id, span]));
   const ancestors: string[] = [];
-  let parentId = byId.get(spanId)?.parent_span_id ?? null;
-  while (isDefined(parentId) && byId.has(parentId)) {
-    ancestors.push(parentId);
-    parentId = byId.get(parentId)?.parent_span_id ?? null;
+  let span = byId.get(spanId);
+  while (isDefined(span) && isDefined(span.parent_span_id)) {
+    span = byId.get(span.parent_span_id);
+    if (isDefined(span)) {
+      ancestors.push(span.span_id);
+    }
   }
   return ancestors;
 }

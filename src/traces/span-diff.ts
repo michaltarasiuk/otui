@@ -61,10 +61,6 @@ function selfTime(self: Map<string, number>, span: Span | undefined) {
   return isDefined(span) ? (self.get(span.span_id) ?? 0) : 0;
 }
 
-function startOffset({ before, after }: SpanDiff) {
-  return (after ?? before)?.offset_ms ?? 0;
-}
-
 export function diffSpans(before: Span[], after: Span[]) {
   const beforeSelf = selfTimes(before);
   const afterSelf = selfTimes(after);
@@ -75,24 +71,23 @@ export function diffSpans(before: Span[], after: Span[]) {
   function walk(beforeSpans: Span[], afterSpans: Span[], parentId: string, depth: number) {
     const beforeById = byDiffId(beforeSpans, parentId);
     const afterById = byDiffId(afterSpans, parentId);
-    const siblings = [...new Set([...afterById.keys(), ...beforeById.keys()])].map(
-      (id): SpanDiff => {
-        const beforeSpan = beforeById.get(id);
-        const afterSpan = afterById.get(id);
-        const { service_name: serviceName, name } = (afterSpan ?? beforeSpan)!;
-        return {
-          id,
-          depth,
-          serviceName,
-          name,
-          before: beforeSpan,
-          after: afterSpan,
-          beforeSelfMs: selfTime(beforeSelf, beforeSpan),
-          afterSelfMs: selfTime(afterSelf, afterSpan),
-        };
-      },
-    );
-    for (const row of siblings.toSorted((a, b) => startOffset(a) - startOffset(b))) {
+    const siblings = [...new Set([...afterById.keys(), ...beforeById.keys()])].map((id) => {
+      const beforeSpan = beforeById.get(id);
+      const afterSpan = afterById.get(id);
+      const { service_name: serviceName, name, offset_ms: offsetMs } = (afterSpan ?? beforeSpan)!;
+      const row: SpanDiff = {
+        id,
+        depth,
+        serviceName,
+        name,
+        before: beforeSpan,
+        after: afterSpan,
+        beforeSelfMs: selfTime(beforeSelf, beforeSpan),
+        afterSelfMs: selfTime(afterSelf, afterSpan),
+      };
+      return { row, offsetMs };
+    });
+    for (const { row } of siblings.toSorted((a, b) => a.offsetMs - b.offsetMs)) {
       rows.push(row);
       walk(
         childrenOf(beforeChildren, row.before),

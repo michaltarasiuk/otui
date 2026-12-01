@@ -72,7 +72,10 @@ export function LogsPage({ traceId, spanId, onTraceChange, onOpenTrace, onBack }
 
   const selection = useSelection(logs, (log) => log.log_id);
   const { selected } = selection;
-  const selectedTraceId = selected?.trace_id ?? null;
+  const selectedTrace =
+    isDefined(selected) && isDefined(selected.trace_id)
+      ? { traceId: selected.trace_id, spanId: selected.span_id ?? undefined }
+      : undefined;
 
   const filtered =
     search.deferredText !== "" ||
@@ -119,18 +122,20 @@ export function LogsPage({ traceId, spanId, onTraceChange, onOpenTrace, onBack }
         <SearchKeys search={search} />
         <FocusScope focused={browsing}>
           <ErrorKeys selection={selection} isError={(log) => isError(log)} />
-          {isDefined(selectedTraceId) && (
+          {isDefined(selectedTrace) && (
             <>
               <Key
                 name="return"
-                onPress={() => onOpenTrace(selectedTraceId, selected?.span_id ?? undefined)}
+                onPress={() => onOpenTrace(selectedTrace.traceId, selectedTrace.spanId)}
               >
                 open trace
               </Key>
               <Key
                 name="t"
                 onPress={() =>
-                  onTraceChange(traceId === selectedTraceId ? undefined : selectedTraceId)
+                  onTraceChange(
+                    traceId === selectedTrace.traceId ? undefined : selectedTrace.traceId,
+                  )
                 }
               >
                 trace
