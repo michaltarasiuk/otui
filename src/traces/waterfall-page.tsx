@@ -110,9 +110,7 @@ export function WaterfallPage({
   const linkSelection = useSelection(links, (link) => link.span_id);
   const link = linkSelection.selected;
 
-  const regions = useRegions(
-    links.length > 0 ? (["spans", "links"] as const) : (["spans"] as const),
-  );
+  const regions = useRegions(links.length > 0 ? ["spans", "links"] : ["spans"]);
 
   function openLink(link: SpanLink) {
     if (link.trace_id === traceId) {
