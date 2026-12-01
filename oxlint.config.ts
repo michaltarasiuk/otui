@@ -36,6 +36,7 @@ export default defineConfig({
     "typescript/no-unsafe-call": "warn",
     "typescript/no-unsafe-member-access": "warn",
     "typescript/no-unsafe-return": "warn",
+    "typescript/no-unnecessary-condition": "warn",
     "typescript/only-throw-error": "warn",
     "typescript/prefer-nullish-coalescing": "warn",
     "typescript/require-await": "warn",
