@@ -23,14 +23,12 @@ export function RegionKeys<T>({ regions, region, onChange, children }: RegionKey
   const { depth, stepOut } = useFocus();
 
   function step(step: Step) {
-    const next = regions[regions.indexOf(region) + step];
-    if (isDefined(next)) {
-      onChange(next);
-    } else if (!isDefined(stepOut)) {
-      onChange(cycle(regions, region, step));
-    } else {
+    const edge = step === 1 ? regions.at(-1) : regions[0];
+    if (region === edge && isDefined(stepOut)) {
       onChange(regions[0]);
       stepOut(step);
+    } else {
+      onChange(cycle(regions, region, step));
     }
   }
 
