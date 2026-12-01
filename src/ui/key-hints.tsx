@@ -130,14 +130,13 @@ interface SortKeysProps<C> {
 }
 
 export function SortKeys<C>({ columns, ascending = [], onChange }: SortKeysProps<C>) {
-  function next({ column }: Sort<C>) {
-    const nextColumn = cycle(columns, column, 1);
-    return { column: nextColumn, descending: !ascending.includes(nextColumn) };
+  function sortBy(column: C) {
+    return { column, descending: !ascending.includes(column) };
   }
 
   return (
     <>
-      <Key name="o" onPress={() => onChange((sort) => next(sort))}>
+      <Key name="o" onPress={() => onChange(({ column }) => sortBy(cycle(columns, column, 1)))}>
         sort
       </Key>
       <Key
