@@ -6,8 +6,8 @@ import { formatDuration } from "#utils/time.ts";
 
 import type { Span } from "./span.ts";
 
-function barColor(span: Span, dimmed: boolean) {
-  if (dimmed) {
+function barColor(span: Span, muted: boolean) {
+  if (muted) {
     return THEME.backgroundSelected;
   }
   if (span.is_error) {
@@ -38,10 +38,10 @@ interface WaterfallBarProps {
   grow: number;
   span: Span;
   traceDurationMs: number;
-  dimmed: boolean;
+  muted: boolean;
 }
 
-export function WaterfallBar({ grow, span, traceDurationMs, dimmed }: WaterfallBarProps) {
+export function WaterfallBar({ grow, span, traceDurationMs, muted }: WaterfallBarProps) {
   const scale = traceDurationMs > 0 ? 1 / traceDurationMs : 0;
   const before = span.offset_ms * scale;
   const during = span.duration_ms * scale;
@@ -49,7 +49,7 @@ export function WaterfallBar({ grow, span, traceDurationMs, dimmed }: WaterfallB
   return (
     <box flexDirection="row" flexGrow={grow} flexBasis={0}>
       <box flexGrow={before} flexBasis={0} />
-      <box flexGrow={during} flexBasis={0} minWidth={1} backgroundColor={barColor(span, dimmed)} />
+      <box flexGrow={during} flexBasis={0} minWidth={1} backgroundColor={barColor(span, muted)} />
       <box flexGrow={Math.max(0, 1 - before - during)} flexBasis={0} />
     </box>
   );
