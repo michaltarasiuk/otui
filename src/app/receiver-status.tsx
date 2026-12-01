@@ -9,6 +9,8 @@ import { isDefined } from "#utils/is-defined.ts";
 import { formatCount } from "#utils/number.ts";
 import { formatAgo } from "#utils/time.ts";
 
+const SEPARATOR = " · ";
+
 function receiverCountersQuery(connection: DuckDBConnection, listenUrl: string) {
   return queryOptions({
     queryKey: ["receiver-counters", listenUrl],
@@ -21,29 +23,37 @@ function formatReceived({ total_rows, last_received_age_ms }: ReceiverCounters) 
     return "nothing received yet";
   }
   const received = `${formatCount(total_rows, "item")} received`;
-  if (!isDefined(last_received_age_ms)) {
-    return received;
-  }
-  return `${received} ${formatAgo(last_received_age_ms)}`;
+  return isDefined(last_received_age_ms)
+    ? `${received} ${formatAgo(last_received_age_ms)}`
+    : received;
+}
+
+function formatEndpoint(protocol: string, url: string) {
+  return `${protocol} ${new URL(url).host}`;
 }
 
 interface ReceiverStatusProps {
   httpUrl: string;
   grpcUrl: string;
-  mcpUrl: string | undefined;
+  mcpUrl?: string;
 }
 
 export function ReceiverStatus({ httpUrl, grpcUrl, mcpUrl }: ReceiverStatusProps) {
   const paused = usePaused();
   const connection = useConnection();
-  const { data: counters = null } = useQuery(receiverCountersQuery(connection, httpUrl));
+  const { data: counters } = useQuery(receiverCountersQuery(connection, httpUrl));
+
+  const details = [
+    isDefined(counters) ? formatReceived(counters) : undefined,
+    formatEndpoint("OTLP/HTTP", httpUrl),
+    formatEndpoint("OTLP/gRPC", grpcUrl),
+    isDefined(mcpUrl) ? formatEndpoint("MCP", mcpUrl) : undefined,
+  ].filter((detail) => isDefined(detail));
 
   return (
     <text fg={THEME.textMuted} wrapMode="none" truncate>
-      {paused && <span fg={THEME.textWarning}>paused · </span>}
-      {isDefined(counters) && `${formatReceived(counters)} · `}
-      OTLP/HTTP {new URL(httpUrl).host} · OTLP/gRPC {new URL(grpcUrl).host}
-      {isDefined(mcpUrl) && ` · MCP ${new URL(mcpUrl).host}`}
+      {paused && <span fg={THEME.textWarning}>paused{SEPARATOR}</span>}
+      {details.join(SEPARATOR)}
     </text>
   );
 }
