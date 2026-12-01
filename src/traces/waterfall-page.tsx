@@ -26,10 +26,10 @@ import { SpanDetails } from "./span-details.tsx";
 import {
   criticalPath,
   descendantCount,
-  expandTo,
+  unfoldTo,
   hiddenCounts,
   traceDuration,
-  visibleSpans,
+  shownSpans,
 } from "./span-tree.ts";
 import { SpanWaterfall } from "./span-waterfall.tsx";
 import type { Span, SpanLink } from "./span.ts";
@@ -61,7 +61,7 @@ export function WaterfallPage({
   const connection = useConnection();
   const search = useSearch();
   const [jumping, setJumping] = useState(false);
-  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+  const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
   const [showCriticalPath, setShowCriticalPath] = useState(false);
   const detailsRef = useRef<ScrollBoxRenderable>(null);
 
@@ -81,13 +81,13 @@ export function WaterfallPage({
       ? onCriticalPath.intersection(matches)
       : (onCriticalPath ?? matches);
 
-  const shown = visibleSpans(spans, collapsed);
+  const shown = shownSpans(spans, folded);
   const selection = useSelection(shown, (span) => span.span_id, spanId);
   const { selected } = selection;
   const deferredSelected = useDeferredValue(selected);
 
   function selectSpan(spanId: string) {
-    setCollapsed((collapsed) => expandTo(spans, collapsed, spanId));
+    setFolded((folded) => unfoldTo(spans, folded, spanId));
     selection.select(spanId);
   }
 
@@ -149,7 +149,7 @@ export function WaterfallPage({
               <SpanWaterfall
                 selection={selection}
                 traceDurationMs={durationMs}
-                hiddenCounts={hiddenCounts(spans, collapsed)}
+                hiddenCounts={hiddenCounts(spans, folded)}
                 highlighted={highlighted}
               />
             </FocusScope>
@@ -212,13 +212,13 @@ export function WaterfallPage({
                   <Key
                     name="space"
                     description={
-                      collapsed.has(selected.span_id)
-                        ? "expand the span's children"
-                        : "collapse the span's children"
+                      folded.has(selected.span_id)
+                        ? "unfold the span's children"
+                        : "fold the span's children"
                     }
-                    onPress={() => setCollapsed((collapsed) => toggle(collapsed, selected.span_id))}
+                    onPress={() => setFolded((folded) => toggle(folded, selected.span_id))}
                   >
-                    {collapsed.has(selected.span_id) ? "unfold" : "fold"}
+                    {folded.has(selected.span_id) ? "unfold" : "fold"}
                   </Key>
                 )}
                 <Key

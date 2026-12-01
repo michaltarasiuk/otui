@@ -39,25 +39,25 @@ export function descendantCount(spans: Span[], span: Span) {
   return end === -1 ? after.length : end;
 }
 
-export function hiddenCounts(spans: Span[], collapsed: ReadonlySet<string>) {
+export function hiddenCounts(spans: Span[], folded: ReadonlySet<string>) {
   return new Map(
     spans
-      .filter((span) => collapsed.has(span.span_id))
+      .filter((span) => folded.has(span.span_id))
       .map((span) => [span.span_id, descendantCount(spans, span)]),
   );
 }
 
-export function visibleSpans(spans: Span[], collapsed: ReadonlySet<string>) {
-  const visible: Span[] = [];
+export function shownSpans(spans: Span[], folded: ReadonlySet<string>) {
+  const shown: Span[] = [];
   let hiddenBelowDepth: number | undefined;
   for (const span of spans) {
     if (isDefined(hiddenBelowDepth) && span.depth > hiddenBelowDepth) {
       continue;
     }
-    hiddenBelowDepth = collapsed.has(span.span_id) ? span.depth : undefined;
-    visible.push(span);
+    hiddenBelowDepth = folded.has(span.span_id) ? span.depth : undefined;
+    shown.push(span);
   }
-  return visible;
+  return shown;
 }
 
 export function ancestorIds(spans: Span[], spanId: string) {
@@ -73,8 +73,8 @@ export function ancestorIds(spans: Span[], spanId: string) {
   return ancestors;
 }
 
-export function expandTo(spans: Span[], collapsed: ReadonlySet<string>, spanId: string) {
-  return collapsed.difference(new Set(ancestorIds(spans, spanId)));
+export function unfoldTo(spans: Span[], folded: ReadonlySet<string>, spanId: string) {
+  return folded.difference(new Set(ancestorIds(spans, spanId)));
 }
 
 export function criticalPath(spans: Span[]) {
