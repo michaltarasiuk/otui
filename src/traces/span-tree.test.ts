@@ -6,7 +6,7 @@ import {
   descendantCount,
   hiddenCounts,
   selfTimes,
-  visibleSpans,
+  shownSpans,
 } from "./span-tree.ts";
 import type { Span } from "./span.ts";
 
@@ -51,10 +51,10 @@ test("counts every span nested under a span", () => {
   expect(descendantCount(SPANS, b!)).toBe(0);
 });
 
-test("counts the spans hidden under each collapsed span", () => {
-  const collapsed = new Set(["a", "b"]);
+test("counts the spans hidden under each folded span", () => {
+  const folded = new Set(["a", "b"]);
 
-  expect(hiddenCounts(SPANS, collapsed)).toEqual(
+  expect(hiddenCounts(SPANS, folded)).toEqual(
     new Map([
       ["a", 1],
       ["b", 0],
@@ -62,10 +62,10 @@ test("counts the spans hidden under each collapsed span", () => {
   );
 });
 
-test("hides the spans under each collapsed span", () => {
-  expect(ids(visibleSpans(SPANS, new Set()))).toEqual(["root", "a", "a1", "b"]);
-  expect(ids(visibleSpans(SPANS, new Set(["a"])))).toEqual(["root", "a", "b"]);
-  expect(ids(visibleSpans(SPANS, new Set(["root"])))).toEqual(["root"]);
+test("hides the spans under each folded span", () => {
+  expect(ids(shownSpans(SPANS, new Set()))).toEqual(["root", "a", "a1", "b"]);
+  expect(ids(shownSpans(SPANS, new Set(["a"])))).toEqual(["root", "a", "b"]);
+  expect(ids(shownSpans(SPANS, new Set(["root"])))).toEqual(["root"]);
 });
 
 test("lists a span's ancestors from its parent up", () => {
