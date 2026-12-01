@@ -1,45 +1,76 @@
-import { useState } from "react";
+import { createContext, use, useState } from "react";
 
 import { cycle, type Step } from "#utils/cycle.ts";
 import { isDefined } from "#utils/is-defined.ts";
 
-import { useFocus } from "./focus.tsx";
+import { FocusScope } from "./focus.tsx";
 import { StepKeys } from "./key-hints.tsx";
 
-export function useRegion<T>(regions: readonly [T, ...T[]]) {
-  const [region, setRegion] = useState(regions[0]);
-
-  return [regions.includes(region) ? region : regions[0], setRegion] as const;
+interface Enclosing {
+  depth: number;
+  stepOut?: (step: Step) => void;
 }
 
-interface RegionKeysProps<T> {
-  regions: readonly [T, ...T[]];
-  region: T;
-  onChange: (region: T) => void;
-  children?: string;
+const EnclosingContext = createContext<Enclosing>({ depth: 0 });
+
+export interface Regions<T> {
+  active: T;
+  depth: number;
+  focus: (name: T) => void;
+  step: (step: Step) => void;
 }
 
-export function RegionKeys<T>({ regions, region, onChange, children }: RegionKeysProps<T>) {
-  const { depth, stepOut } = useFocus();
+export function useRegions<T>(names: readonly [T, ...T[]]): Regions<T> {
+  const { depth, stepOut } = use(EnclosingContext);
+  const [active, setActive] = useState(names[0]);
+
+  if (!names.includes(active)) {
+    setActive(names[0]);
+  }
 
   function step(step: Step) {
-    const edge = step === 1 ? regions.at(-1) : regions[0];
-    if (region === edge && isDefined(stepOut)) {
-      onChange(regions[0]);
+    const leaving = !isDefined(names[names.indexOf(active) + step]);
+    if (leaving && isDefined(stepOut)) {
+      setActive(names[0]);
       stepOut(step);
     } else {
-      onChange(cycle(regions, region, step));
+      setActive(cycle(names, active, step));
     }
   }
 
+  return { active, depth, focus: setActive, step };
+}
+
+interface RegionProps<T> {
+  regions: Regions<T>;
+  name: NoInfer<T>;
+  children: React.ReactNode;
+}
+
+export function Region<T>({ regions, name, children }: RegionProps<T>) {
+  return (
+    <EnclosingContext value={{ depth: regions.depth + 1, stepOut: regions.step }}>
+      <FocusScope focused={regions.active === name} onFocusRequest={() => regions.focus(name)}>
+        {children}
+      </FocusScope>
+    </EnclosingContext>
+  );
+}
+
+interface RegionKeysProps<T> {
+  regions: Regions<T>;
+  children?: string;
+}
+
+export function RegionKeys<T>({ regions, children }: RegionKeysProps<T>) {
   return (
     <StepKeys
       forward="tab"
       backward="shift+tab"
-      priority={depth}
+      priority={regions.depth}
       forwardDescription="next region"
       backwardDescription="previous region"
-      onStep={(next) => step(next)}
+      onStep={(step) => regions.step(step)}
     >
       {children}
     </StepKeys>

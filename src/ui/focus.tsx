@@ -1,21 +1,15 @@
 import { createContext, use } from "react";
 
-import type { Step } from "#utils/cycle.ts";
-import { isDefined } from "#utils/is-defined.ts";
-
 interface Focus {
   focused: boolean;
   keysEnabled: boolean;
   requestFocus: () => void;
-  depth: number;
-  stepOut?: (step: Step) => void;
 }
 
 const FocusContext = createContext<Focus>({
   focused: true,
   keysEnabled: true,
   requestFocus: () => {},
-  depth: 0,
 });
 
 export function useFocus() {
@@ -25,11 +19,10 @@ export function useFocus() {
 interface FocusScopeProps {
   focused: boolean;
   onFocusRequest?: () => void;
-  onStepOut?: (step: Step) => void;
   children: React.ReactNode;
 }
 
-export function FocusScope({ focused, onFocusRequest, onStepOut, children }: FocusScopeProps) {
+export function FocusScope({ focused, onFocusRequest, children }: FocusScopeProps) {
   const parent = useFocus();
 
   return (
@@ -41,7 +34,6 @@ export function FocusScope({ focused, onFocusRequest, onStepOut, children }: Foc
           parent.requestFocus();
           onFocusRequest?.();
         },
-        ...(isDefined(onStepOut) ? { depth: parent.depth + 1, stepOut: onStepOut } : {}),
       }}
     >
       {children}
@@ -56,11 +48,7 @@ interface FocusRootProps {
 export function FocusRoot({ children }: FocusRootProps) {
   const parent = useFocus();
 
-  return (
-    <FocusContext value={{ ...parent, focused: true, depth: 0, stepOut: undefined }}>
-      {children}
-    </FocusContext>
-  );
+  return <FocusContext value={{ ...parent, focused: true }}>{children}</FocusContext>;
 }
 
 interface KeysScopeProps {
