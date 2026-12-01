@@ -55,7 +55,10 @@ export function SeriesPage({ metric, onBack, onOpenTrace }: SeriesPageProps) {
   const { data: exemplars = [] } = useQuery({ ...exemplarsOptions, enabled: isDefined(seriesId) });
   const exemplarSelection = useSelection(exemplars, (exemplar) => exemplar.exemplar_id);
   const exemplar = exemplarSelection.selected;
-  const exemplarTraceId = exemplar?.has_trace === true ? exemplar.trace_id : null;
+  const exemplarTrace =
+    isDefined(exemplar) && exemplar.has_trace && isDefined(exemplar.trace_id)
+      ? { traceId: exemplar.trace_id, spanId: exemplar.span_id ?? undefined }
+      : undefined;
 
   const regions = exemplars.length > 0 ? (["series", "exemplars"] as const) : (["series"] as const);
   const [region, setRegion] = useRegion(regions);
@@ -114,10 +117,10 @@ export function SeriesPage({ metric, onBack, onOpenTrace }: SeriesPageProps) {
             forwardDescription="next exemplar"
             backwardDescription="previous exemplar"
           />
-          {isDefined(exemplarTraceId) && (
+          {isDefined(exemplarTrace) && (
             <Key
               name="return"
-              onPress={() => onOpenTrace(exemplarTraceId, exemplar?.span_id ?? undefined)}
+              onPress={() => onOpenTrace(exemplarTrace.traceId, exemplarTrace.spanId)}
             >
               open trace
             </Key>
