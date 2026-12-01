@@ -28,12 +28,12 @@ export function SpanWaterfall({
   hiddenCounts,
   highlighted,
 }: SpanWaterfallProps) {
-  function dimmed(span: Span) {
+  function muted(span: Span) {
     return isDefined(highlighted) && !highlighted.has(span.span_id);
   }
 
   function nameColor(span: Span) {
-    if (dimmed(span)) {
+    if (muted(span)) {
       return THEME.textMuted;
     }
     return span.is_error ? THEME.textError : THEME.text;
@@ -69,7 +69,7 @@ export function SpanWaterfall({
                 grow={COLUMN_TIMELINE_GROW}
                 span={span}
                 traceDurationMs={traceDurationMs}
-                dimmed={dimmed(span)}
+                muted={muted(span)}
               />
             </Row>
           );

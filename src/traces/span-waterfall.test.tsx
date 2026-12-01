@@ -108,7 +108,7 @@ test("folds and unfolds the selected span's children", async () => {
   expect(frame.hints).toContain("space fold");
 });
 
-test("dims the spans off the critical path", async () => {
+test("mutes the spans off the critical path", async () => {
   const app = await openTrace("operation-d");
   await app.waitForText("operation-f");
 

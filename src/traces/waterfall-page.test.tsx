@@ -52,7 +52,7 @@ test("jumps between spans with errors", async () => {
   expect(await app.waitForSelection("operation-e")).toBe("● service-d operation-e 300.0ms");
 });
 
-test("dims the spans that don't match a search", async () => {
+test("mutes the spans that don't match a search", async () => {
   const app = await openTrace("operation-a");
   await app.waitForSelection("operation-a");
 
