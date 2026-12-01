@@ -11,7 +11,7 @@ interface TraceHeaderProps {
   traceId: string;
   root: Span;
   spans: Span[];
-  matchCount: number | undefined;
+  matchCount?: number;
   durationMs: number;
 }
 

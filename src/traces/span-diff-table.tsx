@@ -32,7 +32,7 @@ function isError({ before, after }: SpanDiff) {
 }
 
 interface SelfTimeCellProps {
-  span: Span | undefined;
+  span?: Span;
   selfMs: number;
 }
 

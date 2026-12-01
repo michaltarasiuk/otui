@@ -26,12 +26,12 @@ const SpanMatch = z.object({ span_id: z.string() });
 export interface TraceFilter {
   search: string;
   errorsOnly: boolean;
-  serviceName: string | undefined;
-  operationName: string | undefined;
+  serviceName?: string;
+  operationName?: string;
 }
 
 export interface TraceQuery extends TraceFilter {
-  timeRange: TimeRange | undefined;
+  timeRange?: TimeRange;
   sort: TraceSort;
 }
 

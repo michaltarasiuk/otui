@@ -3,7 +3,7 @@ import { createContext, use } from "react";
 
 export interface Size {
   width: number;
-  height: number | undefined;
+  height?: number;
 }
 
 const AvailableSizeContext = createContext<Size | undefined>(undefined);

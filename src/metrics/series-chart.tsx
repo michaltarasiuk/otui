@@ -110,7 +110,7 @@ interface SeriesPlotProps {
   series: Series;
   color: string;
   windowStart: number;
-  windowMs: number | undefined;
+  windowMs?: number;
 }
 
 function SeriesPlot({ metric, series, color, windowStart, windowMs }: SeriesPlotProps) {
@@ -143,7 +143,7 @@ interface SeriesChartProps {
   series: Series;
   color: string;
   windowStart: number;
-  windowMs: number | undefined;
+  windowMs?: number;
 }
 
 export function SeriesChart({ metric, series, color, windowStart, windowMs }: SeriesChartProps) {
