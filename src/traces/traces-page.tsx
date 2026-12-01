@@ -38,14 +38,14 @@ function hasErrors(trace: Trace) {
 }
 
 interface TracesPageProps {
-  service: string | undefined;
-  operation: string | undefined;
+  service?: string;
+  operation?: string;
   onServiceChange: (service: string | undefined) => void;
-  marked: MarkedTrace | undefined;
+  marked?: MarkedTrace;
   onOpen: (traceId: string, spanId: string | undefined) => void;
   onMark: (marked: MarkedTrace | undefined) => void;
   onCompare: (before: string, after: string) => void;
-  onBack: (() => void) | undefined;
+  onBack?: () => void;
 }
 
 export function TracesPage({

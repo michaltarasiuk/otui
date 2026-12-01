@@ -45,11 +45,11 @@ function isError(log: Log) {
 }
 
 interface LogsPageProps {
-  traceId: string | undefined;
-  spanId: string | undefined;
+  traceId?: string;
+  spanId?: string;
   onTraceChange: (traceId: string | undefined) => void;
   onOpenTrace: (traceId: string, spanId: string | undefined) => void;
-  onBack: (() => void) | undefined;
+  onBack?: () => void;
 }
 
 export function LogsPage({ traceId, spanId, onTraceChange, onOpenTrace, onBack }: LogsPageProps) {

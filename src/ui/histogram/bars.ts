@@ -19,8 +19,8 @@ type Segment = "ok" | "error";
 
 export interface BarCell {
   glyph: string;
-  foreground: Segment | undefined;
-  background: Segment | undefined;
+  foreground?: Segment;
+  background?: Segment;
 }
 
 export function overlaps(a: HistogramRange, b: HistogramRange) {

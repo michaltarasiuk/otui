@@ -21,13 +21,13 @@ const ANY_SEVERITY_NUMBER = 0;
 
 export interface LogFilter {
   search: string;
-  minSeverity: SeverityLevel | undefined;
-  traceId: string | undefined;
-  spanId: string | undefined;
+  minSeverity?: SeverityLevel;
+  traceId?: string;
+  spanId?: string;
 }
 
 export interface LogQuery extends LogFilter {
-  timeRange: TimeRange | undefined;
+  timeRange?: TimeRange;
 }
 
 function filterParams({ search, minSeverity, traceId, spanId }: LogFilter) {

@@ -19,7 +19,7 @@ interface SpanWaterfallProps {
   selection: Selection<Span>;
   traceDurationMs: number;
   hiddenCounts: ReadonlyMap<string, number>;
-  highlighted: ReadonlySet<string> | undefined;
+  highlighted?: ReadonlySet<string>;
 }
 
 export function SpanWaterfall({

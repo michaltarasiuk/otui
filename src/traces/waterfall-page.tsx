@@ -39,8 +39,8 @@ import type { MarkedTrace } from "./trace.ts";
 
 interface WaterfallPageProps {
   traceId: string;
-  spanId: string | undefined;
-  marked: MarkedTrace | undefined;
+  spanId?: string;
+  marked?: MarkedTrace;
   onBack: () => void;
   onMark: (marked: MarkedTrace | undefined) => void;
   onCompare: (before: string, after: string) => void;

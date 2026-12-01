@@ -20,7 +20,7 @@ interface SeriesDetailsProps {
   series: Series;
   label: string;
   windowStart: number;
-  windowMs: number | undefined;
+  windowMs?: number;
   children: React.ReactNode;
 }
 

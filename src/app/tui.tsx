@@ -77,7 +77,7 @@ interface TuiOptions {
   connection: DuckDBConnection;
   httpUrl: string;
   grpcUrl: string;
-  mcpUrl: string | undefined;
+  mcpUrl?: string;
   onClear: () => Promise<void>;
 }
 

@@ -29,7 +29,7 @@ interface TimeHistogramProps {
   title: string;
   occupied: HistogramColumn[];
   newestBucketMs: number;
-  selected: HistogramRange | undefined;
+  selected?: HistogramRange;
 }
 
 export function TimeHistogram({ title, occupied, newestBucketMs, selected }: TimeHistogramProps) {

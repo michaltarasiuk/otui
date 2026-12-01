@@ -10,8 +10,8 @@ export interface SpanDiff {
   depth: number;
   serviceName: string | null;
   name: string;
-  before: Span | undefined;
-  after: Span | undefined;
+  before?: Span;
+  after?: Span;
   beforeSelfMs: number;
   afterSelfMs: number;
 }

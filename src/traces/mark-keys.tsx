@@ -5,7 +5,7 @@ import { type MarkedTrace, sameRoot } from "./trace.ts";
 
 interface MarkKeysProps {
   trace: MarkedTrace;
-  marked: MarkedTrace | undefined;
+  marked?: MarkedTrace;
   onMark: (marked: MarkedTrace | undefined) => void;
   onCompare: (before: string, after: string) => void;
 }
