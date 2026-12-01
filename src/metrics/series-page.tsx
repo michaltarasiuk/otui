@@ -5,12 +5,11 @@ import { useDeferredValue, useRef, useState } from "react";
 import { useConnection } from "#query/connection.ts";
 import { Description } from "#ui/details.tsx";
 import { ErrorBoundary } from "#ui/error-boundary.tsx";
-import { FocusScope } from "#ui/focus.tsx";
 import { Key, KeyHints, ListKeys, StepKeys } from "#ui/key-hints.tsx";
 import { PageHeader } from "#ui/page-header.tsx";
 import { PauseKey } from "#ui/pause.tsx";
 import { Placeholder } from "#ui/placeholder.tsx";
-import { RegionKeys, useRegion } from "#ui/region.tsx";
+import { Region, RegionKeys, useRegions } from "#ui/region.tsx";
 import { ScrollKeys } from "#ui/scroll-box.tsx";
 import { Split } from "#ui/split.tsx";
 import { THEME } from "#ui/theme.ts";
@@ -60,8 +59,9 @@ export function SeriesPage({ metric, onBack, onOpenTrace }: SeriesPageProps) {
       ? { traceId: exemplar.trace_id, spanId: exemplar.span_id }
       : undefined;
 
-  const regions = exemplars.length > 0 ? (["series", "exemplars"] as const) : (["series"] as const);
-  const [region, setRegion] = useRegion(regions);
+  const regions = useRegions(
+    exemplars.length > 0 ? (["series", "exemplars"] as const) : (["series"] as const),
+  );
 
   return (
     <box flexGrow={1}>
@@ -75,9 +75,9 @@ export function SeriesPage({ metric, onBack, onOpenTrace }: SeriesPageProps) {
             <MetricHeader metric={metric} seriesCount={series.length} />
           </PageHeader>
           <Split>
-            <FocusScope focused={region === "series"} onFocusRequest={() => setRegion("series")}>
+            <Region regions={regions} name="series">
               <SeriesTable selection={selection} metric={metric} columns={columns} />
-            </FocusScope>
+            </Region>
             <SeriesDetails
               key={deferredSelected.series_id}
               ref={detailsRef}
@@ -87,10 +87,7 @@ export function SeriesPage({ metric, onBack, onOpenTrace }: SeriesPageProps) {
               windowStart={windowStart}
               windowMs={chartWindow}
             >
-              <FocusScope
-                focused={region === "exemplars"}
-                onFocusRequest={() => setRegion("exemplars")}
-              >
+              <Region regions={regions} name="exemplars">
                 <ErrorBoundary
                   fallback={
                     <Description color={THEME.textError}>Failed to load exemplars</Description>
@@ -102,7 +99,7 @@ export function SeriesPage({ metric, onBack, onOpenTrace }: SeriesPageProps) {
                     selection={exemplarSelection}
                   />
                 </ErrorBoundary>
-              </FocusScope>
+              </Region>
             </SeriesDetails>
           </Split>
         </>
@@ -111,7 +108,7 @@ export function SeriesPage({ metric, onBack, onOpenTrace }: SeriesPageProps) {
         <Key name="escape" onPress={() => onBack()}>
           back
         </Key>
-        <FocusScope focused={region === "exemplars"}>
+        <Region regions={regions} name="exemplars">
           <ListKeys
             selection={exemplarSelection}
             forwardDescription="next exemplar"
@@ -125,7 +122,7 @@ export function SeriesPage({ metric, onBack, onOpenTrace }: SeriesPageProps) {
               open trace
             </Key>
           )}
-        </FocusScope>
+        </Region>
         {isDefined(selected) && (
           <>
             <StepKeys
@@ -141,7 +138,7 @@ export function SeriesPage({ metric, onBack, onOpenTrace }: SeriesPageProps) {
           </>
         )}
         <PauseKey />
-        <RegionKeys regions={regions} region={region} onChange={(region) => setRegion(region)} />
+        <RegionKeys regions={regions} />
       </KeyHints>
     </box>
   );

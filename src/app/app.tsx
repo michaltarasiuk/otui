@@ -10,10 +10,9 @@ import type { MarkedTrace } from "#traces/trace.ts";
 import { TracesPage } from "#traces/traces-page.tsx";
 import { WaterfallPage } from "#traces/waterfall-page.tsx";
 import { ErrorBoundary } from "#ui/error-boundary.tsx";
-import { FocusScope, KeysScope } from "#ui/focus.tsx";
+import { KeysScope } from "#ui/focus.tsx";
 import { AppKeysContext, Key } from "#ui/key-hints.tsx";
-import { RegionKeys, useRegion } from "#ui/region.tsx";
-import { cycle } from "#utils/cycle.ts";
+import { Region, RegionKeys, useRegions } from "#ui/region.tsx";
 import { isDefined } from "#utils/is-defined.ts";
 
 import { activeHelp, Help, type HelpEntry } from "./help.tsx";
@@ -23,8 +22,6 @@ import { Route, Routes, useRouter } from "./router.tsx";
 import { Tabs } from "./tabs.tsx";
 import { useEditing } from "./use-editing.ts";
 import { Content, TopBar, Window } from "./window.tsx";
-
-const REGIONS = ["tabs", "content"] as const;
 
 interface AppProps {
   httpUrl: string;
@@ -38,7 +35,7 @@ export function App({ httpUrl, grpcUrl, mcpUrl, onClear }: AppProps) {
   const keymap = useKeymap();
   const editing = useEditing();
   const { tab, location, canGoBack, back, navigate, selectTab, reset } = useRouter();
-  const [region, setRegion] = useRegion(REGIONS);
+  const regions = useRegions(["tabs", "content"]);
   const [clears, setClears] = useState(0);
   const [help, setHelp] = useState<HelpEntry[]>();
   const [marked, setMarked] = useState<MarkedTrace>();
@@ -60,9 +57,7 @@ export function App({ httpUrl, grpcUrl, mcpUrl, onClear }: AppProps) {
     <>
       {!editing && (
         <>
-          <RegionKeys regions={REGIONS} region={region} onChange={(region) => setRegion(region)}>
-            next region
-          </RegionKeys>
+          <RegionKeys regions={regions}>next region</RegionKeys>
           <Key name="?" onPress={() => setHelp(activeHelp(keymap))}>
             help
           </Key>
@@ -77,17 +72,12 @@ export function App({ httpUrl, grpcUrl, mcpUrl, onClear }: AppProps) {
       <Window>
         <KeysScope enabled={!isDefined(help)}>
           <TopBar>
-            <FocusScope focused={region === "tabs"} onFocusRequest={() => setRegion("tabs")}>
+            <Region regions={regions} name="tabs">
               <Tabs current={tab} onSelect={(tab) => selectTab(tab)} />
-            </FocusScope>
+            </Region>
             <ReceiverStatus httpUrl={httpUrl} grpcUrl={grpcUrl} mcpUrl={mcpUrl} />
           </TopBar>
-          <FocusScope
-            key={clears}
-            focused={region === "content"}
-            onFocusRequest={() => setRegion("content")}
-            onStepOut={(step) => setRegion(cycle(REGIONS, "content", step))}
-          >
+          <Region key={clears} regions={regions} name="content">
             <Content>
               <Suspense fallback={<PageLoading />}>
                 <Routes location={location}>
@@ -217,7 +207,7 @@ export function App({ httpUrl, grpcUrl, mcpUrl, onClear }: AppProps) {
                 </Routes>
               </Suspense>
             </Content>
-          </FocusScope>
+          </Region>
         </KeysScope>
         {isDefined(help) && <Help entries={help} onClose={() => setHelp(undefined)} />}
       </Window>

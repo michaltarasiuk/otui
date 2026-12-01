@@ -9,7 +9,7 @@ import { ErrorKeys, Key, KeyHints, ListKeys, StepKeys } from "#ui/key-hints.tsx"
 import { PageHeader } from "#ui/page-header.tsx";
 import { PauseKey } from "#ui/pause.tsx";
 import { Placeholder } from "#ui/placeholder.tsx";
-import { RegionKeys, useRegion } from "#ui/region.tsx";
+import { Region, RegionKeys, useRegions } from "#ui/region.tsx";
 import { ScrollKeys } from "#ui/scroll-box.tsx";
 import { SearchInput } from "#ui/search-input.tsx";
 import { SearchKeys } from "#ui/search-keys.tsx";
@@ -110,13 +110,14 @@ export function WaterfallPage({
   const linkSelection = useSelection(links, (link) => link.span_id);
   const link = linkSelection.selected;
 
-  const regions = links.length > 0 ? (["spans", "links"] as const) : (["spans"] as const);
-  const [region, setRegion] = useRegion(regions);
+  const regions = useRegions(
+    links.length > 0 ? (["spans", "links"] as const) : (["spans"] as const),
+  );
 
   function openLink(link: SpanLink) {
     if (link.trace_id === traceId) {
       selectSpan(link.span_id);
-      setRegion("spans");
+      regions.focus("spans");
     } else {
       onOpenTrace(link.trace_id, link.span_id);
     }
@@ -141,32 +142,28 @@ export function WaterfallPage({
               durationMs={durationMs}
             />
           </PageHeader>
-          <Split>
-            <FocusScope
-              focused={browsing && region === "spans"}
-              onFocusRequest={() => setRegion("spans")}
-            >
-              <SpanWaterfall
-                selection={selection}
-                traceDurationMs={durationMs}
-                hiddenCounts={hiddenCounts(spans, folded)}
-                highlighted={highlighted}
-              />
-            </FocusScope>
-            <SpanDetails
-              key={deferredSelected.span_id}
-              ref={detailsRef}
-              traceId={traceId}
-              span={deferredSelected}
-            >
-              <FocusScope
-                focused={browsing && region === "links"}
-                onFocusRequest={() => setRegion("links")}
+          <FocusScope focused={browsing}>
+            <Split>
+              <Region regions={regions} name="spans">
+                <SpanWaterfall
+                  selection={selection}
+                  traceDurationMs={durationMs}
+                  hiddenCounts={hiddenCounts(spans, folded)}
+                  highlighted={highlighted}
+                />
+              </Region>
+              <SpanDetails
+                key={deferredSelected.span_id}
+                ref={detailsRef}
+                traceId={traceId}
+                span={deferredSelected}
               >
-                <LinkList traceId={traceId} selection={linkSelection} />
-              </FocusScope>
-            </SpanDetails>
-          </Split>
+                <Region regions={regions} name="links">
+                  <LinkList traceId={traceId} selection={linkSelection} />
+                </Region>
+              </SpanDetails>
+            </Split>
+          </FocusScope>
         </>
       )}
       <KeyHints>
@@ -191,7 +188,7 @@ export function WaterfallPage({
           )}
           {isDefined(selected) && (
             <>
-              <FocusScope focused={region === "spans"}>
+              <Region regions={regions} name="spans">
                 <Key
                   name="shift+l"
                   description="logs of the selected span"
@@ -232,11 +229,11 @@ export function WaterfallPage({
                   copy id
                 </CopyKey>
                 <CopyKey name="shift+y" text={traceId} description="copy the trace's ID" />
-              </FocusScope>
+              </Region>
               <ScrollKeys target={detailsRef} />
             </>
           )}
-          <FocusScope focused={region === "links"}>
+          <Region regions={regions} name="links">
             <ListKeys
               selection={linkSelection}
               forwardDescription="next link"
@@ -247,11 +244,11 @@ export function WaterfallPage({
                 open link
               </Key>
             )}
-          </FocusScope>
+          </Region>
         </FocusScope>
         <FocusScope focused={browsing}>
           <PauseKey />
-          <RegionKeys regions={regions} region={region} onChange={(region) => setRegion(region)} />
+          <RegionKeys regions={regions} />
         </FocusScope>
       </KeyHints>
     </box>

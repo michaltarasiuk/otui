@@ -3,12 +3,11 @@ import { useDeferredValue, useState } from "react";
 
 import { useConnection } from "#query/connection.ts";
 import { CopyKey } from "#ui/clipboard.tsx";
-import { FocusScope } from "#ui/focus.tsx";
 import { Key, KeyHints, StepKeys } from "#ui/key-hints.tsx";
 import { PageHeader } from "#ui/page-header.tsx";
 import { PauseKey } from "#ui/pause.tsx";
 import { Placeholder } from "#ui/placeholder.tsx";
-import { RegionKeys, useRegion } from "#ui/region.tsx";
+import { Region, RegionKeys, useRegions } from "#ui/region.tsx";
 import { Split } from "#ui/split.tsx";
 import { useSelection } from "#ui/use-selection.ts";
 import { isDefined } from "#utils/is-defined.ts";
@@ -26,8 +25,6 @@ import {
 } from "./span-diff.ts";
 import { TraceCompareHeader } from "./trace-compare-header.tsx";
 import { traceSpansQuery } from "./trace-queries.ts";
-
-const REGIONS = ["spans", "operations"] as const;
 
 interface TraceComparePageProps {
   before: string;
@@ -62,7 +59,7 @@ export function TraceComparePage({ before, after, onBack, onOpenTrace }: TraceCo
     operations.reduce((max, operation) => Math.max(max, Math.abs(operationDelta(operation))), 0),
   );
 
-  const [region, setRegion] = useRegion(REGIONS);
+  const regions = useRegions(["spans", "operations"]);
 
   function openSlower({ before, after }: SpanDiff) {
     if (isDefined(after) && (!isDefined(before) || after.duration_ms >= before.duration_ms)) {
@@ -90,19 +87,16 @@ export function TraceComparePage({ before, after, onBack, onOpenTrace }: TraceCo
             />
           </PageHeader>
           <Split>
-            <FocusScope focused={region === "spans"} onFocusRequest={() => setRegion("spans")}>
+            <Region regions={regions} name="spans">
               {rows.length === 0 ? (
                 <Placeholder text="No span changed" />
               ) : (
                 <SpanDiffTable selection={selection} maxDeltaMs={maxDeltaMs} />
               )}
-            </FocusScope>
-            <FocusScope
-              focused={region === "operations"}
-              onFocusRequest={() => setRegion("operations")}
-            >
+            </Region>
+            <Region regions={regions} name="operations">
               <OperationDiffTable selection={operationSelection} maxDeltaMs={maxDeltaMs} />
-            </FocusScope>
+            </Region>
           </Split>
         </>
       )}
@@ -110,7 +104,7 @@ export function TraceComparePage({ before, after, onBack, onOpenTrace }: TraceCo
         <Key name="escape" onPress={() => onBack()}>
           back
         </Key>
-        <FocusScope focused={region === "spans"}>
+        <Region regions={regions} name="spans">
           {isDefined(selected) && (
             <Key
               name="return"
@@ -138,7 +132,7 @@ export function TraceComparePage({ before, after, onBack, onOpenTrace }: TraceCo
           >
             {changedOnly ? "all spans" : "changed"}
           </Key>
-        </FocusScope>
+        </Region>
         <Key
           name="x"
           description="swap the traces"
@@ -150,7 +144,7 @@ export function TraceComparePage({ before, after, onBack, onOpenTrace }: TraceCo
           copy id
         </CopyKey>
         <PauseKey />
-        <RegionKeys regions={REGIONS} region={region} onChange={(region) => setRegion(region)} />
+        <RegionKeys regions={regions} />
       </KeyHints>
     </box>
   );
