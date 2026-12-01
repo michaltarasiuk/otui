@@ -6,12 +6,7 @@ import { isDefined } from "#utils/is-defined.ts";
 
 export const GESTURE_PAUSE_MS = 150;
 
-interface Gesture {
-  owner: string;
-  lastScrollAt: number;
-}
-
-const gestures = new WeakMap<CliRenderer, Gesture>();
+const gestures = new WeakMap<CliRenderer, { owner: string; lastScrollAt: number }>();
 
 export function useScrollGesture() {
   const renderer = useRenderer();
@@ -20,14 +15,11 @@ export function useScrollGesture() {
   return function claim() {
     const now = Date.now();
     const gesture = gestures.get(renderer);
-    if (isDefined(gesture)) {
-      const sinceLastScroll = now - gesture.lastScrollAt;
-      if (sinceLastScroll <= GESTURE_PAUSE_MS) {
-        gesture.lastScrollAt = now;
-        return gesture.owner === owner;
-      }
+    if (!isDefined(gesture) || now - gesture.lastScrollAt > GESTURE_PAUSE_MS) {
+      gestures.set(renderer, { owner, lastScrollAt: now });
+      return true;
     }
-    gestures.set(renderer, { owner, lastScrollAt: now });
-    return true;
+    gesture.lastScrollAt = now;
+    return gesture.owner === owner;
   };
 }
