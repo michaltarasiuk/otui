@@ -38,7 +38,6 @@ export function App({ httpUrl, grpcUrl, mcpUrl, onClear }: AppProps) {
   const keymap = useKeymap();
   const editing = useEditing();
   const { tab, location, canGoBack, back, navigate, selectTab, reset } = useRouter();
-  const rootBack = canGoBack ? back : undefined;
   const [region, setRegion] = useRegion(REGIONS);
   const [clears, setClears] = useState(0);
   const [help, setHelp] = useState<HelpEntry[]>();
@@ -95,7 +94,12 @@ export function App({ httpUrl, grpcUrl, mcpUrl, onClear }: AppProps) {
                   <Route page="traces">
                     {({ service, operation }) => (
                       <ErrorBoundary
-                        fallback={<PageError text="Failed to load traces" onBack={rootBack} />}
+                        fallback={
+                          <PageError
+                            text="Failed to load traces"
+                            onBack={canGoBack ? back : undefined}
+                          />
+                        }
                       >
                         <Fragment key={service}>
                           <TracesPage
@@ -113,7 +117,7 @@ export function App({ httpUrl, grpcUrl, mcpUrl, onClear }: AppProps) {
                             onCompare={(before, after) =>
                               navigate({ page: "compare", before, after })
                             }
-                            onBack={rootBack}
+                            onBack={canGoBack ? back : undefined}
                           />
                         </Fragment>
                       </ErrorBoundary>
@@ -189,7 +193,12 @@ export function App({ httpUrl, grpcUrl, mcpUrl, onClear }: AppProps) {
                   <Route page="logs">
                     {({ traceId, spanId }) => (
                       <ErrorBoundary
-                        fallback={<PageError text="Failed to load logs" onBack={rootBack} />}
+                        fallback={
+                          <PageError
+                            text="Failed to load logs"
+                            onBack={canGoBack ? back : undefined}
+                          />
+                        }
                       >
                         <LogsPage
                           traceId={traceId}
@@ -200,7 +209,7 @@ export function App({ httpUrl, grpcUrl, mcpUrl, onClear }: AppProps) {
                           onOpenTrace={(traceId, spanId) =>
                             navigate({ page: "trace", traceId, spanId })
                           }
-                          onBack={rootBack}
+                          onBack={canGoBack ? back : undefined}
                         />
                       </ErrorBoundary>
                     )}
