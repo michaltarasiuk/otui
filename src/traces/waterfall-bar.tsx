@@ -6,9 +6,10 @@ import { formatDuration } from "#utils/time.ts";
 
 import type { Span } from "./span.ts";
 
-const TIMELINE_GROW_TOTAL = 1000;
-
-function barColor(span: Span) {
+function barColor(span: Span, dimmed: boolean) {
+  if (dimmed) {
+    return THEME.backgroundSelected;
+  }
   if (span.is_error) {
     return THEME.textError;
   }
@@ -41,24 +42,15 @@ interface WaterfallBarProps {
 }
 
 export function WaterfallBar({ grow, span, traceDurationMs, dimmed }: WaterfallBarProps) {
-  function toGrow(ms: number) {
-    return traceDurationMs > 0 ? (ms / traceDurationMs) * TIMELINE_GROW_TOTAL : 0;
-  }
-
-  const before = toGrow(span.offset_ms);
-  const during = toGrow(span.duration_ms);
-  const after = Math.max(0, TIMELINE_GROW_TOTAL - before - during);
+  const scale = traceDurationMs > 0 ? 1 / traceDurationMs : 0;
+  const before = span.offset_ms * scale;
+  const during = span.duration_ms * scale;
 
   return (
     <box flexDirection="row" flexGrow={grow} flexBasis={0}>
       <box flexGrow={before} flexBasis={0} />
-      <box
-        flexGrow={during}
-        flexBasis={0}
-        minWidth={1}
-        backgroundColor={dimmed ? THEME.backgroundSelected : barColor(span)}
-      />
-      <box flexGrow={after} flexBasis={0} />
+      <box flexGrow={during} flexBasis={0} minWidth={1} backgroundColor={barColor(span, dimmed)} />
+      <box flexGrow={Math.max(0, 1 - before - during)} flexBasis={0} />
     </box>
   );
 }
