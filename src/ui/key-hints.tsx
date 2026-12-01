@@ -123,19 +123,6 @@ export function ListKeys<T>({
   );
 }
 
-interface JumpKeysProps<T> extends Omit<StepKeysProps, "onStep"> {
-  selection: Selection<T>;
-  match: (item: T) => boolean;
-}
-
-export function JumpKeys<T>({ selection, match, ...keys }: JumpKeysProps<T>) {
-  if (!selection.items.some((item) => match(item))) {
-    return null;
-  }
-
-  return <StepKeys {...keys} onStep={(step) => selection.jump(step, (item) => match(item))} />;
-}
-
 interface SortKeysProps<C> {
   columns: readonly [C, ...C[]];
   ascending?: readonly NoInfer<C>[];
@@ -169,15 +156,18 @@ interface ErrorKeysProps<T> {
 }
 
 export function ErrorKeys<T>({ selection, isError }: ErrorKeysProps<T>) {
+  if (!selection.items.some((item) => isError(item))) {
+    return null;
+  }
+
   return (
-    <JumpKeys
+    <StepKeys
       forward="e"
       backward="shift+e"
       backwardDescription="previous error"
-      selection={selection}
-      match={(item) => isError(item)}
+      onStep={(step) => selection.jump(step, (item) => isError(item))}
     >
       next error
-    </JumpKeys>
+    </StepKeys>
   );
 }
