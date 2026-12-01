@@ -7,11 +7,11 @@ import { clamp } from "#utils/number.ts";
 export function useSelection<T>(
   items: readonly T[],
   keyOf: (item: T) => string,
-  initialKey?: string,
+  initialKey: string | null = null,
 ) {
   const [selectedKey, setSelectedKey] = useState(initialKey);
 
-  function findSelected(key: string | undefined) {
+  function findSelected(key: string | null) {
     return items.find((item) => keyOf(item) === key) ?? items[0];
   }
 

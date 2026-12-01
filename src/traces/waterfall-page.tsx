@@ -39,7 +39,7 @@ import type { MarkedTrace } from "./trace.ts";
 
 interface WaterfallPageProps {
   traceId: string;
-  spanId?: string;
+  spanId: string | null;
   marked?: MarkedTrace;
   onBack: () => void;
   onMark: (marked: MarkedTrace | undefined) => void;
@@ -75,11 +75,11 @@ export function WaterfallPage({
   const { data: matches } = spanMatches;
   const [root] = spans;
   const durationMs = traceDuration(spans);
-  const onCriticalPath = showCriticalPath ? criticalPath(spans) : undefined;
+  const onCriticalPath = showCriticalPath ? criticalPath(spans) : null;
   const highlighted =
     isDefined(onCriticalPath) && isDefined(matches)
       ? onCriticalPath.intersection(matches)
-      : (onCriticalPath ?? matches ?? undefined);
+      : (onCriticalPath ?? matches);
 
   const shown = visibleSpans(spans, collapsed);
   const selection = useSelection(shown, (span) => span.span_id, spanId);

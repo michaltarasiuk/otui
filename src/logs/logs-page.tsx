@@ -48,7 +48,7 @@ interface LogsPageProps {
   traceId?: string;
   spanId?: string;
   onTraceChange: (traceId: string | undefined) => void;
-  onOpenTrace: (traceId: string, spanId: string | undefined) => void;
+  onOpenTrace: (traceId: string, spanId: string | null) => void;
   onBack?: () => void;
 }
 
@@ -74,7 +74,7 @@ export function LogsPage({ traceId, spanId, onTraceChange, onOpenTrace, onBack }
   const { selected } = selection;
   const selectedTrace =
     isDefined(selected) && isDefined(selected.trace_id)
-      ? { traceId: selected.trace_id, spanId: selected.span_id ?? undefined }
+      ? { traceId: selected.trace_id, spanId: selected.span_id }
       : undefined;
 
   const filtered =
