@@ -28,6 +28,10 @@ export function useRegions<T>(names: readonly [T, ...T[]]): Regions<T> {
     setActive(names[0]);
   }
 
+  function focus(name: T) {
+    setActive(name);
+  }
+
   function step(step: Step) {
     const leaving = !isDefined(names[names.indexOf(active) + step]);
     if (leaving && isDefined(stepOut)) {
@@ -38,7 +42,7 @@ export function useRegions<T>(names: readonly [T, ...T[]]): Regions<T> {
     }
   }
 
-  return { active, depth, focus: setActive, step };
+  return { active, depth, focus, step };
 }
 
 interface RegionProps<T> {
