@@ -223,7 +223,6 @@ export function registerTools(server: McpServer, connection: DuckDBConnection) {
         errorsOnly: errors_only,
         serviceName: service,
         operationName: operation,
-        timeRange: undefined,
         sort: descending(sort),
       };
       const traces = await readTraceList(connection, query, limit + 1);
@@ -417,13 +416,7 @@ export function registerTools(server: McpServer, connection: DuckDBConnection) {
       annotations: READ_ONLY,
     },
     async ({ search, min_severity, trace_id, span_id, limit }) => {
-      const query = {
-        search,
-        minSeverity: min_severity,
-        traceId: trace_id,
-        spanId: span_id,
-        timeRange: undefined,
-      };
+      const query = { search, minSeverity: min_severity, traceId: trace_id, spanId: span_id };
       const logs = await readLogList(connection, query, limit + 1);
       return listResult(
         logs.map((log) => logSummary(log)),
