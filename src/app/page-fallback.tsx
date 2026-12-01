@@ -4,12 +4,7 @@ import { Placeholder } from "#ui/placeholder.tsx";
 import { isDefined } from "#utils/is-defined.ts";
 
 export function PageLoading() {
-  return (
-    <Fallback>
-      <Placeholder text="Loading..." />
-      <KeyHints />
-    </Fallback>
-  );
+  return <Fallback text="Loading..." />;
 }
 
 interface PageErrorProps {
@@ -21,30 +16,28 @@ export function PageError({ text, onBack }: PageErrorProps) {
   const retry = useRetry();
 
   return (
-    <Fallback>
-      <Placeholder text={text} variant="error" />
-      <KeyHints>
-        <Key name="r" onPress={() => retry()}>
-          retry
+    <Fallback text={text} variant="error">
+      <Key name="r" onPress={() => retry()}>
+        retry
+      </Key>
+      {isDefined(onBack) && (
+        <Key name="escape" onPress={() => onBack()}>
+          back
         </Key>
-        {isDefined(onBack) && (
-          <Key name="escape" onPress={() => onBack()}>
-            back
-          </Key>
-        )}
-      </KeyHints>
+      )}
     </Fallback>
   );
 }
 
-interface FallbackProps {
-  children: React.ReactNode;
+interface FallbackProps extends React.ComponentProps<typeof Placeholder> {
+  children?: React.ReactNode;
 }
 
-function Fallback({ children }: FallbackProps) {
+function Fallback({ children, ...placeholder }: FallbackProps) {
   return (
     <box flexGrow={1} paddingTop={1}>
-      {children}
+      <Placeholder {...placeholder} />
+      <KeyHints>{children}</KeyHints>
     </box>
   );
 }
