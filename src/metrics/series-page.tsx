@@ -59,9 +59,7 @@ export function SeriesPage({ metric, onBack, onOpenTrace }: SeriesPageProps) {
       ? { traceId: exemplar.trace_id, spanId: exemplar.span_id }
       : undefined;
 
-  const regions = useRegions(
-    exemplars.length > 0 ? (["series", "exemplars"] as const) : (["series"] as const),
-  );
+  const regions = useRegions(exemplars.length > 0 ? ["series", "exemplars"] : ["series"]);
 
   return (
     <box flexGrow={1}>

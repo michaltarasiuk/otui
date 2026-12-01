@@ -20,7 +20,7 @@ export interface Regions<T> {
   step: (step: Step) => void;
 }
 
-export function useRegions<T>(names: readonly [T, ...T[]]): Regions<T> {
+export function useRegions<const T>(names: readonly [T, ...T[]]): Regions<T> {
   const { depth, stepOut } = use(EnclosingContext);
   const [active, setActive] = useState(names[0]);
 
