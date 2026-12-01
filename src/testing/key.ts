@@ -52,6 +52,6 @@ export function pressKey(input: MockInput, key: Key) {
     case "pagedown":
       return input.pressKey(PAGE_DOWN, modifiers);
     default:
-      return input.pressKey(name ?? key, modifiers);
+      return input.pressKey(name, modifiers);
   }
 }
