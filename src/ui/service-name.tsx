@@ -7,7 +7,7 @@ interface ServiceNameProps {
 export function ServiceName({ name }: ServiceNameProps) {
   return (
     <>
-      <span fg={serviceColor(name)}>●</span> {name}
+      <span fg={serviceColor(name)}>•</span> {name}
     </>
   );
 }

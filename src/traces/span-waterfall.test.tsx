@@ -29,13 +29,13 @@ test("opens a trace as a span waterfall", async () => {
 
   expect(frame.list.slice(0, 3)).toEqual([
     `operation-d ${failedTraceId}`,
-    "● service-c 12:00:01.000 3 spans 2 errors 500.0ms",
+    "• service-c 12:00:01.000 3 spans 2 errors 500.0ms",
     "Service Name Duration 0 500.0ms",
   ]);
   expect(frame.spanRows.map((row) => collapseWhitespace(row))).toEqual([
-    `● service-c operation-d 450.0ms`,
-    "● service-d operation-e 300.0ms",
-    "● service-e operation-f 40.0ms",
+    `• service-c operation-d 450.0ms`,
+    "• service-d operation-e 300.0ms",
+    "• service-e operation-f 40.0ms",
   ]);
 });
 
@@ -72,7 +72,7 @@ test("points out a span whose parent never arrived", async () => {
   const frame = await app.waitForText("not received");
 
   expect(frame.lines).toContain(
-    `● service-e consumer 12:00:01.460 +460.0ms 40.0ms parent ${missingParentId} not received`,
+    `• service-e consumer 12:00:01.460 +460.0ms 40.0ms parent ${missingParentId} not received`,
   );
 });
 
@@ -81,7 +81,7 @@ test("opens a trace whose spans have no kind", async () => {
 
   const frame = await app.waitForText("unspecified");
 
-  expect(frame.lines).toContain("● service-f unspecified 12:00:02.000 +0µs 1.0ms");
+  expect(frame.lines).toContain("• service-f unspecified 12:00:02.000 +0µs 1.0ms");
 });
 
 test("colors the names of spans with errors", async () => {
@@ -100,7 +100,7 @@ test("folds and unfolds the selected span's children", async () => {
 
   app.press("space");
   let frame = await app.waitFor((frame) => frame.spanRows.length === 1);
-  expect(collapseWhitespace(frame.spanRows[0] ?? "")).toBe("● service-a operation-a +2 120.0ms");
+  expect(collapseWhitespace(frame.spanRows[0] ?? "")).toBe("• service-a operation-a +2 120.0ms");
   expect(frame.hints).toContain("space unfold");
 
   app.press("space");

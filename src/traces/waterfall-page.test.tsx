@@ -35,7 +35,7 @@ test("clips the spans that don't fit on the frame the trace first shows", async 
   const frame = await app.waitForText("3 spans");
 
   const rows = frame.spanRows.map((row) => collapseWhitespace(row.replace("█", "")));
-  expect(rows).toEqual(["● service-a operation-a 120.0ms", "● service-b operation-b 80.0ms"]);
+  expect(rows).toEqual(["• service-a operation-a 120.0ms", "• service-b operation-b 80.0ms"]);
 });
 
 test("jumps between spans with errors", async () => {
@@ -49,7 +49,7 @@ test("jumps between spans with errors", async () => {
   app.press("shift+e");
   await app.waitFor((frame) => frame.details.includes(ERROR_CAUSE));
 
-  expect(await app.waitForSelection("operation-e")).toBe("● service-d operation-e 300.0ms");
+  expect(await app.waitForSelection("operation-e")).toBe("• service-d operation-e 300.0ms");
 });
 
 test("mutes the spans that don't match a search", async () => {
@@ -72,7 +72,7 @@ test("jumps to the first match when the search applies", async () => {
   await app.waitForText("1 of 3 spans");
   app.press("return");
 
-  expect(await app.waitForSelection("operation-f")).toBe("● service-e operation-f 40.0ms");
+  expect(await app.waitForSelection("operation-f")).toBe("• service-e operation-f 40.0ms");
 });
 
 test("jumps between the matches", async () => {
@@ -84,11 +84,11 @@ test("jumps between the matches", async () => {
   await app.waitFor((frame) => frame.hints.includes("n next match"));
 
   app.press("n");
-  expect(await app.waitForSelection("operation-e")).toBe("● service-d operation-e 300.0ms");
+  expect(await app.waitForSelection("operation-e")).toBe("• service-d operation-e 300.0ms");
   app.press("n");
-  expect(await app.waitForSelection("operation-d")).toBe(`● service-c operation-d 450.0ms`);
+  expect(await app.waitForSelection("operation-d")).toBe(`• service-c operation-d 450.0ms`);
   app.press("shift+n");
-  expect(await app.waitForSelection("operation-e")).toBe("● service-d operation-e 300.0ms");
+  expect(await app.waitForSelection("operation-e")).toBe("• service-d operation-e 300.0ms");
 });
 
 test("matches span attribute values as text", async () => {
@@ -100,7 +100,7 @@ test("matches span attribute values as text", async () => {
   await app.waitForText("1 of 3 spans");
   app.press("return");
 
-  expect(await app.waitForSelection("operation-c")).toBe("● service-b operation-c 60.0ms");
+  expect(await app.waitForSelection("operation-c")).toBe("• service-b operation-c 60.0ms");
 });
 
 test("keeps the spans in place while typing a search", async () => {
@@ -134,7 +134,7 @@ test("unfolds a span to jump to the match inside it", async () => {
   await app.search("operation-c");
   app.press("return");
 
-  expect(await app.waitForSelection("operation-c")).toBe("● service-b operation-c 60.0ms");
+  expect(await app.waitForSelection("operation-c")).toBe("• service-b operation-c 60.0ms");
   await app.waitFor((frame) => frame.spanRows.length === 3);
 });
 
@@ -171,14 +171,14 @@ test("leaves the opened trace alone while the list's scroll gesture continues", 
   await app.waitForSelection("operation-d");
   app.press("return");
   const waterfall = await app.waitFor((frame) => frame.spanRows.length === 3);
-  const spanLine = waterfall.lineOf(`● service-c operation-d`);
+  const spanLine = waterfall.lineOf(`• service-c operation-d`);
 
   await app.mockMouse.scroll(2, spanLine, "down");
-  expect(await app.waitForSelection("operation-d")).toBe(`● service-c operation-d 450.0ms`);
+  expect(await app.waitForSelection("operation-d")).toBe(`• service-c operation-d 450.0ms`);
 
   clock.advance(GESTURE_PAUSE_MS + 1);
   await app.mockMouse.scroll(2, spanLine, "down");
-  expect(await app.waitForSelection("operation-e")).toBe("● service-d operation-e 300.0ms");
+  expect(await app.waitForSelection("operation-e")).toBe("• service-d operation-e 300.0ms");
 });
 
 const failedTraceLogs = logsRequest(
@@ -244,7 +244,7 @@ test("comes back from the span's logs to the same span", async () => {
 
   app.press("escape");
 
-  expect(await app.waitForSelection("operation-e")).toBe("● service-d operation-e 300.0ms");
+  expect(await app.waitForSelection("operation-e")).toBe("• service-d operation-e 300.0ms");
 });
 
 test("goes back from the trace's logs to the trace, then to the list", async () => {

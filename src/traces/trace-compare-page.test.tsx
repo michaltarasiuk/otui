@@ -19,12 +19,12 @@ test("compares the marked trace with the selected one span by span", async () =>
   const frame = await app.waitFor((frame) => frame.spanDiffRows.length === 4);
 
   expect(frame.lines).toContain("operation-a 11111111 → 66666666");
-  expect(frame.lines).toContain("● service-a 120.0ms → 300.0ms +180.0ms 3 → 4 spans");
+  expect(frame.lines).toContain("• service-a 120.0ms → 300.0ms +180.0ms 3 → 4 spans");
   expect(frame.spanDiffRows).toEqual([
-    "● service-a operation-a 40.0ms 60.0ms +20.0ms",
-    "● service-b operation-b 20.0ms 40.0ms +20.0ms",
-    "● service-b operation-c 60.0ms 60.0ms +0µs",
-    "● service-b operation-c - 140.0ms added",
+    "• service-a operation-a 40.0ms 60.0ms +20.0ms",
+    "• service-b operation-b 20.0ms 40.0ms +20.0ms",
+    "• service-b operation-c 60.0ms 60.0ms +0µs",
+    "• service-b operation-c - 140.0ms added",
   ]);
 });
 
@@ -35,9 +35,9 @@ test("sums each operation's self time in both traces, biggest change first", asy
 
   expect(frame.details.slice(0, 4)).toEqual([
     "Service Operation Spans Self before Self after Change -140.0ms 0 +140.0ms",
-    "● service-b operation-c 1 → 2 60.0ms 200.0ms +140.0ms",
-    "● service-a operation-a 1 → 1 40.0ms 60.0ms +20.0ms",
-    `● service-b operation-b 1 → 1 20.0ms 40.0ms +20.0ms`,
+    "• service-b operation-c 1 → 2 60.0ms 200.0ms +140.0ms",
+    "• service-a operation-a 1 → 1 40.0ms 60.0ms +20.0ms",
+    `• service-b operation-b 1 → 1 20.0ms 40.0ms +20.0ms`,
   ]);
 });
 
@@ -48,9 +48,9 @@ test("shows only the spans that changed", async () => {
   const frame = await app.waitFor((frame) => frame.spanDiffRows.length === 3);
 
   expect(frame.spanDiffRows).toEqual([
-    "● service-a operation-a 40.0ms 60.0ms +20.0ms",
-    "● service-b operation-b 20.0ms 40.0ms +20.0ms",
-    "● service-b operation-c - 140.0ms added",
+    "• service-a operation-a 40.0ms 60.0ms +20.0ms",
+    "• service-b operation-b 20.0ms 40.0ms +20.0ms",
+    "• service-b operation-c - 140.0ms added",
   ]);
   expect(frame.hints).toContain("d all spans");
 });
@@ -65,8 +65,8 @@ test("swaps the traces and keeps the selected span", async () => {
     frame.lines.includes("operation-a 66666666 → 11111111"),
   );
 
-  expect(frame.spanDiffRows[0]).toBe("● service-a operation-a 60.0ms 40.0ms -20.0ms");
-  expect(await app.waitForSelection("removed")).toBe("● service-b operation-c 140.0ms - removed");
+  expect(frame.spanDiffRows[0]).toBe("• service-a operation-a 60.0ms 40.0ms -20.0ms");
+  expect(await app.waitForSelection("removed")).toBe("• service-b operation-c 140.0ms - removed");
 });
 
 test("opens a span in the trace where it took longer, then comes back", async () => {
@@ -78,12 +78,12 @@ test("opens a span in the trace where it took longer, then comes back", async ()
 
   app.press("return");
   await app.waitFor((frame) => frame.lines.includes(`operation-a ${slowNestedTraceId}`));
-  expect(await app.waitForSelection("operation-b")).toBe(`● service-b operation-b 240.0ms`);
+  expect(await app.waitForSelection("operation-b")).toBe(`• service-b operation-b 240.0ms`);
 
   app.press("escape");
   await app.waitFor((frame) => frame.spanDiffRows.length === 4);
   expect(await app.waitForSelection("operation-b")).toBe(
-    `● service-b operation-b 40.0ms 20.0ms -20.0ms`,
+    `• service-b operation-b 40.0ms 20.0ms -20.0ms`,
   );
 
   app.press("escape");

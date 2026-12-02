@@ -63,7 +63,7 @@ test("draws a histogram of traces over time above the list", async () => {
 
   expect(frame.header).toBe("3 traces");
   expect(frame.chart).toEqual([
-    "Traces over time ■ errors 10s per column",
+    "Traces over time • errors 10s per column",
     ...Array.from({ length: 4 }, () => `${bar} ${bar} ${bar}`),
     MINUTE_TICKS,
   ]);
@@ -80,7 +80,7 @@ test("narrows the histogram with the search and the errors filter", async () => 
   const app = await renderHistogram();
 
   await app.search("operation-a");
-  let frame = await app.waitFor((frame) => !frame.text.includes("■ errors"));
+  let frame = await app.waitFor((frame) => !frame.text.includes("• errors"));
   expect(frame.chart).toEqual([
     "Traces over time 10s per column",
     ...Array.from({ length: 4 }, () => bar),
@@ -88,11 +88,11 @@ test("narrows the histogram with the search and the errors filter", async () => 
   ]);
 
   app.press("escape");
-  await app.waitForText("■ errors");
+  await app.waitForText("• errors");
   app.press("s");
   frame = await app.waitForText("1 of 3 traces");
   expect(frame.chart).toEqual([
-    "Traces over time ■ errors 10s per column",
+    "Traces over time • errors 10s per column",
     ...Array.from({ length: 4 }, () => bar),
     MINUTE_TICKS,
   ]);
@@ -117,8 +117,8 @@ test("moves the marker over the timeline, latest bucket first", async () => {
 test("scrolls the timeline to keep the marker in view", async () => {
   const app = await renderHistogram({ send: [oldTrace] });
 
-  let frame = await app.waitForText("◀ earlier");
-  expect(frame.text).not.toContain("later ▶");
+  let frame = await app.waitForText("‹ earlier");
+  expect(frame.text).not.toContain("later ›");
   expect(axisLine(frame)).toBe(MINUTE_TICKS);
 
   for (const [arrow, row, range] of [
@@ -131,14 +131,14 @@ test("scrolls the timeline to keep the marker in view", async () => {
     frame = await showsOnly(app, row, range, 4);
   }
 
-  expect(frame.text).toContain("later ▶");
-  expect(frame.text).not.toContain("◀ earlier");
+  expect(frame.text).toContain("later ›");
+  expect(frame.text).not.toContain("‹ earlier");
   expect(axisLine(frame)).toContain("11:20");
 
   app.press("escape");
   frame = await app.waitFor((frame) => frame.tableRows.length === 4);
-  expect(frame.text).toContain("◀ earlier");
-  expect(frame.text).not.toContain("later ▶");
+  expect(frame.text).toContain("‹ earlier");
+  expect(frame.text).not.toContain("later ›");
 });
 
 test("highlights the selected bucket's column", async () => {
