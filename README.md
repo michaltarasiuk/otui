@@ -4,7 +4,7 @@ A terminal app for viewing OpenTelemetry traces, metrics, and logs.
 
 Send it data over OTLP/HTTP or OTLP/gRPC and browse it in your terminal.
 
-![Trace details with a span waterfall across five services and the selected span's attributes](docs/waterfall-page.png)
+![Trace details with a span waterfall across four services and the selected span's attributes](docs/waterfall-page.png)
 
 ## Install
 
@@ -74,7 +74,7 @@ previous one. `e` there jumps to the next span with errors,
 moves into the span's links, where `return` opens the linked trace, or selects
 the linked span when it is in the same trace.
 
-![Two traces of GET /v1/titles/{id} compared span by span, with each span's self time before and after, a bar for the change, and three removed spans, above each operation's span count and self time in both traces](docs/trace-comparison-page.png)
+![Two traces of GET /v1/search compared span by span, with each span's self time before and after and a bar for the change, above each operation's span count and self time in both traces](docs/trace-comparison-page.png)
 
 To see why one trace took longer than another, `m` marks a trace in the list
 or on its waterfall, and `v` compares it with the selected or open trace when
@@ -110,7 +110,7 @@ trace at its span; exemplars whose trace otui never received are marked
 
 ### Logs
 
-![Logs view filtered to errors, with a chart of logs over time above the severity, service, and body columns and the selected log's body, attributes, resource, and trace ID](docs/logs-page.png)
+![Logs view with a chart of logs over time above the severity, service, and body columns and the selected log's body, attributes, resource, and trace ID](docs/logs-page.png)
 
 The log table comes with a panel for the selected log's body, attributes,
 resource, and trace ID. `e` jumps to the next error, `return` opens the
