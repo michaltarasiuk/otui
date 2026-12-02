@@ -11,7 +11,7 @@ import { THEME } from "./theme.ts";
 type Align = "left" | "right";
 type SortDirection = "ascending" | "descending";
 
-const SORT_ARROWS = { ascending: "▲", descending: "▼" } satisfies Record<SortDirection, string>;
+const SORT_ARROWS = { ascending: "▴", descending: "▾" } satisfies Record<SortDirection, string>;
 
 export function sortDirection<C>(sort: Sort<C>, column: C): SortDirection | undefined {
   if (sort.column !== column) {

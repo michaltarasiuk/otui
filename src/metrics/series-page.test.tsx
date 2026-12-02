@@ -30,7 +30,7 @@ test("opens a counter's series with their rates and totals", async () => {
 
   expect(frame.list).toEqual([
     "metric.b counter",
-    "● service-b unit {request} cumulative 2 series",
+    "• service-b unit {request} cumulative 2 series",
     "description-a",
     "attribute.a Rate Total",
     "value-a 10/s 250",
@@ -69,7 +69,7 @@ test("adds up a delta counter's points", async () => {
 
   expect(frame.list).toEqual([
     "metric.a counter",
-    "● service-a delta 1 series",
+    "• service-a delta 1 series",
     "Attributes Rate Total",
     "none 0.5/s 12",
   ]);
@@ -81,7 +81,7 @@ test("shows the last, lowest, and highest value of gauges and updowncounters", a
   let frame = await app.waitFor((frame) => frame.lines.includes("none 1.5 MiB 1.0 MiB 2.0 MiB"));
   expect(frame.list).toEqual([
     "metric.e gauge",
-    "● service-c unit By 1 series",
+    "• service-c unit By 1 series",
     "Attributes Last Min Max",
     "none 1.5 MiB 1.0 MiB 2.0 MiB",
   ]);
@@ -107,7 +107,7 @@ test("shows a histogram's percentiles, buckets, and exemplars", async () => {
 
   expect(frame.list).toEqual([
     "metric.c.b histogram",
-    "● service-b unit s delta 1 series",
+    "• service-b unit s delta 1 series",
     "Attributes Count p50 p95 p99 Max",
     "none 10 42.0ms 125.0ms 145.0ms 150.0ms",
   ]);
@@ -117,7 +117,7 @@ test("shows a histogram's percentiles, buckets, and exemplars", async () => {
     "no attributes 12:00:20.000",
     "count 10 p50 42.0ms p95 125.0ms p99 145.0ms max 150.0ms",
     "Percentiles",
-    "● p50 ● p95 ● p99",
+    "• p50 • p95 • p99",
   ]);
   expect(panel.filter((line) => line.includes("■")).map((line) => line.replace(/ ■+/, ""))).toEqual(
     ["≤ 10.0ms 1", "≤ 50.0ms 5", "≤ 100.0ms 3", "> 100.0ms 1"],
@@ -271,7 +271,7 @@ test("opens an exemplar's trace from the exemplars region and comes back", async
   await app.waitFor((frame) => frame.hints.includes("return open trace"));
   app.press("return");
 
-  expect(await app.waitForSelection("operation-e")).toBe("● service-d operation-e 300.0ms");
+  expect(await app.waitForSelection("operation-e")).toBe("• service-d operation-e 300.0ms");
   app.press("escape");
   const back = await app.waitForText("metric.c.b");
   expect(back.hints).toContain("return open trace");

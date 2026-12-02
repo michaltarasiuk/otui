@@ -24,13 +24,13 @@ test("lists logs newest first, falling back to the observed time", async () => {
 
   expect(frame.lines).toContain("Time Severity Service Body");
   expect(frame.tableRows).toEqual([
-    "12:00:06.000 notice ● service-j message-f",
-    "12:00:05.000 INFO ● service-i event-a message-e second line",
-    "12:00:04.000 FATAL ● service-k message-g",
-    '12:00:03.000 DEBUG ● service-h {"field-a":"value-a","field-b":200}',
-    "12:00:02.000 ERROR ● service-d message-c",
-    "12:00:01.000 WARN ● service-d message-b",
-    "12:00:00.000 INFO ● service-c message-a",
+    "12:00:06.000 notice • service-j message-f",
+    "12:00:05.000 INFO • service-i event-a message-e second line",
+    "12:00:04.000 FATAL • service-k message-g",
+    '12:00:03.000 DEBUG • service-h {"field-a":"value-a","field-b":200}',
+    "12:00:02.000 ERROR • service-d message-c",
+    "12:00:01.000 WARN • service-d message-b",
+    "12:00:00.000 INFO • service-c message-a",
   ]);
 });
 
@@ -185,7 +185,7 @@ test("opens the selected log's trace in the traces view and goes back to the log
   let frame = await app.waitForText("1 span");
   expect(frame.list.slice(0, 2)).toEqual([
     `operation-d ${failedTraceId}`,
-    "● service-c 12:00:00.000 1 span 2.50s",
+    "• service-c 12:00:00.000 1 span 2.50s",
   ]);
 
   app.press("escape");
@@ -201,7 +201,7 @@ test("selects the log's span in the trace it opens", async () => {
   app.press("return");
   await app.waitForText("2 spans");
 
-  expect(await app.waitForSelection("operation-e")).toBe("● service-d operation-e 1.50s");
+  expect(await app.waitForSelection("operation-e")).toBe("• service-d operation-e 1.50s");
 });
 
 test("selects the log's span in a trace that is already open", async () => {
@@ -210,7 +210,7 @@ test("selects the log's span in a trace that is already open", async () => {
   await app.waitForText("operation-d");
   app.press("return");
   await app.waitForText("2 spans");
-  expect(await app.waitForSelection("operation-d")).toBe(`● service-c operation-d 2.50s`);
+  expect(await app.waitForSelection("operation-d")).toBe(`• service-c operation-d 2.50s`);
 
   app.press("shift+tab");
   await app.openTab("logs");
@@ -230,7 +230,7 @@ test("selects the log's span in a trace that is already open", async () => {
   app.press("return");
   await app.waitForText("2 spans");
 
-  expect(await app.waitForSelection("operation-e")).toBe("● service-d operation-e 1.50s");
+  expect(await app.waitForSelection("operation-e")).toBe("• service-d operation-e 1.50s");
 });
 
 test("lists identical logs separately and selects each in turn", async () => {
@@ -242,9 +242,9 @@ test("lists identical logs separately and selects each in turn", async () => {
 
   const frame = await app.waitFor((frame) => frame.tableRows.length === 3);
   expect(frame.tableRows).toEqual([
-    "12:00:01.000 INFO ● service-a message-a",
-    "12:00:01.000 INFO ● service-a message-a",
-    "12:00:00.000 INFO ● service-a message-b",
+    "12:00:01.000 INFO • service-a message-a",
+    "12:00:01.000 INFO • service-a message-a",
+    "12:00:00.000 INFO • service-a message-b",
   ]);
 
   const firstRowLine = frame.lineOf("message-a");
@@ -294,7 +294,7 @@ test("charts the logs over time and narrows the list to a column", async () => {
   fakeClock(at(50_000));
   const app = await renderLogList();
   let frame = await app.waitForText("Logs over time");
-  expect(frame.lines).toContain("Logs over time ■ errors 10s per column");
+  expect(frame.lines).toContain("Logs over time • errors 10s per column");
 
   app.press("right");
   frame = await app.waitFor((frame) => frame.header.startsWith("12:00:00–12:00:10"));

@@ -14,7 +14,7 @@ test("shows the selected log's body, attributes, resource, and scope", async () 
   const frame = await app.waitFor((frame) => frame.details.includes("attribute.a value-a"));
 
   expect(frame.details).toEqual([
-    `INFO ● service-c 12:00:00.000 ${failedTraceId} ${failedRootSpanId}`,
+    `INFO • service-c 12:00:00.000 ${failedTraceId} ${failedRootSpanId}`,
     "Body",
     "message-a",
     "Attributes",
@@ -34,7 +34,7 @@ test("pretty-prints a JSON body", async () => {
   const frame = await app.waitForText('"field-b": 200');
 
   expect(frame.details).toEqual([
-    "DEBUG ● service-h 12:00:03.000",
+    "DEBUG • service-h 12:00:03.000",
     "Body",
     "{",
     '"field-a": "value-a",',
@@ -76,7 +76,7 @@ test("scrolls the log panel only once the list's scroll gesture pauses", async (
   const frame = await app.waitFor(
     (frame) => frame.text.includes("Logs over time") && frame.details.includes("Body"),
   );
-  const listLine = frame.lineOf("● service-a");
+  const listLine = frame.lineOf("• service-a");
   const panelLine = frame.detailsLineOf("line-100");
 
   await app.mockMouse.scroll(2, listLine, "down");

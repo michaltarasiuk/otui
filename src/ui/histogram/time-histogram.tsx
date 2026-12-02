@@ -55,7 +55,7 @@ export function TimeHistogram({ title, occupied, newestBucketMs, selected }: Tim
           </text>
           {hasErrors && (
             <text fg={THEME.textError} flexShrink={0}>
-              ■ errors
+              • errors
             </text>
           )}
           <text fg={THEME.textMuted} flexShrink={0}>
@@ -63,12 +63,12 @@ export function TimeHistogram({ title, occupied, newestBucketMs, selected }: Tim
           </text>
           {hidden.earlier && (
             <text fg={THEME.text} flexShrink={0}>
-              ◀ earlier
+              ‹ earlier
             </text>
           )}
           {hidden.later && (
             <text fg={THEME.text} flexShrink={0}>
-              later ▶
+              later ›
             </text>
           )}
         </box>

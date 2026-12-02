@@ -98,7 +98,7 @@ function PercentileLegend({ color }: PercentileLegendProps) {
     <box flexDirection="row" gap={COLUMN_GAP}>
       {PERCENTILES.map(({ key }) => (
         <text key={key} fg={THEME.textMuted}>
-          <span fg={percentileColor(color, key)}>●</span> {key}
+          <span fg={percentileColor(color, key)}>•</span> {key}
         </text>
       ))}
     </box>

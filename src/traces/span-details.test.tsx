@@ -20,7 +20,7 @@ test("shows the selected span's attributes, resource, and scope", async () => {
 
   expect(frame.details).toEqual([
     `operation-a ${nestedRootSpanId}`,
-    "● service-a server 12:00:00.000 +0µs 120.0ms",
+    "• service-a server 12:00:00.000 +0µs 120.0ms",
     "Attributes",
     "attribute.a value-a",
     "Resource",
@@ -40,7 +40,7 @@ test("shows the selected span's events with their offsets", async () => {
 
   expect(frame.details).toEqual([
     `operation-b ${nestedChildSpanId}`,
-    "● service-b server 12:00:00.010 +10.0ms 80.0ms",
+    "• service-b server 12:00:00.010 +10.0ms 80.0ms",
     "Events",
     "-2.0ms event-a",
     "+5.0ms event-b",
@@ -58,7 +58,7 @@ test("shows a span's links and status message", async () => {
 
   expect(frame.details).toEqual([
     `operation-d ${failedRootSpanId}`,
-    "● service-c server 12:00:01.000 +0µs 450.0ms",
+    "• service-c server 12:00:01.000 +0µs 450.0ms",
     ERROR_MESSAGE,
     "Links",
     `${nestedTraceId} ${nestedRootSpanId}`,
@@ -76,7 +76,7 @@ test("opens a linked trace from the links region and comes back", async () => {
   await app.waitFor((frame) => frame.hints.includes("return open link"));
   app.press("return");
 
-  expect(await app.waitForSelection("operation-a")).toContain("● service-a operation-a");
+  expect(await app.waitForSelection("operation-a")).toContain("• service-a operation-a");
   app.press("escape");
   await app.waitForSelection("operation-d");
 });

@@ -24,14 +24,14 @@ test("lists metrics by name with their type, unit, and series count", async () =
 
   const frame = await app.waitForText("6 metrics");
 
-  expect(frame.lines).toContain("Time Service Name ▲ Type Unit Series");
+  expect(frame.lines).toContain("Time Service Name ▴ Type Unit Series");
   expect(frame.tableRows).toEqual([
-    "12:00:30.000 ● service-a metric.a counter 1",
-    "12:00:30.000 ● service-b metric.b counter {request} 2",
-    "12:00:20.000 ● service-a metric.c.a exp histogram By 1",
-    "12:00:20.000 ● service-b metric.c.b histogram s 1",
-    "12:00:30.000 ● service-b metric.d updowncounter {thread} 1",
-    "12:00:30.000 ● service-c metric.e gauge By 1",
+    "12:00:30.000 • service-a metric.a counter 1",
+    "12:00:30.000 • service-b metric.b counter {request} 2",
+    "12:00:20.000 • service-a metric.c.a exp histogram By 1",
+    "12:00:20.000 • service-b metric.c.b histogram s 1",
+    "12:00:30.000 • service-b metric.d updowncounter {thread} 1",
+    "12:00:30.000 • service-c metric.e gauge By 1",
   ]);
 });
 
@@ -44,7 +44,7 @@ test("sorts by series count, last update, and name", async () => {
     expect(frame.lines).toContain(header);
   }
 
-  await pressSortKey("o", "Time Service Name Type Unit ▼ Series", [
+  await pressSortKey("o", "Time Service Name Type Unit ▾ Series", [
     "metric.b",
     "metric.a",
     "metric.c.a",
@@ -52,7 +52,7 @@ test("sorts by series count, last update, and name", async () => {
     "metric.d",
     "metric.e",
   ]);
-  await pressSortKey("o", "Time ▼ Service Name Type Unit Series", [
+  await pressSortKey("o", "Time ▾ Service Name Type Unit Series", [
     "metric.a",
     "metric.b",
     "metric.d",
@@ -60,7 +60,7 @@ test("sorts by series count, last update, and name", async () => {
     "metric.c.a",
     "metric.c.b",
   ]);
-  await pressSortKey("o", "Time Service Name ▲ Type Unit Series", [
+  await pressSortKey("o", "Time Service Name ▴ Type Unit Series", [
     "metric.a",
     "metric.b",
     "metric.c.a",
@@ -68,7 +68,7 @@ test("sorts by series count, last update, and name", async () => {
     "metric.d",
     "metric.e",
   ]);
-  await pressSortKey("shift+o", "Time Service Name ▼ Type Unit Series", [
+  await pressSortKey("shift+o", "Time Service Name ▾ Type Unit Series", [
     "metric.e",
     "metric.d",
     "metric.c.b",
@@ -118,7 +118,7 @@ test("summarizes the selected metric's attribute values", async () => {
 
   expect(frame.details).toEqual([
     "metric.b counter",
-    "● service-b unit {request} cumulative 2 series",
+    "• service-b unit {request} cumulative 2 series",
     "description-a",
     "Attributes",
     "attribute.a value-a, value-b",

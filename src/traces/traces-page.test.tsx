@@ -21,11 +21,11 @@ test("lists traces whose root span arrived, newest first, with span and error co
   const frame = await app.waitFor((frame) => frame.tableRows.length === 3);
 
   expect(frame.lines).toContain("3 traces");
-  expect(frame.lines).toContain("Time ▼ Service Name Spans Errors Duration");
+  expect(frame.lines).toContain("Time ▾ Service Name Spans Errors Duration");
   expect(frame.tableRows).toEqual([
-    "12:00:02.000 ● service-f operation-g 1 1.0ms",
-    "12:00:01.000 ● service-c operation-d 3 2 500.0ms",
-    "12:00:00.000 ● service-a operation-a 3 120.0ms",
+    "12:00:02.000 • service-f operation-g 1 1.0ms",
+    "12:00:01.000 • service-c operation-d 3 2 500.0ms",
+    "12:00:00.000 • service-a operation-a 3 120.0ms",
   ]);
 });
 
@@ -93,22 +93,22 @@ test("sorts by span count, error count, duration, and time", async () => {
     expect(frame.lines).toContain(header);
   }
 
-  await nextSort("Time Service Name ▼ Spans Errors Duration", [
+  await nextSort("Time Service Name ▾ Spans Errors Duration", [
     "operation-d",
     "operation-a",
     "operation-g",
   ]);
-  await nextSort("Time Service Name Spans ▼ Errors Duration", [
+  await nextSort("Time Service Name Spans ▾ Errors Duration", [
     "operation-d",
     "operation-g",
     "operation-a",
   ]);
-  await nextSort("Time Service Name Spans Errors ▼ Duration", [
+  await nextSort("Time Service Name Spans Errors ▾ Duration", [
     "operation-d",
     "operation-a",
     "operation-g",
   ]);
-  await nextSort("Time ▼ Service Name Spans Errors Duration", [
+  await nextSort("Time ▾ Service Name Spans Errors Duration", [
     "operation-g",
     "operation-d",
     "operation-a",
@@ -116,7 +116,7 @@ test("sorts by span count, error count, duration, and time", async () => {
 
   app.press("shift+o");
   const frame = await app.waitForRows(["operation-a", "operation-d", "operation-g"]);
-  expect(frame.lines).toContain("Time ▲ Service Name Spans Errors Duration");
+  expect(frame.lines).toContain("Time ▴ Service Name Spans Errors Duration");
 });
 
 test("jumps to the next trace with errors in either direction", async () => {
@@ -135,7 +135,7 @@ test("jumps to the next trace with errors in either direction", async () => {
 test("keeps the search and sort when switching tabs", async () => {
   const app = await renderTraceList();
   app.press("o");
-  await app.waitForText("▼ Spans");
+  await app.waitForText("▾ Spans");
   await app.search("service-b");
   app.press("return");
   await app.waitFor((frame) => frame.onList);
@@ -149,7 +149,7 @@ test("keeps the search and sort when switching tabs", async () => {
   const frame = await app.waitFor((frame) => frame.tableRows.length === 1);
   expect(frame.header).toBe("1 of 3 traces");
   expect(frame.hints).toStartWith("/service-b ");
-  expect(frame.lines).toContain("Time Service Name ▼ Spans Errors Duration");
+  expect(frame.lines).toContain("Time Service Name ▾ Spans Errors Duration");
   await app.waitForRows(["operation-a"]);
 });
 
@@ -211,7 +211,7 @@ test("colors each service and the error count", async () => {
 
   const row = (await app.captureStyles()).line("operation-d");
 
-  expect(row.fg("●")).toBe(serviceColor("service-c"));
+  expect(row.fg("•")).toBe(serviceColor("service-c"));
   expect(row.fg("2")).toBe(THEME.textError);
 });
 
