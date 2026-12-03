@@ -8,7 +8,6 @@ import { clamp } from "#utils/number.ts";
 
 import { useFocus } from "./focus.tsx";
 import { THEME } from "./theme.ts";
-import { useScrollGesture } from "./use-scroll-gesture.ts";
 import type { Selection } from "./use-selection.ts";
 
 const SelectedContext = createContext(false);
@@ -21,7 +20,6 @@ interface RowsProps<T> {
 
 export function Rows<T>({ selection, halfPageKeys = false, children }: RowsProps<T>) {
   const { focused, keysEnabled } = useFocus();
-  const claimScroll = useScrollGesture();
   const [measured, setMeasured] = useState({
     height: selection.items.length,
     itemCount: selection.items.length,
@@ -100,7 +98,7 @@ export function Rows<T>({ selection, halfPageKeys = false, children }: RowsProps
       overflow="hidden"
       onSizeChange={() => measure()}
       onMouseScroll={({ scroll }) => {
-        if (!claimScroll() || !isDefined(scroll)) {
+        if (!isDefined(scroll)) {
           return;
         }
         if (scroll.direction === "down") {
