@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { at, fakeClock } from "#testing/clock.ts";
+import { at } from "#testing/clock.ts";
 import { logsRequest, SEVERITY_NUMBER } from "#testing/otlp.ts";
 import {
   nestedRootSpanId,
@@ -14,7 +14,6 @@ import {
   renderTraceList,
 } from "#testing/traces.ts";
 import { THEME } from "#ui/theme.ts";
-import { GESTURE_PAUSE_MS } from "#ui/use-scroll-gesture.ts";
 import { collapseWhitespace } from "#utils/text.ts";
 
 test("draws the waterfall on the frame the trace first shows", async () => {
@@ -159,26 +158,6 @@ test("goes back to the list with the opened trace still selected", async () => {
   await app.waitFor((frame) => frame.tableRows.length === 3);
 
   await app.waitForSelection("operation-d");
-});
-
-test("leaves the opened trace alone while the list's scroll gesture continues", async () => {
-  const clock = fakeClock(at(10_000));
-  const app = await renderTraceList();
-  const list = await app.waitForText("Traces over time");
-  const listLine = list.lineOf("operation-g");
-
-  await app.mockMouse.scroll(2, listLine, "down");
-  await app.waitForSelection("operation-d");
-  app.press("return");
-  const waterfall = await app.waitFor((frame) => frame.spanRows.length === 3);
-  const spanLine = waterfall.lineOf(`• service-c operation-d`);
-
-  await app.mockMouse.scroll(2, spanLine, "down");
-  expect(await app.waitForSelection("operation-d")).toBe(`• service-c operation-d 450.0ms`);
-
-  clock.advance(GESTURE_PAUSE_MS + 1);
-  await app.mockMouse.scroll(2, spanLine, "down");
-  expect(await app.waitForSelection("operation-e")).toBe("• service-d operation-e 300.0ms");
 });
 
 const failedTraceLogs = logsRequest(

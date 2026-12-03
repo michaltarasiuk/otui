@@ -2,7 +2,6 @@ import type { ScrollBoxRenderable } from "@opentui/core";
 
 import { AvailableSizeProvider, useAvailableSize } from "./available-size.tsx";
 import { Key } from "./key-hints.tsx";
-import { useScrollGesture } from "./use-scroll-gesture.ts";
 
 const SCROLLBAR_WIDTH = 1;
 
@@ -31,7 +30,6 @@ interface ScrollBoxProps {
 }
 
 export function ScrollBox({ ref, children }: ScrollBoxProps) {
-  const claimScroll = useScrollGesture();
   const { width } = useAvailableSize();
 
   return (
@@ -42,17 +40,9 @@ export function ScrollBox({ ref, children }: ScrollBoxProps) {
       scrollbarOptions={{ showArrows: false }}
       contentOptions={{ paddingRight: SCROLLBAR_WIDTH }}
     >
-      <box
-        onMouseScroll={(event) => {
-          if (!claimScroll()) {
-            event.stopPropagation();
-          }
-        }}
-      >
-        <AvailableSizeProvider value={{ width: width - 2 * SCROLLBAR_WIDTH, height: undefined }}>
-          {children}
-        </AvailableSizeProvider>
-      </box>
+      <AvailableSizeProvider value={{ width: width - 2 * SCROLLBAR_WIDTH, height: undefined }}>
+        {children}
+      </AvailableSizeProvider>
     </scrollbox>
   );
 }
