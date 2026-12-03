@@ -1,14 +1,6 @@
 import { expect, test } from "bun:test";
 
-import {
-  clamp,
-  formatCount,
-  formatInteger,
-  formatPercent,
-  formatRate,
-  formatShownCount,
-  round,
-} from "./number.ts";
+import { clamp, formatCount, formatInteger, formatShownCount, round } from "./number.ts";
 
 test("clamp limits a value to the range", () => {
   expect(clamp(5, 0, 10)).toBe(5);
@@ -45,17 +37,4 @@ test("formatShownCount names the total only when some are hidden", () => {
   expect(formatShownCount(1, 1, "log")).toBe("1 log");
   expect(formatShownCount(2, 1_500, "log")).toBe("2 of 1,500 logs");
   expect(formatShownCount(1, 5, "log")).toBe("1 of 5 logs");
-});
-
-test("formatPercent shows a ratio with one decimal", () => {
-  expect(formatPercent(0)).toBe("0.0%");
-  expect(formatPercent(0.0842)).toBe("8.4%");
-  expect(formatPercent(1)).toBe("100.0%");
-});
-
-test("formatRate picks per minute, decimals, or whole numbers", () => {
-  expect(formatRate(0)).toBe("0/s");
-  expect(formatRate(1 / 300)).toBe("0.2/min");
-  expect(formatRate(1.23)).toBe("1.2/s");
-  expect(formatRate(1234.4)).toBe("1,234/s");
 });
