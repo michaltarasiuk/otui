@@ -11,7 +11,7 @@ import { formatTime } from "#utils/time.ts";
 import { BucketBars } from "./bucket-bars.tsx";
 import type { Metric } from "./metric.ts";
 import { SeriesChart } from "./series-chart.tsx";
-import { seriesStats, statKeys } from "./series-stats.ts";
+import { seriesStats, statLabels } from "./series-stats.ts";
 import type { Series } from "./series.ts";
 
 interface SeriesDetailsProps {
@@ -43,9 +43,9 @@ export function SeriesDetails({
         <Id>{formatTime(series.last_time)}</Id>
       </DetailsHeader>
       <Meta>
-        {statKeys(metric.type).map((key) => (
-          <Stat key={key} label={key}>
-            {stats[key]}
+        {statLabels(metric.type).map((label, index) => (
+          <Stat key={label} label={label.toLowerCase()}>
+            {stats[index]}
           </Stat>
         ))}
       </Meta>

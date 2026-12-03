@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import type { Metric, MetricType } from "./metric.ts";
-import { seriesStats, statKeys, statLabel } from "./series-stats.ts";
+import { seriesStats, statLabels } from "./series-stats.ts";
 import { HistogramSeries, NumberSeries } from "./series.ts";
 
 const seriesIdentity = {
@@ -39,11 +39,9 @@ function point(seconds: number, value: number, startSeconds = 0) {
 }
 
 test("lists the stats that suit each metric type", () => {
-  expect(statKeys("gauge")).toEqual(["last", "min", "max"]);
-  expect(statKeys("counter")).toEqual(["rate", "total"]);
-  expect(statKeys("histogram")).toEqual(["count", "p50", "p95", "p99", "max"]);
-  expect(statLabel("total")).toBe("Total");
-  expect(statLabel("p95")).toBe("p95");
+  expect(statLabels("gauge")).toEqual(["Last", "Min", "Max"]);
+  expect(statLabels("counter")).toEqual(["Rate", "Total"]);
+  expect(statLabels("histogram")).toEqual(["Count", "p50", "p95", "p99", "Max"]);
 });
 
 describe("seriesStats", () => {
@@ -53,11 +51,11 @@ describe("seriesStats", () => {
       stats: { value: 1536, min: 512, max: 2048, latest_points: [] },
     });
 
-    expect(seriesStats(metric("gauge", "metric.a", "By", null), series)).toEqual({
-      last: "1.5 KiB",
-      min: "512 B",
-      max: "2.0 KiB",
-    });
+    expect(seriesStats(metric("gauge", "metric.a", "By", null), series)).toEqual([
+      "1.5 KiB",
+      "512 B",
+      "2.0 KiB",
+    ]);
   });
 
   test("shows a cumulative counter's rate over the last export", () => {
@@ -66,10 +64,7 @@ describe("seriesStats", () => {
       stats: { value: 150, min: 100, max: 150, latest_points: [point(20, 150), point(10, 100)] },
     });
 
-    expect(seriesStats(metric("counter", "metric.a", "{request}"), series)).toEqual({
-      rate: "5/s",
-      total: "150",
-    });
+    expect(seriesStats(metric("counter", "metric.a", "{request}"), series)).toEqual(["5/s", "150"]);
   });
 
   test("shows a delta counter's rate from its last point", () => {
@@ -78,10 +73,10 @@ describe("seriesStats", () => {
       stats: { value: 70, min: 30, max: 70, latest_points: [point(20, 40, 10), point(10, 30)] },
     });
 
-    expect(seriesStats(metric("counter", "metric.a", "{request}", 1), series)).toEqual({
-      rate: "4/s",
-      total: "70",
-    });
+    expect(seriesStats(metric("counter", "metric.a", "{request}", 1), series)).toEqual([
+      "4/s",
+      "70",
+    ]);
   });
 
   test("leaves the rate blank before a cumulative counter's second export", () => {
@@ -90,9 +85,7 @@ describe("seriesStats", () => {
       stats: { value: 100, min: 100, max: 100, latest_points: [point(10, 100)] },
     });
 
-    expect(seriesStats(metric("counter", "metric.a", "{request}"), series)).toMatchObject({
-      rate: "",
-    });
+    expect(seriesStats(metric("counter", "metric.a", "{request}"), series)).toEqual(["", "100"]);
   });
 
   test("shows a histogram's count, percentiles, and max", () => {
@@ -108,13 +101,13 @@ describe("seriesStats", () => {
       },
     });
 
-    expect(seriesStats(metric("histogram", "metric.a", "ms"), series)).toEqual({
-      count: "10",
-      p50: "27.5ms",
-      p95: "72.5ms",
-      p99: "78.5ms",
-      max: "80.0ms",
-    });
+    expect(seriesStats(metric("histogram", "metric.a", "ms"), series)).toEqual([
+      "10",
+      "27.5ms",
+      "72.5ms",
+      "78.5ms",
+      "80.0ms",
+    ]);
   });
 
   test("leaves percentiles blank when the buckets cannot place them", () => {
@@ -123,12 +116,12 @@ describe("seriesStats", () => {
       stats: { count: 5, sum: null, min: null, max: null, bounds: [], bucket_counts: [5] },
     });
 
-    expect(seriesStats(metric("histogram", "metric.a", "ms"), series)).toEqual({
-      count: "5",
-      p50: "",
-      p95: "",
-      p99: "",
-      max: "",
-    });
+    expect(seriesStats(metric("histogram", "metric.a", "ms"), series)).toEqual([
+      "5",
+      "",
+      "",
+      "",
+      "",
+    ]);
   });
 });
