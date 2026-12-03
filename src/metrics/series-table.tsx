@@ -6,7 +6,7 @@ import type { Selection } from "#ui/use-selection.ts";
 
 import type { Metric } from "./metric.ts";
 import { type AttributeColumn, cellValue } from "./series-columns.ts";
-import { seriesStats, statKeys, statLabel } from "./series-stats.ts";
+import { seriesStats, statLabels } from "./series-stats.ts";
 import type { Series } from "./series.ts";
 
 const COLUMN_STAT_WIDTH = 10;
@@ -33,9 +33,9 @@ export function SeriesTable({ selection, metric, columns }: SeriesTableProps) {
             ))}
           </Fragment>
         ))}
-        {statKeys(metric.type).map((key) => (
-          <Column key={key} width={COLUMN_STAT_WIDTH} align="right">
-            {statLabel(key)}
+        {statLabels(metric.type).map((label) => (
+          <Column key={label} width={COLUMN_STAT_WIDTH} align="right">
+            {label}
           </Column>
         ))}
       </TableHeader>
@@ -58,9 +58,9 @@ export function SeriesTable({ selection, metric, columns }: SeriesTableProps) {
                   ))}
                 </Fragment>
               ))}
-              {statKeys(metric.type).map((key) => (
-                <Cell key={key} width={COLUMN_STAT_WIDTH} align="right">
-                  {stats[key]}
+              {stats.map((value, index) => (
+                <Cell key={index} width={COLUMN_STAT_WIDTH} align="right">
+                  {value}
                 </Cell>
               ))}
             </Row>
