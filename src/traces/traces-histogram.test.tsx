@@ -194,6 +194,8 @@ test("fits the histogram to the terminal after a resize", async () => {
   expect(axisLine(narrow)).toBe("11:57 11:58 11:59 12:00");
 
   app.resize(120, 12);
-  const short = await app.waitFor((frame) => !frame.text.includes("Traces over time"));
+  const short = await app.waitFor(
+    (frame) => !frame.text.includes("Traces over time") && frame.tableRows.length === 3,
+  );
   expect(short.tableRows).toHaveLength(3);
 });
