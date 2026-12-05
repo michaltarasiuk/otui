@@ -235,7 +235,8 @@ Each view queries DuckDB with SQL built from its own search and filters, and
 [OpenTUI](https://opentui.com/) draws the results.
 
 - `src/receiver/`: DuckDB instance and OTLP receiver.
-- `src/traces/`, `src/metrics/`, `src/logs/`: each view with its SQL, queries,
-  and screens.
+- `src/traces/`, `src/metrics/`, `src/logs/`: each view's model, SQL, and
+  queries, with one folder per page (`list/`, `waterfall/`, `compare/`,
+  `series/`) where a view has more than one.
 - `src/app/`: the app shell that puts the views together.
 - `src/mcp/`: the MCP server over the same queries.

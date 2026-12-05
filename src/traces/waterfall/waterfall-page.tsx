@@ -3,6 +3,18 @@ import { useQuery, useSuspenseQueries } from "@tanstack/react-query";
 import { useDeferredValue, useRef, useState } from "react";
 
 import { useConnection } from "#query/connection.ts";
+import { MarkKeys } from "#traces/mark-keys.tsx";
+import {
+  criticalPath,
+  descendantCount,
+  unfoldTo,
+  hiddenCounts,
+  traceDuration,
+  shownSpans,
+} from "#traces/span-tree.ts";
+import type { Span, SpanLink } from "#traces/span.ts";
+import { spanContentQuery, spanMatchesQuery, traceSpansQuery } from "#traces/trace-queries.ts";
+import type { MarkedTrace } from "#traces/trace.ts";
 import { CopyKey } from "#ui/clipboard.tsx";
 import { FocusScope } from "#ui/focus.tsx";
 import { ErrorKeys, Key, KeyHints, ListKeys, StepKeys } from "#ui/key-hints.tsx";
@@ -21,21 +33,9 @@ import { isDefined } from "#utils/is-defined.ts";
 import { toggle } from "#utils/set.ts";
 
 import { canOpenLink, LinkList } from "./link-list.tsx";
-import { MarkKeys } from "./mark-keys.tsx";
 import { SpanDetails } from "./span-details.tsx";
-import {
-  criticalPath,
-  descendantCount,
-  unfoldTo,
-  hiddenCounts,
-  traceDuration,
-  shownSpans,
-} from "./span-tree.ts";
 import { SpanWaterfall } from "./span-waterfall.tsx";
-import type { Span, SpanLink } from "./span.ts";
 import { TraceHeader } from "./trace-header.tsx";
-import { spanContentQuery, spanMatchesQuery, traceSpansQuery } from "./trace-queries.ts";
-import type { MarkedTrace } from "./trace.ts";
 
 interface WaterfallPageProps {
   traceId: string;

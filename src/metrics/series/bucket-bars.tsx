@@ -1,12 +1,11 @@
 import type { ColorInput } from "@opentui/core";
 
+import { type Bucket, bucketsOf, limitBuckets, type Distribution } from "#metrics/distribution.ts";
+import { formatMetricValue } from "#metrics/metric-value.ts";
 import { useAvailableSize } from "#ui/available-size.tsx";
 import { COLUMN_GAP } from "#ui/columns.ts";
 import { THEME } from "#ui/theme.ts";
 import { formatInteger } from "#utils/number.ts";
-
-import { type Bucket, bucketsOf, limitBuckets, type Distribution } from "./distribution.ts";
-import { formatMetricValue } from "./metric-value.ts";
 
 const COLUMN_LABEL_WIDTH = 11;
 const COLUMN_COUNT_WIDTH = 9;

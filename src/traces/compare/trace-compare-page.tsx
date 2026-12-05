@@ -2,6 +2,16 @@ import { useSuspenseQueries } from "@tanstack/react-query";
 import { useDeferredValue, useState } from "react";
 
 import { useConnection } from "#query/connection.ts";
+import {
+  diffOperations,
+  diffSpans,
+  hasChanged,
+  isAddedOrRemoved,
+  operationDelta,
+  selfDelta,
+  type SpanDiff,
+} from "#traces/span-diff.ts";
+import { traceSpansQuery } from "#traces/trace-queries.ts";
 import { CopyKey } from "#ui/clipboard.tsx";
 import { Key, KeyHints, StepKeys } from "#ui/key-hints.tsx";
 import { PageHeader } from "#ui/page-header.tsx";
@@ -14,17 +24,7 @@ import { isDefined } from "#utils/is-defined.ts";
 
 import { OperationDiffTable } from "./operation-diff-table.tsx";
 import { SpanDiffTable } from "./span-diff-table.tsx";
-import {
-  diffOperations,
-  diffSpans,
-  hasChanged,
-  isAddedOrRemoved,
-  operationDelta,
-  selfDelta,
-  type SpanDiff,
-} from "./span-diff.ts";
 import { TraceCompareHeader } from "./trace-compare-header.tsx";
-import { traceSpansQuery } from "./trace-queries.ts";
 
 interface TraceComparePageProps {
   before: string;

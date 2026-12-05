@@ -1,3 +1,5 @@
+import { traceDuration } from "#traces/span-tree.ts";
+import type { Span } from "#traces/span.ts";
 import { DetailsHeader, Fact, Id, Meta, Title } from "#ui/details.tsx";
 import { ServiceName } from "#ui/service-name.tsx";
 import { THEME } from "#ui/theme.ts";
@@ -5,9 +7,6 @@ import { isDefined } from "#utils/is-defined.ts";
 import { formatInteger } from "#utils/number.ts";
 import { shortId } from "#utils/text.ts";
 import { formatDuration, formatOffset } from "#utils/time.ts";
-
-import { traceDuration } from "./span-tree.ts";
-import type { Span } from "./span.ts";
 
 function errorCount(spans: Span[]) {
   return spans.filter((span) => span.is_error).length;

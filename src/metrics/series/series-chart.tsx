@@ -1,6 +1,11 @@
 import { RGBA } from "@opentui/core";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
+import { counterIntervals, distributionIntervals } from "#metrics/intervals.ts";
+import { seriesPointsQuery } from "#metrics/metric-queries.ts";
+import { formatMetricRate, formatMetricValue } from "#metrics/metric-value.ts";
+import { isDelta, type Metric } from "#metrics/metric.ts";
+import type { NumberPoint, Series, SeriesPoints } from "#metrics/series.ts";
 import { useConnection } from "#query/connection.ts";
 import { COLUMN_GAP } from "#ui/columns.ts";
 import { ErrorBoundary } from "#ui/error-boundary.tsx";
@@ -10,13 +15,8 @@ import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import { MINUTE_MS, formatTime } from "#utils/time.ts";
 
-import { counterIntervals, distributionIntervals } from "./intervals.ts";
-import { seriesPointsQuery } from "./metric-queries.ts";
-import { formatMetricRate, formatMetricValue } from "./metric-value.ts";
-import { isDelta, type Metric } from "./metric.ts";
 import { type ChartWindow, gapSlots, meanLine, quantileLines, rateLine } from "./series-lines.ts";
 import { PERCENTILES } from "./series-stats.ts";
-import type { NumberPoint, Series, SeriesPoints } from "./series.ts";
 
 const MIN_WINDOW_MS = MINUTE_MS;
 

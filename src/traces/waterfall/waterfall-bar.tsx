@@ -1,10 +1,9 @@
 import { TextAttributes } from "@opentui/core";
 
+import type { Span } from "#traces/span.ts";
 import { serviceColor, THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import { formatDuration } from "#utils/time.ts";
-
-import type { Span } from "./span.ts";
 
 function barColor(span: Span, muted: boolean) {
   if (muted) {

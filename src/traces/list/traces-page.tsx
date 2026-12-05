@@ -2,6 +2,9 @@ import { useSuspenseQueries } from "@tanstack/react-query";
 import { useDeferredValue, useState } from "react";
 
 import { useConnection } from "#query/connection.ts";
+import { MarkKeys } from "#traces/mark-keys.tsx";
+import { traceListQuery, traceTimelineQuery } from "#traces/trace-queries.ts";
+import { type MarkedTrace, TRACE_SORT_COLUMNS, type Trace, type TraceSort } from "#traces/trace.ts";
 import { useAvailableSize } from "#ui/available-size.tsx";
 import { CopyKey } from "#ui/clipboard.tsx";
 import { Meta } from "#ui/details.tsx";
@@ -24,10 +27,7 @@ import { isDefined } from "#utils/is-defined.ts";
 import { formatShownCount } from "#utils/number.ts";
 import { formatDuration } from "#utils/time.ts";
 
-import { MarkKeys } from "./mark-keys.tsx";
-import { traceListQuery, traceTimelineQuery } from "./trace-queries.ts";
 import { TraceTable } from "./trace-table.tsx";
-import { type MarkedTrace, TRACE_SORT_COLUMNS, type Trace, type TraceSort } from "./trace.ts";
 
 const MIN_TABLE_HEIGHT = 6;
 const MIN_HEIGHT_FOR_HISTOGRAM =

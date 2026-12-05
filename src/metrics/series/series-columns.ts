@@ -1,8 +1,7 @@
+import { type AttributeValues, attributeValues } from "#metrics/attribute-values.ts";
+import type { Series } from "#metrics/series.ts";
 import { clamp } from "#utils/number.ts";
 import { compareText } from "#utils/text.ts";
-
-import { type AttributeValues, attributeValues } from "./attribute-values.ts";
-import type { Series } from "./series.ts";
 
 const ATTRIBUTE_SOURCES = ["attributes", "resource_attributes"] as const;
 

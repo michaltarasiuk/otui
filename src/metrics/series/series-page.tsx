@@ -2,6 +2,9 @@ import type { ScrollBoxRenderable } from "@opentui/core";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useDeferredValue, useRef, useState } from "react";
 
+import { MetricHeader } from "#metrics/metric-header.tsx";
+import { metricSeriesQuery, seriesExemplarsQuery } from "#metrics/metric-queries.ts";
+import type { Metric } from "#metrics/metric.ts";
 import { useConnection } from "#query/connection.ts";
 import { Description } from "#ui/details.tsx";
 import { ErrorBoundary } from "#ui/error-boundary.tsx";
@@ -19,9 +22,6 @@ import { isDefined } from "#utils/is-defined.ts";
 import { MINUTE_MS } from "#utils/time.ts";
 
 import { ExemplarList } from "./exemplar-list.tsx";
-import { MetricHeader } from "./metric-header.tsx";
-import { metricSeriesQuery, seriesExemplarsQuery } from "./metric-queries.ts";
-import type { Metric } from "./metric.ts";
 import { attributeColumns, seriesLabel, sortByColumns } from "./series-columns.ts";
 import { SeriesDetails } from "./series-details.tsx";
 import { SeriesTable } from "./series-table.tsx";

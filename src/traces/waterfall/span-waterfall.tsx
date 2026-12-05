@@ -1,3 +1,4 @@
+import type { Span } from "#traces/span.ts";
 import { COLUMN_SERVICE_WIDTH } from "#ui/columns.ts";
 import { Rows } from "#ui/rows.tsx";
 import { ServiceName } from "#ui/service-name.tsx";
@@ -8,7 +9,6 @@ import { isDefined } from "#utils/is-defined.ts";
 import { indent } from "#utils/text.ts";
 import { formatDuration } from "#utils/time.ts";
 
-import type { Span } from "./span.ts";
 import { WaterfallBar, WaterfallScale } from "./waterfall-bar.tsx";
 
 const COLUMN_NAME_GROW = 2;

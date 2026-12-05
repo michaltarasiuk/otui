@@ -1,7 +1,6 @@
+import { addDistributions, type Distribution, quantile } from "#metrics/distribution.ts";
+import type { Interval } from "#metrics/intervals.ts";
 import { isDefined } from "#utils/is-defined.ts";
-
-import { addDistributions, type Distribution, quantile } from "./distribution.ts";
-import type { Interval } from "./intervals.ts";
 
 const MISSED_EXPORTS_BEFORE_GAP = 3;
 
