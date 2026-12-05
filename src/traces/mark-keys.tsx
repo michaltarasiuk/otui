@@ -1,4 +1,4 @@
-import { Key } from "#ui/key-hints.tsx";
+import { Key } from "#ui/keys/key-hints.tsx";
 import { isDefined } from "#utils/is-defined.ts";
 
 import { type MarkedTrace, sameRoot } from "./trace.ts";

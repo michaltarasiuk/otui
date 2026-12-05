@@ -1,10 +1,10 @@
 import type { Span } from "#traces/span.ts";
 import { COLUMN_SERVICE_WIDTH } from "#ui/columns.ts";
-import { Rows } from "#ui/rows.tsx";
 import { ServiceName } from "#ui/service-name.tsx";
-import { Cell, Column, Row, Secondary, TableHeader } from "#ui/table.tsx";
+import { Rows } from "#ui/table/rows.tsx";
+import { Cell, Column, Row, Secondary, TableHeader } from "#ui/table/table.tsx";
+import type { Selection } from "#ui/table/use-selection.ts";
 import { THEME } from "#ui/theme.ts";
-import type { Selection } from "#ui/use-selection.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import { indent } from "#utils/text.ts";
 import { formatDuration } from "#utils/time.ts";

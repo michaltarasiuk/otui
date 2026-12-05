@@ -4,8 +4,8 @@ import { useState } from "react";
 
 import type { Frame } from "#testing/frame.ts";
 import { render } from "#testing/render.tsx";
+import { Key } from "#ui/keys/key-hints.tsx";
 
-import { Key } from "./key-hints.tsx";
 import { type Selection, useSelection } from "./use-selection.ts";
 
 const SCREEN_SIZE = { width: 30, height: 3 };

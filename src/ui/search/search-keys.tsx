@@ -1,5 +1,6 @@
-import { FocusScope } from "./focus.tsx";
-import { Key } from "./key-hints.tsx";
+import { FocusScope } from "#ui/keys/focus.tsx";
+import { Key } from "#ui/keys/key-hints.tsx";
+
 import type { Search } from "./use-search.ts";
 
 interface SearchKeysProps {

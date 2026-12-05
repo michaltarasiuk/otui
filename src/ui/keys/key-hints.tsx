@@ -1,14 +1,14 @@
 import { useBindings } from "@opentui/keymap/react";
 import { createContext, type SetStateAction, use, useEffectEvent, useId } from "react";
 
+import { COLUMN_GAP } from "#ui/columns.ts";
+import type { Selection } from "#ui/table/use-selection.ts";
+import { THEME } from "#ui/theme.ts";
 import { cycle, type Step } from "#utils/cycle.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import type { Sort } from "#utils/sort.ts";
 
-import { COLUMN_GAP } from "./columns.ts";
 import { FocusRoot, useFocus } from "./focus.tsx";
-import { THEME } from "./theme.ts";
-import type { Selection } from "./use-selection.ts";
 
 export const KEY_HINTS_HEIGHT = 1;
 

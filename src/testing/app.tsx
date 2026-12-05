@@ -11,7 +11,7 @@ import {
   QueryProvider,
   waitForInFlightQueries,
 } from "#query/query-client.tsx";
-import { ClipboardContext } from "#ui/clipboard.tsx";
+import { ClipboardContext } from "#ui/keys/clipboard.tsx";
 import { isDefined } from "#utils/is-defined.ts";
 
 import { silenceConsoleError } from "./console.ts";

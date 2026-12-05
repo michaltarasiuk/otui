@@ -2,12 +2,12 @@ import { type BoxRenderable, MouseButton } from "@opentui/core";
 import { useBindings } from "@opentui/keymap/react";
 import { createContext, use, useEffectEvent, useRef, useState } from "react";
 
+import { useFocus } from "#ui/keys/focus.tsx";
+import { THEME } from "#ui/theme.ts";
 import type { Step } from "#utils/cycle.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import { clamp } from "#utils/number.ts";
 
-import { useFocus } from "./focus.tsx";
-import { THEME } from "./theme.ts";
 import type { Selection } from "./use-selection.ts";
 
 const SelectedContext = createContext(false);

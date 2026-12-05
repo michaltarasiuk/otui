@@ -10,9 +10,9 @@ import { TracesPage } from "#traces/list/traces-page.tsx";
 import type { MarkedTrace } from "#traces/trace.ts";
 import { WaterfallPage } from "#traces/waterfall/waterfall-page.tsx";
 import { ErrorBoundary } from "#ui/error-boundary.tsx";
-import { KeysScope } from "#ui/focus.tsx";
-import { AppKeysContext, Key } from "#ui/key-hints.tsx";
-import { Region, RegionKeys, useRegions } from "#ui/region.tsx";
+import { KeysScope } from "#ui/keys/focus.tsx";
+import { AppKeysContext, Key } from "#ui/keys/key-hints.tsx";
+import { Region, RegionKeys, useRegions } from "#ui/keys/region.tsx";
 import { isDefined } from "#utils/is-defined.ts";
 
 import { activeHelp, Help, type HelpEntry } from "./help.tsx";

@@ -1,5 +1,6 @@
-import { useFocus } from "./focus.tsx";
-import { THEME } from "./theme.ts";
+import { useFocus } from "#ui/keys/focus.tsx";
+import { THEME } from "#ui/theme.ts";
+
 import type { Search } from "./use-search.ts";
 
 interface SearchInputProps {

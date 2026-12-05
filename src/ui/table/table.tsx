@@ -1,12 +1,12 @@
 import { type ColorInput, TextAttributes } from "@opentui/core";
 
+import { COLUMN_GAP } from "#ui/columns.ts";
+import { useFocus } from "#ui/keys/focus.tsx";
+import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import type { Sort } from "#utils/sort.ts";
 
-import { COLUMN_GAP } from "./columns.ts";
-import { useFocus } from "./focus.tsx";
 import { useIsSelected } from "./rows.tsx";
-import { THEME } from "./theme.ts";
 
 type Align = "left" | "right";
 type SortDirection = "ascending" | "descending";
