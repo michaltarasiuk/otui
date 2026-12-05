@@ -13,17 +13,14 @@ import {
 import { createDefaultOpenTuiKeymap } from "@opentui/keymap/opentui";
 import { KeymapProvider } from "@opentui/keymap/react";
 import { createRoot } from "@opentui/react";
-import {
-  environmentManager,
-  QueryCache,
-  QueryClient,
-  type QueryClientConfig,
-  QueryClientProvider,
-} from "@tanstack/react-query";
+import { QueryCache, QueryClient } from "@tanstack/react-query";
 import { StrictMode } from "react";
 
-import { ConnectionContext } from "#query/connection.ts";
-import { POLL_INTERVAL_MS } from "#query/polling.ts";
+import {
+  QUERY_CLIENT_CONFIG,
+  QueryProvider,
+  waitForInFlightQueries,
+} from "#query/query-client.tsx";
 import { ClipboardContext } from "#ui/clipboard.tsx";
 import { isDefined } from "#utils/is-defined.ts";
 
@@ -32,46 +29,6 @@ import { App } from "./app.tsx";
 const FOCUS_CONTROLLED_BY_APP = true;
 
 export const RENDERER_CONFIG = { autoFocus: !FOCUS_CONTROLLED_BY_APP } satisfies CliRendererConfig;
-
-export const QUERY_CLIENT_CONFIG = {
-  defaultOptions: {
-    queries: {
-      networkMode: "always",
-      retry: false,
-      refetchInterval: POLL_INTERVAL_MS,
-      staleTime: POLL_INTERVAL_MS,
-    },
-  },
-} satisfies QueryClientConfig;
-
-function enableRefetchWithoutWindow() {
-  environmentManager.setIsServer(() => false);
-}
-
-enableRefetchWithoutWindow();
-
-export async function waitForInFlightQueries(queryClient: QueryClient) {
-  const promises = queryClient
-    .getQueryCache()
-    .findAll({ fetchStatus: "fetching" })
-    .map((query) => query.promise)
-    .filter((promise) => isDefined(promise));
-  await Promise.allSettled(promises);
-}
-
-interface QueryProviderProps {
-  queryClient: QueryClient;
-  connection: DuckDBConnection;
-  children: React.ReactNode;
-}
-
-export function QueryProvider({ queryClient, connection, children }: QueryProviderProps) {
-  return (
-    <QueryClientProvider client={queryClient}>
-      <ConnectionContext value={connection}>{children}</ConnectionContext>
-    </QueryClientProvider>
-  );
-}
 
 interface TuiOptions {
   connection: DuckDBConnection;
