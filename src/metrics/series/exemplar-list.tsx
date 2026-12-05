@@ -1,5 +1,9 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 
+import { seriesExemplarsQuery } from "#metrics/metric-queries.ts";
+import { formatMetricValue } from "#metrics/metric-value.ts";
+import type { Metric } from "#metrics/metric.ts";
+import type { Exemplar } from "#metrics/series.ts";
 import { useConnection } from "#query/connection.ts";
 import { COLUMN_TIME_WIDTH } from "#ui/columns.ts";
 import { Description } from "#ui/details.tsx";
@@ -10,11 +14,6 @@ import { THEME } from "#ui/theme.ts";
 import type { Selection } from "#ui/use-selection.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import { formatTime } from "#utils/time.ts";
-
-import { seriesExemplarsQuery } from "./metric-queries.ts";
-import { formatMetricValue } from "./metric-value.ts";
-import type { Metric } from "./metric.ts";
-import type { Exemplar } from "./series.ts";
 
 const COLUMN_VALUE_WIDTH = 10;
 

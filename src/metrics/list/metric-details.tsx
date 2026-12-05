@@ -1,6 +1,11 @@
 import type { ScrollBoxRenderable } from "@opentui/core";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
+import { attributeValues } from "#metrics/attribute-values.ts";
+import { MetricHeader } from "#metrics/metric-header.tsx";
+import { metricSeriesQuery } from "#metrics/metric-queries.ts";
+import type { Metric } from "#metrics/metric.ts";
+import type { Series } from "#metrics/series.ts";
 import { useConnection } from "#query/connection.ts";
 import type { Attributes } from "#telemetry/attributes.ts";
 import { Description, ScopeName } from "#ui/details.tsx";
@@ -11,12 +16,6 @@ import { Section } from "#ui/section.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import { formatInteger } from "#utils/number.ts";
-
-import { attributeValues } from "./attribute-values.ts";
-import { MetricHeader } from "./metric-header.tsx";
-import { metricSeriesQuery } from "./metric-queries.ts";
-import type { Metric } from "./metric.ts";
-import type { Series } from "./series.ts";
 
 const MAX_LISTED_VALUES = 3;
 

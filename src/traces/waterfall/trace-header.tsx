@@ -1,11 +1,10 @@
+import type { Span } from "#traces/span.ts";
 import { DetailsHeader, Id, Meta, Fact, Title } from "#ui/details.tsx";
 import { ServiceName } from "#ui/service-name.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import { formatCount, formatShownCount } from "#utils/number.ts";
 import { formatDuration, formatTime } from "#utils/time.ts";
-
-import type { Span } from "./span.ts";
 
 interface TraceHeaderProps {
   traceId: string;

@@ -1,3 +1,5 @@
+import { selfDelta, type SpanDiff } from "#traces/span-diff.ts";
+import type { Span } from "#traces/span.ts";
 import { COLUMN_SERVICE_WIDTH } from "#ui/columns.ts";
 import { DeltaBar, DeltaScale } from "#ui/delta-bar.tsx";
 import { Rows } from "#ui/rows.tsx";
@@ -8,9 +10,6 @@ import type { Selection } from "#ui/use-selection.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import { indent } from "#utils/text.ts";
 import { formatDuration, formatOffset } from "#utils/time.ts";
-
-import { selfDelta, type SpanDiff } from "./span-diff.ts";
-import type { Span } from "./span.ts";
 
 const COLUMN_NAME_GROW = 3;
 const COLUMN_DURATION_WIDTH = 11;

@@ -3,12 +3,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Fragment, Suspense, useState } from "react";
 
 import { LogsPage } from "#logs/logs-page.tsx";
-import { MetricsPage } from "#metrics/metrics-page.tsx";
-import { SeriesPage } from "#metrics/series-page.tsx";
-import { TraceComparePage } from "#traces/trace-compare-page.tsx";
+import { MetricsPage } from "#metrics/list/metrics-page.tsx";
+import { SeriesPage } from "#metrics/series/series-page.tsx";
+import { TraceComparePage } from "#traces/compare/trace-compare-page.tsx";
+import { TracesPage } from "#traces/list/traces-page.tsx";
 import type { MarkedTrace } from "#traces/trace.ts";
-import { TracesPage } from "#traces/traces-page.tsx";
-import { WaterfallPage } from "#traces/waterfall-page.tsx";
+import { WaterfallPage } from "#traces/waterfall/waterfall-page.tsx";
 import { ErrorBoundary } from "#ui/error-boundary.tsx";
 import { KeysScope } from "#ui/focus.tsx";
 import { AppKeysContext, Key } from "#ui/key-hints.tsx";

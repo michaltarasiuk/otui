@@ -1,5 +1,7 @@
 import type { ScrollBoxRenderable } from "@opentui/core";
 
+import type { Metric } from "#metrics/metric.ts";
+import type { Series } from "#metrics/series.ts";
 import { DetailsHeader, Id, Meta, ScopeName, Stat, Title } from "#ui/details.tsx";
 import { KeyValueList } from "#ui/key-value-list.tsx";
 import { ScrollBox } from "#ui/scroll-box.tsx";
@@ -9,10 +11,8 @@ import { isDefined } from "#utils/is-defined.ts";
 import { formatTime } from "#utils/time.ts";
 
 import { BucketBars } from "./bucket-bars.tsx";
-import type { Metric } from "./metric.ts";
 import { SeriesChart } from "./series-chart.tsx";
 import { seriesStats, statLabels } from "./series-stats.ts";
-import type { Series } from "./series.ts";
 
 interface SeriesDetailsProps {
   ref: React.Ref<ScrollBoxRenderable>;
