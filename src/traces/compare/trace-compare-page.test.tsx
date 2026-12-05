@@ -1,14 +1,14 @@
 import { expect, test } from "bun:test";
 
 import { renderPage } from "#testing/app.tsx";
-import { hex, type StyledLine } from "#testing/styled-frame.ts";
 import {
   nestedTraceId,
   otlpTraces,
   renderComparison,
   slowNestedTraceId,
   slowNestedTraces,
-} from "#testing/traces.ts";
+} from "#testing/fixtures/traces.ts";
+import { hex, type StyledLine } from "#testing/styled-frame.ts";
 import { THEME } from "#ui/theme.ts";
 
 const WIDE = { size: { width: 140, height: 30 } };

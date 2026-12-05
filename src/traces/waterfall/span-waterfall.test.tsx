@@ -1,7 +1,12 @@
 import { expect, test } from "bun:test";
 
+import {
+  ERROR_MESSAGE,
+  failedTraceId,
+  missingParentId,
+  openTrace,
+} from "#testing/fixtures/traces.ts";
 import { hex, type StyledFrame } from "#testing/styled-frame.ts";
-import { ERROR_MESSAGE, failedTraceId, missingParentId, openTrace } from "#testing/traces.ts";
 import { serviceColor, THEME } from "#ui/theme.ts";
 import { collapseWhitespace } from "#utils/text.ts";
 

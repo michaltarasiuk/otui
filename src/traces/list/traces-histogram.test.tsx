@@ -2,8 +2,8 @@ import { expect, test } from "bun:test";
 
 import { type AppOptions, renderPage, type TestApp } from "#testing/app.tsx";
 import { at, fakeClock } from "#testing/clock.ts";
+import { STATUS_CODE, tracesRequest } from "#testing/fixtures/otlp.ts";
 import type { Frame } from "#testing/frame.ts";
-import { STATUS_CODE, tracesRequest } from "#testing/otlp.ts";
 import { hex } from "#testing/styled-frame.ts";
 import { HISTOGRAM_COLUMN_WIDTH } from "#ui/histogram/time-histogram.tsx";
 import { THEME } from "#ui/theme.ts";
