@@ -1,13 +1,13 @@
 import dedent from "dedent";
 
 import { startTui } from "#app/tui.tsx";
+import { startMcpServer } from "#mcp/mcp-server.ts";
+import { type Receiver, startReceiver } from "#receiver/receiver.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import { StartupError } from "#utils/startup-error.ts";
 import { MINUTE_MS } from "#utils/time.ts";
 
-import { startMcpServer } from "./mcp/mcp-server.ts";
 import { HELP, type Options, OptionsError, parseOptions, VERSION } from "./options.ts";
-import { type Receiver, startReceiver } from "./receiver/receiver.ts";
 
 const START_ERROR_EXIT_CODE = 1;
 const USAGE_ERROR_EXIT_CODE = 2;
