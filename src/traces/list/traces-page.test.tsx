@@ -2,8 +2,8 @@ import { expect, test } from "bun:test";
 
 import { renderFailedPage, renderPage, type TestApp } from "#testing/app.tsx";
 import { at } from "#testing/clock.ts";
-import { tracesRequest } from "#testing/otlp.ts";
-import { otlpTraces, renderTraceList, singleTraceId } from "#testing/traces.ts";
+import { tracesRequest } from "#testing/fixtures/otlp.ts";
+import { otlpTraces, renderTraceList, singleTraceId } from "#testing/fixtures/traces.ts";
 import traceList from "#traces/sql/trace-list.sql" with { type: "text" };
 import { serviceColor, THEME } from "#ui/theme.ts";
 

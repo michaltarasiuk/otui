@@ -1,7 +1,11 @@
 import { expect, test } from "bun:test";
 
-import { startTestMcp } from "#testing/mcp.ts";
-import { logsRequest, metricsRequest, SEVERITY_NUMBER, TEMPORALITY } from "#testing/otlp.ts";
+import {
+  logsRequest,
+  metricsRequest,
+  SEVERITY_NUMBER,
+  TEMPORALITY,
+} from "#testing/fixtures/otlp.ts";
 import {
   nestedRootSpanId,
   nestedTraceId,
@@ -12,7 +16,8 @@ import {
   slowNestedTraceId,
   slowNestedTraces,
   singleTraceId,
-} from "#testing/traces.ts";
+} from "#testing/fixtures/traces.ts";
+import { startTestMcp } from "#testing/mcp.ts";
 import { StartupError } from "#utils/startup-error.ts";
 
 import { startMcpServer } from "./mcp-server.ts";

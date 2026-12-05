@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import { at } from "#testing/clock.ts";
-import { logsRequest, SEVERITY_NUMBER } from "#testing/otlp.ts";
+import { logsRequest, SEVERITY_NUMBER } from "#testing/fixtures/otlp.ts";
 import {
   nestedRootSpanId,
   nestedTraceId,
@@ -12,7 +12,7 @@ import {
   openTrace,
   failedRootSpanId,
   renderTraceList,
-} from "#testing/traces.ts";
+} from "#testing/fixtures/traces.ts";
 import { THEME } from "#ui/theme.ts";
 import { collapseWhitespace } from "#utils/text.ts";
 

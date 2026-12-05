@@ -1,5 +1,6 @@
-import { type AppOptions, renderPage } from "./app.tsx";
-import { atSecond } from "./clock.ts";
+import { type AppOptions, renderPage } from "#testing/app.tsx";
+import { atSecond } from "#testing/clock.ts";
+
 import { metricsRequest, TEMPORALITY } from "./otlp.ts";
 import { failedChildSpanId, failedTraceId } from "./traces.ts";
 

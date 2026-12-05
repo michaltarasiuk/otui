@@ -2,10 +2,10 @@ import { beforeEach, expect, test } from "bun:test";
 
 import { renderPage } from "#testing/app.tsx";
 import { atSecond, fakeClock } from "#testing/clock.ts";
+import { DETAILS_SIZE, openMetric, renderMetricList } from "#testing/fixtures/metrics.ts";
+import { metricsRequest, TEMPORALITY } from "#testing/fixtures/otlp.ts";
+import { failedChildSpanId, failedTraceId, otlpTraces } from "#testing/fixtures/traces.ts";
 import { CHART_DOTS } from "#testing/frame.ts";
-import { DETAILS_SIZE, openMetric, renderMetricList } from "#testing/metrics.ts";
-import { metricsRequest, TEMPORALITY } from "#testing/otlp.ts";
-import { failedChildSpanId, failedTraceId, otlpTraces } from "#testing/traces.ts";
 
 beforeEach(() => {
   fakeClock(atSecond(60));

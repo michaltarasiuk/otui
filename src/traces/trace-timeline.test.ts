@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import { bucketStart, TIME_BUCKET_MS, TimeBucket } from "#telemetry/time-buckets.ts";
-import { tracesRequest } from "#testing/otlp.ts";
+import { tracesRequest } from "#testing/fixtures/otlp.ts";
 import { startTestReceiver } from "#testing/receiver.ts";
 import traceTimeline from "#traces/sql/trace-timeline.sql" with { type: "text" };
 

@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 
 import { renderApp } from "#testing/app.tsx";
 import { at } from "#testing/clock.ts";
-import { tracesRequest } from "#testing/otlp.ts";
+import { tracesRequest } from "#testing/fixtures/otlp.ts";
 
 test("starts on the traces tab with the tab bar focused", async () => {
   const app = await renderApp();

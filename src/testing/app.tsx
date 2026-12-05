@@ -15,7 +15,7 @@ import { ClipboardContext } from "#ui/keys/clipboard.tsx";
 import { isDefined } from "#utils/is-defined.ts";
 
 import { silenceConsoleError } from "./console.ts";
-import type { OtlpRequest } from "./otlp.ts";
+import type { OtlpRequest } from "./fixtures/otlp.ts";
 import { startTestReceiver } from "./receiver.ts";
 import { mount, type TestScreen } from "./render.tsx";
 

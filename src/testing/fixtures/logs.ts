@@ -1,5 +1,6 @@
-import { type AppOptions, renderPage } from "./app.tsx";
-import { at } from "./clock.ts";
+import { type AppOptions, renderPage } from "#testing/app.tsx";
+import { at } from "#testing/clock.ts";
+
 import { logsRequest, SEVERITY_NUMBER, tracesRequest } from "./otlp.ts";
 import { failedChildSpanId, failedRootSpanId, failedTraceId } from "./traces.ts";
 

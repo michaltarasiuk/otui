@@ -6,9 +6,15 @@ import logList from "#logs/sql/log-list.sql" with { type: "text" };
 import metricList from "#metrics/sql/metric-list.sql" with { type: "text" };
 import { renderApp } from "#testing/app.tsx";
 import { at } from "#testing/clock.ts";
-import { otlpLogs } from "#testing/logs.ts";
-import { fakeSpanId, fakeTraceId, logsRequest, STATUS_CODE, tracesRequest } from "#testing/otlp.ts";
-import { otlpTraces } from "#testing/traces.ts";
+import { otlpLogs } from "#testing/fixtures/logs.ts";
+import {
+  fakeSpanId,
+  fakeTraceId,
+  logsRequest,
+  STATUS_CODE,
+  tracesRequest,
+} from "#testing/fixtures/otlp.ts";
+import { otlpTraces } from "#testing/fixtures/traces.ts";
 import traceList from "#traces/sql/trace-list.sql" with { type: "text" };
 
 function queriesRun(runAndReadAll: Mock<DuckDBConnection["runAndReadAll"]>) {

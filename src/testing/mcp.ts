@@ -8,8 +8,8 @@ import {
 
 import { startMcpServer } from "#mcp/mcp-server.ts";
 
+import type { OtlpRequest } from "./fixtures/otlp.ts";
 import { freePort } from "./free-port.ts";
-import type { OtlpRequest } from "./otlp.ts";
 import { startTestReceiver } from "./receiver.ts";
 
 const VERSION = "0.0.0";

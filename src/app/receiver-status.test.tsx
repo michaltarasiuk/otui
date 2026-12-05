@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 
 import { renderApp } from "#testing/app.tsx";
 import { at } from "#testing/clock.ts";
-import { logsRequest } from "#testing/otlp.ts";
+import { logsRequest } from "#testing/fixtures/otlp.ts";
 
 test("shows where the receiver listens beside the tabs", async () => {
   const app = await renderApp();

@@ -3,9 +3,9 @@ import { beforeEach, expect, test } from "bun:test";
 import metricList from "#metrics/sql/metric-list.sql" with { type: "text" };
 import { renderFailedPage, renderPage } from "#testing/app.tsx";
 import { atSecond, fakeClock } from "#testing/clock.ts";
+import { otlpMetrics, renderMetricList } from "#testing/fixtures/metrics.ts";
+import { metricsRequest } from "#testing/fixtures/otlp.ts";
 import type { Key } from "#testing/key.ts";
-import { otlpMetrics, renderMetricList } from "#testing/metrics.ts";
-import { metricsRequest } from "#testing/otlp.ts";
 
 beforeEach(() => {
   fakeClock(atSecond(60));

@@ -1,5 +1,6 @@
-import { type AppOptions, renderPage } from "./app.tsx";
-import { at } from "./clock.ts";
+import { type AppOptions, renderPage } from "#testing/app.tsx";
+import { at } from "#testing/clock.ts";
+
 import { fakeSpanId, fakeTraceId, SPAN_KIND, STATUS_CODE, tracesRequest } from "./otlp.ts";
 
 export const nestedTraceId = fakeTraceId("1");

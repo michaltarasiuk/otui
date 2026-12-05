@@ -2,9 +2,9 @@ import { expect, test } from "bun:test";
 
 import { renderPage } from "#testing/app.tsx";
 import { at } from "#testing/clock.ts";
-import { renderLogList } from "#testing/logs.ts";
-import { logsRequest } from "#testing/otlp.ts";
-import { failedTraceId, failedRootSpanId } from "#testing/traces.ts";
+import { renderLogList } from "#testing/fixtures/logs.ts";
+import { logsRequest } from "#testing/fixtures/otlp.ts";
+import { failedTraceId, failedRootSpanId } from "#testing/fixtures/traces.ts";
 
 test("shows the selected log's body, attributes, resource, and scope", async () => {
   const app = await renderLogList();

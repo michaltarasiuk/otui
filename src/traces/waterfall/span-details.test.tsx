@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 
 import { renderPage } from "#testing/app.tsx";
 import { at } from "#testing/clock.ts";
-import { fakeSpanId, fakeTraceId, tracesRequest } from "#testing/otlp.ts";
+import { fakeSpanId, fakeTraceId, tracesRequest } from "#testing/fixtures/otlp.ts";
 import {
   nestedRootSpanId,
   nestedTraceId,
@@ -10,7 +10,7 @@ import {
   nestedChildSpanId,
   openTrace,
   failedRootSpanId,
-} from "#testing/traces.ts";
+} from "#testing/fixtures/traces.ts";
 import spanContent from "#traces/sql/span-content.sql" with { type: "text" };
 
 test("shows the selected span's attributes, resource, and scope", async () => {

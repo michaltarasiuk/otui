@@ -3,10 +3,10 @@ import { expect, test } from "bun:test";
 import logList from "#logs/sql/log-list.sql" with { type: "text" };
 import { renderFailedPage, renderPage } from "#testing/app.tsx";
 import { at, fakeClock } from "#testing/clock.ts";
+import { failedTrace, otlpLogs, renderLogList } from "#testing/fixtures/logs.ts";
+import { logsRequest, SEVERITY_NUMBER, tracesRequest } from "#testing/fixtures/otlp.ts";
+import { failedRootSpanId, failedTraceId } from "#testing/fixtures/traces.ts";
 import type { Key } from "#testing/key.ts";
-import { failedTrace, otlpLogs, renderLogList } from "#testing/logs.ts";
-import { logsRequest, SEVERITY_NUMBER, tracesRequest } from "#testing/otlp.ts";
-import { failedRootSpanId, failedTraceId } from "#testing/traces.ts";
 import { THEME } from "#ui/theme.ts";
 
 test("waits for logs before any arrive", async () => {

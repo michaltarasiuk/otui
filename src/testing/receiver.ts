@@ -3,8 +3,8 @@ import type { DuckDBConnection } from "@duckdb/node-api";
 import { startReceiver } from "#receiver/receiver.ts";
 import { LOOPBACK_HOST } from "#utils/loopback.ts";
 
+import type { OtlpRequest } from "./fixtures/otlp.ts";
 import { freePortPair } from "./free-port.ts";
-import type { OtlpRequest } from "./otlp.ts";
 
 interface TestReceiverOptions {
   retentionMs?: number;
