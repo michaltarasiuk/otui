@@ -3,7 +3,7 @@ import type { Keymap } from "@opentui/keymap";
 
 import { COLUMN_GAP } from "#ui/columns.ts";
 import { Dialog } from "#ui/dialog.tsx";
-import { Key } from "#ui/key-hints.tsx";
+import { Key } from "#ui/keys/key-hints.tsx";
 import { THEME } from "#ui/theme.ts";
 
 export interface HelpEntry {

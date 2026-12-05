@@ -1,7 +1,7 @@
 import { MouseButton, type TabSelectOption, type TabSelectRenderable } from "@opentui/core";
 import { useEffect, useRef } from "react";
 
-import { useFocus } from "#ui/focus.tsx";
+import { useFocus } from "#ui/keys/focus.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/is-defined.ts";
 

@@ -1,9 +1,9 @@
 import { type Metric, type MetricSort, typeLabel } from "#metrics/metric.ts";
 import { COLUMN_SERVICE_WIDTH, COLUMN_SORT_ARROW_WIDTH, COLUMN_TIME_WIDTH } from "#ui/columns.ts";
-import { Rows } from "#ui/rows.tsx";
 import { ServiceName } from "#ui/service-name.tsx";
-import { Cell, Column, Row, sortDirection, TableHeader } from "#ui/table.tsx";
-import type { Selection } from "#ui/use-selection.ts";
+import { Rows } from "#ui/table/rows.tsx";
+import { Cell, Column, Row, sortDirection, TableHeader } from "#ui/table/table.tsx";
+import type { Selection } from "#ui/table/use-selection.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import { formatInteger } from "#utils/number.ts";
 import { formatTime } from "#utils/time.ts";

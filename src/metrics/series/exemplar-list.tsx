@@ -7,11 +7,11 @@ import type { Exemplar } from "#metrics/series.ts";
 import { useConnection } from "#query/connection.ts";
 import { COLUMN_TIME_WIDTH } from "#ui/columns.ts";
 import { Description } from "#ui/details.tsx";
-import { Selectable } from "#ui/rows.tsx";
 import { Section } from "#ui/section.tsx";
-import { Cell, Row } from "#ui/table.tsx";
+import { Selectable } from "#ui/table/rows.tsx";
+import { Cell, Row } from "#ui/table/table.tsx";
+import type { Selection } from "#ui/table/use-selection.ts";
 import { THEME } from "#ui/theme.ts";
-import type { Selection } from "#ui/use-selection.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import { formatTime } from "#utils/time.ts";
 

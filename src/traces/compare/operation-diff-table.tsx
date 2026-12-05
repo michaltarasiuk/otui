@@ -1,10 +1,10 @@
 import { operationDelta, type OperationDiff } from "#traces/span-diff.ts";
 import { COLUMN_SERVICE_WIDTH } from "#ui/columns.ts";
 import { DeltaBar, DeltaScale } from "#ui/delta-bar.tsx";
-import { Rows } from "#ui/rows.tsx";
 import { ServiceName } from "#ui/service-name.tsx";
-import { Cell, Column, Row, TableHeader } from "#ui/table.tsx";
-import type { Selection } from "#ui/use-selection.ts";
+import { Rows } from "#ui/table/rows.tsx";
+import { Cell, Column, Row, TableHeader } from "#ui/table/table.tsx";
+import type { Selection } from "#ui/table/use-selection.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import { formatDuration, formatOffset } from "#utils/time.ts";
 

@@ -1,7 +1,7 @@
 import type { ScrollBoxRenderable } from "@opentui/core";
 
 import { AvailableSizeProvider, useAvailableSize } from "./available-size.tsx";
-import { Key } from "./key-hints.tsx";
+import { Key } from "./keys/key-hints.tsx";
 
 const SCROLLBAR_WIDTH = 1;
 

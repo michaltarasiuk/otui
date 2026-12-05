@@ -3,7 +3,7 @@ import { queryOptions, useQuery } from "@tanstack/react-query";
 
 import { useConnection } from "#query/connection.ts";
 import { type ReceiverCounters, readReceiverCounters } from "#receiver/receiver-counters.ts";
-import { usePaused } from "#ui/pause.tsx";
+import { usePaused } from "#ui/keys/pause.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import { formatCount } from "#utils/number.ts";

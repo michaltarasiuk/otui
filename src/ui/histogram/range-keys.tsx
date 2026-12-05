@@ -1,4 +1,4 @@
-import { StepKeys } from "#ui/key-hints.tsx";
+import { StepKeys } from "#ui/keys/key-hints.tsx";
 
 import type { HistogramRange } from "./bars.ts";
 import type { TimeRange } from "./use-time-range.ts";

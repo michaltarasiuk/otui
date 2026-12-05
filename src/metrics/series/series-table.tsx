@@ -2,9 +2,9 @@ import { Fragment } from "react";
 
 import type { Metric } from "#metrics/metric.ts";
 import type { Series } from "#metrics/series.ts";
-import { Rows } from "#ui/rows.tsx";
-import { Cell, Column, Row, TableHeader } from "#ui/table.tsx";
-import type { Selection } from "#ui/use-selection.ts";
+import { Rows } from "#ui/table/rows.tsx";
+import { Cell, Column, Row, TableHeader } from "#ui/table/table.tsx";
+import type { Selection } from "#ui/table/use-selection.ts";
 
 import { type AttributeColumn, cellValue } from "./series-columns.ts";
 import { seriesStats, statLabels } from "./series-stats.ts";

@@ -4,9 +4,9 @@ import { useState } from "react";
 
 import { Frame } from "#testing/frame.ts";
 import { render } from "#testing/render.tsx";
+import { FocusScope } from "#ui/keys/focus.tsx";
+import { Key } from "#ui/keys/key-hints.tsx";
 
-import { FocusScope } from "./focus.tsx";
-import { Key } from "./key-hints.tsx";
 import { Rows, useIsSelected } from "./rows.tsx";
 import { useSelection } from "./use-selection.ts";
 

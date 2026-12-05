@@ -12,14 +12,14 @@ import {
   type SpanDiff,
 } from "#traces/span-diff.ts";
 import { traceSpansQuery } from "#traces/trace-queries.ts";
-import { CopyKey } from "#ui/clipboard.tsx";
-import { Key, KeyHints, StepKeys } from "#ui/key-hints.tsx";
+import { CopyKey } from "#ui/keys/clipboard.tsx";
+import { Key, KeyHints, StepKeys } from "#ui/keys/key-hints.tsx";
+import { PauseKey } from "#ui/keys/pause.tsx";
+import { Region, RegionKeys, useRegions } from "#ui/keys/region.tsx";
 import { PageHeader } from "#ui/page-header.tsx";
-import { PauseKey } from "#ui/pause.tsx";
 import { Placeholder } from "#ui/placeholder.tsx";
-import { Region, RegionKeys, useRegions } from "#ui/region.tsx";
 import { Split } from "#ui/split.tsx";
-import { useSelection } from "#ui/use-selection.ts";
+import { useSelection } from "#ui/table/use-selection.ts";
 import { isDefined } from "#utils/is-defined.ts";
 
 import { OperationDiffTable } from "./operation-diff-table.tsx";
