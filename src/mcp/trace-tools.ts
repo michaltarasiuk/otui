@@ -1,0 +1,245 @@
+import type { DuckDBConnection } from "@duckdb/node-api";
+import type { McpServer } from "@modelcontextprotocol/server";
+import { z } from "zod";
+
+import { readSpanContent, readTraceList, readTraceSpans } from "#traces/read-traces.ts";
+import {
+  diffOperations,
+  diffSpans,
+  hasChanged,
+  type OperationDiff,
+  selfDelta,
+  type SpanDiff,
+} from "#traces/span-diff.ts";
+import { traceDuration } from "#traces/span-tree.ts";
+import type { Span, SpanContent } from "#traces/span.ts";
+import { traceOutline } from "#traces/trace-outline.ts";
+import { sameRoot, type Trace } from "#traces/trace.ts";
+import { isDefined } from "#utils/is-defined.ts";
+
+import {
+  attributeObject,
+  errorResult,
+  isoTime,
+  jsonResult,
+  Limit,
+  listResult,
+  READ_ONLY,
+  Search,
+  textResult,
+} from "./results.ts";
+
+const MAX_TRACE_SPANS = 200;
+const MAX_COMPARED_ROWS = 50;
+
+function descending<T>(column: T) {
+  return { column, descending: true };
+}
+
+function traceSummary(trace: Trace) {
+  return { ...trace, start_time: isoTime(trace.start_time) };
+}
+
+function spanSummary(content: SpanContent) {
+  return {
+    scope: { name: content.scope_name, version: content.scope_version },
+    attributes: attributeObject(content.attributes),
+    resource: attributeObject(content.resource_attributes),
+    events: content.events.map((event) => ({
+      name: event.name,
+      offset_ms: event.offset_ms,
+      attributes: attributeObject(event.attributes),
+    })),
+    links: content.links.map((link) => ({
+      trace_id: link.trace_id,
+      span_id: link.span_id,
+      stored: link.has_trace,
+      attributes: attributeObject(link.attributes),
+    })),
+  };
+}
+
+function traceTotals(traceId: string, spans: Span[]) {
+  return {
+    trace_id: traceId,
+    duration_ms: traceDuration(spans),
+    span_count: spans.length,
+    error_count: spans.filter((span) => span.is_error).length,
+  };
+}
+
+function spanChange(row: SpanDiff) {
+  if (!isDefined(row.before)) {
+    return "added";
+  }
+  return isDefined(row.after) ? "changed" : "removed";
+}
+
+function spanDiffSummary(row: SpanDiff) {
+  return {
+    name: row.name,
+    service: row.serviceName,
+    depth: row.depth,
+    change: spanChange(row),
+    before_span_id: row.before?.span_id ?? null,
+    after_span_id: row.after?.span_id ?? null,
+    before_self_ms: row.beforeSelfMs,
+    after_self_ms: row.afterSelfMs,
+    self_delta_ms: selfDelta(row),
+  };
+}
+
+function operationDiffSummary(operation: OperationDiff) {
+  return {
+    name: operation.name,
+    service: operation.serviceName,
+    before_count: operation.beforeCount,
+    after_count: operation.afterCount,
+    before_self_ms: operation.beforeMs,
+    after_self_ms: operation.afterMs,
+  };
+}
+
+export function registerTraceTools(server: McpServer, connection: DuckDBConnection) {
+  server.registerTool(
+    "list_traces",
+    {
+      title: "List traces",
+      description: "Traces whose root span arrived, newest or slowest first.",
+      inputSchema: z.strictObject({
+        search: Search,
+        service: z.string().optional().describe("Only traces with a span from this service"),
+        operation: z
+          .string()
+          .optional()
+          .describe("With service: only traces with this server or consumer span name"),
+        errors_only: z.boolean().default(false).describe("Only traces with a span that failed"),
+        sort: z
+          .enum(["start_time", "duration_ms", "span_count", "error_count"])
+          .default("start_time")
+          .describe("Newest, longest, or most first"),
+        limit: Limit,
+      }),
+      annotations: READ_ONLY,
+    },
+    async ({ search, service, operation, errors_only, sort, limit }) => {
+      const query = {
+        search,
+        errorsOnly: errors_only,
+        serviceName: service,
+        operationName: operation,
+        sort: descending(sort),
+      };
+      const traces = await readTraceList(connection, query, limit + 1);
+      return listResult(
+        traces.map((trace) => traceSummary(trace)),
+        limit,
+        "traces",
+      );
+    },
+  );
+
+  server.registerTool(
+    "get_trace",
+    {
+      title: "Get a trace",
+      description:
+        "A trace's span tree: each span's name, service, kind, duration, " +
+        "offset from the trace start, ID, and error status, with the critical path marked. " +
+        "Large traces keep the critical path and the spans with errors. " +
+        "Use get_span for a span's attributes, events, and links.",
+      inputSchema: z.strictObject({
+        trace_id: z.string().describe("Trace ID, as list_traces or list_logs returns it"),
+      }),
+      annotations: READ_ONLY,
+    },
+    async ({ trace_id }) => {
+      const spans = await readTraceSpans(connection, trace_id);
+      if (spans.length === 0) {
+        return errorResult(
+          `No spans stored for trace ${trace_id}. list_traces returns the stored trace IDs.`,
+        );
+      }
+      return textResult(traceOutline(trace_id, spans, MAX_TRACE_SPANS));
+    },
+  );
+
+  server.registerTool(
+    "compare_traces",
+    {
+      title: "Compare two traces",
+      description:
+        "Pairs the spans of two traces with the same root span by service, name, " +
+        "and place in the tree, and lists the spans whose self time changed by more than " +
+        "a tenth or that only one trace has, in tree order. " +
+        "Self time is a span's duration minus the time its children cover. " +
+        "Operations sum self time per service and name, biggest change first, " +
+        "so they show where the time went. " +
+        "list_traces with service and operation finds traces with the same root span.",
+      inputSchema: z.strictObject({
+        before_trace_id: z.string().describe("The trace to compare from, such as a fast one"),
+        after_trace_id: z.string().describe("The trace to compare to, such as a slow one"),
+      }),
+      annotations: READ_ONLY,
+    },
+    async ({ before_trace_id, after_trace_id }) => {
+      const [before, after] = await Promise.all([
+        readTraceSpans(connection, before_trace_id),
+        readTraceSpans(connection, after_trace_id),
+      ]);
+      const missing = [
+        ...(before.length === 0 ? [before_trace_id] : []),
+        ...(after.length === 0 ? [after_trace_id] : []),
+      ];
+      if (missing.length > 0) {
+        return errorResult(
+          `No spans stored for trace ${missing.join(" or ")}. ` +
+            "list_traces returns the stored trace IDs.",
+        );
+      }
+      const [beforeRoot] = before;
+      const [afterRoot] = after;
+      if (!isDefined(beforeRoot) || !isDefined(afterRoot) || !sameRoot(beforeRoot, afterRoot)) {
+        return errorResult(
+          "The traces start with different root spans, so they don't compare. " +
+            "list_traces with service and operation finds traces with the same root span.",
+        );
+      }
+      const changed = diffSpans(before, after).filter((row) => hasChanged(row));
+      const operations = diffOperations(before, after);
+      return jsonResult({
+        before: traceTotals(before_trace_id, before),
+        after: traceTotals(after_trace_id, after),
+        changed_spans: changed.slice(0, MAX_COMPARED_ROWS).map((row) => spanDiffSummary(row)),
+        changed_spans_left_out: Math.max(0, changed.length - MAX_COMPARED_ROWS),
+        operations: operations
+          .slice(0, MAX_COMPARED_ROWS)
+          .map((operation) => operationDiffSummary(operation)),
+        operations_left_out: Math.max(0, operations.length - MAX_COMPARED_ROWS),
+      });
+    },
+  );
+
+  server.registerTool(
+    "get_span",
+    {
+      title: "Get a span",
+      description: "A span's attributes, resource attributes, scope, events, and links.",
+      inputSchema: z.strictObject({
+        trace_id: z.string().describe("ID of the trace the span belongs to"),
+        span_id: z.string().describe("Span ID, as get_trace or list_logs returns it"),
+      }),
+      annotations: READ_ONLY,
+    },
+    async ({ trace_id, span_id }) => {
+      const content = await readSpanContent(connection, trace_id, span_id);
+      if (!isDefined(content)) {
+        return errorResult(
+          `No span ${span_id} stored in trace ${trace_id}. ` +
+            "get_trace lists the span IDs of a trace.",
+        );
+      }
+      return jsonResult(spanSummary(content));
+    },
+  );
+}
