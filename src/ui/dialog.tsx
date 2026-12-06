@@ -23,8 +23,9 @@ export function Dialog({ title, children }: DialogProps) {
         borderColor={THEME.textMuted}
         backgroundColor={THEME.backgroundOverlay}
         paddingX={1}
+        maxHeight="100%"
       >
-        <text fg={THEME.text} attributes={TextAttributes.BOLD}>
+        <text fg={THEME.text} attributes={TextAttributes.BOLD} flexShrink={0}>
           {title}
         </text>
         {children}
