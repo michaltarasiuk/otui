@@ -152,8 +152,8 @@ export function TracesPage({
                   root: { service_name: selected.service_name, name: selected.name },
                 }}
                 marked={isDefined(markedRow) ? marked : undefined}
-                onMark={(marked) => onMark(marked)}
-                onCompare={(before, after) => onCompare(before, after)}
+                onMark={onMark}
+                onCompare={onCompare}
               />
               <CopyKey name="y" text={selected.trace_id}>
                 copy id
