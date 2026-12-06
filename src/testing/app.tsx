@@ -1,7 +1,7 @@
 import { onTestFinished, spyOn } from "bun:test";
 
 import type { DuckDBConnection } from "@duckdb/node-api";
-import { focusManager, QueryClient } from "@tanstack/react-query";
+import { focusManager, notifyManager, QueryClient } from "@tanstack/react-query";
 
 import { App } from "#app/app.tsx";
 import type { Tab } from "#app/router.tsx";
@@ -91,7 +91,11 @@ export async function renderApp({
     await screen.type(text);
   }
 
-  return { ...screen, receiver, copied, waitForRows, waitForPage, openTab, search };
+  function settle() {
+    return settleQueries(queryClient);
+  }
+
+  return { ...screen, receiver, copied, waitForRows, waitForPage, openTab, search, settle };
 }
 
 export async function renderPage(tab: Tab, options?: AppOptions) {
@@ -134,4 +138,5 @@ async function settleQueries(queryClient: QueryClient) {
     await waitForInFlightQueries(queryClient);
     await new Promise((resolve) => setImmediate(resolve));
   }
+  await new Promise<void>((resolve) => notifyManager.schedule(() => resolve()));
 }
