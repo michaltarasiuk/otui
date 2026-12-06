@@ -271,3 +271,11 @@ test("copies the selected span's ID and the trace's ID", async () => {
 
   expect(app.copied).toEqual([nestedRootSpanId, nestedTraceId]);
 });
+
+test("keeps the key hints whole in a tiny terminal", async () => {
+  const app = await openTrace("operation-a");
+
+  app.resize(30, 8);
+
+  await app.waitFor((frame) => frame.hints.startsWith("/ search escape back"));
+});

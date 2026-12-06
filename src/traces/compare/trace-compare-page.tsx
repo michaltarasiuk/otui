@@ -16,6 +16,7 @@ import { CopyKey } from "#ui/keys/clipboard.tsx";
 import { Key, KeyHints, StepKeys } from "#ui/keys/key-hints.tsx";
 import { PauseKey } from "#ui/keys/pause.tsx";
 import { Region, RegionKeys, useRegions } from "#ui/keys/region.tsx";
+import { PageBody } from "#ui/page-body.tsx";
 import { PageHeader } from "#ui/page-header.tsx";
 import { Placeholder } from "#ui/placeholder.tsx";
 import { Split } from "#ui/split.tsx";
@@ -71,35 +72,37 @@ export function TraceComparePage({ before, after, onBack, onOpenTrace }: TraceCo
 
   return (
     <box flexGrow={1}>
-      {beforeSpans.isError || afterSpans.isError ? (
-        <Placeholder text="Failed to load traces" variant="error" />
-      ) : !isDefined(root) || beforeSpans.data.length === 0 ? (
-        <Placeholder text="A compared trace is no longer available" />
-      ) : (
-        <>
-          <PageHeader>
-            <TraceCompareHeader
-              beforeId={beforeId}
-              afterId={afterId}
-              root={root}
-              before={beforeSpans.data}
-              after={afterSpans.data}
-            />
-          </PageHeader>
-          <Split>
-            <Region regions={regions} name="spans">
-              {rows.length === 0 ? (
-                <Placeholder text="No span changed" />
-              ) : (
-                <SpanDiffTable selection={selection} maxDeltaMs={maxDeltaMs} />
-              )}
-            </Region>
-            <Region regions={regions} name="operations">
-              <OperationDiffTable selection={operationSelection} maxDeltaMs={maxDeltaMs} />
-            </Region>
-          </Split>
-        </>
-      )}
+      <PageBody>
+        {beforeSpans.isError || afterSpans.isError ? (
+          <Placeholder text="Failed to load traces" variant="error" />
+        ) : !isDefined(root) || beforeSpans.data.length === 0 ? (
+          <Placeholder text="A compared trace is no longer available" />
+        ) : (
+          <>
+            <PageHeader>
+              <TraceCompareHeader
+                beforeId={beforeId}
+                afterId={afterId}
+                root={root}
+                before={beforeSpans.data}
+                after={afterSpans.data}
+              />
+            </PageHeader>
+            <Split>
+              <Region regions={regions} name="spans">
+                {rows.length === 0 ? (
+                  <Placeholder text="No span changed" />
+                ) : (
+                  <SpanDiffTable selection={selection} maxDeltaMs={maxDeltaMs} />
+                )}
+              </Region>
+              <Region regions={regions} name="operations">
+                <OperationDiffTable selection={operationSelection} maxDeltaMs={maxDeltaMs} />
+              </Region>
+            </Split>
+          </>
+        )}
+      </PageBody>
       <KeyHints>
         <Key name="escape" onPress={() => onBack()}>
           back

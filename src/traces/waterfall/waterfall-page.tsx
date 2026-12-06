@@ -20,6 +20,7 @@ import { FocusScope } from "#ui/keys/focus.tsx";
 import { ErrorKeys, Key, KeyHints, ListKeys, StepKeys } from "#ui/keys/key-hints.tsx";
 import { PauseKey } from "#ui/keys/pause.tsx";
 import { Region, RegionKeys, useRegions } from "#ui/keys/region.tsx";
+import { PageBody } from "#ui/page-body.tsx";
 import { PageHeader } from "#ui/page-header.tsx";
 import { Placeholder } from "#ui/placeholder.tsx";
 import { ScrollKeys } from "#ui/scroll-box.tsx";
@@ -125,45 +126,47 @@ export function WaterfallPage({
 
   return (
     <box flexGrow={1}>
-      {traceSpans.isError ? (
-        <Placeholder text="Failed to load trace" variant="error" />
-      ) : !isDefined(root) || !isDefined(deferredSelected) ? (
-        <Placeholder text="This trace is no longer available" />
-      ) : (
-        <>
-          <PageHeader>
-            <TraceHeader
-              traceId={traceId}
-              root={root}
-              spans={spans}
-              matchCount={matches?.size}
-              durationMs={durationMs}
-            />
-          </PageHeader>
-          <FocusScope focused={browsing}>
-            <Split>
-              <Region regions={regions} name="spans">
-                <SpanWaterfall
-                  selection={selection}
-                  traceDurationMs={durationMs}
-                  hiddenCounts={hiddenCounts(spans, folded)}
-                  highlighted={highlighted}
-                />
-              </Region>
-              <SpanDetails
-                key={deferredSelected.span_id}
-                ref={detailsRef}
+      <PageBody>
+        {traceSpans.isError ? (
+          <Placeholder text="Failed to load trace" variant="error" />
+        ) : !isDefined(root) || !isDefined(deferredSelected) ? (
+          <Placeholder text="This trace is no longer available" />
+        ) : (
+          <>
+            <PageHeader>
+              <TraceHeader
                 traceId={traceId}
-                span={deferredSelected}
-              >
-                <Region regions={regions} name="links">
-                  <LinkList traceId={traceId} selection={linkSelection} />
+                root={root}
+                spans={spans}
+                matchCount={matches?.size}
+                durationMs={durationMs}
+              />
+            </PageHeader>
+            <FocusScope focused={browsing}>
+              <Split>
+                <Region regions={regions} name="spans">
+                  <SpanWaterfall
+                    selection={selection}
+                    traceDurationMs={durationMs}
+                    hiddenCounts={hiddenCounts(spans, folded)}
+                    highlighted={highlighted}
+                  />
                 </Region>
-              </SpanDetails>
-            </Split>
-          </FocusScope>
-        </>
-      )}
+                <SpanDetails
+                  key={deferredSelected.span_id}
+                  ref={detailsRef}
+                  traceId={traceId}
+                  span={deferredSelected}
+                >
+                  <Region regions={regions} name="links">
+                    <LinkList traceId={traceId} selection={linkSelection} />
+                  </Region>
+                </SpanDetails>
+              </Split>
+            </FocusScope>
+          </>
+        )}
+      </PageBody>
       <KeyHints>
         <SearchInput search={search} placeholder="span name, service, attribute or key=value" />
         <SearchKeys search={search} onApply={() => setJumping(true)} />

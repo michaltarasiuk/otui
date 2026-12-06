@@ -303,3 +303,11 @@ test("charts the logs over time and narrows the list to a column", async () => {
   app.press("escape");
   await app.waitFor((frame) => frame.header === "7 logs");
 });
+
+test("keeps the key hints whole in a tiny terminal", async () => {
+  const app = await renderLogList();
+
+  app.resize(30, 8);
+
+  await app.waitFor((frame) => frame.hints.startsWith("/ search e next error"));
+});

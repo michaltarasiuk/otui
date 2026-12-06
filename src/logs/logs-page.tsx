@@ -13,6 +13,7 @@ import { CopyKey } from "#ui/keys/clipboard.tsx";
 import { FocusScope } from "#ui/keys/focus.tsx";
 import { ErrorKeys, Key, KEY_HINTS_HEIGHT, KeyHints, StepKeys } from "#ui/keys/key-hints.tsx";
 import { PauseKey } from "#ui/keys/pause.tsx";
+import { PageBody } from "#ui/page-body.tsx";
 import { Chip, Count, PAGE_HEADER_HEIGHT, PageHeader } from "#ui/page-header.tsx";
 import { Placeholder } from "#ui/placeholder.tsx";
 import { ScrollKeys } from "#ui/scroll-box.tsx";
@@ -86,37 +87,39 @@ export function LogsPage({ traceId, spanId, onTraceChange, onOpenTrace, onBack }
 
   return (
     <box flexGrow={1}>
-      <PageHeader>
-        <Meta>
-          {isDefined(traceId) && <Chip>trace {shortId(traceId)}</Chip>}
-          {isDefined(spanId) && <Chip>span {shortId(spanId)}</Chip>}
-          {isDefined(minSeverity) && (
-            <Chip color={severityColor(minSeverity)}>≥ {minSeverity}</Chip>
-          )}
-          {isDefined(timeRange.selected) && <Chip>{timeRangeLabel(timeRange.selected)}</Chip>}
-          <Count>{formatShownCount(logs.length, totalCount, "log")}</Count>
-        </Meta>
-      </PageHeader>
-      {height >= MIN_HEIGHT_FOR_HISTOGRAM && (
-        <TimeHistogram
-          title="Logs over time"
-          occupied={timeline.occupied}
-          newestBucketMs={timeline.newestBucketMs}
-          selected={timeRange.selected}
-        />
-      )}
-      {logList.isError ? (
-        <Placeholder text="Failed to load logs" variant="error" />
-      ) : !isDefined(selected) ? (
-        <Placeholder text={filtered ? "No logs match" : "Waiting for logs..."} />
-      ) : (
-        <FocusScope focused={browsing}>
-          <Split>
-            <LogTable selection={selection} />
-            <LogDetails key={selected.log_id} ref={detailsRef} log={selected} />
-          </Split>
-        </FocusScope>
-      )}
+      <PageBody>
+        <PageHeader>
+          <Meta>
+            {isDefined(traceId) && <Chip>trace {shortId(traceId)}</Chip>}
+            {isDefined(spanId) && <Chip>span {shortId(spanId)}</Chip>}
+            {isDefined(minSeverity) && (
+              <Chip color={severityColor(minSeverity)}>≥ {minSeverity}</Chip>
+            )}
+            {isDefined(timeRange.selected) && <Chip>{timeRangeLabel(timeRange.selected)}</Chip>}
+            <Count>{formatShownCount(logs.length, totalCount, "log")}</Count>
+          </Meta>
+        </PageHeader>
+        {height >= MIN_HEIGHT_FOR_HISTOGRAM && (
+          <TimeHistogram
+            title="Logs over time"
+            occupied={timeline.occupied}
+            newestBucketMs={timeline.newestBucketMs}
+            selected={timeRange.selected}
+          />
+        )}
+        {logList.isError ? (
+          <Placeholder text="Failed to load logs" variant="error" />
+        ) : !isDefined(selected) ? (
+          <Placeholder text={filtered ? "No logs match" : "Waiting for logs..."} />
+        ) : (
+          <FocusScope focused={browsing}>
+            <Split>
+              <LogTable selection={selection} />
+              <LogDetails key={selected.log_id} ref={detailsRef} log={selected} />
+            </Split>
+          </FocusScope>
+        )}
+      </PageBody>
       <KeyHints>
         <SearchInput search={search} placeholder="body, service, trace ID or key=value" />
         <SearchKeys search={search} />

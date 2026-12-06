@@ -10,6 +10,7 @@ import { CopyKey } from "#ui/keys/clipboard.tsx";
 import { FocusScope } from "#ui/keys/focus.tsx";
 import { Key, KeyHints, SortKeys } from "#ui/keys/key-hints.tsx";
 import { PauseKey } from "#ui/keys/pause.tsx";
+import { PageBody } from "#ui/page-body.tsx";
 import { Count, PageHeader } from "#ui/page-header.tsx";
 import { Placeholder } from "#ui/placeholder.tsx";
 import { ScrollKeys } from "#ui/scroll-box.tsx";
@@ -47,29 +48,31 @@ export function MetricsPage({ onOpen }: MetricsPageProps) {
 
   return (
     <box flexGrow={1}>
-      <PageHeader>
-        <Meta>
-          <Count>{formatShownCount(metrics.length, totalCount, "metric")}</Count>
-        </Meta>
-      </PageHeader>
-      {metricList.isError ? (
-        <Placeholder text="Failed to load metrics" variant="error" />
-      ) : !isDefined(selected) || !isDefined(deferredSelected) ? (
-        <Placeholder
-          text={search.deferredText !== "" ? "No metrics match" : "Waiting for metrics..."}
-        />
-      ) : (
-        <FocusScope focused={browsing}>
-          <Split>
-            <MetricTable selection={selection} sort={deferredSort} />
-            <MetricDetails
-              key={deferredSelected.metric_id}
-              ref={detailsRef}
-              metric={deferredSelected}
-            />
-          </Split>
-        </FocusScope>
-      )}
+      <PageBody>
+        <PageHeader>
+          <Meta>
+            <Count>{formatShownCount(metrics.length, totalCount, "metric")}</Count>
+          </Meta>
+        </PageHeader>
+        {metricList.isError ? (
+          <Placeholder text="Failed to load metrics" variant="error" />
+        ) : !isDefined(selected) || !isDefined(deferredSelected) ? (
+          <Placeholder
+            text={search.deferredText !== "" ? "No metrics match" : "Waiting for metrics..."}
+          />
+        ) : (
+          <FocusScope focused={browsing}>
+            <Split>
+              <MetricTable selection={selection} sort={deferredSort} />
+              <MetricDetails
+                key={deferredSelected.metric_id}
+                ref={detailsRef}
+                metric={deferredSelected}
+              />
+            </Split>
+          </FocusScope>
+        )}
+      </PageBody>
       <KeyHints>
         <SearchInput search={search} placeholder="name, description, service or key=value" />
         <SearchKeys search={search} />
