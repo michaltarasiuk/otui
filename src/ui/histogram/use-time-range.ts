@@ -1,17 +1,18 @@
 import { useDeferredValue, useState } from "react";
 
+import type { TimeRange } from "#telemetry/time-buckets.ts";
 import type { Step } from "#utils/cycle.ts";
 
-import { type HistogramRange, stepSelection } from "./bars.ts";
+import { stepSelection } from "./bars.ts";
 
 export function useTimeRange() {
-  const [selected, setSelected] = useState<HistogramRange | undefined>(undefined);
+  const [selected, setSelected] = useState<TimeRange | undefined>(undefined);
   const deferredSelected = useDeferredValue(selected);
 
   return {
     selected,
     deferredSelected,
-    step(occupied: HistogramRange[], step: Step) {
+    step(occupied: TimeRange[], step: Step) {
       setSelected((selected) => stepSelection(occupied, selected, step));
     },
     clear() {
@@ -20,4 +21,4 @@ export function useTimeRange() {
   };
 }
 
-export type TimeRange = ReturnType<typeof useTimeRange>;
+export type TimeRangeState = ReturnType<typeof useTimeRange>;

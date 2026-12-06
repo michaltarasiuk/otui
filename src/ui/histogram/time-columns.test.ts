@@ -1,10 +1,9 @@
 import { expect, test } from "bun:test";
 
-import { TIME_BUCKET_MS } from "#telemetry/time-buckets.ts";
+import { TIME_BUCKET_MS, type TimeBucket } from "#telemetry/time-buckets.ts";
 import { NOON_MS } from "#testing/clock.ts";
 import { SECOND_MS } from "#utils/time.ts";
 
-import type { HistogramColumn } from "./bars.ts";
 import {
   hiddenColumns,
   TIME_SCALE_LABEL,
@@ -14,12 +13,7 @@ import {
 } from "./time-columns.ts";
 
 function column(startMs: number, count = 0, errorCount = 0) {
-  return {
-    from: startMs,
-    to: startMs + TIME_BUCKET_MS,
-    count,
-    errorCount,
-  } satisfies HistogramColumn;
+  return { from: startMs, to: startMs + TIME_BUCKET_MS, count, errorCount } satisfies TimeBucket;
 }
 
 function emptyColumns(startMs: number, count: number) {

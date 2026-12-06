@@ -3,9 +3,9 @@ import { usePrefetchQuery, useQuery, useSuspenseQuery } from "@tanstack/react-qu
 import { useDeferredValue, useRef, useState } from "react";
 
 import { useConnection } from "#query/connection.ts";
+import type { TimeRange } from "#telemetry/time-buckets.ts";
 import { useAvailableSize } from "#ui/available-size.tsx";
 import { Meta } from "#ui/details.tsx";
-import type { HistogramRange } from "#ui/histogram/bars.ts";
 import { HistogramBoundary } from "#ui/histogram/histogram-boundary.tsx";
 import { RangeKeys } from "#ui/histogram/range-keys.tsx";
 import { timeRangeLabel } from "#ui/histogram/time-columns.ts";
@@ -48,7 +48,7 @@ function isError(log: Log) {
 
 interface LogsHistogramProps {
   filter: LogFilter;
-  selected?: HistogramRange;
+  selected?: TimeRange;
 }
 
 function LogsHistogram({ filter, selected }: LogsHistogramProps) {

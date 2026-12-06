@@ -2,13 +2,13 @@ import { usePrefetchQuery, useQuery, useSuspenseQuery } from "@tanstack/react-qu
 import { useDeferredValue, useState } from "react";
 
 import { useConnection } from "#query/connection.ts";
+import type { TimeRange } from "#telemetry/time-buckets.ts";
 import { MarkKeys } from "#traces/mark-keys.tsx";
 import type { TraceFilter } from "#traces/read-traces.ts";
 import { traceListQuery, traceTimelineQuery } from "#traces/trace-queries.ts";
 import { type MarkedTrace, TRACE_SORT_COLUMNS, type Trace, type TraceSort } from "#traces/trace.ts";
 import { useAvailableSize } from "#ui/available-size.tsx";
 import { Meta } from "#ui/details.tsx";
-import type { HistogramRange } from "#ui/histogram/bars.ts";
 import { HistogramBoundary } from "#ui/histogram/histogram-boundary.tsx";
 import { RangeKeys } from "#ui/histogram/range-keys.tsx";
 import { timeRangeLabel } from "#ui/histogram/time-columns.ts";
@@ -41,7 +41,7 @@ function hasErrors(trace: Trace) {
 
 interface TracesHistogramProps {
   filter: TraceFilter;
-  selected?: HistogramRange;
+  selected?: TimeRange;
 }
 
 function TracesHistogram({ filter, selected }: TracesHistogramProps) {

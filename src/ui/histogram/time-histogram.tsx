@@ -1,5 +1,6 @@
 import { TextAttributes } from "@opentui/core";
 
+import type { TimeBucket, TimeRange } from "#telemetry/time-buckets.ts";
 import { useAvailableSize } from "#ui/available-size.tsx";
 import { COLUMN_GAP } from "#ui/columns.ts";
 import { KEY_HINTS_HEIGHT } from "#ui/keys/key-hints.tsx";
@@ -7,7 +8,7 @@ import { PAGE_HEADER_HEIGHT } from "#ui/page-header.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/is-defined.ts";
 
-import { barRows, type HistogramColumn, type HistogramRange, overlaps } from "./bars.ts";
+import { barRows, overlaps } from "./bars.ts";
 import { hiddenColumns, TIME_SCALE_LABEL, timeAxis, timeColumns } from "./time-columns.ts";
 
 const HISTOGRAM_PADDING_X = 1;
@@ -25,7 +26,7 @@ export function fitsHistogram(height: number, minHeightBelow: number) {
 
 const SEGMENT_COLORS = { ok: THEME.bar, error: THEME.textError };
 
-function columnBackground(column: HistogramColumn, selected: HistogramRange | undefined) {
+function columnBackground(column: TimeBucket, selected: TimeRange | undefined) {
   return isDefined(selected) && overlaps(column, selected)
     ? THEME.backgroundSelected
     : THEME.background;
@@ -33,9 +34,9 @@ function columnBackground(column: HistogramColumn, selected: HistogramRange | un
 
 interface TimeHistogramProps {
   title: string;
-  occupied: HistogramColumn[];
+  occupied: TimeBucket[];
   newestBucketMs: number;
-  selected?: HistogramRange;
+  selected?: TimeRange;
 }
 
 export function TimeHistogram({ title, occupied, newestBucketMs, selected }: TimeHistogramProps) {
