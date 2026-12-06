@@ -9,14 +9,14 @@ import { useAvailableSize } from "#ui/available-size.tsx";
 import { Meta } from "#ui/details.tsx";
 import { RangeKeys } from "#ui/histogram/range-keys.tsx";
 import { timeRangeLabel } from "#ui/histogram/time-columns.ts";
-import { HISTOGRAM_HEIGHT, TimeHistogram } from "#ui/histogram/time-histogram.tsx";
+import { fitsHistogram, TimeHistogram } from "#ui/histogram/time-histogram.tsx";
 import { useTimeRange } from "#ui/histogram/use-time-range.ts";
 import { CopyKey } from "#ui/keys/clipboard.tsx";
 import { FocusScope } from "#ui/keys/focus.tsx";
-import { ErrorKeys, Key, KEY_HINTS_HEIGHT, KeyHints, SortKeys } from "#ui/keys/key-hints.tsx";
+import { ErrorKeys, Key, KeyHints, SortKeys } from "#ui/keys/key-hints.tsx";
 import { PauseKey } from "#ui/keys/pause.tsx";
 import { PageBody } from "#ui/page-body.tsx";
-import { Chip, Count, PAGE_HEADER_HEIGHT, PageHeader } from "#ui/page-header.tsx";
+import { Chip, Count, PageHeader } from "#ui/page-header.tsx";
 import { Placeholder } from "#ui/placeholder.tsx";
 import { SearchInput } from "#ui/search/search-input.tsx";
 import { SearchKeys } from "#ui/search/search-keys.tsx";
@@ -31,8 +31,6 @@ import { formatDuration } from "#utils/time.ts";
 import { TraceTable } from "./trace-table.tsx";
 
 const MIN_TABLE_HEIGHT = 6;
-const MIN_HEIGHT_FOR_HISTOGRAM =
-  PAGE_HEADER_HEIGHT + HISTOGRAM_HEIGHT + MIN_TABLE_HEIGHT + KEY_HINTS_HEIGHT;
 
 function hasErrors(trace: Trace) {
   return trace.error_count > 0;
@@ -119,7 +117,7 @@ export function TracesPage({
             <Count>{formatShownCount(traces.length, totalCount, "trace")}</Count>
           </Meta>
         </PageHeader>
-        {height >= MIN_HEIGHT_FOR_HISTOGRAM && (
+        {fitsHistogram(height, MIN_TABLE_HEIGHT) && (
           <TimeHistogram
             title="Traces over time"
             occupied={timeline.occupied}

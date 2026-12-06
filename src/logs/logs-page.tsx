@@ -7,14 +7,14 @@ import { useAvailableSize } from "#ui/available-size.tsx";
 import { Meta } from "#ui/details.tsx";
 import { RangeKeys } from "#ui/histogram/range-keys.tsx";
 import { timeRangeLabel } from "#ui/histogram/time-columns.ts";
-import { HISTOGRAM_HEIGHT, TimeHistogram } from "#ui/histogram/time-histogram.tsx";
+import { fitsHistogram, TimeHistogram } from "#ui/histogram/time-histogram.tsx";
 import { useTimeRange } from "#ui/histogram/use-time-range.ts";
 import { CopyKey } from "#ui/keys/clipboard.tsx";
 import { FocusScope } from "#ui/keys/focus.tsx";
-import { ErrorKeys, Key, KEY_HINTS_HEIGHT, KeyHints, StepKeys } from "#ui/keys/key-hints.tsx";
+import { ErrorKeys, Key, KeyHints, StepKeys } from "#ui/keys/key-hints.tsx";
 import { PauseKey } from "#ui/keys/pause.tsx";
 import { PageBody } from "#ui/page-body.tsx";
-import { Chip, Count, PAGE_HEADER_HEIGHT, PageHeader } from "#ui/page-header.tsx";
+import { Chip, Count, PageHeader } from "#ui/page-header.tsx";
 import { Placeholder } from "#ui/placeholder.tsx";
 import { ScrollKeys } from "#ui/scroll-box.tsx";
 import { SearchInput } from "#ui/search/search-input.tsx";
@@ -38,8 +38,6 @@ const MIN_SEVERITIES = [undefined, "DEBUG", "INFO", "WARN", "ERROR", "FATAL"] as
 type MinSeverity = (typeof MIN_SEVERITIES)[number];
 
 const MIN_TABLE_AND_DETAILS_HEIGHT = 12;
-const MIN_HEIGHT_FOR_HISTOGRAM =
-  PAGE_HEADER_HEIGHT + HISTOGRAM_HEIGHT + MIN_TABLE_AND_DETAILS_HEIGHT + KEY_HINTS_HEIGHT;
 
 function isError(log: Log) {
   return isErrorLevel(log.severity);
@@ -99,7 +97,7 @@ export function LogsPage({ traceId, spanId, onTraceChange, onOpenTrace, onBack }
             <Count>{formatShownCount(logs.length, totalCount, "log")}</Count>
           </Meta>
         </PageHeader>
-        {height >= MIN_HEIGHT_FOR_HISTOGRAM && (
+        {fitsHistogram(height, MIN_TABLE_AND_DETAILS_HEIGHT) && (
           <TimeHistogram
             title="Logs over time"
             occupied={timeline.occupied}
