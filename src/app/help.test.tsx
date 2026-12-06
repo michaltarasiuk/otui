@@ -52,3 +52,26 @@ test("offers only the search's keys while typing a search", async () => {
   frame = await app.waitFor((frame) => frame.hints.startsWith("/operations"));
   expect(frame.hints).toEndWith("return apply escape clear");
 });
+
+test("scrolls the help overlay in a short terminal", async () => {
+  const app = await renderApp({ size: { width: 50, height: 12 } });
+  await app.openTab("traces");
+  app.press("tab");
+  await app.waitFor((frame) => frame.onList);
+
+  app.press("?");
+
+  let text = collapseWhitespace((await app.waitForText("Keys")).text);
+  expect(text).toContain("p pause");
+  expect(text).toContain("escape close ctrl+d scroll");
+  expect(text).not.toContain("tab next region");
+
+  app.press("ctrl+d");
+
+  const frame = await app.waitFor((frame) =>
+    collapseWhitespace(frame.text).includes("tab next region"),
+  );
+  text = collapseWhitespace(frame.text);
+  expect(text).toContain("ctrl+l clear telemetry");
+  expect(text).toContain("escape close ctrl+d scroll");
+});
