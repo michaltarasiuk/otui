@@ -1,8 +1,6 @@
-import { TIME_BUCKET_MS } from "#telemetry/time-buckets.ts";
+import { TIME_BUCKET_MS, type TimeBucket, type TimeRange } from "#telemetry/time-buckets.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import { DAY_MS, HOUR_MS, MINUTE_MS, SECOND_MS, formatTime } from "#utils/time.ts";
-
-import type { HistogramColumn, HistogramRange } from "./bars.ts";
 
 const LABEL_GAP = 2;
 const LABEL_WIDTHS = { minute: "00:00".length, second: "00:00:00".length };
@@ -34,10 +32,10 @@ function clockPrecision(intervalMs: number) {
 }
 
 export function timeColumns(
-  occupied: HistogramColumn[],
+  occupied: TimeBucket[],
   newestBucketMs: number,
   columnCount: number,
-  selected: HistogramRange | undefined,
+  selected: TimeRange | undefined,
 ) {
   const centered =
     (selected?.from ?? newestBucketMs) + Math.floor(columnCount / 2) * TIME_BUCKET_MS;
@@ -49,12 +47,12 @@ export function timeColumns(
     const from = start + offset * TIME_BUCKET_MS;
     return (
       occupiedByStart.get(from) ??
-      ({ from, to: from + TIME_BUCKET_MS, count: 0, errorCount: 0 } satisfies HistogramColumn)
+      ({ from, to: from + TIME_BUCKET_MS, count: 0, errorCount: 0 } satisfies TimeBucket)
     );
   });
 }
 
-export function hiddenColumns(occupied: HistogramColumn[], columns: HistogramColumn[]) {
+export function hiddenColumns(occupied: TimeBucket[], columns: TimeBucket[]) {
   const first = columns.at(0);
   const last = columns.at(-1);
   if (!isDefined(first) || !isDefined(last)) {
@@ -67,7 +65,7 @@ export function hiddenColumns(occupied: HistogramColumn[], columns: HistogramCol
   };
 }
 
-export function timeRangeLabel({ from, to }: HistogramRange) {
+export function timeRangeLabel({ from, to }: TimeRange) {
   const precision = clockPrecision(to - from);
   return `${formatTime(from, precision)}–${formatTime(to, precision)}`;
 }
@@ -82,7 +80,7 @@ function tickInterval(columnWidth: number) {
   );
 }
 
-export function timeAxis(columns: HistogramColumn[], columnWidth: number) {
+export function timeAxis(columns: TimeBucket[], columnWidth: number) {
   const interval = tickInterval(columnWidth);
   const precision = clockPrecision(interval);
   const axisWidth = columns.length * columnWidth;

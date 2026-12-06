@@ -1,11 +1,11 @@
+import type { TimeRange } from "#telemetry/time-buckets.ts";
 import { StepKeys } from "#ui/keys/key-hints.tsx";
 
-import type { HistogramRange } from "./bars.ts";
-import type { TimeRange } from "./use-time-range.ts";
+import type { TimeRangeState } from "./use-time-range.ts";
 
 interface RangeKeysProps {
-  timeRange: TimeRange;
-  occupied: HistogramRange[];
+  timeRange: TimeRangeState;
+  occupied: TimeRange[];
 }
 
 export function RangeKeys({ timeRange, occupied }: RangeKeysProps) {

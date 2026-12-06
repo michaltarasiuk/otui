@@ -1,19 +1,10 @@
+import type { TimeBucket, TimeRange } from "#telemetry/time-buckets.ts";
 import type { Step } from "#utils/cycle.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import { clamp } from "#utils/number.ts";
 
 const LOWER_BLOCKS = "▁▂▃▄▅▆▇█";
 const EIGHTHS_PER_CELL = LOWER_BLOCKS.length;
-
-export interface HistogramRange {
-  from: number;
-  to: number;
-}
-
-export interface HistogramColumn extends HistogramRange {
-  count: number;
-  errorCount: number;
-}
 
 type Segment = "ok" | "error";
 
@@ -23,16 +14,12 @@ export interface BarCell {
   background?: Segment;
 }
 
-export function overlaps(a: HistogramRange, b: HistogramRange) {
+export function overlaps(a: TimeRange, b: TimeRange) {
   return a.from < b.to && b.from < a.to;
 }
 
-export function stepSelection(
-  occupied: HistogramRange[],
-  selected: HistogramRange | undefined,
-  step: Step,
-) {
-  let next: HistogramRange | undefined;
+export function stepSelection(occupied: TimeRange[], selected: TimeRange | undefined, step: Step) {
+  let next: TimeRange | undefined;
   if (!isDefined(selected)) {
     next = occupied.at(-1);
   } else if (step === 1) {
@@ -69,7 +56,7 @@ function barCell(row: number, totalEighths: number, errorEighths: number): BarCe
   return { glyph: LOWER_BLOCKS[errorFilled - 1] ?? " ", foreground: "error", background: "ok" };
 }
 
-export function barRows(columns: HistogramColumn[], height: number) {
+export function barRows(columns: TimeBucket[], height: number) {
   const maxCount = Math.max(...columns.map(({ count }) => count));
   const capacity = height * EIGHTHS_PER_CELL;
   const bars = columns.map((column) => {
