@@ -111,16 +111,16 @@ export async function startReceiver({
     memory_limit: `${memoryLimitBytes}B`,
     temp_directory: join(tmpdir(), `otui-${crypto.randomUUID()}`),
   });
-  const connection = await instance.connect();
+  const receiverConnection = await instance.connect();
 
   let httpUrl: string;
   let grpcUrl: string;
   try {
-    await loadOtlpExtension(connection);
-    await installMacros(connection);
-    ({ httpUrl, grpcUrl } = await serveOtlp(connection, { host, httpPort, grpcPort }));
+    await loadOtlpExtension(receiverConnection);
+    await installMacros(receiverConnection);
+    ({ httpUrl, grpcUrl } = await serveOtlp(receiverConnection, { host, httpPort, grpcPort }));
   } catch (error) {
-    connection.closeSync();
+    receiverConnection.closeSync();
     instance.closeSync();
     throw error;
   }
@@ -134,24 +134,24 @@ export async function startReceiver({
   }
 
   async function releaseDeletedRows() {
-    await connection.run("CHECKPOINT");
+    await receiverConnection.run("CHECKPOINT");
   }
 
   async function deleteTelemetryUpTo(cutoff: DuckDBValue) {
     for (const [table, time] of Object.entries(TABLE_TIME_COLUMNS)) {
-      await connection.run(`DELETE FROM ${table} WHERE ${time} <= $cutoff`, { cutoff });
+      await receiverConnection.run(`DELETE FROM ${table} WHERE ${time} <= $cutoff`, { cutoff });
     }
   }
 
   async function deleteAllTelemetry() {
     for (const table of Object.keys(TABLE_TIME_COLUMNS)) {
-      await connection.run(`DELETE FROM ${table}`);
+      await receiverConnection.run(`DELETE FROM ${table}`);
     }
     await releaseDeletedRows();
   }
 
   async function retentionCutoff() {
-    const reader = await connection.runAndReadAll(
+    const reader = await receiverConnection.runAndReadAll(
       "SELECT (now() AT TIME ZONE 'UTC') - to_milliseconds($retentionMs)",
       { retentionMs },
     );
@@ -159,7 +159,7 @@ export async function startReceiver({
   }
 
   async function storedBytes() {
-    const reader = await connection.runAndReadAll(
+    const reader = await receiverConnection.runAndReadAll(
       "SELECT sum(memory_usage_bytes + temporary_storage_bytes)::FLOAT FROM duckdb_memory()",
     );
     return z.number().parse(reader.value(0, 0));
@@ -169,7 +169,7 @@ export async function startReceiver({
     const times = Object.entries(TABLE_TIME_COLUMNS)
       .map(([table, time]) => `SELECT ${time} AS time FROM ${table}`)
       .join(" UNION ALL ");
-    const reader = await connection.runAndReadAll(
+    const reader = await receiverConnection.runAndReadAll(
       `SELECT approx_quantile(time, $share::FLOAT) FROM (${times})`,
       { share },
     );
@@ -228,12 +228,12 @@ export async function startReceiver({
     clearInterval(pruneInterval);
     await finishDeleting();
 
-    await connection.run("SELECT * FROM otlp_stop()");
+    await receiverConnection.run("SELECT * FROM otlp_stop()");
 
     for (const connection of connections) {
       connection.closeSync();
     }
-    connection.closeSync();
+    receiverConnection.closeSync();
     instance.closeSync();
   }
 
