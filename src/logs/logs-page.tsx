@@ -1,10 +1,12 @@
 import type { ScrollBoxRenderable } from "@opentui/core";
-import { useSuspenseQueries } from "@tanstack/react-query";
+import { usePrefetchQuery, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useDeferredValue, useRef, useState } from "react";
 
 import { useConnection } from "#query/connection.ts";
 import { useAvailableSize } from "#ui/available-size.tsx";
 import { Meta } from "#ui/details.tsx";
+import type { HistogramRange } from "#ui/histogram/bars.ts";
+import { HistogramBoundary } from "#ui/histogram/histogram-boundary.tsx";
 import { RangeKeys } from "#ui/histogram/range-keys.tsx";
 import { timeRangeLabel } from "#ui/histogram/time-columns.ts";
 import { fitsHistogram, TimeHistogram } from "#ui/histogram/time-histogram.tsx";
@@ -31,6 +33,7 @@ import { LogDetails } from "./log-details.tsx";
 import { logListQuery, logTimelineQuery } from "./log-queries.ts";
 import { LogTable } from "./log-table.tsx";
 import type { Log } from "./log.ts";
+import type { LogFilter } from "./read-logs.ts";
 import { severityColor } from "./severity-color.ts";
 import { isErrorLevel } from "./severity.ts";
 
@@ -41,6 +44,25 @@ const MIN_TABLE_AND_DETAILS_HEIGHT = 12;
 
 function isError(log: Log) {
   return isErrorLevel(log.severity);
+}
+
+interface LogsHistogramProps {
+  filter: LogFilter;
+  selected?: HistogramRange;
+}
+
+function LogsHistogram({ filter, selected }: LogsHistogramProps) {
+  const connection = useConnection();
+  const { data: timeline } = useSuspenseQuery(logTimelineQuery(connection, filter));
+
+  return (
+    <TimeHistogram
+      title="Logs over time"
+      occupied={timeline.occupied}
+      newestBucketMs={timeline.newestBucketMs}
+      selected={selected}
+    />
+  );
 }
 
 interface LogsPageProps {
@@ -62,12 +84,11 @@ export function LogsPage({ traceId, spanId, onTraceChange, onOpenTrace, onBack }
 
   const filter = { search: search.deferredText, minSeverity: deferredMinSeverity, traceId, spanId };
   const query = { ...filter, timeRange: timeRange.deferredSelected };
-  const [logList, logTimeline] = useSuspenseQueries({
-    queries: [logListQuery(connection, query), logTimelineQuery(connection, filter)],
-  });
+  usePrefetchQuery(logTimelineQuery(connection, filter));
+  const logList = useSuspenseQuery(logListQuery(connection, query));
+  const timeline = useQuery(logTimelineQuery(connection, filter)).data;
 
   const { logs, totalCount } = logList.data;
-  const timeline = logTimeline.data;
 
   const selection = useSelection(logs, (log) => log.log_id);
   const { selected } = selection;
@@ -98,12 +119,11 @@ export function LogsPage({ traceId, spanId, onTraceChange, onOpenTrace, onBack }
           </Meta>
         </PageHeader>
         {fitsHistogram(height, MIN_TABLE_AND_DETAILS_HEIGHT) && (
-          <TimeHistogram
-            title="Logs over time"
-            occupied={timeline.occupied}
-            newestBucketMs={timeline.newestBucketMs}
-            selected={timeRange.selected}
-          />
+          <FocusScope focused={browsing}>
+            <HistogramBoundary>
+              <LogsHistogram filter={filter} selected={timeRange.selected} />
+            </HistogramBoundary>
+          </FocusScope>
         )}
         {logList.isError ? (
           <Placeholder text="Failed to load logs" variant="error" />
@@ -166,7 +186,7 @@ export function LogsPage({ traceId, spanId, onTraceChange, onOpenTrace, onBack }
                 </Key>
               )
             ))}
-          {timeline.occupied.length > 0 && (
+          {isDefined(timeline) && timeline.occupied.length > 0 && (
             <RangeKeys timeRange={timeRange} occupied={timeline.occupied} />
           )}
           <StepKeys

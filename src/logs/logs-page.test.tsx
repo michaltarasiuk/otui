@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 
 import logList from "#logs/sql/log-list.sql" with { type: "text" };
+import logTimeline from "#logs/sql/log-timeline.sql" with { type: "text" };
 import { renderFailedPage, renderPage } from "#testing/app.tsx";
 import { at, fakeClock } from "#testing/clock.ts";
 import { failedTrace, otlpLogs, renderLogList } from "#testing/fixtures/logs.ts";
@@ -310,4 +311,16 @@ test("keeps the key hints whole in a tiny terminal", async () => {
   app.resize(30, 8);
 
   await app.waitFor((frame) => frame.hints.startsWith("/ search e next error"));
+});
+
+test("lists logs when only the histogram fails, and retries it", async () => {
+  const app = await renderLogList({ failOnce: logTimeline });
+
+  let frame = await app.waitForText("Failed to load the timeline");
+  expect(frame.tableRows).toHaveLength(7);
+
+  app.press("r");
+
+  frame = await app.waitForText("Logs over time");
+  expect(frame.text).not.toContain("Failed to load the timeline");
 });
