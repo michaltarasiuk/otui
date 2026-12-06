@@ -180,8 +180,8 @@ export function WaterfallPage({
             <MarkKeys
               trace={{ traceId, root: { service_name: root.service_name, name: root.name } }}
               marked={marked}
-              onMark={(marked) => onMark(marked)}
-              onCompare={(before, after) => onCompare(before, after)}
+              onMark={onMark}
+              onCompare={onCompare}
             />
           )}
           {isDefined(selected) && (
