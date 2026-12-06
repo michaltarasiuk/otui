@@ -1,5 +1,6 @@
 import { useRetry } from "#ui/error-boundary.tsx";
 import { Key, KeyHints } from "#ui/keys/key-hints.tsx";
+import { PageBody } from "#ui/page-body.tsx";
 import { Placeholder } from "#ui/placeholder.tsx";
 import { isDefined } from "#utils/is-defined.ts";
 
@@ -36,7 +37,9 @@ interface FallbackProps extends React.ComponentProps<typeof Placeholder> {
 function Fallback({ children, ...placeholder }: FallbackProps) {
   return (
     <box flexGrow={1} paddingTop={1}>
-      <Placeholder {...placeholder} />
+      <PageBody>
+        <Placeholder {...placeholder} />
+      </PageBody>
       <KeyHints>{children}</KeyHints>
     </box>
   );

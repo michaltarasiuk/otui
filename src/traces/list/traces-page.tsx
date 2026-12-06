@@ -15,6 +15,7 @@ import { CopyKey } from "#ui/keys/clipboard.tsx";
 import { FocusScope } from "#ui/keys/focus.tsx";
 import { ErrorKeys, Key, KEY_HINTS_HEIGHT, KeyHints, SortKeys } from "#ui/keys/key-hints.tsx";
 import { PauseKey } from "#ui/keys/pause.tsx";
+import { PageBody } from "#ui/page-body.tsx";
 import { Chip, Count, PAGE_HEADER_HEIGHT, PageHeader } from "#ui/page-header.tsx";
 import { Placeholder } from "#ui/placeholder.tsx";
 import { SearchInput } from "#ui/search/search-input.tsx";
@@ -97,43 +98,45 @@ export function TracesPage({
 
   return (
     <box flexGrow={1}>
-      <PageHeader>
-        <Meta>
-          {isDefined(service) && (
-            <Chip>
-              <ServiceName name={service} />
-            </Chip>
-          )}
-          {isDefined(operation) && <Chip>{operation}</Chip>}
-          {errorsOnly && <Chip color={THEME.textError}>errors only</Chip>}
-          {isDefined(timeRange.selected) && <Chip>{timeRangeLabel(timeRange.selected)}</Chip>}
-          {isDefined(markedRow) ? (
-            <Chip>
-              vs {markedRow.name} {formatDuration(markedRow.duration_ms)}
-            </Chip>
-          ) : (
-            isDefined(marked) && <Chip>vs {marked.root.name}</Chip>
-          )}
-          <Count>{formatShownCount(traces.length, totalCount, "trace")}</Count>
-        </Meta>
-      </PageHeader>
-      {height >= MIN_HEIGHT_FOR_HISTOGRAM && (
-        <TimeHistogram
-          title="Traces over time"
-          occupied={timeline.occupied}
-          newestBucketMs={timeline.newestBucketMs}
-          selected={timeRange.selected}
-        />
-      )}
-      {traceList.isError ? (
-        <Placeholder text="Failed to load traces" variant="error" />
-      ) : !isDefined(selected) ? (
-        <Placeholder text={filtered ? "No traces match" : "Waiting for traces..."} />
-      ) : (
-        <FocusScope focused={browsing}>
-          <TraceTable selection={selection} sort={deferredSort} />
-        </FocusScope>
-      )}
+      <PageBody>
+        <PageHeader>
+          <Meta>
+            {isDefined(service) && (
+              <Chip>
+                <ServiceName name={service} />
+              </Chip>
+            )}
+            {isDefined(operation) && <Chip>{operation}</Chip>}
+            {errorsOnly && <Chip color={THEME.textError}>errors only</Chip>}
+            {isDefined(timeRange.selected) && <Chip>{timeRangeLabel(timeRange.selected)}</Chip>}
+            {isDefined(markedRow) ? (
+              <Chip>
+                vs {markedRow.name} {formatDuration(markedRow.duration_ms)}
+              </Chip>
+            ) : (
+              isDefined(marked) && <Chip>vs {marked.root.name}</Chip>
+            )}
+            <Count>{formatShownCount(traces.length, totalCount, "trace")}</Count>
+          </Meta>
+        </PageHeader>
+        {height >= MIN_HEIGHT_FOR_HISTOGRAM && (
+          <TimeHistogram
+            title="Traces over time"
+            occupied={timeline.occupied}
+            newestBucketMs={timeline.newestBucketMs}
+            selected={timeRange.selected}
+          />
+        )}
+        {traceList.isError ? (
+          <Placeholder text="Failed to load traces" variant="error" />
+        ) : !isDefined(selected) ? (
+          <Placeholder text={filtered ? "No traces match" : "Waiting for traces..."} />
+        ) : (
+          <FocusScope focused={browsing}>
+            <TraceTable selection={selection} sort={deferredSort} />
+          </FocusScope>
+        )}
+      </PageBody>
       <KeyHints>
         <SearchInput search={search} placeholder="trace name, service, ID or key=value" />
         <SearchKeys search={search} />

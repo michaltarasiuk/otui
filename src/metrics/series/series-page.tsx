@@ -11,6 +11,7 @@ import { ErrorBoundary } from "#ui/error-boundary.tsx";
 import { Key, KeyHints, ListKeys, StepKeys } from "#ui/keys/key-hints.tsx";
 import { PauseKey } from "#ui/keys/pause.tsx";
 import { Region, RegionKeys, useRegions } from "#ui/keys/region.tsx";
+import { PageBody } from "#ui/page-body.tsx";
 import { PageHeader } from "#ui/page-header.tsx";
 import { Placeholder } from "#ui/placeholder.tsx";
 import { ScrollKeys } from "#ui/scroll-box.tsx";
@@ -63,45 +64,47 @@ export function SeriesPage({ metric, onBack, onOpenTrace }: SeriesPageProps) {
 
   return (
     <box flexGrow={1}>
-      {metricSeries.isError ? (
-        <Placeholder text="Failed to load metric" variant="error" />
-      ) : !isDefined(selected) || !isDefined(deferredSelected) ? (
-        <Placeholder text="This metric is no longer available" />
-      ) : (
-        <>
-          <PageHeader>
-            <MetricHeader metric={metric} seriesCount={series.length} />
-          </PageHeader>
-          <Split>
-            <Region regions={regions} name="series">
-              <SeriesTable selection={selection} metric={metric} columns={columns} />
-            </Region>
-            <SeriesDetails
-              key={deferredSelected.series_id}
-              ref={detailsRef}
-              metric={metric}
-              series={deferredSelected}
-              label={seriesLabel(deferredSelected, columns)}
-              windowStart={windowStart}
-              windowMs={chartWindow}
-            >
-              <Region regions={regions} name="exemplars">
-                <ErrorBoundary
-                  fallback={
-                    <Description color={THEME.textError}>Failed to load exemplars</Description>
-                  }
-                >
-                  <ExemplarList
-                    metric={metric}
-                    seriesId={deferredSelected.series_id}
-                    selection={exemplarSelection}
-                  />
-                </ErrorBoundary>
+      <PageBody>
+        {metricSeries.isError ? (
+          <Placeholder text="Failed to load metric" variant="error" />
+        ) : !isDefined(selected) || !isDefined(deferredSelected) ? (
+          <Placeholder text="This metric is no longer available" />
+        ) : (
+          <>
+            <PageHeader>
+              <MetricHeader metric={metric} seriesCount={series.length} />
+            </PageHeader>
+            <Split>
+              <Region regions={regions} name="series">
+                <SeriesTable selection={selection} metric={metric} columns={columns} />
               </Region>
-            </SeriesDetails>
-          </Split>
-        </>
-      )}
+              <SeriesDetails
+                key={deferredSelected.series_id}
+                ref={detailsRef}
+                metric={metric}
+                series={deferredSelected}
+                label={seriesLabel(deferredSelected, columns)}
+                windowStart={windowStart}
+                windowMs={chartWindow}
+              >
+                <Region regions={regions} name="exemplars">
+                  <ErrorBoundary
+                    fallback={
+                      <Description color={THEME.textError}>Failed to load exemplars</Description>
+                    }
+                  >
+                    <ExemplarList
+                      metric={metric}
+                      seriesId={deferredSelected.series_id}
+                      selection={exemplarSelection}
+                    />
+                  </ErrorBoundary>
+                </Region>
+              </SeriesDetails>
+            </Split>
+          </>
+        )}
+      </PageBody>
       <KeyHints>
         <Key name="escape" onPress={() => onBack()}>
           back
