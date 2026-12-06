@@ -46,7 +46,10 @@ interface TracesHistogramProps {
 
 function TracesHistogram({ filter, selected }: TracesHistogramProps) {
   const connection = useConnection();
-  const { data: timeline } = useSuspenseQuery(traceTimelineQuery(connection, filter));
+  const { data: timeline } = useSuspenseQuery({
+    ...traceTimelineQuery(connection, filter),
+    refetchOnMount: false,
+  });
 
   return (
     <TimeHistogram

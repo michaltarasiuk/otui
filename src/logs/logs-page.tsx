@@ -53,7 +53,10 @@ interface LogsHistogramProps {
 
 function LogsHistogram({ filter, selected }: LogsHistogramProps) {
   const connection = useConnection();
-  const { data: timeline } = useSuspenseQuery(logTimelineQuery(connection, filter));
+  const { data: timeline } = useSuspenseQuery({
+    ...logTimelineQuery(connection, filter),
+    refetchOnMount: false,
+  });
 
   return (
     <TimeHistogram

@@ -201,6 +201,28 @@ test("fits the histogram to the terminal after a resize", async () => {
   expect(short.tableRows).toHaveLength(3);
 });
 
+test("keeps a paused histogram when a short terminal grows back", async () => {
+  const app = await renderHistogram();
+  const before = await app.waitForText("Traces over time");
+  app.press("p");
+  await app.waitFor((frame) => frame.hints.includes("p resume"));
+
+  app.resize(120, 12);
+  await app.waitFor((frame) => !frame.text.includes("Traces over time"));
+  await app.receiver.send(
+    tracesRequest({
+      service: "service-a",
+      spans: [{ name: "operation-d", start: at(30_000), end: at(30_001) }],
+    }),
+  );
+  fakeClock(at(LIVE_TIME_MS + 2_000));
+  app.resize(120, 30);
+  await app.waitForText("Traces over time");
+  await app.settle();
+
+  expect((await app.captureFrame()).chart).toEqual(before.chart);
+});
+
 test("lists traces when only the histogram fails, and retries it", async () => {
   const app = await renderHistogram({ failOnce: traceTimeline });
 
