@@ -2,6 +2,8 @@ import { TextAttributes } from "@opentui/core";
 
 import { useAvailableSize } from "#ui/available-size.tsx";
 import { COLUMN_GAP } from "#ui/columns.ts";
+import { KEY_HINTS_HEIGHT } from "#ui/keys/key-hints.tsx";
+import { PAGE_HEADER_HEIGHT } from "#ui/page-header.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/is-defined.ts";
 
@@ -16,6 +18,10 @@ const HISTOGRAM_TITLE_HEIGHT = 1;
 const HISTOGRAM_AXIS_HEIGHT = 1;
 export const HISTOGRAM_HEIGHT =
   HISTOGRAM_TITLE_HEIGHT + HISTOGRAM_BAR_HEIGHT + HISTOGRAM_AXIS_HEIGHT;
+
+export function fitsHistogram(height: number, minHeightBelow: number) {
+  return height >= PAGE_HEADER_HEIGHT + HISTOGRAM_HEIGHT + minHeightBelow + KEY_HINTS_HEIGHT;
+}
 
 const SEGMENT_COLORS = { ok: THEME.bar, error: THEME.textError };
 
