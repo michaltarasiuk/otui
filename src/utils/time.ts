@@ -22,6 +22,8 @@ const MS_PER_UNIT: Record<string, number> = {
   h: HOUR_MS,
 };
 
+const dayFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
+
 const DURATION = /^(\d+(?:\.\d+)?)(ns|us|µs|ms|s|m|h)?$/;
 
 const AGE_UNITS = [
@@ -60,6 +62,14 @@ export function formatAgo(ms: number) {
 
 function pad(value: number, width = 2) {
   return String(value).padStart(width, "0");
+}
+
+export function formatDay(time: number) {
+  return dayFormat.format(time);
+}
+
+export function isSameDay(a: number, b: number) {
+  return new Date(a).toDateString() === new Date(b).toDateString();
 }
 
 export function formatTime(time: number, precision: Precision = "millisecond") {

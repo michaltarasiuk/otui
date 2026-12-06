@@ -1,6 +1,14 @@
 import { TIME_BUCKET_MS, type TimeBucket, type TimeRange } from "#telemetry/time-buckets.ts";
 import { isDefined } from "#utils/is-defined.ts";
-import { DAY_MS, HOUR_MS, MINUTE_MS, SECOND_MS, formatTime } from "#utils/time.ts";
+import {
+  DAY_MS,
+  HOUR_MS,
+  MINUTE_MS,
+  SECOND_MS,
+  formatDay,
+  formatTime,
+  isSameDay,
+} from "#utils/time.ts";
 
 const LABEL_GAP = 2;
 const LABEL_WIDTHS = { minute: "00:00".length, second: "00:00:00".length };
@@ -65,9 +73,10 @@ export function hiddenColumns(occupied: TimeBucket[], columns: TimeBucket[]) {
   };
 }
 
-export function timeRangeLabel({ from, to }: TimeRange) {
+export function timeRangeLabel({ from, to }: TimeRange, nowMs = Date.now()) {
   const precision = clockPrecision(to - from);
-  return `${formatTime(from, precision)}–${formatTime(to, precision)}`;
+  const time = `${formatTime(from, precision)}–${formatTime(to, precision)}`;
+  return isSameDay(from, nowMs) ? time : `${formatDay(from)} ${time}`;
 }
 
 function tickInterval(columnWidth: number) {
@@ -80,11 +89,12 @@ function tickInterval(columnWidth: number) {
   );
 }
 
-export function timeAxis(columns: TimeBucket[], columnWidth: number) {
+export function timeAxis(columns: TimeBucket[], columnWidth: number, nowMs = Date.now()) {
   const interval = tickInterval(columnWidth);
   const precision = clockPrecision(interval);
   const axisWidth = columns.length * columnWidth;
   let axis = "";
+  let labeledDayMs = nowMs;
 
   for (const [position, { from }] of columns.entries()) {
     const localFrom = from - new Date(from).getTimezoneOffset() * MINUTE_MS;
@@ -92,10 +102,14 @@ export function timeAxis(columns: TimeBucket[], columnWidth: number) {
     if (untilTick >= TIME_BUCKET_MS) {
       continue;
     }
-    const label = formatTime(from + untilTick, precision);
+    const tickMs = from + untilTick;
+    const time = formatTime(tickMs, precision);
+    const label = isSameDay(tickMs, labeledDayMs) ? time : `${formatDay(tickMs)} ${time}`;
     const labelStart = position * columnWidth;
-    if (labelStart + label.length <= axisWidth) {
+    const overlapsPrevious = axis !== "" && labelStart < axis.length + LABEL_GAP;
+    if (!overlapsPrevious && labelStart + label.length <= axisWidth) {
       axis = axis.padEnd(labelStart) + label;
+      labeledDayMs = tickMs;
     }
   }
 
