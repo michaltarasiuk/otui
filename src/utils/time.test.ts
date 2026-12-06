@@ -1,6 +1,14 @@
 import { expect, test } from "bun:test";
 
-import { formatAgo, formatDuration, formatOffset, formatTime, parseDuration } from "./time.ts";
+import {
+  formatAgo,
+  formatDay,
+  formatDuration,
+  formatOffset,
+  formatTime,
+  isSameDay,
+  parseDuration,
+} from "./time.ts";
 
 test("formatDuration picks microseconds, milliseconds, or seconds", () => {
   expect(formatDuration(0)).toBe("0µs");
@@ -66,4 +74,15 @@ test("formatTime shows a 24-hour time down to the given precision", () => {
   expect(formatTime(afternoon, "minute")).toBe("13:05");
   expect(formatTime(midnight, "minute")).toBe("00:00");
   expect(formatTime(lastMoment)).toBe("23:59:59.999");
+});
+
+test("formatDay shows the month and the day", () => {
+  expect(formatDay(Date.parse("2026-10-28T13:05:09.007Z"))).toBe("Oct 28");
+});
+
+test("isSameDay compares calendar days, not 24-hour spans", () => {
+  const lastMoment = Date.parse("2026-10-28T23:59:59.999Z");
+
+  expect(isSameDay(Date.parse("2026-10-28T00:00:00.000Z"), lastMoment)).toBe(true);
+  expect(isSameDay(lastMoment, lastMoment + 1)).toBe(false);
 });

@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 
 import { TIME_BUCKET_MS, type TimeBucket } from "#telemetry/time-buckets.ts";
 import { NOON_MS } from "#testing/clock.ts";
-import { SECOND_MS } from "#utils/time.ts";
+import { DAY_MS, HOUR_MS, SECOND_MS } from "#utils/time.ts";
 
 import {
   hiddenColumns,
@@ -84,14 +84,18 @@ test("reports traces before and after the columns", () => {
 });
 
 test("labels a range with the times it starts and ends, to the second under a minute", () => {
-  expect(timeRangeLabel({ from: NOON_MS, to: NOON_MS + 10_000 })).toBe("12:00:00–12:00:10");
-  expect(timeRangeLabel({ from: NOON_MS, to: NOON_MS + 5 * 60 * 1000 })).toBe("12:00–12:05");
+  expect(timeRangeLabel({ from: NOON_MS, to: NOON_MS + 10_000 }, NOON_MS)).toBe(
+    "12:00:00–12:00:10",
+  );
+  expect(timeRangeLabel({ from: NOON_MS, to: NOON_MS + 5 * 60 * 1000 }, NOON_MS)).toBe(
+    "12:00–12:05",
+  );
 });
 
 test("labels the axis to the minute at round times, far enough apart to read", () => {
   const columns = emptyColumns(NOON_MS - 30 * SECOND_MS, 20);
 
-  expect(timeAxis(columns, 2)).toBe(
+  expect(timeAxis(columns, 2, NOON_MS)).toBe(
     `${" ".repeat(6)}12:00${" ".repeat(7)}12:01${" ".repeat(7)}12:02`,
   );
 });
@@ -99,13 +103,36 @@ test("labels the axis to the minute at round times, far enough apart to read", (
 test("widens the tick interval when the columns are narrower", () => {
   const columns = emptyColumns(NOON_MS - 30 * SECOND_MS, 60);
 
-  expect(timeAxis(columns, 1).trim().split(/\s+/)).toEqual([
+  expect(timeAxis(columns, 1, NOON_MS).trim().split(/\s+/)).toEqual([
     "12:00",
     "12:02",
     "12:04",
     "12:06",
     "12:08",
   ]);
+});
+
+test("dates a range that isn't today", () => {
+  const yesterday = NOON_MS - DAY_MS;
+
+  expect(timeRangeLabel({ from: yesterday, to: yesterday + 10_000 }, NOON_MS)).toBe(
+    "Oct 27 12:00:00–12:00:10",
+  );
+});
+
+test("dates the first label of an axis that isn't today, and skips the tick it covers", () => {
+  const columns = emptyColumns(NOON_MS - DAY_MS - 30 * SECOND_MS, 20);
+
+  expect(timeAxis(columns, 2, NOON_MS)).toBe(`${" ".repeat(6)}Oct 27 12:00${" ".repeat(12)}12:02`);
+});
+
+test("dates the first label after midnight", () => {
+  const midnight = NOON_MS + 12 * HOUR_MS;
+  const columns = emptyColumns(midnight - 90 * SECOND_MS, 30);
+
+  expect(timeAxis(columns, 2, NOON_MS)).toBe(
+    `${" ".repeat(6)}23:59${" ".repeat(7)}Oct 29 00:00${" ".repeat(12)}00:02${" ".repeat(7)}00:03`,
+  );
 });
 
 test("skips a tick whose label would run past the last column", () => {
