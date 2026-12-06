@@ -5,6 +5,7 @@ import { at, fakeClock } from "#testing/clock.ts";
 import { STATUS_CODE, tracesRequest } from "#testing/fixtures/otlp.ts";
 import type { Frame } from "#testing/frame.ts";
 import { hex } from "#testing/styled-frame.ts";
+import traceTimeline from "#traces/sql/trace-timeline.sql" with { type: "text" };
 import { HISTOGRAM_COLUMN_WIDTH } from "#ui/histogram/time-histogram.tsx";
 import { THEME } from "#ui/theme.ts";
 
@@ -198,4 +199,27 @@ test("fits the histogram to the terminal after a resize", async () => {
     (frame) => !frame.text.includes("Traces over time") && frame.tableRows.length === 3,
   );
   expect(short.tableRows).toHaveLength(3);
+});
+
+test("lists traces when only the histogram fails, and retries it", async () => {
+  const app = await renderHistogram({ failOnce: traceTimeline });
+
+  let frame = await app.waitForText("Failed to load the timeline");
+  expect(frame.tableRows).toHaveLength(3);
+  expect(frame.chart).toEqual([]);
+
+  app.press("r");
+
+  frame = await app.waitFor((frame) => frame.chart.length > 0);
+  expect(frame.text).not.toContain("Failed to load the timeline");
+});
+
+test("types r into the search instead of retrying the histogram", async () => {
+  const app = await renderHistogram({ failOnce: traceTimeline });
+  await app.waitForText("Failed to load the timeline");
+
+  await app.search("r");
+
+  const frame = await app.waitForText("/r");
+  expect(frame.text).toContain("Failed to load the timeline");
 });

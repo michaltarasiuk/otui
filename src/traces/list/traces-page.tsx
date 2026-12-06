@@ -1,12 +1,15 @@
-import { useSuspenseQueries } from "@tanstack/react-query";
+import { usePrefetchQuery, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useDeferredValue, useState } from "react";
 
 import { useConnection } from "#query/connection.ts";
 import { MarkKeys } from "#traces/mark-keys.tsx";
+import type { TraceFilter } from "#traces/read-traces.ts";
 import { traceListQuery, traceTimelineQuery } from "#traces/trace-queries.ts";
 import { type MarkedTrace, TRACE_SORT_COLUMNS, type Trace, type TraceSort } from "#traces/trace.ts";
 import { useAvailableSize } from "#ui/available-size.tsx";
 import { Meta } from "#ui/details.tsx";
+import type { HistogramRange } from "#ui/histogram/bars.ts";
+import { HistogramBoundary } from "#ui/histogram/histogram-boundary.tsx";
 import { RangeKeys } from "#ui/histogram/range-keys.tsx";
 import { timeRangeLabel } from "#ui/histogram/time-columns.ts";
 import { fitsHistogram, TimeHistogram } from "#ui/histogram/time-histogram.tsx";
@@ -34,6 +37,25 @@ const MIN_TABLE_HEIGHT = 6;
 
 function hasErrors(trace: Trace) {
   return trace.error_count > 0;
+}
+
+interface TracesHistogramProps {
+  filter: TraceFilter;
+  selected?: HistogramRange;
+}
+
+function TracesHistogram({ filter, selected }: TracesHistogramProps) {
+  const connection = useConnection();
+  const { data: timeline } = useSuspenseQuery(traceTimelineQuery(connection, filter));
+
+  return (
+    <TimeHistogram
+      title="Traces over time"
+      occupied={timeline.occupied}
+      newestBucketMs={timeline.newestBucketMs}
+      selected={selected}
+    />
+  );
 }
 
 interface TracesPageProps {
@@ -76,12 +98,11 @@ export function TracesPage({
     operationName: operation,
   };
   const query = { ...filter, timeRange: timeRange.deferredSelected, sort: deferredSort };
-  const [traceList, traceTimeline] = useSuspenseQueries({
-    queries: [traceListQuery(connection, query), traceTimelineQuery(connection, filter)],
-  });
+  usePrefetchQuery(traceTimelineQuery(connection, filter));
+  const traceList = useSuspenseQuery(traceListQuery(connection, query));
+  const timeline = useQuery(traceTimelineQuery(connection, filter)).data;
 
   const { traces, totalCount } = traceList.data;
-  const timeline = traceTimeline.data;
 
   const selection = useSelection(traces, (trace) => trace.trace_id);
   const { selected } = selection;
@@ -118,12 +139,11 @@ export function TracesPage({
           </Meta>
         </PageHeader>
         {fitsHistogram(height, MIN_TABLE_HEIGHT) && (
-          <TimeHistogram
-            title="Traces over time"
-            occupied={timeline.occupied}
-            newestBucketMs={timeline.newestBucketMs}
-            selected={timeRange.selected}
-          />
+          <FocusScope focused={browsing}>
+            <HistogramBoundary>
+              <TracesHistogram filter={filter} selected={timeRange.selected} />
+            </HistogramBoundary>
+          </FocusScope>
         )}
         {traceList.isError ? (
           <Placeholder text="Failed to load traces" variant="error" />
@@ -180,7 +200,7 @@ export function TracesPage({
                 </Key>
               )
             ))}
-          {timeline.occupied.length > 0 && (
+          {isDefined(timeline) && timeline.occupied.length > 0 && (
             <RangeKeys timeRange={timeRange} occupied={timeline.occupied} />
           )}
           <Key name="s" onPress={() => setErrorsOnly((errorsOnly) => !errorsOnly)}>
