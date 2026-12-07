@@ -1,4 +1,5 @@
 import { isDefined } from "./is-defined.ts";
+import { formatCount } from "./number.ts";
 
 const collator = new Intl.Collator("en-US", { numeric: true });
 
@@ -12,6 +13,14 @@ export function indent(depth: number) {
 
 export function shortId(id: string) {
   return id.slice(0, 8);
+}
+
+export function truncate(text: string, maxLength: number) {
+  if (text.length <= maxLength) {
+    return text;
+  }
+  const cut = formatCount(text.length - maxLength, "more character", "more characters");
+  return `${text.slice(0, maxLength)}… (${cut})`;
 }
 
 export function compareText(a: string, b: string) {

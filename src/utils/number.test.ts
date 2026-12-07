@@ -1,11 +1,25 @@
 import { expect, test } from "bun:test";
 
-import { clamp, formatCount, formatInteger, formatShownCount, round } from "./number.ts";
+import {
+  clamp,
+  formatCount,
+  formatInteger,
+  formatShownCount,
+  round,
+  roundSignificant,
+} from "./number.ts";
 
 test("clamp limits a value to the range", () => {
   expect(clamp(5, 0, 10)).toBe(5);
   expect(clamp(-3, 0, 10)).toBe(0);
   expect(clamp(12, 0, 10)).toBe(10);
+});
+
+test("roundSignificant keeps the given number of significant digits", () => {
+  expect(roundSignificant(0.8800000000000001, 6)).toBe(0.88);
+  expect(roundSignificant(0.000_012_345_678, 3)).toBe(0.000_012_3);
+  expect(roundSignificant(123_456_789, 3)).toBe(123_000_000);
+  expect(roundSignificant(0, 3)).toBe(0);
 });
 
 test("clamp prefers the minimum when the range is empty", () => {

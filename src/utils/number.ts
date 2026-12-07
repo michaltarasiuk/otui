@@ -9,6 +9,10 @@ export function round(value: number, digits: number) {
   return Math.round(value * factor) / factor;
 }
 
+export function roundSignificant(value: number, digits: number) {
+  return Number(value.toPrecision(digits));
+}
+
 export function formatInteger(value: number) {
   return integerFormat.format(value);
 }
