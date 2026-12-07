@@ -3,7 +3,7 @@ import type { ScrollBoxRenderable } from "@opentui/core";
 import type { Metric } from "#metrics/metric.ts";
 import type { Series } from "#metrics/series.ts";
 import { DetailsHeader, Id, Meta, ScopeName, Stat, Title } from "#ui/details.tsx";
-import { KeyValueList } from "#ui/key-value-list.tsx";
+import { AttributesSection, KeyValueList } from "#ui/key-value-list.tsx";
 import { ScrollBox } from "#ui/scroll-box.tsx";
 import { Section } from "#ui/section.tsx";
 import { serviceColor, THEME } from "#ui/theme.ts";
@@ -63,16 +63,8 @@ export function SeriesDetails({
           </Section>
         )}
         {children}
-        {series.attributes.length > 0 && (
-          <Section title="Attributes">
-            <KeyValueList entries={series.attributes} />
-          </Section>
-        )}
-        {series.resource_attributes.length > 0 && (
-          <Section title="Resource">
-            <KeyValueList entries={series.resource_attributes} />
-          </Section>
-        )}
+        <AttributesSection title="Attributes" entries={series.attributes} />
+        <AttributesSection title="Resource" entries={series.resource_attributes} />
         {isDefined(series.scope_name) && (
           <Section title="Scope">
             <ScopeName name={series.scope_name} version={series.scope_version} />

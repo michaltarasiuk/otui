@@ -10,7 +10,7 @@ import { useConnection } from "#query/connection.ts";
 import type { Attributes } from "#telemetry/attributes.ts";
 import { Description, ScopeName } from "#ui/details.tsx";
 import { ErrorBoundary } from "#ui/error-boundary.tsx";
-import { KeyValueList } from "#ui/key-value-list.tsx";
+import { AttributesSection } from "#ui/key-value-list.tsx";
 import { ScrollBox } from "#ui/scroll-box.tsx";
 import { Section } from "#ui/section.tsx";
 import { THEME } from "#ui/theme.ts";
@@ -58,16 +58,8 @@ function SeriesSummary({ metric }: SeriesSummaryProps) {
 
   return (
     <>
-      {attributes.length > 0 && (
-        <Section title="Attributes">
-          <KeyValueList entries={attributes} />
-        </Section>
-      )}
-      {resourceAttributes.length > 0 && (
-        <Section title="Resource">
-          <KeyValueList entries={resourceAttributes} />
-        </Section>
-      )}
+      <AttributesSection title="Attributes" entries={attributes} />
+      <AttributesSection title="Resource" entries={resourceAttributes} />
       {scopes.length > 0 && (
         <Section title="Scope">
           {scopes.map(({ id, name, version }) => (
