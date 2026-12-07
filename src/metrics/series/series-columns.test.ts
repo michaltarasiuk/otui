@@ -24,6 +24,7 @@ function series(
     scope_id: "",
     scope_name: null,
     scope_version: null,
+    scope_attributes: [],
     attributes: toAttributes(attributes),
     resource_attributes: toAttributes(resourceAttributes),
     first_time: 0,

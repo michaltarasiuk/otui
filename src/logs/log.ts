@@ -20,6 +20,7 @@ export const Log = z.object({
   span_id: z.string().nullable(),
   scope_name: z.string().nullable(),
   scope_version: z.string().nullable(),
+  scope_attributes: Attributes,
   attributes: Attributes,
   resource_attributes: Attributes,
 });

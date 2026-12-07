@@ -23,6 +23,7 @@ export type Span = z.infer<typeof Span>;
 export const SpanContent = z.object({
   scope_name: z.string().nullable(),
   scope_version: z.string().nullable(),
+  scope_attributes: Attributes,
   attributes: Attributes,
   resource_attributes: Attributes,
   events: z

@@ -167,6 +167,25 @@ test("waits for a second export before plotting a counter's rate", async () => {
   expect(frame.details.slice(0, 2)).toEqual(["no attributes 12:00:10.000", "rate total 5"]);
 });
 
+test("lists the scope's attributes under its name", async () => {
+  const app = await renderPage("metrics", {
+    size: DETAILS_SIZE,
+    send: [
+      metricsRequest({
+        service: "service-a",
+        scope: { name: "scope-a", version: "1.0.0", attributes: { "attribute.s": "value-s" } },
+        metrics: [{ name: "metric.a", gauge: [{ time: atSecond(10), value: 5 }] }],
+      }),
+    ],
+  });
+  await app.waitFor((frame) => frame.tableRows.length === 1);
+
+  app.press("return");
+  const frame = await app.waitFor((frame) => frame.onDetails && frame.details.includes("Scope"));
+
+  expect(frame.details.slice(-3)).toEqual(["Scope", "scope-a 1.0.0", "attribute.s value-s"]);
+});
+
 test("goes back to the list with the opened metric still selected", async () => {
   const app = await openMetric("metric.a");
 

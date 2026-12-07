@@ -63,6 +63,7 @@ function SpanSections({ traceId, spanId, children }: SpanSectionsProps) {
       {isDefined(content.scope_name) && (
         <Section title="Scope">
           <ScopeName name={content.scope_name} version={content.scope_version} />
+          <KeyValueList entries={content.scope_attributes} />
         </Section>
       )}
     </>

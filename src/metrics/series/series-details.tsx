@@ -76,6 +76,7 @@ export function SeriesDetails({
         {isDefined(series.scope_name) && (
           <Section title="Scope">
             <ScopeName name={series.scope_name} version={series.scope_version} />
+            <KeyValueList entries={series.scope_attributes} />
           </Section>
         )}
       </ScrollBox>

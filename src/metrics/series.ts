@@ -90,6 +90,7 @@ const SeriesIdentity = z.object({
   scope_id: z.string(),
   scope_name: z.string().nullable(),
   scope_version: z.string().nullable(),
+  scope_attributes: Attributes,
   attributes: Attributes,
   resource_attributes: Attributes,
   first_time: Timestamp,

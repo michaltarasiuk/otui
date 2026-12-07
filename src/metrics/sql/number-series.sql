@@ -7,6 +7,7 @@ WITH points AS MATERIALIZED (
     resource_attributes,
     scope_name,
     scope_version,
+    scope_attributes,
     metric_attributes
   FROM otlp_metrics_gauge
   WHERE $type = 'gauge'
@@ -22,6 +23,7 @@ WITH points AS MATERIALIZED (
     resource_attributes,
     scope_name,
     scope_version,
+    scope_attributes,
     metric_attributes
   FROM otlp_metrics_sum
   WHERE $type = CASE WHEN is_monotonic THEN 'counter' ELSE 'updowncounter' END
@@ -43,6 +45,7 @@ SELECT
   hash(any_value(scope_name), any_value(scope_version))::VARCHAR AS scope_id,
   any_value(scope_name) AS scope_name,
   any_value(scope_version) AS scope_version,
+  attribute_entries(any_value(scope_attributes)) AS scope_attributes,
   attribute_entries(any_value(metric_attributes)) AS attributes,
   attribute_entries(any_value(resource_attributes)) AS resource_attributes,
   min(time) AS first_time,

@@ -75,6 +75,7 @@ export function LogDetails({ ref, log }: LogDetailsProps) {
         {isDefined(log.scope_name) && (
           <Section title="Scope">
             <ScopeName name={log.scope_name} version={log.scope_version} />
+            <KeyValueList entries={log.scope_attributes} />
           </Section>
         )}
       </ScrollBox>

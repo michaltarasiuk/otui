@@ -12,6 +12,7 @@ WITH span AS (
 SELECT
   scope_name,
   scope_version,
+  attribute_entries(scope_attributes) AS scope_attributes,
   attribute_entries(span_attributes) AS attributes,
   attribute_entries(resource_attributes) AS resource_attributes,
   list_transform(

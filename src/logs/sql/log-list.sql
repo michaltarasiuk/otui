@@ -32,6 +32,7 @@ SELECT
   span_id,
   scope_name,
   scope_version,
+  attribute_entries(scope_attributes) AS scope_attributes,
   attribute_entries(log_attributes) AS attributes,
   attribute_entries(resource_attributes) AS resource_attributes
 FROM hashed_logs

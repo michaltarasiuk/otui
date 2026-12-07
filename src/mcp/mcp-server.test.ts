@@ -1,10 +1,13 @@
 import { expect, test } from "bun:test";
 
 import {
+  fakeSpanId,
+  fakeTraceId,
   logsRequest,
   metricsRequest,
   SEVERITY_NUMBER,
   TEMPORALITY,
+  tracesRequest,
 } from "#testing/fixtures/otlp.ts";
 import {
   nestedRootSpanId,
@@ -162,6 +165,26 @@ test("reads a span's attributes and resource", async () => {
   expect(span).toMatchObject({
     attributes: { "attribute.a": "value-a" },
     resource: { "service.name": "service-a", "resource.a": "value-a" },
+  });
+});
+
+test("reads a span's scope with its attributes", async () => {
+  const traceId = fakeTraceId("d");
+  const spanId = fakeSpanId("da");
+  const mcp = await startTestMcp({
+    send: [
+      tracesRequest({
+        service: "service-a",
+        scope: { name: "scope-a", version: "1.0.0", attributes: { "attribute.s": "value-s" } },
+        spans: [{ traceId, spanId, name: "operation-a", start: new Date(), end: new Date() }],
+      }),
+    ],
+  });
+
+  const span = await mcp.callJson("get_span", { trace_id: traceId, span_id: spanId });
+
+  expect(span).toMatchObject({
+    scope: { name: "scope-a", version: "1.0.0", attributes: { "attribute.s": "value-s" } },
   });
 });
 
