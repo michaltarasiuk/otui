@@ -6,7 +6,7 @@ import { Key } from "#ui/keys/key-hints.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/is-defined.ts";
 
-import type { Tab } from "./use-router.ts";
+import type { Tab } from "./router.tsx";
 
 const TAB_WIDTH = 10;
 
