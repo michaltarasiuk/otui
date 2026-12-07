@@ -29,6 +29,7 @@ function series(
     resource_attributes: toAttributes(resourceAttributes),
     first_time: 0,
     last_time: 0,
+    spacing_ms: null,
     stats: { kind: "number", value: 0, min: 0, max: 0, latestPoints: [] },
   };
 }

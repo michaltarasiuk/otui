@@ -40,7 +40,8 @@ WITH points AS MATERIALIZED (
         AND value >= lag(value) OVER series_points
         THEN value - lag(value) OVER series_points
       ELSE value
-    END AS increase
+    END AS increase,
+    epoch_ms(time) - epoch_ms(lag(time) OVER series_points) AS spacing_ms
   FROM points
   WINDOW series_points AS (PARTITION BY series_id ORDER BY time)
 ), totals AS (
@@ -63,6 +64,7 @@ SELECT
   attribute_entries(any_value(resource_attributes)) AS resource_attributes,
   min(time) AS first_time,
   max(time) AS last_time,
+  median(spacing_ms) AS spacing_ms,
   {
     value: CASE
       WHEN $type = 'counter' THEN coalesce(sum(increase) FILTER (WHERE in_window), 0)
