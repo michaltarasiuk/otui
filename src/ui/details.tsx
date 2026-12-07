@@ -22,7 +22,14 @@ interface TitleProps {
 
 export function Title({ color = THEME.text, children }: TitleProps) {
   return (
-    <text flexGrow={1} flexBasis={0} fg={color} attributes={TextAttributes.BOLD}>
+    <text
+      flexGrow={1}
+      flexBasis={0}
+      fg={color}
+      attributes={TextAttributes.BOLD}
+      wrapMode="none"
+      truncate
+    >
       {children}
     </text>
   );
@@ -34,7 +41,7 @@ interface IdProps {
 
 export function Id({ children }: IdProps) {
   return (
-    <text fg={THEME.textMuted} flexShrink={0}>
+    <text fg={THEME.textMuted} flexShrink={0} wrapMode="none">
       {children}
     </text>
   );
