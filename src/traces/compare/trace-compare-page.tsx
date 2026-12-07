@@ -46,6 +46,7 @@ export function TraceComparePage({ before, after, onBack, onOpenTrace }: TraceCo
     queries: [traceSpansQuery(connection, beforeId), traceSpansQuery(connection, afterId)],
   });
   const [root] = afterSpans.data;
+  const gone = !isDefined(root) || beforeSpans.data.length === 0;
 
   const allRows = diffSpans(beforeSpans.data, afterSpans.data);
   const rows = changedOnly ? allRows.filter((row) => hasChanged(row)) : allRows;
@@ -75,7 +76,7 @@ export function TraceComparePage({ before, after, onBack, onOpenTrace }: TraceCo
       <PageBody>
         {beforeSpans.isError || afterSpans.isError ? (
           <Placeholder text="Failed to load traces" variant="error" />
-        ) : !isDefined(root) || beforeSpans.data.length === 0 ? (
+        ) : gone ? (
           <Placeholder text="A compared trace is no longer available" />
         ) : (
           <>
@@ -108,33 +109,37 @@ export function TraceComparePage({ before, after, onBack, onOpenTrace }: TraceCo
           back
         </Key>
         <Region regions={regions} name="spans">
-          {isDefined(selected) && (
-            <Key
-              name="return"
-              description="open the span in the trace where it took longer"
-              onPress={() => openSlower(selected)}
-            >
-              open
-            </Key>
+          {!gone && (
+            <>
+              {isDefined(selected) && (
+                <Key
+                  name="return"
+                  description="open the span in the trace where it took longer"
+                  onPress={() => openSlower(selected)}
+                >
+                  open
+                </Key>
+              )}
+              {selection.items.some((row) => isAddedOrRemoved(row)) && (
+                <StepKeys
+                  forward="e"
+                  backward="shift+e"
+                  forwardDescription="next added or removed span"
+                  backwardDescription="previous added or removed span"
+                  onStep={(step) => selection.jump(step, (row) => isAddedOrRemoved(row))}
+                >
+                  added/removed
+                </StepKeys>
+              )}
+              <Key
+                name="d"
+                description={changedOnly ? "show every span" : "show only the spans that changed"}
+                onPress={() => setChangedOnly((changedOnly) => !changedOnly)}
+              >
+                {changedOnly ? "all spans" : "changed"}
+              </Key>
+            </>
           )}
-          {selection.items.some((row) => isAddedOrRemoved(row)) && (
-            <StepKeys
-              forward="e"
-              backward="shift+e"
-              forwardDescription="next added or removed span"
-              backwardDescription="previous added or removed span"
-              onStep={(step) => selection.jump(step, (row) => isAddedOrRemoved(row))}
-            >
-              added/removed
-            </StepKeys>
-          )}
-          <Key
-            name="d"
-            description={changedOnly ? "show every span" : "show only the spans that changed"}
-            onPress={() => setChangedOnly((changedOnly) => !changedOnly)}
-          >
-            {changedOnly ? "all spans" : "changed"}
-          </Key>
         </Region>
         <Key
           name="x"

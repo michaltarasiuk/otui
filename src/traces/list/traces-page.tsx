@@ -5,7 +5,8 @@ import { useConnection } from "#query/connection.ts";
 import type { TimeRange } from "#telemetry/time-buckets.ts";
 import { MarkKeys } from "#traces/mark-keys.tsx";
 import type { TraceFilter } from "#traces/read-traces.ts";
-import { traceListQuery, traceTimelineQuery } from "#traces/trace-queries.ts";
+import { traceDuration } from "#traces/span-tree.ts";
+import { traceListQuery, traceSpansQuery, traceTimelineQuery } from "#traces/trace-queries.ts";
 import { type MarkedTrace, TRACE_SORT_COLUMNS, type Trace, type TraceSort } from "#traces/trace.ts";
 import { useAvailableSize } from "#ui/available-size.tsx";
 import { Meta } from "#ui/details.tsx";
@@ -88,7 +89,13 @@ export function TracesPage({ marked, onOpen, onMark, onCompare, onBack }: Traces
 
   const selection = useSelection(traces, (trace) => trace.trace_id);
   const { selected } = selection;
-  const markedRow = traces.find((trace) => trace.trace_id === marked?.traceId);
+  const markedTraceId = marked?.traceId;
+  const markedSpansOptions = traceSpansQuery(connection, markedTraceId);
+  const { data: markedSpans = [] } = useQuery({
+    ...markedSpansOptions,
+    enabled: isDefined(markedTraceId),
+  });
+  const markedStored = markedSpans.length > 0;
 
   const filtered =
     search.deferredText !== "" || deferredErrorsOnly || isDefined(timeRange.deferredSelected);
@@ -101,12 +108,11 @@ export function TracesPage({ marked, onOpen, onMark, onCompare, onBack }: Traces
           <Meta>
             {errorsOnly && <Chip color={THEME.textError}>errors only</Chip>}
             {isDefined(timeRange.selected) && <Chip>{timeRangeLabel(timeRange.selected)}</Chip>}
-            {isDefined(markedRow) ? (
+            {isDefined(marked) && (
               <Chip>
-                vs {markedRow.name} {formatDuration(markedRow.duration_ms)}
+                vs {marked.root.name}
+                {markedStored && ` ${formatDuration(traceDuration(markedSpans))}`}
               </Chip>
-            ) : (
-              isDefined(marked) && <Chip>vs {marked.root.name}</Chip>
             )}
             <Count>{formatShownCount(traces.length, totalCount, "trace")}</Count>
           </Meta>
@@ -145,7 +151,7 @@ export function TracesPage({ marked, onOpen, onMark, onCompare, onBack }: Traces
                   traceId: selected.trace_id,
                   root: { service_name: selected.service_name, name: selected.name },
                 }}
-                marked={isDefined(markedRow) ? marked : undefined}
+                marked={markedStored ? marked : undefined}
                 onMark={onMark}
                 onCompare={onCompare}
               />
