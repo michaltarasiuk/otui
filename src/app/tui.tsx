@@ -21,6 +21,7 @@ import {
   QueryProvider,
   waitForInFlightQueries,
 } from "#query/query-client.tsx";
+import { TerminalSizeProvider } from "#ui/available-size.tsx";
 import { ClipboardContext } from "#ui/keys/clipboard.tsx";
 import { isDefined } from "#utils/is-defined.ts";
 
@@ -77,11 +78,13 @@ export async function startTui({ connection, httpUrl, grpcUrl, mcpUrl, onClear }
   createRoot(renderer).render(
     <StrictMode>
       <KeymapProvider keymap={keymap}>
-        <QueryProvider queryClient={queryClient} connection={connection}>
-          <ClipboardContext value={(text) => copy(text)}>
-            <App httpUrl={httpUrl} grpcUrl={grpcUrl} mcpUrl={mcpUrl} onClear={onClear} />
-          </ClipboardContext>
-        </QueryProvider>
+        <TerminalSizeProvider>
+          <QueryProvider queryClient={queryClient} connection={connection}>
+            <ClipboardContext value={(text) => copy(text)}>
+              <App httpUrl={httpUrl} grpcUrl={grpcUrl} mcpUrl={mcpUrl} onClear={onClear} />
+            </ClipboardContext>
+          </QueryProvider>
+        </TerminalSizeProvider>
       </KeymapProvider>
     </StrictMode>,
   );

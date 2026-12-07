@@ -12,6 +12,7 @@ import { createRoot, flushSync } from "@opentui/react";
 import { StrictMode } from "react";
 
 import { RENDERER_CONFIG } from "#app/tui.tsx";
+import { TerminalSizeProvider } from "#ui/available-size.tsx";
 import { isDefined } from "#utils/is-defined.ts";
 
 import { Frame } from "./frame.ts";
@@ -43,7 +44,9 @@ export async function mount(node: React.ReactNode, size: Size) {
   const root = createRoot(setup.renderer);
   root.render(
     <StrictMode>
-      <KeymapProvider keymap={keymap}>{node}</KeymapProvider>
+      <KeymapProvider keymap={keymap}>
+        <TerminalSizeProvider>{node}</TerminalSizeProvider>
+      </KeymapProvider>
     </StrictMode>,
   );
 
