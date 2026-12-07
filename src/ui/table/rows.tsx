@@ -1,8 +1,8 @@
 import { type BoxRenderable, MouseButton } from "@opentui/core";
 import { useBindings } from "@opentui/keymap/react";
-import { useTerminalDimensions } from "@opentui/react";
 import { createContext, use, useEffectEvent, useRef, useState } from "react";
 
+import { useTerminalSize } from "#ui/available-size.tsx";
 import { useFocus } from "#ui/keys/focus.tsx";
 import { THEME } from "#ui/theme.ts";
 import type { Step } from "#utils/cycle.ts";
@@ -26,7 +26,7 @@ export function Rows<T>({ selection, halfPageKeys = false, children }: RowsProps
     itemCount: selection.items.length,
   });
   const rowsRef = useRef<BoxRenderable>(null);
-  const terminal = useTerminalDimensions();
+  const terminal = useTerminalSize();
 
   const { items } = selection;
   const clipped = measured.height < measured.itemCount;
