@@ -6,6 +6,7 @@ import { DETAILS_SIZE, openMetric, renderMetricList } from "#testing/fixtures/me
 import { metricsRequest, TEMPORALITY } from "#testing/fixtures/otlp.ts";
 import { failedChildSpanId, failedTraceId, otlpTraces } from "#testing/fixtures/traces.ts";
 import { CHART_DOTS } from "#testing/frame.ts";
+import { DEFAULT_COLOR } from "#testing/styled-frame.ts";
 import { THEME } from "#ui/theme.ts";
 import { SECOND_MS } from "#utils/time.ts";
 
@@ -382,5 +383,5 @@ test("mutes the series that stopped reporting", async () => {
   expect(frame.details[0]).toBe("value-a stopped 45s ago · 12:00:30.000");
   const styles = await app.captureStyles();
   expect(styles.line("value-b").fg("value-b")).toBe(THEME.textMuted);
-  expect(styles.line("value-c").fg("value-c")).toBe(THEME.text);
+  expect(styles.line("value-c").fg("value-c")).toBe(DEFAULT_COLOR);
 });
