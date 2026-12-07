@@ -4,7 +4,7 @@ import { useDeferredValue, useState } from "react";
 import { useConnection } from "#query/connection.ts";
 import type { TimeRange } from "#telemetry/time-buckets.ts";
 import { MarkKeys } from "#traces/mark-keys.tsx";
-import type { TraceFilter } from "#traces/read-traces.ts";
+import type { TraceFilter, TraceQuery } from "#traces/read-traces.ts";
 import { traceDuration } from "#traces/span-tree.ts";
 import { traceListQuery, traceSpansQuery, traceTimelineQuery } from "#traces/trace-queries.ts";
 import { type MarkedTrace, TRACE_SORT_COLUMNS, type Trace, type TraceSort } from "#traces/trace.ts";
@@ -78,8 +78,12 @@ export function TracesPage({ marked, onOpen, onMark, onCompare, onBack }: Traces
   const [sort, setSort] = useState<TraceSort>({ column: "start_time", descending: true });
   const deferredSort = useDeferredValue(sort);
 
-  const filter = { search: search.deferredText, errorsOnly: deferredErrorsOnly };
-  const query = { ...filter, timeRange: timeRange.deferredSelected, sort: deferredSort };
+  const filter: TraceFilter = { search: search.deferredText, errorsOnly: deferredErrorsOnly };
+  const query: TraceQuery = {
+    ...filter,
+    timeRange: timeRange.deferredSelected,
+    sort: deferredSort,
+  };
   usePrefetchQuery(traceTimelineQuery(connection, filter));
   const traceList = useSuspenseQuery(traceListQuery(connection, query));
   const timeline = useQuery(traceTimelineQuery(connection, filter)).data;

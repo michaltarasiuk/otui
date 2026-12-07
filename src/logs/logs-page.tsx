@@ -32,7 +32,7 @@ import { LogDetails } from "./log-details.tsx";
 import { logListQuery, logTimelineQuery } from "./log-queries.ts";
 import { LogTable } from "./log-table.tsx";
 import type { Log } from "./log.ts";
-import type { LogFilter } from "./read-logs.ts";
+import type { LogFilter, LogQuery } from "./read-logs.ts";
 import { severityColor } from "./severity-color.ts";
 import { isErrorLevel } from "./severity.ts";
 
@@ -84,8 +84,13 @@ export function LogsPage({ traceId, spanId, onTraceChange, onOpenTrace, onBack }
   const timeRange = useTimeRange();
   const detailsRef = useRef<ScrollBoxRenderable>(null);
 
-  const filter = { search: search.deferredText, minSeverity: deferredMinSeverity, traceId, spanId };
-  const query = { ...filter, timeRange: timeRange.deferredSelected };
+  const filter: LogFilter = {
+    search: search.deferredText,
+    minSeverity: deferredMinSeverity,
+    traceId,
+    spanId,
+  };
+  const query: LogQuery = { ...filter, timeRange: timeRange.deferredSelected };
   usePrefetchQuery(logTimelineQuery(connection, filter));
   const logList = useSuspenseQuery(logListQuery(connection, query));
   const timeline = useQuery(logTimelineQuery(connection, filter)).data;
