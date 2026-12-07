@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import type { Metric, MetricType } from "#metrics/metric.ts";
 import { HistogramSeries, NumberSeries } from "#metrics/series.ts";
 
-import { seriesStats, seriesSummary, statLabels } from "./series-stats.ts";
+import { hasStopped, seriesStats, seriesSummary, statLabels } from "./series-stats.ts";
 
 const seriesIdentity = {
   series_id: "1",
@@ -176,5 +176,23 @@ describe("seriesSummary", () => {
       p95: 72.5,
       p99: 78.5,
     });
+  });
+});
+
+describe("hasStopped", () => {
+  const series = NumberSeries.parse({
+    ...seriesIdentity,
+    last_time: new Date(30_000),
+    spacing_ms: 10_000,
+    stats: { value: 1, min: 1, max: 1, latest_points: [] },
+  });
+
+  test("stops a series after three missed exports", () => {
+    expect(hasStopped(series, 60_000)).toBe(false);
+    expect(hasStopped(series, 60_001)).toBe(true);
+  });
+
+  test("never stops a series with a single point", () => {
+    expect(hasStopped({ ...series, spacing_ms: null }, 600_000)).toBe(false);
   });
 });

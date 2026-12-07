@@ -8,17 +8,18 @@ import { ScrollBox } from "#ui/scroll-box.tsx";
 import { Section } from "#ui/section.tsx";
 import { serviceColor, THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/is-defined.ts";
-import { formatTime } from "#utils/time.ts";
+import { formatAgo, formatTime } from "#utils/time.ts";
 
 import { BucketBars } from "./bucket-bars.tsx";
 import { SeriesChart } from "./series-chart.tsx";
-import { seriesStats, statLabels } from "./series-stats.ts";
+import { hasStopped, seriesStats, statLabels } from "./series-stats.ts";
 
 interface SeriesDetailsProps {
   ref: React.Ref<ScrollBoxRenderable>;
   metric: Metric;
   series: Series;
   label: string;
+  now: number;
   windowStart: number;
   windowMs?: number;
   children: React.ReactNode;
@@ -29,6 +30,7 @@ export function SeriesDetails({
   metric,
   series,
   label,
+  now,
   windowStart,
   windowMs,
   children,
@@ -40,7 +42,10 @@ export function SeriesDetails({
     <>
       <DetailsHeader>
         <Title>{label}</Title>
-        <Id>{formatTime(series.last_time)}</Id>
+        <Id>
+          {hasStopped(series, now) && `stopped ${formatAgo(now - series.last_time)} · `}
+          {formatTime(series.last_time)}
+        </Id>
       </DetailsHeader>
       <Meta>
         {statLabels(metric.type).map((label, index) => (

@@ -7,7 +7,7 @@ import { Cell, Column, Row, TableHeader } from "#ui/table/table.tsx";
 import type { Selection } from "#ui/table/use-selection.ts";
 
 import { type AttributeColumn, cellValue } from "./series-columns.ts";
-import { seriesStats, statLabels } from "./series-stats.ts";
+import { hasStopped, seriesStats, statLabels } from "./series-stats.ts";
 
 const COLUMN_STAT_WIDTH = 10;
 
@@ -15,9 +15,10 @@ interface SeriesTableProps {
   selection: Selection<Series>;
   metric: Metric;
   columns: AttributeColumn[];
+  now: number;
 }
 
-export function SeriesTable({ selection, metric, columns }: SeriesTableProps) {
+export function SeriesTable({ selection, metric, columns, now }: SeriesTableProps) {
   const columnGroups = [...Map.groupBy(columns, (column) => column.source)];
 
   return (
@@ -42,6 +43,7 @@ export function SeriesTable({ selection, metric, columns }: SeriesTableProps) {
       <Rows selection={selection}>
         {(row) => {
           const stats = seriesStats(metric, row);
+          const stopped = hasStopped(row, now);
           return (
             <Row>
               {columns.length === 0 && (
@@ -52,14 +54,14 @@ export function SeriesTable({ selection, metric, columns }: SeriesTableProps) {
               {columnGroups.map(([source, group]) => (
                 <Fragment key={source}>
                   {group.map((column) => (
-                    <Cell key={column.key} grow={column.weight}>
+                    <Cell key={column.key} grow={column.weight} muted={stopped}>
                       {cellValue(row, column)}
                     </Cell>
                   ))}
                 </Fragment>
               ))}
               {stats.map((value, index) => (
-                <Cell key={index} width={COLUMN_STAT_WIDTH} align="right">
+                <Cell key={index} width={COLUMN_STAT_WIDTH} align="right" muted={stopped}>
                   {value}
                 </Cell>
               ))}

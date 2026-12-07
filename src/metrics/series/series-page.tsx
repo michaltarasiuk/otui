@@ -77,7 +77,12 @@ export function SeriesPage({ metric, onBack, onOpenTrace }: SeriesPageProps) {
             </PageHeader>
             <Split>
               <Region regions={regions} name="series">
-                <SeriesTable selection={selection} metric={metric} columns={columns} />
+                <SeriesTable
+                  selection={selection}
+                  metric={metric}
+                  columns={columns}
+                  now={metricSeries.dataUpdatedAt}
+                />
               </Region>
               <SeriesDetails
                 key={deferredSelected.series_id}
@@ -85,6 +90,7 @@ export function SeriesPage({ metric, onBack, onOpenTrace }: SeriesPageProps) {
                 metric={metric}
                 series={deferredSelected}
                 label={seriesLabel(deferredSelected, columns)}
+                now={metricSeries.dataUpdatedAt}
                 windowStart={windowStart}
                 windowMs={chartWindow}
               >
