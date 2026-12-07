@@ -2,7 +2,7 @@ import type { Span } from "#traces/span.ts";
 import { COLUMN_SERVICE_WIDTH } from "#ui/columns.ts";
 import { ServiceName } from "#ui/service-name.tsx";
 import { Rows } from "#ui/table/rows.tsx";
-import { Cell, Column, Row, Secondary, TableHeader } from "#ui/table/table.tsx";
+import { Cell, Column, Row, rowWidth, Secondary, TableHeader, useShown } from "#ui/table/table.tsx";
 import type { Selection } from "#ui/table/use-selection.ts";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/is-defined.ts";
@@ -14,6 +14,20 @@ import { WaterfallBar, WaterfallScale } from "./waterfall-bar.tsx";
 const COLUMN_NAME_GROW = 2;
 const COLUMN_DURATION_WIDTH = 8;
 const COLUMN_TIMELINE_GROW = 3;
+const COLUMN_NAME_MIN_WIDTH = 12;
+const COLUMN_TIMELINE_MIN_WIDTH = 18;
+
+const SERVICE_HIDDEN_BELOW = rowWidth([
+  COLUMN_SERVICE_WIDTH,
+  COLUMN_NAME_MIN_WIDTH,
+  COLUMN_DURATION_WIDTH,
+]);
+const TIMELINE_HIDDEN_BELOW = rowWidth([
+  COLUMN_SERVICE_WIDTH,
+  COLUMN_NAME_MIN_WIDTH,
+  COLUMN_DURATION_WIDTH,
+  COLUMN_TIMELINE_MIN_WIDTH,
+]);
 
 interface SpanWaterfallProps {
   selection: Selection<Span>;
@@ -28,6 +42,8 @@ export function SpanWaterfall({
   hiddenCounts,
   highlighted,
 }: SpanWaterfallProps) {
+  const timelineShown = useShown(TIMELINE_HIDDEN_BELOW);
+
   function muted(span: Span) {
     return isDefined(highlighted) && !highlighted.has(span.span_id);
   }
@@ -42,19 +58,23 @@ export function SpanWaterfall({
   return (
     <>
       <TableHeader>
-        <Column width={COLUMN_SERVICE_WIDTH}>Service</Column>
+        <Column width={COLUMN_SERVICE_WIDTH} hideBelow={SERVICE_HIDDEN_BELOW}>
+          Service
+        </Column>
         <Column grow={COLUMN_NAME_GROW}>Name</Column>
         <Column width={COLUMN_DURATION_WIDTH} align="right">
           Duration
         </Column>
-        <WaterfallScale grow={COLUMN_TIMELINE_GROW} durationMs={traceDurationMs} />
+        {timelineShown && (
+          <WaterfallScale grow={COLUMN_TIMELINE_GROW} durationMs={traceDurationMs} />
+        )}
       </TableHeader>
       <Rows selection={selection}>
         {(span) => {
           const hidden = hiddenCounts.get(span.span_id);
           return (
             <Row>
-              <Cell width={COLUMN_SERVICE_WIDTH} muted>
+              <Cell width={COLUMN_SERVICE_WIDTH} hideBelow={SERVICE_HIDDEN_BELOW} muted>
                 {isDefined(span.service_name) && <ServiceName name={span.service_name} />}
               </Cell>
               <Cell grow={COLUMN_NAME_GROW} color={nameColor(span)}>
@@ -65,12 +85,14 @@ export function SpanWaterfall({
               <Cell width={COLUMN_DURATION_WIDTH} align="right">
                 {formatDuration(span.duration_ms)}
               </Cell>
-              <WaterfallBar
-                grow={COLUMN_TIMELINE_GROW}
-                span={span}
-                traceDurationMs={traceDurationMs}
-                muted={muted(span)}
-              />
+              {timelineShown && (
+                <WaterfallBar
+                  grow={COLUMN_TIMELINE_GROW}
+                  span={span}
+                  traceDurationMs={traceDurationMs}
+                  muted={muted(span)}
+                />
+              )}
             </Row>
           );
         }}

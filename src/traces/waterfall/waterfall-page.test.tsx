@@ -325,3 +325,16 @@ test("keeps the key hints whole in a tiny terminal", async () => {
 
   await app.waitFor((frame) => frame.hints.startsWith("/ search escape back"));
 });
+
+test("drops the timeline and then the service on a narrow terminal", async () => {
+  const app = await openTrace("operation-a");
+  await app.waitForSelection("operation-a");
+
+  app.resize(60, 30);
+  let frame = await app.waitFor((frame) => frame.lines.includes("Service Name Duration"));
+  expect(frame.lines).toContain("• service-a operation-a 120.0ms");
+
+  app.resize(40, 30);
+  frame = await app.waitFor((frame) => frame.lines.includes("Name Duration"));
+  expect(frame.lines).toContain("operation-a 120.0ms");
+});

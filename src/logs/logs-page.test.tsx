@@ -344,3 +344,15 @@ test("lists logs when only the histogram fails, and retries it", async () => {
   frame = await app.waitForText("Logs over time");
   expect(frame.text).not.toContain("Failed to load the timeline");
 });
+
+test("drops the body column and then the service on a narrow terminal", async () => {
+  const app = await renderLogList({ size: { width: 50, height: 30 } });
+
+  let frame = await app.waitFor((frame) => frame.lines.includes("Time Severity Service"));
+  expect(frame.tableRows).toContain("12:00:00.000 INFO • service-c");
+
+  app.resize(40, 30);
+
+  frame = await app.waitFor((frame) => frame.lines.includes("Time Severity"));
+  expect(frame.tableRows).toContain("12:00:00.000 INFO");
+});

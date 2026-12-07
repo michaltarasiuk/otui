@@ -1,5 +1,6 @@
 import { type ColorInput, TextAttributes } from "@opentui/core";
 
+import { useAvailableSize } from "#ui/available-size.tsx";
 import { COLUMN_GAP } from "#ui/columns.ts";
 import { useFocus } from "#ui/keys/focus.tsx";
 import { THEME } from "#ui/theme.ts";
@@ -20,10 +21,26 @@ export function sortDirection<C>(sort: Sort<C>, column: C): SortDirection | unde
   return sort.descending ? "descending" : "ascending";
 }
 
+const ROW_PADDING_X = 1;
+
+export function rowWidth(columnWidths: number[]) {
+  const gaps = Math.max(0, columnWidths.length - 1) * COLUMN_GAP;
+  return columnWidths.reduce((sum, width) => sum + width, gaps + 2 * ROW_PADDING_X);
+}
+
+export function useShown(hideBelow: number | undefined) {
+  const { width } = useAvailableSize();
+  return !isDefined(hideBelow) || width >= hideBelow;
+}
+
 interface CellLayout {
   width?: number;
   grow?: number;
   align?: Align;
+}
+
+interface Droppable {
+  hideBelow?: number;
 }
 
 function cellLayoutProps({ width, grow, align = "left" }: CellLayout) {
@@ -44,12 +61,16 @@ export function TableHeader({ children }: TableHeaderProps) {
   return <Row>{children}</Row>;
 }
 
-interface ColumnProps extends CellLayout {
+interface ColumnProps extends CellLayout, Droppable {
   sort?: SortDirection;
   children: string;
 }
 
-export function Column({ sort, children, ...layout }: ColumnProps) {
+export function Column({ sort, hideBelow, children, ...layout }: ColumnProps) {
+  const shown = useShown(hideBelow);
+  if (!shown) {
+    return null;
+  }
   const arrow = isDefined(sort) ? [SORT_ARROWS[sort]] : [];
   const parts = layout.align === "right" ? [...arrow, children] : [children, ...arrow];
 
@@ -72,7 +93,7 @@ export function Row({ children }: RowProps) {
     <box
       flexDirection="row"
       gap={COLUMN_GAP}
-      paddingX={1}
+      paddingX={ROW_PADDING_X}
       backgroundColor={selected && focused ? THEME.backgroundSelected : THEME.background}
     >
       {children}
@@ -80,7 +101,7 @@ export function Row({ children }: RowProps) {
   );
 }
 
-interface CellProps extends CellLayout {
+interface CellProps extends CellLayout, Droppable {
   muted?: boolean;
   color?: ColorInput;
   children?: React.ReactNode;
@@ -91,8 +112,12 @@ function useMutedColor() {
   return selected ? THEME.text : THEME.textMuted;
 }
 
-export function Cell({ muted = false, color, children, ...layout }: CellProps) {
+export function Cell({ muted = false, color, hideBelow, children, ...layout }: CellProps) {
   const mutedColor = useMutedColor();
+  const shown = useShown(hideBelow);
+  if (!shown) {
+    return null;
+  }
 
   return (
     <text {...cellLayoutProps(layout)} fg={color ?? (muted ? mutedColor : THEME.text)}>

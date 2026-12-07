@@ -171,3 +171,19 @@ test("marks a trace on its waterfall and compares another one from there", async
   frame = await app.waitFor((frame) => frame.spanDiffRows.length === 4);
   expect(frame.lines).toContain("operation-a 11111111 → 66666666");
 });
+
+test("drops the bars, then the self times, then the span counts on a narrow terminal", async () => {
+  const app = await renderComparison();
+
+  app.resize(75, 30);
+  let frame = await app.waitFor((frame) =>
+    frame.lines.includes("Service Name Self before Self after Change"),
+  );
+  expect(frame.lines).toContain("Service Operation Spans Change");
+  expect(frame.lines).toContain("• service-b operation-c 1 → 2 +140.0ms");
+
+  app.resize(50, 30);
+  frame = await app.waitFor((frame) => frame.lines.includes("Service Name Change"));
+  expect(frame.lines).toContain("Service Operation Change");
+  expect(frame.lines).toContain("• service-b operation-c +140.0ms");
+});
