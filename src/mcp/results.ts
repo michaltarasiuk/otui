@@ -40,9 +40,16 @@ export function errorResult(text: string) {
   return { content: [textContent(text)], isError: true };
 }
 
-export function jsonResult(value: unknown) {
-  return textResult(JSON.stringify(value, null, 1));
+export function jsonResult<T extends Record<string, unknown>>(value: T) {
+  return { content: [textContent(JSON.stringify(value, null, 1))], structuredContent: value };
 }
+
+export const AttributeObject = z.record(z.string(), z.string().nullable());
+
+export const Page = z.object({
+  more: z.boolean().describe("Whether more match than limit"),
+  note: z.string().optional().describe("What to do next, when there is something to do"),
+});
 
 function moreNote(noun: string, limit: number) {
   const shown = `More ${noun}s match than the ${limit} shown.`;
@@ -51,21 +58,18 @@ function moreNote(noun: string, limit: number) {
     : `${shown} Narrow the search.`;
 }
 
-export function listResult(rows: unknown[], limit: number, noun: string) {
-  const shown = jsonResult(rows.slice(0, limit));
-  if (rows.length <= limit) {
-    return shown;
-  }
-  return { content: [...shown.content, textContent(moreNote(noun, limit))] };
+export function listPage<T>(rows: T[], limit: number, noun: string) {
+  const more = rows.length > limit;
+  return { rows: rows.slice(0, limit), more, ...(more ? { note: moreNote(noun, limit) } : {}) };
 }
 
-export function emptyResult(noun: string, storedCount: number) {
+export function emptyPage(noun: string, storedCount: number) {
   const note =
     storedCount === 0
       ? `otui has received no ${noun}s yet.`
       : `None match, of the ${formatCount(storedCount, noun)} otui stores. ` +
         "Loosen the search or filters.";
-  return { content: [textContent("[]"), textContent(note)] };
+  return { rows: [], more: false, note };
 }
 
 export function shortText(text: string | null) {

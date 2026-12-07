@@ -81,26 +81,30 @@ test("rejects arguments a tool doesn't take", async () => {
 test("lists traces with the same search as the app", async () => {
   const mcp = await startTestMcp({ send: [otlpTraces] });
 
-  expect(await mcp.callJson("list_traces")).toEqual([
-    expect.objectContaining({ trace_id: singleTraceId }),
-    expect.objectContaining({ trace_id: failedTraceId }),
-    expect.objectContaining({ trace_id: nestedTraceId }),
-  ]);
-  expect(await mcp.callJson("list_traces", { search: "duration>200ms" })).toEqual([
-    expect.objectContaining({ trace_id: failedTraceId, error_count: 2 }),
-  ]);
+  expect(await mcp.callJson("list_traces")).toEqual({
+    traces: [
+      expect.objectContaining({ trace_id: singleTraceId }),
+      expect.objectContaining({ trace_id: failedTraceId }),
+      expect.objectContaining({ trace_id: nestedTraceId }),
+    ],
+    more: false,
+  });
+  expect(await mcp.callJson("list_traces", { search: "duration>200ms" })).toEqual({
+    traces: [expect.objectContaining({ trace_id: failedTraceId, error_count: 2 })],
+    more: false,
+  });
 });
 
 test("says when more traces match than the limit", async () => {
   const mcp = await startTestMcp({ send: [otlpTraces] });
 
-  const { texts } = await mcp.call("list_traces", { limit: 2 });
+  const list = await mcp.callJson("list_traces", { limit: 2 });
 
-  const [json = "", note] = texts;
-  expect(JSON.parse(json)).toHaveLength(2);
-  expect(note).toBe(
-    "More traces match than the 2 shown. Narrow the search, or raise limit up to 200.",
-  );
+  expect(list).toEqual({
+    traces: [expect.anything(), expect.anything()],
+    more: true,
+    note: "More traces match than the 2 shown. Narrow the search, or raise limit up to 200.",
+  });
 });
 
 test("only asks to narrow the search at the largest limit", async () => {
@@ -113,28 +117,32 @@ test("only asks to narrow the search at the largest limit", async () => {
   }));
   const mcp = await startTestMcp({ send: [tracesRequest({ service: "service-a", spans })] });
 
-  const { texts } = await mcp.call("list_traces", { limit: 200 });
+  const list = await mcp.callJson("list_traces", { limit: 200 });
 
-  expect(texts[1]).toBe("More traces match than the 200 shown. Narrow the search.");
+  expect(list).toMatchObject({
+    more: true,
+    note: "More traces match than the 200 shown. Narrow the search.",
+  });
 });
 
 test("says when otui has received nothing to list", async () => {
   const mcp = await startTestMcp();
 
-  const { texts } = await mcp.call("list_traces");
+  const list = await mcp.callJson("list_traces");
 
-  expect(texts).toEqual(["[]", "otui has received no traces yet."]);
+  expect(list).toEqual({ traces: [], more: false, note: "otui has received no traces yet." });
 });
 
 test("says how many are stored when none match", async () => {
   const mcp = await startTestMcp({ send: [otlpTraces] });
 
-  const { texts } = await mcp.call("list_traces", { search: "operation-z" });
+  const list = await mcp.callJson("list_traces", { search: "operation-z" });
 
-  expect(texts).toEqual([
-    "[]",
-    "None match, of the 3 traces otui stores. Loosen the search or filters.",
-  ]);
+  expect(list).toEqual({
+    traces: [],
+    more: false,
+    note: "None match, of the 3 traces otui stores. Loosen the search or filters.",
+  });
 });
 
 test("refuses an operation without its service", async () => {
@@ -293,9 +301,10 @@ test("lists logs at or above a severity", async () => {
 
   const logs = await mcp.callJson("list_logs", { min_severity: "WARN" });
 
-  expect(logs).toEqual([
-    expect.objectContaining({ severity: "ERROR", service: "service-a", body: "message-b" }),
-  ]);
+  expect(logs).toEqual({
+    logs: [expect.objectContaining({ severity: "ERROR", service: "service-a", body: "message-b" })],
+    more: false,
+  });
 });
 
 test("cuts a long log body and says how much it left out", async () => {
@@ -307,9 +316,9 @@ test("cuts a long log body and says how much it left out", async () => {
 
   const logs = await mcp.callJson("list_logs");
 
-  expect(logs).toEqual([
-    expect.objectContaining({ body: `${"a".repeat(1000)}… (4,000 more characters)` }),
-  ]);
+  expect(logs).toMatchObject({
+    logs: [expect.objectContaining({ body: `${"a".repeat(1000)}… (4,000 more characters)` })],
+  });
 });
 
 test("cuts a long attribute value on a span", async () => {
@@ -362,14 +371,16 @@ test("reads a metric's series", async () => {
 
   const metrics = await mcp.callJson("get_metric", { name: "metric.a" });
 
-  expect(metrics).toEqual([
-    expect.objectContaining({
-      name: "metric.a",
-      type: "gauge",
-      service: "service-a",
-      series: [expect.objectContaining({ last: 6, min: 4, max: 6 })],
-    }),
-  ]);
+  expect(metrics).toEqual({
+    metrics: [
+      expect.objectContaining({
+        name: "metric.a",
+        type: "gauge",
+        service: "service-a",
+        series: [expect.objectContaining({ last: 6, min: 4, max: 6 })],
+      }),
+    ],
+  });
 });
 
 test("reads a counter's rate and total like the app", async () => {
@@ -395,12 +406,14 @@ test("reads a counter's rate and total like the app", async () => {
 
   const metrics = await mcp.callJson("get_metric", { name: "metric.a" });
 
-  expect(metrics).toEqual([
-    expect.objectContaining({
-      type: "counter",
-      series: [expect.objectContaining({ rate_per_second: 2, total: 30 })],
-    }),
-  ]);
+  expect(metrics).toEqual({
+    metrics: [
+      expect.objectContaining({
+        type: "counter",
+        series: [expect.objectContaining({ rate_per_second: 2, total: 30 })],
+      }),
+    ],
+  });
 });
 
 test("finds a metric by its exact name among many that contain it", async () => {
@@ -415,9 +428,11 @@ test("finds a metric by its exact name among many that contain it", async () => 
 
   const metrics = await mcp.callJson("get_metric", { name: "metric.a" });
 
-  expect(metrics).toEqual([
-    expect.objectContaining({ name: "metric.a", series: [expect.objectContaining({ last: 7 })] }),
-  ]);
+  expect(metrics).toEqual({
+    metrics: [
+      expect.objectContaining({ name: "metric.a", series: [expect.objectContaining({ last: 7 })] }),
+    ],
+  });
 });
 
 test("shows a metric's first series by attributes and counts the rest", async () => {
@@ -425,16 +440,18 @@ test("shows a metric's first series by attributes and counts the rest", async ()
 
   const text = await mcp.callText("get_metric", { name: "metric.a", limit: 3 });
 
-  expect(JSON.parse(text)).toEqual([
-    expect.objectContaining({
-      series: [
-        expect.objectContaining({ attributes: { "attribute.a": "value-0" } }),
-        expect.objectContaining({ attributes: { "attribute.a": "value-1" } }),
-        expect.objectContaining({ attributes: { "attribute.a": "value-2" } }),
-      ],
-      series_left_out: 497,
-    }),
-  ]);
+  expect(JSON.parse(text)).toEqual({
+    metrics: [
+      expect.objectContaining({
+        series: [
+          expect.objectContaining({ attributes: { "attribute.a": "value-0" } }),
+          expect.objectContaining({ attributes: { "attribute.a": "value-1" } }),
+          expect.objectContaining({ attributes: { "attribute.a": "value-2" } }),
+        ],
+        series_left_out: 497,
+      }),
+    ],
+  });
 });
 
 test("keeps a metric with many series to a readable size", async () => {
@@ -465,18 +482,21 @@ test("lists metrics without internal IDs, with temporality as a word", async () 
 
   const metrics = await mcp.callJson("list_metrics");
 
-  expect(metrics).toEqual([
-    {
-      name: "metric.a",
-      type: "counter",
-      temporality: "delta",
-      unit: "",
-      service_name: "service-a",
-      description: "",
-      last_time: time.toISOString(),
-      series_count: 1,
-    },
-  ]);
+  expect(metrics).toEqual({
+    metrics: [
+      {
+        name: "metric.a",
+        type: "counter",
+        temporality: "delta",
+        unit: "",
+        service_name: "service-a",
+        description: "",
+        last_time: time.toISOString(),
+        series_count: 1,
+      },
+    ],
+    more: false,
+  });
 });
 
 test("names the operation's span only when listing by operation", async () => {
@@ -489,9 +509,11 @@ test("names the operation's span only when listing by operation", async () => {
   });
 
   expect(JSON.stringify(all)).not.toContain("operation_span_id");
-  expect(byOperation).toEqual([
-    expect.objectContaining({ trace_id: nestedTraceId, operation_span_id: nestedChildSpanId }),
-  ]);
+  expect(byOperation).toMatchObject({
+    traces: [
+      expect.objectContaining({ trace_id: nestedTraceId, operation_span_id: nestedChildSpanId }),
+    ],
+  });
 });
 
 test("rounds a histogram's percentiles", async () => {
@@ -524,11 +546,39 @@ test("rounds a histogram's percentiles", async () => {
 
   const metrics = await mcp.callJson("get_metric", { name: "metric.a" });
 
-  expect(metrics).toEqual([
-    expect.objectContaining({
-      series: [expect.objectContaining({ p50: 0.26, p95: 0.8, p99: 0.88 })],
-    }),
-  ]);
+  expect(metrics).toMatchObject({
+    metrics: [
+      expect.objectContaining({
+        series: [expect.objectContaining({ p50: 0.26, p95: 0.8, p99: 0.88 })],
+      }),
+    ],
+  });
+});
+
+test("returns each result as structured content that matches its text and schema", async () => {
+  const mcp = await startTestMcp({ send: [otlpTraces, slowNestedTraces, gaugeWithSeries(2)] });
+  const calls = [
+    { name: "list_traces", arguments: {} },
+    {
+      name: "compare_traces",
+      arguments: { before_trace_id: nestedTraceId, after_trace_id: slowNestedTraceId },
+    },
+    { name: "get_span", arguments: { trace_id: nestedTraceId, span_id: nestedRootSpanId } },
+    { name: "list_metrics", arguments: {} },
+    { name: "get_metric", arguments: { name: "metric.a" } },
+    { name: "list_logs", arguments: {} },
+  ];
+
+  const { tools } = await mcp.client.listTools();
+  const results = await Promise.all(calls.map((call) => mcp.client.callTool(call)));
+
+  for (const { name } of calls) {
+    expect(tools.find((tool) => tool.name === name)?.outputSchema).toBeDefined();
+  }
+  for (const result of results) {
+    const [content] = result.content;
+    expect(content?.type === "text" && JSON.parse(content.text)).toEqual(result.structuredContent);
+  }
 });
 
 test("refuses requests from other hosts and origins", async () => {

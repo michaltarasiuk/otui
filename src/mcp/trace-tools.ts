@@ -23,13 +23,15 @@ import { sameRoot, type Trace } from "#traces/trace.ts";
 import { isDefined } from "#utils/is-defined.ts";
 
 import {
+  AttributeObject,
   attributeObject,
-  emptyResult,
+  emptyPage,
   errorResult,
   isoTime,
   jsonResult,
   Limit,
-  listResult,
+  listPage,
+  Page,
   READ_ONLY,
   Search,
   textResult,
@@ -37,6 +39,86 @@ import {
 
 const MAX_TRACE_SPANS = 200;
 const MAX_COMPARED_ROWS = 50;
+
+const TraceList = Page.extend({
+  traces: z.array(
+    z.object({
+      trace_id: z.string(),
+      start_time: z.string().nullable(),
+      service_name: z.string().nullable(),
+      name: z.string(),
+      span_count: z.number(),
+      error_count: z.number(),
+      duration_ms: z.number(),
+      operation_span_id: z.string().optional(),
+    }),
+  ),
+});
+
+const TraceTotals = z.object({
+  trace_id: z.string(),
+  duration_ms: z.number(),
+  span_count: z.number(),
+  error_count: z.number(),
+});
+
+const Comparison = z.object({
+  before: TraceTotals,
+  after: TraceTotals,
+  changed_spans: z.array(
+    z.object({
+      name: z.string(),
+      service: z.string().nullable(),
+      depth: z.number(),
+      change: z.enum(["added", "changed", "removed"]),
+      before_span_id: z.string().nullable(),
+      after_span_id: z.string().nullable(),
+      before_self_ms: z.number(),
+      after_self_ms: z.number(),
+      self_delta_ms: z.number(),
+    }),
+  ),
+  changed_spans_left_out: z.number(),
+  operations: z.array(
+    z.object({
+      name: z.string(),
+      service: z.string().nullable(),
+      before_count: z.number(),
+      after_count: z.number(),
+      before_self_ms: z.number(),
+      after_self_ms: z.number(),
+    }),
+  ),
+  operations_left_out: z.number(),
+});
+
+const SpanDetails = z.object({
+  span_id: z.string(),
+  name: z.string(),
+  service_name: z.string().nullable(),
+  kind: z.string(),
+  duration_ms: z.number(),
+  is_error: z.boolean(),
+  status_message: z.string().nullable(),
+  scope: z.object({
+    name: z.string().nullable(),
+    version: z.string().nullable(),
+    attributes: AttributeObject,
+  }),
+  attributes: AttributeObject,
+  resource: AttributeObject,
+  events: z.array(
+    z.object({ name: z.string(), offset_ms: z.number().nullable(), attributes: AttributeObject }),
+  ),
+  links: z.array(
+    z.object({
+      trace_id: z.string(),
+      span_id: z.string(),
+      stored: z.boolean(),
+      attributes: AttributeObject,
+    }),
+  ),
+});
 
 function descending<T>(column: T) {
   return { column, descending: true };
@@ -141,6 +223,7 @@ export function registerTraceTools(server: McpServer, connection: DuckDBConnecti
           .describe("Newest, longest, or most first"),
         limit: Limit,
       }),
+      outputSchema: TraceList,
       annotations: READ_ONLY,
     },
     async ({ search, service, operation, errors_only, sort, limit }) => {
@@ -157,14 +240,15 @@ export function registerTraceTools(server: McpServer, connection: DuckDBConnecti
         sort: descending(sort),
       };
       const traces = await readTraceList(connection, query, limit + 1);
-      if (traces.length === 0) {
-        return emptyResult("trace", await readTraceCount(connection));
-      }
-      return listResult(
-        traces.map((trace) => traceSummary(trace)),
-        limit,
-        "trace",
-      );
+      const { rows, ...page } =
+        traces.length === 0
+          ? emptyPage("trace", await readTraceCount(connection))
+          : listPage(
+              traces.map((trace) => traceSummary(trace)),
+              limit,
+              "trace",
+            );
+      return jsonResult({ traces: rows, ...page });
     },
   );
 
@@ -209,6 +293,7 @@ export function registerTraceTools(server: McpServer, connection: DuckDBConnecti
         before_trace_id: z.string().describe("The trace to compare from, such as a fast one"),
         after_trace_id: z.string().describe("The trace to compare to, such as a slow one"),
       }),
+      outputSchema: Comparison,
       annotations: READ_ONLY,
     },
     async ({ before_trace_id, after_trace_id }) => {
@@ -260,6 +345,7 @@ export function registerTraceTools(server: McpServer, connection: DuckDBConnecti
         trace_id: z.string().describe("ID of the trace the span belongs to"),
         span_id: z.string().describe("Span ID, as get_trace or list_logs returns it"),
       }),
+      outputSchema: SpanDetails,
       annotations: READ_ONLY,
     },
     async ({ trace_id, span_id }) => {
