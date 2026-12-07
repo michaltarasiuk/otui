@@ -26,6 +26,7 @@ const BYTES_PER_UNIT: Record<string, number> = {
 
 const dimensionlessUnits = new Set(["", "1"]);
 const ANNOTATION_UNIT = /^\{[^}]*\}$/;
+const PER_SECOND = "/s";
 
 const COMPACT_FROM = 1e6;
 const ROUND_FROM = 1000;
@@ -52,6 +53,9 @@ export function formatMetricValue(value: number, unit: string): string {
   if (value < 0) {
     return `-${formatMetricValue(-value, unit)}`;
   }
+  if (unit.endsWith(PER_SECOND)) {
+    return formatMetricRate(value, unit.slice(0, -PER_SECOND.length));
+  }
   const milliseconds = MILLISECONDS_PER_UNIT[unit];
   if (isDefined(milliseconds)) {
     return formatDuration(value * milliseconds);
@@ -70,5 +74,5 @@ export function formatMetricValue(value: number, unit: string): string {
 }
 
 export function formatMetricRate(perSecond: number, unit: string) {
-  return `${formatMetricValue(perSecond, unit)}/s`;
+  return `${formatMetricValue(perSecond, unit)}${PER_SECOND}`;
 }

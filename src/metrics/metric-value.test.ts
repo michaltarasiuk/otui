@@ -48,6 +48,12 @@ describe("formatMetricValue", () => {
     expect(formatMetricValue(21.456, "Cel")).toBe("21.5 Cel");
   });
 
+  test("shows units per second as a rate of the unit", () => {
+    expect(formatMetricValue(2048, "By/s")).toBe("2.0 KiB/s");
+    expect(formatMetricValue(5_000_000_000, "By/s")).toBe("4.7 GiB/s");
+    expect(formatMetricValue(5, "{packet}/s")).toBe("5/s");
+  });
+
   test("puts the sign before the converted value", () => {
     expect(formatMetricValue(-1500, "ms")).toBe("-1.50s");
     expect(formatMetricValue(-512, "By")).toBe("-512 B");
