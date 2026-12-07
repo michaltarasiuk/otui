@@ -8,7 +8,7 @@ describe("formatMetricValue", () => {
     [0.25, "s", "250.0ms"],
     [250, "us", "250µs"],
     [1_500_000, "ns", "1.5ms"],
-    [2, "min", "120.00s"],
+    [2, "min", "2m 0s"],
   ] as const)("shows %s %s as the duration %s", (value, unit, formatted) => {
     expect(formatMetricValue(value, unit)).toBe(formatted);
   });
