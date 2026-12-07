@@ -6,7 +6,7 @@ import type { Span } from "#traces/span.ts";
 import { spanContentQuery } from "#traces/trace-queries.ts";
 import { Description, DetailsHeader, Id, Meta, Fact, ScopeName, Title } from "#ui/details.tsx";
 import { ErrorBoundary } from "#ui/error-boundary.tsx";
-import { KeyValueList } from "#ui/key-value-list.tsx";
+import { AttributesSection, KeyValueList } from "#ui/key-value-list.tsx";
 import { ScrollBox } from "#ui/scroll-box.tsx";
 import { Section } from "#ui/section.tsx";
 import { ServiceName } from "#ui/service-name.tsx";
@@ -49,17 +49,9 @@ function SpanSections({ traceId, spanId, children }: SpanSectionsProps) {
           ))}
         </Section>
       )}
-      {content.attributes.length > 0 && (
-        <Section title="Attributes">
-          <KeyValueList entries={content.attributes} />
-        </Section>
-      )}
+      <AttributesSection title="Attributes" entries={content.attributes} />
       {children}
-      {content.resource_attributes.length > 0 && (
-        <Section title="Resource">
-          <KeyValueList entries={content.resource_attributes} />
-        </Section>
-      )}
+      <AttributesSection title="Resource" entries={content.resource_attributes} />
       {isDefined(content.scope_name) && (
         <Section title="Scope">
           <ScopeName name={content.scope_name} version={content.scope_version} />

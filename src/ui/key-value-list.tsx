@@ -1,6 +1,7 @@
 import type { Attributes } from "#telemetry/attributes.ts";
 
 import { COLUMN_GAP } from "./columns.ts";
+import { Section } from "./section.tsx";
 import { THEME } from "./theme.ts";
 
 interface KeyValueListProps {
@@ -21,4 +22,20 @@ export function KeyValueList({ entries }: KeyValueListProps) {
       </text>
     </box>
   ));
+}
+
+interface AttributesSectionProps {
+  title: string;
+  entries: Attributes;
+}
+
+export function AttributesSection({ title, entries }: AttributesSectionProps) {
+  if (entries.length === 0) {
+    return null;
+  }
+  return (
+    <Section title={title}>
+      <KeyValueList entries={entries} />
+    </Section>
+  );
 }
