@@ -1,10 +1,12 @@
-import { quantile } from "#metrics/distribution.ts";
+import { type Distribution, quantile } from "#metrics/distribution.ts";
 import { latestRate } from "#metrics/intervals.ts";
 import { formatMetricRate, formatMetricValue } from "#metrics/metric-value.ts";
 import type { Metric, MetricType } from "#metrics/metric.ts";
 import type { Series } from "#metrics/series.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import { formatInteger } from "#utils/number.ts";
+
+type NumberStats = Extract<Series["stats"], { kind: "number" }>;
 
 export const PERCENTILES = [
   { key: "p50", quantile: 0.5 },
@@ -25,22 +27,50 @@ export function statLabels(type: MetricType) {
   }
 }
 
+function distributionSummary(distribution: Distribution) {
+  return {
+    count: distribution.count,
+    sum: distribution.sum,
+    min: distribution.min,
+    max: distribution.max,
+    p50: quantile(distribution, 0.5),
+    p95: quantile(distribution, 0.95),
+    p99: quantile(distribution, 0.99),
+  };
+}
+
+function counterSummary(metric: Metric, stats: NumberStats) {
+  return { rate_per_second: latestRate(metric, stats.latestPoints), total: stats.value };
+}
+
+function valueSummary(stats: NumberStats) {
+  return { last: stats.value, min: stats.min, max: stats.max };
+}
+
+export function seriesSummary(metric: Metric, { stats }: Series) {
+  if (stats.kind === "distribution") {
+    return distributionSummary(stats.distribution);
+  }
+  return metric.type === "counter" ? counterSummary(metric, stats) : valueSummary(stats);
+}
+
 export function seriesStats(metric: Metric, { stats }: Series) {
   function format(value: number | null) {
     return isDefined(value) ? formatMetricValue(value, metric.unit) : "";
   }
 
   if (stats.kind === "distribution") {
-    const { distribution } = stats;
+    const summary = distributionSummary(stats.distribution);
     return [
-      formatInteger(distribution.count),
-      ...PERCENTILES.map(({ quantile: q }) => format(quantile(distribution, q))),
-      format(distribution.max),
+      formatInteger(summary.count),
+      ...PERCENTILES.map(({ key }) => format(summary[key])),
+      format(summary.max),
     ];
   }
   if (metric.type === "counter") {
-    const rate = latestRate(metric, stats.latestPoints);
-    return [isDefined(rate) ? formatMetricRate(rate, metric.unit) : "", format(stats.value)];
+    const { rate_per_second: rate, total } = counterSummary(metric, stats);
+    return [isDefined(rate) ? formatMetricRate(rate, metric.unit) : "", format(total)];
   }
-  return [format(stats.value), format(stats.min), format(stats.max)];
+  const { last, min, max } = valueSummary(stats);
+  return [format(last), format(min), format(max)];
 }
