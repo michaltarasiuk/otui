@@ -6,6 +6,8 @@ import type { Series } from "#metrics/series.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import { formatInteger, roundSignificant } from "#utils/number.ts";
 
+import { MISSED_EXPORTS_BEFORE_GAP } from "./series-lines.ts";
+
 type NumberStats = Extract<Series["stats"], { kind: "number" }>;
 
 export const PERCENTILES = [
@@ -80,4 +82,8 @@ export function seriesStats(metric: Metric, { stats }: Series) {
   }
   const { last, min, max } = valueSummary(stats);
   return [format(last), format(min), format(max)];
+}
+
+export function hasStopped({ last_time, spacing_ms }: Series, now: number) {
+  return isDefined(spacing_ms) && now - last_time > MISSED_EXPORTS_BEFORE_GAP * spacing_ms;
 }

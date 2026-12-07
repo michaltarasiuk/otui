@@ -6,6 +6,7 @@ import { DETAILS_SIZE, openMetric, renderMetricList } from "#testing/fixtures/me
 import { metricsRequest, TEMPORALITY } from "#testing/fixtures/otlp.ts";
 import { failedChildSpanId, failedTraceId, otlpTraces } from "#testing/fixtures/traces.ts";
 import { CHART_DOTS } from "#testing/frame.ts";
+import { THEME } from "#ui/theme.ts";
 import { SECOND_MS } from "#utils/time.ts";
 
 beforeEach(() => {
@@ -115,7 +116,7 @@ test("shows a histogram's percentiles, buckets, and exemplars", async () => {
 
   const panel = frame.details;
   expect(panel.slice(0, 4)).toEqual([
-    "no attributes 12:00:20.000",
+    "no attributes stopped 40s ago · 12:00:20.000",
     "count 10 p50 42.0ms p95 125.0ms p99 145.0ms max 150.0ms",
     "Percentiles",
     "• p50 • p95 • p99",
@@ -255,7 +256,7 @@ test("opens a delta histogram that exports no buckets", async () => {
 
   const frame = await app.waitFor((frame) => frame.lines.includes("none 5"));
   expect(frame.details.slice(0, 2)).toEqual([
-    "no attributes 12:00:20.000",
+    "no attributes stopped 40s ago · 12:00:20.000",
     "count 5 p50 p95 p99 max",
   ]);
 });
@@ -348,4 +349,36 @@ test("narrows the stats, buckets, and exemplars to the chart window", async () =
     `12:00:19.000 140.0ms ${failedTraceId} ${failedChildSpanId} (not stored)`,
   ]);
   expect(panel).not.toContain("12:00:09.000 75.0ms no trace");
+});
+
+test("mutes the series that stopped reporting", async () => {
+  fakeClock(atSecond(75));
+  const activeSeries = metricsRequest({
+    service: "service-b",
+    scope: { name: "scope-c", version: "1.0.0" },
+    metrics: [
+      {
+        name: "metric.b",
+        unit: "{request}",
+        description: "description-a",
+        monotonic: true,
+        temporality: TEMPORALITY.cumulative,
+        sum: [
+          {
+            attributes: { "attribute.a": "value-c" },
+            start: atSecond(0),
+            time: atSecond(70),
+            value: 5,
+          },
+        ],
+      },
+    ],
+  });
+  const app = await openMetric("metric.b", { send: [activeSeries] });
+  const frame = await app.waitFor((frame) => frame.list.some((line) => line.startsWith("value-c")));
+
+  expect(frame.details[0]).toBe("value-a stopped 45s ago · 12:00:30.000");
+  const styles = await app.captureStyles();
+  expect(styles.line("value-b").fg("value-b")).toBe(THEME.textMuted);
+  expect(styles.line("value-c").fg("value-c")).toBe(THEME.text);
 });

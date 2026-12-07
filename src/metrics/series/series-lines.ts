@@ -2,7 +2,7 @@ import { addDistributions, type Distribution, quantile } from "#metrics/distribu
 import type { Interval } from "#metrics/intervals.ts";
 import { isDefined } from "#utils/is-defined.ts";
 
-const MISSED_EXPORTS_BEFORE_GAP = 3;
+export const MISSED_EXPORTS_BEFORE_GAP = 3;
 
 export interface ChartWindow {
   start: number;
