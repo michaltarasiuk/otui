@@ -11,6 +11,7 @@ import numberPoints from "#metrics/sql/number-points.sql" with { type: "text" };
 import numberSeries from "#metrics/sql/number-series.sql" with { type: "text" };
 import seriesExemplars from "#metrics/sql/series-exemplars.sql" with { type: "text" };
 import { searchParams } from "#telemetry/search.ts";
+import { assertNever } from "#utils/assert-never.ts";
 import { sortParams } from "#utils/sort.ts";
 
 import { BY_NAME, Metric, type MetricSort } from "./metric.ts";
@@ -98,8 +99,7 @@ export async function readMetricSeries(
       return ExponentialHistogramSeries.array().parse(reader.getRowObjectsJS());
     }
     default:
-      metric.type satisfies never;
-      throw new Error(`Unknown metric type: ${metric.type}`);
+      return assertNever(metric.type);
   }
 }
 
@@ -137,8 +137,7 @@ export async function readSeriesPoints(
       };
     }
     default:
-      metric.type satisfies never;
-      throw new Error(`Unknown metric type: ${metric.type}`);
+      return assertNever(metric.type);
   }
 }
 
