@@ -6,7 +6,7 @@ import {
   missingParentId,
   openTrace,
 } from "#testing/fixtures/traces.ts";
-import { hex, type StyledFrame } from "#testing/styled-frame.ts";
+import { DEFAULT_COLOR, hex, type StyledFrame } from "#testing/styled-frame.ts";
 import { serviceColor, THEME } from "#ui/theme.ts";
 import { collapseWhitespace } from "#utils/text.ts";
 
@@ -96,7 +96,7 @@ test("colors the names of spans with errors", async () => {
   const frame = await app.captureStyles();
 
   expect(frame.line("operation-e").fg("operation-e")).toBe(THEME.textError);
-  expect(frame.line("operation-f").fg("operation-f")).toBe(THEME.text);
+  expect(frame.line("operation-f").fg("operation-f")).toBe(DEFAULT_COLOR);
 });
 
 test("folds and unfolds the selected span's children", async () => {

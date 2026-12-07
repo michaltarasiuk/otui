@@ -93,7 +93,7 @@ export class StyledFrame {
       }
       styles[name] = {
         highlighted: hex(span.bg) === THEME.backgroundSelected,
-        fg: hex(span.fg) === THEME.text ? "text" : "muted",
+        fg: hex(span.fg) === hex(THEME.text) ? "text" : "muted",
       };
     }
     return styles;
