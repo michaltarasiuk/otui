@@ -1,7 +1,14 @@
 import { expect, test } from "bun:test";
 
+import { renderPage } from "#testing/app.tsx";
 import { at } from "#testing/clock.ts";
-import { logsRequest, SEVERITY_NUMBER } from "#testing/fixtures/otlp.ts";
+import {
+  fakeSpanId,
+  fakeTraceId,
+  logsRequest,
+  SEVERITY_NUMBER,
+  tracesRequest,
+} from "#testing/fixtures/otlp.ts";
 import {
   nestedRootSpanId,
   nestedTraceId,
@@ -11,6 +18,7 @@ import {
   failedTraceId,
   openTrace,
   failedRootSpanId,
+  otlpTraces,
   renderTraceList,
 } from "#testing/fixtures/traces.ts";
 import { THEME } from "#ui/theme.ts";
@@ -100,6 +108,44 @@ test("matches span attribute values as text", async () => {
   app.press("return");
 
   expect(await app.waitForSelection("operation-c")).toBe("• service-b operation-c 60.0ms");
+});
+
+const quotedTraceId = fakeTraceId("7");
+
+test("matches span attribute values as written, not as JSON", async () => {
+  const quotedTrace = tracesRequest({
+    service: "service-h",
+    spans: [
+      {
+        traceId: quotedTraceId,
+        spanId: fakeSpanId("7a"),
+        name: "operation-i",
+        start: at(5000),
+        end: at(5100),
+      },
+      {
+        traceId: quotedTraceId,
+        spanId: fakeSpanId("7b"),
+        parentSpanId: fakeSpanId("7a"),
+        name: "operation-j",
+        start: at(5010),
+        end: at(5090),
+        attributes: { "attribute.c": 'C:\\value "c"' },
+      },
+    ],
+  });
+  const app = await renderPage("traces", { send: [otlpTraces, quotedTrace] });
+  await app.selectRow("operation-i");
+  app.press("return");
+  await app.waitFor((frame) => frame.onDetails);
+
+  await app.search('C:\\value "c"');
+  await app.waitForText("1 of 2 spans");
+  app.press("escape");
+  await app.waitFor((frame) => frame.hints.startsWith("/ search"));
+  await app.search('":"');
+
+  await app.waitForText("0 of 2 spans");
 });
 
 test("keeps the spans in place while typing a search", async () => {

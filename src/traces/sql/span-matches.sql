@@ -6,6 +6,6 @@ WHERE trace_id = $traceId
     name ILIKE $pattern ESCAPE '\'
     OR service_name ILIKE $pattern ESCAPE '\'
     OR span_id ILIKE $pattern ESCAPE '\'
-    OR span_attributes ILIKE $pattern ESCAPE '\'
+    OR matches_attribute_text(span_attributes, $pattern)
     OR status_status_message ILIKE $pattern ESCAPE '\'
   )
