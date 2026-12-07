@@ -1,3 +1,4 @@
+import type { CallToolResult } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
 import type { Attributes } from "#telemetry/attributes.ts";
@@ -28,22 +29,6 @@ export const Limit = z
   .default(20)
   .describe("Maximum number of results");
 
-function textContent(text: string) {
-  return { type: "text" as const, text };
-}
-
-export function textResult(text: string) {
-  return { content: [textContent(text)] };
-}
-
-export function errorResult(text: string) {
-  return { content: [textContent(text)], isError: true };
-}
-
-export function jsonResult<T extends Record<string, unknown>>(value: T) {
-  return { content: [textContent(JSON.stringify(value, null, 1))], structuredContent: value };
-}
-
 export const AttributeObject = z.record(z.string(), z.string().nullable());
 
 export const Page = z.object({
@@ -51,35 +36,52 @@ export const Page = z.object({
   hint: z.string().optional().describe("What to do next, if anything"),
 });
 
-function moreHint(item: string, limit: number) {
-  const shown = `More ${item}s match than the ${limit} shown.`;
-  return limit < MAX_LIMIT
-    ? `${shown} Narrow the search, or raise limit up to ${MAX_LIMIT}.`
-    : `${shown} Narrow the search.`;
+export function textResult(text: string): CallToolResult {
+  return { content: [{ type: "text", text }] };
 }
 
-export function listPage<T>(rows: T[], limit: number, item: string) {
-  const more = rows.length > limit;
-  return { rows: rows.slice(0, limit), more, ...(more ? { hint: moreHint(item, limit) } : {}) };
+export function jsonResult(value: Record<string, unknown>): CallToolResult {
+  return {
+    content: [{ type: "text", text: JSON.stringify(value, null, 1) }],
+    structuredContent: value,
+  };
 }
 
-export function emptyPage(item: string, totalCount: number) {
-  const hint =
-    totalCount === 0
-      ? `otui has received no ${item}s yet.`
-      : `None match, of the ${formatCount(totalCount, item)} otui stores. ` +
-        "Loosen the search or filters.";
-  return { rows: [], more: false, hint };
+export function toolError(message: string): CallToolResult {
+  return { isError: true, content: [{ type: "text", text: message }] };
 }
 
-export function shortText(text: string | null) {
+export function page(rowCount: number, limit: number, item: string) {
+  if (rowCount <= limit) {
+    return { more: false };
+  }
+  if (limit < MAX_LIMIT) {
+    return {
+      more: true,
+      hint: `More ${item}s match than the ${limit} shown. Narrow the search, or raise limit up to ${MAX_LIMIT}.`,
+    };
+  }
+  return { more: true, hint: `More ${item}s match than the ${limit} shown. Narrow the search.` };
+}
+
+export function emptyPage(storedCount: number, item: string) {
+  if (storedCount === 0) {
+    return { more: false, hint: `otui has received no ${item}s yet.` };
+  }
+  return {
+    more: false,
+    hint: `None match, of the ${formatCount(storedCount, item)} otui stores. Loosen the search or filters.`,
+  };
+}
+
+export function truncateText(text: string | null) {
   return isDefined(text) ? truncate(text, MAX_TEXT_LENGTH) : null;
 }
 
 export function attributeObject(attributes: Attributes) {
-  return Object.fromEntries(attributes.map(({ key, value }) => [key, shortText(value)]));
+  return Object.fromEntries(attributes.map(({ key, value }) => [key, truncateText(value)]));
 }
 
-export function isoTime(timeMs: number | null) {
-  return isDefined(timeMs) ? new Date(timeMs).toISOString() : null;
+export function isoTime(ms: number | null) {
+  return isDefined(ms) ? new Date(ms).toISOString() : null;
 }
