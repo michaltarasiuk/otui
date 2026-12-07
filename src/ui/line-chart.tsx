@@ -132,14 +132,29 @@ export function LineChart({
 }: LineChartProps) {
   const { width } = useAvailableSize();
 
-  const columns = Math.max(0, width - LABEL_WIDTH - LABEL_GAP);
+  function plotWithLabelWidth(labelWidth: number) {
+    const columns = Math.max(0, width - labelWidth - LABEL_GAP);
+    const { lines, gapSlots } = getLines(columns * BRAILLE_DOT_COLUMNS);
+    return { labelWidth, columns, lines, gapSlots, range: valueRange(lines, includeZero) };
+  }
+
+  function widestLabel(range: { low: number; high: number } | null) {
+    if (!isDefined(range)) {
+      return LABEL_WIDTH;
+    }
+    const labels = [formatValue(range.high), formatValue(range.low)];
+    return Math.max(LABEL_WIDTH, ...labels.map((label) => Bun.stringWidth(label)));
+  }
+
+  const narrowLabels = plotWithLabelWidth(LABEL_WIDTH);
+  const labelWidth = widestLabel(narrowLabels.range);
+  const plot = labelWidth === LABEL_WIDTH ? narrowLabels : plotWithLabelWidth(labelWidth);
 
   function renderPlot() {
+    const { columns, lines, gapSlots, range } = plot;
     if (columns === 0) {
       return null;
     }
-    const { lines, gapSlots } = getLines(columns * BRAILLE_DOT_COLUMNS);
-    const range = valueRange(lines, includeZero);
     if (!isDefined(range)) {
       return (
         <box flexGrow={1} justifyContent="center" alignItems="center">
@@ -152,7 +167,7 @@ export function LineChart({
     return plotCells(lines, columns, height, gapSlots, range).map((row, rowIndex) => (
       <box key={rowIndex} flexDirection="row" gap={LABEL_GAP}>
         <text
-          width={LABEL_WIDTH}
+          width={labelWidth}
           flexShrink={0}
           fg={THEME.textMuted}
           textAlign="right"
@@ -176,7 +191,7 @@ export function LineChart({
   return (
     <box>
       <box height={height}>{renderPlot()}</box>
-      <box flexDirection="row" justifyContent="space-between" paddingLeft={LABEL_WIDTH + LABEL_GAP}>
+      <box flexDirection="row" justifyContent="space-between" paddingLeft={labelWidth + LABEL_GAP}>
         <text fg={THEME.textMuted}>{startLabel}</text>
         <text fg={THEME.textMuted}>{endLabel}</text>
       </box>

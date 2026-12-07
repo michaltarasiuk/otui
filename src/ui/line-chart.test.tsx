@@ -11,14 +11,17 @@ interface ChartLine {
   values: (number | null)[];
 }
 
-async function renderChart(lines: ChartLine[], { gapSlots = 1, includeZero = false } = {}) {
+async function renderChart(
+  lines: ChartLine[],
+  { gapSlots = 1, includeZero = false, formatValue = (value: number) => value.toFixed(1) } = {},
+) {
   const screen = await render(
     <LineChart
       height={2}
       includeZero={includeZero}
       startLabel="start"
       endLabel="end"
-      formatValue={(value) => value.toFixed(1)}
+      formatValue={formatValue}
       getLines={(slotCount) => ({
         lines: lines.map(({ color, values }) => ({ color, values: values.slice(0, slotCount) })),
         gapSlots,
@@ -60,6 +63,18 @@ test("joins the line across missing values within the gap slots", async () => {
   const chart = await renderChart([line(stepWithGap)], { gapSlots: 10, includeZero: true });
 
   expect(chart.rows.slice(0, 2)).toEqual(["      3.0    ⣀⡤⠖⠋⠉", "      0.0 ⠒⠒⠋⠁"]);
+});
+
+test("widens the label column to fit a long label", async () => {
+  const chart = await renderChart([line([0, 30, 60, 92.4])], {
+    formatValue: (value) => `${value.toFixed(1)} KiB/s`,
+  });
+
+  expect(chart.rows.slice(0, 3)).toEqual([
+    "92.4 KiB/s  ⡼",
+    " 0.0 KiB/s ⣰⠃",
+    "           start end",
+  ]);
 });
 
 test("pads the range around a flat line", async () => {
