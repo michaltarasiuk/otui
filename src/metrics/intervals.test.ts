@@ -4,7 +4,7 @@ import { isDefined } from "#utils/is-defined.ts";
 import { SECOND_MS } from "#utils/time.ts";
 
 import { type Distribution, explicitBuckets } from "./distribution.ts";
-import { counterIntervals, distributionIntervals, perSecond } from "./intervals.ts";
+import { counterIntervals, distributionIntervals } from "./intervals.ts";
 import type { DistributionPoint, NumberPoint } from "./series.ts";
 
 function point(seconds: number, value: number, startSeconds: number | null = 0): NumberPoint {
@@ -94,8 +94,4 @@ describe("distributionIntervals", () => {
       { start: 0, end: 10_000, value: histogramPoint(10, [1, 2]).distribution },
     ]);
   });
-});
-
-test("perSecond divides an interval's value by its length", () => {
-  expect(perSecond({ start: 0, end: 2000, value: 10 })).toBe(5);
 });

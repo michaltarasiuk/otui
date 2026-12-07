@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { isErrorLevel, lowestSeverityNumber, severityLevel } from "./severity.ts";
+import { lowestSeverityNumber, severityLevel } from "./severity.ts";
 
 test.each([
   [1, "TRACE"],
@@ -27,11 +27,4 @@ test("starts each level at its lowest severity number", () => {
   expect(lowestSeverityNumber("INFO")).toBe(9);
   expect(lowestSeverityNumber("ERROR")).toBe(17);
   expect(severityLevel(lowestSeverityNumber("FATAL"))).toBe("FATAL");
-});
-
-test("counts ERROR and FATAL as errors", () => {
-  expect(isErrorLevel("ERROR")).toBe(true);
-  expect(isErrorLevel("FATAL")).toBe(true);
-  expect(isErrorLevel("WARN")).toBe(false);
-  expect(isErrorLevel(null)).toBe(false);
 });

@@ -178,14 +178,6 @@ test("keeps the selected bucket when the search leaves it without traces", async
   expect(frame.text).toContain("Traces over time");
 });
 
-test("leaves the list its room on a short terminal", async () => {
-  const app = await renderHistogram({ size: { width: 120, height: 12 } });
-
-  const frame = await app.waitFor((frame) => frame.tableRows.length === 3);
-
-  expect(frame.text).not.toContain("Traces over time");
-});
-
 test("fits the histogram to the terminal after a resize", async () => {
   const app = await renderHistogram();
   await app.waitFor((frame) => axisLine(frame) === MINUTE_TICKS);

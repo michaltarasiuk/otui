@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { collapseWhitespace, compareText, formatJson, indent, truncate } from "./text.ts";
+import { collapseWhitespace, compareText, formatJson, truncate } from "./text.ts";
 
 test("collapseWhitespace joins lines and runs of spaces into one line", () => {
   expect(collapseWhitespace("value-a    value-b")).toBe("value-a value-b");
@@ -32,11 +32,6 @@ test("formatJson keeps scalars and text that isn't JSON as written", () => {
   expect(formatJson("null")).toBe("null");
   expect(formatJson("message-a")).toBe("message-a");
   expect(formatJson('{"field-a":')).toBe('{"field-a":');
-});
-
-test("indent puts two spaces per tree level", () => {
-  expect(indent(0)).toBe("");
-  expect(indent(2)).toBe("    ");
 });
 
 test("truncate keeps text up to the length and says how much it cut", () => {

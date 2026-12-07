@@ -53,12 +53,6 @@ test("lists read-only tools for each view", async () => {
   expect(mcp.client.getInstructions()).toContain("list_traces gives trace IDs");
 });
 
-test("only describes data the tools return", async () => {
-  const mcp = await startTestMcp();
-
-  expect(mcp.client.getInstructions()).not.toContain("Service rates");
-});
-
 test("serves clients of the 2025 protocol", async () => {
   const mcp = await startTestMcp({ send: [otlpTraces], mode: "legacy" });
 

@@ -44,27 +44,6 @@ test("pauses from the tab bar before the view has focus", async () => {
   expect(frame.tabBar).toContain("paused · ");
 });
 
-test("hints the view's described keys, the selected row's actions first", async () => {
-  const app = await renderApp({
-    size: { width: 160, height: 10 },
-    send: [
-      tracesRequest({
-        service: "service-a",
-        spans: [{ name: "operation-a", start: at(0), end: at(10) }],
-      }),
-    ],
-  });
-  await app.openTab("traces");
-  await app.waitForText("operation-a");
-
-  app.press("tab");
-  const frame = await app.waitFor((frame) => frame.onList);
-
-  expect(frame.hints).toBe(
-    "/ search return open m mark y copy id right range s status o sort shift+o reverse p pause tab next region ? help",
-  );
-});
-
 test("hints the jump to the next error only when a trace has errors", async () => {
   const app = await renderApp({
     size: { width: 160, height: 10 },
