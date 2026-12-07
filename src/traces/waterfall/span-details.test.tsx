@@ -10,6 +10,7 @@ import {
   nestedChildSpanId,
   openTrace,
   failedRootSpanId,
+  failedTraceId,
 } from "#testing/fixtures/traces.ts";
 import spanContent from "#traces/sql/span-content.sql" with { type: "text" };
 
@@ -99,7 +100,11 @@ test("opens a linked trace from the links region and comes back", async () => {
 
   expect(await app.waitForSelection("operation-a")).toContain("• service-a operation-a");
   app.press("escape");
-  await app.waitForSelection("operation-d");
+  await app.waitFor(
+    (frame) =>
+      frame.lines.includes(`operation-d ${failedTraceId}`) &&
+      frame.hints.includes("return open link"),
+  );
 });
 
 test("selects a span linked within the same trace", async () => {
