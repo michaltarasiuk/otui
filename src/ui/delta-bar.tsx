@@ -39,13 +39,13 @@ interface DeltaScaleProps {
 export function DeltaScale({ grow, maxDeltaMs }: DeltaScaleProps) {
   return (
     <box flexDirection="row" justifyContent="space-between" flexGrow={grow} flexBasis={0}>
-      <text fg={THEME.textMuted} attributes={TextAttributes.BOLD}>
+      <text fg={THEME.textMuted} attributes={TextAttributes.BOLD} wrapMode="none" truncate>
         -{formatDuration(maxDeltaMs)}
       </text>
-      <text fg={THEME.textMuted} attributes={TextAttributes.BOLD}>
+      <text fg={THEME.textMuted} attributes={TextAttributes.BOLD} wrapMode="none" truncate>
         0
       </text>
-      <text fg={THEME.textMuted} attributes={TextAttributes.BOLD}>
+      <text fg={THEME.textMuted} attributes={TextAttributes.BOLD} wrapMode="none" truncate>
         {formatOffset(maxDeltaMs)}
       </text>
     </box>

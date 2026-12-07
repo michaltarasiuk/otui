@@ -93,6 +93,16 @@ test("opens a span in the trace where it took longer, then comes back", async ()
   expect(frame.hints).toContain("v compare");
 });
 
+test("keeps the change scale on one line in a narrow terminal", async () => {
+  const app = await renderComparison(WIDE);
+
+  app.resize(70, 18);
+  const frame = await app.waitFor((frame) => frame.text.split("\n")[0]!.length === 70);
+
+  const header = frame.lines.findIndex((line) => line.startsWith("Service Name"));
+  expect(frame.lines[header + 1]).toStartWith("• service-a");
+});
+
 function barColors(line: StyledLine) {
   return line.spans.filter((span) => span.text.trim() === "").map((span) => hex(span.bg));
 }
@@ -144,6 +154,32 @@ test("drops the compare key when the marked trace is gone", async () => {
 
   const frame = await app.waitFor((frame) => frame.header.startsWith("vs operation-a 3 traces"));
   expect(frame.hints).not.toContain("v compare");
+});
+
+test("leaves out the span keys once a compared trace is gone", async () => {
+  const app = await renderComparison(WIDE);
+  await app.waitFor((frame) => frame.hints.includes("return open"));
+
+  await app.receiver.run("DELETE FROM otlp_traces WHERE trace_id = $traceId", {
+    traceId: nestedTraceId,
+  });
+
+  const frame = await app.waitForText("A compared trace is no longer available");
+  expect(frame.hints).toStartWith("escape back x swap");
+});
+
+test("offers to compare when a search hides the marked trace", async () => {
+  const app = await renderComparison(WIDE);
+  app.press("escape");
+  await app.waitFor((frame) => frame.hints.includes("v compare"));
+
+  await app.search("duration>200ms");
+  app.press("return");
+  await app.waitForRows(["operation-a 4 300.0ms", "operation-d"]);
+  await app.selectRow("operation-a 4 300.0ms");
+
+  const frame = await app.waitFor((frame) => frame.hints.includes("v compare"));
+  expect(frame.header).toStartWith("vs operation-a 120.0ms");
 });
 
 test("marks a trace on its waterfall and compares another one from there", async () => {
