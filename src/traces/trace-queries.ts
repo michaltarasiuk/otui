@@ -36,10 +36,10 @@ export function traceTimelineQuery(connection: DuckDBConnection, filter: TraceFi
   });
 }
 
-export function traceSpansQuery(connection: DuckDBConnection, traceId: string) {
+export function traceSpansQuery(connection: DuckDBConnection, traceId: string | undefined) {
   return queryOptions({
     queryKey: ["traces", traceId, "spans"],
-    queryFn: () => readTraceSpans(connection, traceId),
+    queryFn: () => (isDefined(traceId) ? readTraceSpans(connection, traceId) : []),
   });
 }
 
