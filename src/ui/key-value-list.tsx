@@ -8,7 +8,7 @@ interface KeyValueListProps {
 }
 
 export function KeyValueList({ entries }: KeyValueListProps) {
-  const longestKey = Math.max(...entries.map(({ key }) => key.length));
+  const longestKey = Math.max(...entries.map(({ key }) => Bun.stringWidth(key)));
   const keyWidth = Math.min(32, longestKey);
 
   return entries.map(({ key, value }) => (
