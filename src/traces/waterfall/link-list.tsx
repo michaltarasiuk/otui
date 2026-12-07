@@ -13,6 +13,10 @@ function linkLabel(link: SpanLink, traceId: string) {
   return link.has_trace ? ids : `${ids} (not stored)`;
 }
 
+export function linkKey(link: SpanLink) {
+  return `${link.trace_id} ${link.span_id}`;
+}
+
 export function canOpenLink(link: SpanLink, traceId: string, spans: Span[]) {
   if (link.trace_id === traceId) {
     return spans.some((span) => span.span_id === link.span_id);
@@ -33,17 +37,17 @@ export function LinkList({ traceId, selection }: LinkListProps) {
   return (
     <Section title="Links">
       {selection.items.map((link) => (
-        <Selectable key={link.span_id} selection={selection} item={link}>
+        <Selectable key={linkKey(link)} selection={selection} item={link}>
           <Row>
-            <Cell grow={1} muted={!link.has_trace}>
-              {linkLabel(link, traceId)}
-            </Cell>
-          </Row>
-          {link.attributes.length > 0 && (
-            <box paddingLeft={2}>
-              <KeyValueList entries={link.attributes} />
+            <box flexGrow={1}>
+              <Cell muted={!link.has_trace}>{linkLabel(link, traceId)}</Cell>
+              {link.attributes.length > 0 && (
+                <box paddingLeft={2}>
+                  <KeyValueList entries={link.attributes} />
+                </box>
+              )}
             </box>
-          )}
+          </Row>
         </Selectable>
       ))}
     </Section>
