@@ -6,7 +6,7 @@ import { isDefined } from "#utils/is-defined.ts";
 export type Tab = "traces" | "metrics" | "logs";
 
 type To =
-  | { page: "traces"; service?: string; operation?: string }
+  | { page: "traces" }
   | { page: "trace"; traceId: string; spanId: string | null }
   | { page: "compare"; before: string; after: string }
   | { page: "metrics" }

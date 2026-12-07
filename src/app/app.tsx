@@ -82,7 +82,7 @@ export function App({ httpUrl, grpcUrl, mcpUrl, onClear }: AppProps) {
               <Suspense fallback={<PageLoading />}>
                 <Routes location={location}>
                   <Route page="traces">
-                    {({ service, operation }) => (
+                    {() => (
                       <ErrorBoundary
                         fallback={
                           <PageError
@@ -91,25 +91,15 @@ export function App({ httpUrl, grpcUrl, mcpUrl, onClear }: AppProps) {
                           />
                         }
                       >
-                        <Fragment key={service}>
-                          <TracesPage
-                            key={operation}
-                            service={service}
-                            operation={operation}
-                            marked={marked}
-                            onServiceChange={(service) =>
-                              navigate({ page: "traces", service }, { replace: true })
-                            }
-                            onOpen={(traceId, spanId) =>
-                              navigate({ page: "trace", traceId, spanId })
-                            }
-                            onMark={(marked) => setMarked(marked)}
-                            onCompare={(before, after) =>
-                              navigate({ page: "compare", before, after })
-                            }
-                            onBack={canGoBack ? back : undefined}
-                          />
-                        </Fragment>
+                        <TracesPage
+                          marked={marked}
+                          onOpen={(traceId, spanId) => navigate({ page: "trace", traceId, spanId })}
+                          onMark={(marked) => setMarked(marked)}
+                          onCompare={(before, after) =>
+                            navigate({ page: "compare", before, after })
+                          }
+                          onBack={canGoBack ? back : undefined}
+                        />
                       </ErrorBoundary>
                     )}
                   </Route>

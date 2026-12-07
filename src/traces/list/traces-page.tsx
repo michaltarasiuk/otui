@@ -24,7 +24,6 @@ import { Placeholder } from "#ui/placeholder.tsx";
 import { SearchInput } from "#ui/search/search-input.tsx";
 import { SearchKeys } from "#ui/search/search-keys.tsx";
 import { useSearch } from "#ui/search/use-search.ts";
-import { ServiceName } from "#ui/service-name.tsx";
 import { useSelection } from "#ui/table/use-selection.ts";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/is-defined.ts";
@@ -62,9 +61,6 @@ function TracesHistogram({ filter, selected }: TracesHistogramProps) {
 }
 
 interface TracesPageProps {
-  service?: string;
-  operation?: string;
-  onServiceChange: (service: string | undefined) => void;
   marked?: MarkedTrace;
   onOpen: (traceId: string, spanId: string | null) => void;
   onMark: (marked: MarkedTrace | undefined) => void;
@@ -72,34 +68,17 @@ interface TracesPageProps {
   onBack?: () => void;
 }
 
-export function TracesPage({
-  service,
-  operation,
-  onServiceChange,
-  marked,
-  onOpen,
-  onMark,
-  onCompare,
-  onBack,
-}: TracesPageProps) {
+export function TracesPage({ marked, onOpen, onMark, onCompare, onBack }: TracesPageProps) {
   const connection = useConnection();
   const { height = 0 } = useAvailableSize();
   const search = useSearch();
   const [errorsOnly, setErrorsOnly] = useState(false);
   const deferredErrorsOnly = useDeferredValue(errorsOnly);
   const timeRange = useTimeRange();
-  const [sort, setSort] = useState<TraceSort>({
-    column: isDefined(operation) ? "duration_ms" : "start_time",
-    descending: true,
-  });
+  const [sort, setSort] = useState<TraceSort>({ column: "start_time", descending: true });
   const deferredSort = useDeferredValue(sort);
 
-  const filter = {
-    search: search.deferredText,
-    errorsOnly: deferredErrorsOnly,
-    serviceName: service,
-    operationName: operation,
-  };
+  const filter = { search: search.deferredText, errorsOnly: deferredErrorsOnly };
   const query = { ...filter, timeRange: timeRange.deferredSelected, sort: deferredSort };
   usePrefetchQuery(traceTimelineQuery(connection, filter));
   const traceList = useSuspenseQuery(traceListQuery(connection, query));
@@ -112,10 +91,7 @@ export function TracesPage({
   const markedRow = traces.find((trace) => trace.trace_id === marked?.traceId);
 
   const filtered =
-    search.deferredText !== "" ||
-    deferredErrorsOnly ||
-    isDefined(timeRange.deferredSelected) ||
-    isDefined(service);
+    search.deferredText !== "" || deferredErrorsOnly || isDefined(timeRange.deferredSelected);
   const browsing = !search.isEditing;
 
   return (
@@ -123,12 +99,6 @@ export function TracesPage({
       <PageBody>
         <PageHeader>
           <Meta>
-            {isDefined(service) && (
-              <Chip>
-                <ServiceName name={service} />
-              </Chip>
-            )}
-            {isDefined(operation) && <Chip>{operation}</Chip>}
             {errorsOnly && <Chip color={THEME.textError}>errors only</Chip>}
             {isDefined(timeRange.selected) && <Chip>{timeRangeLabel(timeRange.selected)}</Chip>}
             {isDefined(markedRow) ? (
@@ -192,14 +162,10 @@ export function TracesPage({
               <Key name="escape" onPress={() => timeRange.clear()}>
                 any time
               </Key>
-            ) : isDefined(onBack) ? (
-              <Key name="escape" onPress={() => onBack()}>
-                back
-              </Key>
             ) : (
-              isDefined(service) && (
-                <Key name="escape" onPress={() => onServiceChange(undefined)}>
-                  all traces
+              isDefined(onBack) && (
+                <Key name="escape" onPress={() => onBack()}>
+                  back
                 </Key>
               )
             ))}
