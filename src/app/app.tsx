@@ -12,6 +12,7 @@ import { WaterfallPage } from "#traces/waterfall/waterfall-page.tsx";
 import { ErrorBoundary } from "#ui/error-boundary.tsx";
 import { KeysScope } from "#ui/keys/focus.tsx";
 import { AppKeysContext, Key } from "#ui/keys/key-hints.tsx";
+import { PauseKey } from "#ui/keys/pause.tsx";
 import { Region, RegionKeys, useRegions } from "#ui/keys/region.tsx";
 import { isDefined } from "#utils/is-defined.ts";
 
@@ -60,6 +61,7 @@ export function App({ httpUrl, grpcUrl, mcpUrl, onClear }: AppProps) {
           <Region regions={regions} name="tabs">
             <TabKeys current={tab} onSelect={(tab) => selectTab(tab)} />
           </Region>
+          <PauseKey />
           <RegionKeys regions={regions}>next region</RegionKeys>
           <Key name="?" onPress={() => setHelp(activeHelp(keymap))}>
             help

@@ -298,7 +298,9 @@ test("opens an exemplar's trace from the exemplars region and comes back", async
   expect(back.hints).toContain("return open trace");
 
   app.press("tab");
-  await app.waitFor((frame) => frame.hints === "tab next region ? help");
+  await app.waitFor(
+    (frame) => frame.hints === "right next tab left previous tab p pause tab next region ? help",
+  );
 });
 
 test("moves into the exemplars when one is clicked", async () => {

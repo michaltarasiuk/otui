@@ -14,7 +14,7 @@ test("shows where the receiver listens beside the tabs", async () => {
   expect(frame.tabBar).toBe(
     `Traces Metrics Logs nothing received yet · OTLP/HTTP ${http} · OTLP/gRPC ${grpc}`,
   );
-  expect(frame.hints).toBe("tab next region ? help");
+  expect(frame.hints).toBe("right next tab left previous tab p pause tab next region ? help");
 });
 
 test("counts the items received and says when the last arrived", async () => {

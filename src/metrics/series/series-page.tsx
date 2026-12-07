@@ -9,7 +9,6 @@ import { useConnection } from "#query/connection.ts";
 import { Description } from "#ui/details.tsx";
 import { ErrorBoundary } from "#ui/error-boundary.tsx";
 import { Key, KeyHints, ListKeys, StepKeys } from "#ui/keys/key-hints.tsx";
-import { PauseKey } from "#ui/keys/pause.tsx";
 import { Region, RegionKeys, useRegions } from "#ui/keys/region.tsx";
 import { PageBody } from "#ui/page-body.tsx";
 import { PageHeader } from "#ui/page-header.tsx";
@@ -146,7 +145,6 @@ export function SeriesPage({ metric, onBack, onOpenTrace }: SeriesPageProps) {
             <ScrollKeys target={detailsRef} />
           </>
         )}
-        <PauseKey />
         <RegionKeys regions={regions} />
       </KeyHints>
     </box>
