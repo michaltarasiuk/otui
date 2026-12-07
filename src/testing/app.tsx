@@ -91,8 +91,9 @@ export async function renderApp({
     await screen.type(text);
   }
 
-  function settle() {
-    return settleQueries(queryClient);
+  async function settle() {
+    await settleQueries(queryClient);
+    return screen.captureFrame();
   }
 
   return { ...screen, receiver, copied, waitForRows, waitForPage, openTab, search, settle };

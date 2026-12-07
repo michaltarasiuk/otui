@@ -1,6 +1,7 @@
 import type { DuckDBConnection } from "@duckdb/node-api";
 import {
   environmentManager,
+  focusManager,
   type QueryClient,
   type QueryClientConfig,
   QueryClientProvider,
@@ -19,7 +20,7 @@ export const QUERY_CLIENT_CONFIG = {
       networkMode: "always",
       retry: false,
       refetchInterval: POLL_INTERVAL_MS,
-      staleTime: POLL_INTERVAL_MS,
+      staleTime: () => (focusManager.isFocused() ? POLL_INTERVAL_MS : "static"),
     },
   },
 } satisfies QueryClientConfig;
