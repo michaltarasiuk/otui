@@ -36,3 +36,12 @@ test("counts the items received and says when the last arrived", async () => {
     /^Traces Metrics Logs 2 items received (just now|\d+s ago) · OTLP\/HTTP/,
   );
 });
+
+test("leaves out whole addresses from the end when the status doesn't fit", async () => {
+  const app = await renderApp({ size: { width: 90, height: 20 } });
+
+  const frame = await app.waitForText("nothing received yet");
+
+  const http = new URL(app.receiver.httpUrl).host;
+  expect(frame.tabBar).toBe(`Traces Metrics Logs nothing received yet · OTLP/HTTP ${http}`);
+});
