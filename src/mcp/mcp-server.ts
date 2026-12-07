@@ -16,9 +16,9 @@ import { registerTools } from "./tools.ts";
 
 const INSTRUCTIONS = dedent`
   otui keeps the OpenTelemetry traces, metrics, and logs it receives in memory for a limited time.
-  Start from a list tool and follow its IDs and names:
-  list_traces gives trace IDs for get_trace, compare_traces, and list_logs,
-  get_trace gives span IDs for get_span, and list_metrics gives names for get_metric.
+  Start with a list tool, then use the IDs and names it returns.
+  list_traces gives trace IDs for get_trace, compare_traces, and list_logs.
+  get_trace gives span IDs for get_span. list_metrics gives names for get_metric.
 `;
 
 interface McpServerOptions {

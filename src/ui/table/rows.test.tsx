@@ -173,7 +173,7 @@ test("moves half a page with ctrl+d and ctrl+u when asked", async () => {
   await screen.waitFor(selected(3));
 });
 
-test("selects the row a click lands on", async () => {
+test("selects the clicked row", async () => {
   const screen = await render(<NumberedRows count={20} />, SCREEN_SIZE);
   await screen.waitFor(selected(1));
 

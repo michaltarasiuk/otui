@@ -66,7 +66,7 @@ test("selects only the range, not the counts of the column it came from", () => 
   expect(stepSelection([column], undefined, 1)).toEqual({ from: 0, to: 1 });
 });
 
-test("scales a bar against the tallest column in eighths of a cell", () => {
+test("scales a bar against the highest column in eighths of a cell", () => {
   expect(bar(10, 0, 10, 2)).toEqual([ok("█"), ok("█")]);
   expect(bar(5, 0, 10, 2)).toEqual([EMPTY_CELL, ok("█")]);
   expect(bar(3, 0, 8, 1)).toEqual([ok("▃")]);

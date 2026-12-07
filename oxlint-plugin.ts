@@ -18,8 +18,7 @@ const importDirection = defineRule({
     type: "problem",
     docs: { description: "Keep imports between folders flowing one way, through # aliases." },
     messages: {
-      upward:
-        "{{from}} cannot import #{{to}}, which sits above it. Imports flow one way: {{flow}}.",
+      upward: "{{from}} cannot import #{{to}}, which is above it. Imports flow one way: {{flow}}.",
       isolated: "{{from}} and {{to}} never import each other. A folder above both links them.",
       relative: "Import another folder through its # alias, so the import direction is checked.",
       testOnly: "Only test files import #{{to}}.",

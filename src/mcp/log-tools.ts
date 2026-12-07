@@ -51,7 +51,8 @@ export function registerLogTools(server: McpServer, connection: DuckDBConnection
     {
       title: "List logs",
       description:
-        "Logs, newest first, with severity, service, body, attributes, and trace and span IDs.",
+        "Lists logs, newest first. Each log has its severity, service, body, attributes, " +
+        "and trace and span IDs.",
       inputSchema: z.strictObject({
         search: Search,
         min_severity: z

@@ -28,7 +28,7 @@ async function renderBars(distribution: Distribution, unit: string) {
   };
 }
 
-test("scales each bar to the fullest bucket and drops empty buckets at the edges", async () => {
+test("scales each bar to the largest bucket and drops empty buckets at the edges", async () => {
   const bars = await renderBars(
     withBuckets(explicitBuckets([10, 50, 100, 500], [0, 1, 4, 2, 0])),
     "ms",

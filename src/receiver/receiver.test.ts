@@ -167,7 +167,7 @@ test("drops telemetry older than the retention period", async () => {
   expect(await pruneAndWaitFor(connection, eachTableWith(1))).toEqual(eachTableWith(1));
 });
 
-test("drops logs by their observed time when they carry no time", async () => {
+test("drops logs by their observed time when they have no time", async () => {
   fakeTimers();
   await using receiver = await startTestReceiver({ retentionMs: RETENTION_MS });
   const connection = await receiver.connect();
@@ -186,7 +186,7 @@ test("drops logs by their observed time when they carry no time", async () => {
   expect(await pruneAndWaitFor(connection, expected)).toEqual(expected);
 });
 
-test("drops logs that carry neither a time nor an observed time", async () => {
+test("drops logs that have neither a time nor an observed time", async () => {
   fakeTimers();
   await using receiver = await startTestReceiver({ retentionMs: RETENTION_MS });
   const connection = await receiver.connect();
@@ -237,7 +237,7 @@ test("accepts telemetry beyond its memory limit", async () => {
   });
 });
 
-test("drops the oldest telemetry when it nears the memory limit", async () => {
+test("drops the oldest telemetry when it gets close to the memory limit", async () => {
   fakeTimers();
   await using receiver = await startTestReceiver({ memoryLimitBytes: MEMORY_LIMIT_BYTES });
   const connection = await receiver.connect();
@@ -334,7 +334,7 @@ test("names the ports when it can't listen on them", async () => {
   );
 });
 
-test("blames the ports only when another receiver is using them", async () => {
+test("reports the ports only when another receiver is using them", async () => {
   const [httpPort, grpcPort] = freePortPair();
 
   const error = await startReceiver({
