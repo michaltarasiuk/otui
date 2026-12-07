@@ -4,6 +4,7 @@ import { useDeferredValue, useRef, useState } from "react";
 
 import { metricListQuery } from "#metrics/metric-queries.ts";
 import { BY_NAME, METRIC_SORT_COLUMNS, type Metric } from "#metrics/metric.ts";
+import type { MetricQuery } from "#metrics/read-metrics.ts";
 import { useConnection } from "#query/connection.ts";
 import { Meta } from "#ui/details.tsx";
 import { CopyKey } from "#ui/keys/clipboard.tsx";
@@ -35,7 +36,7 @@ export function MetricsPage({ onOpen }: MetricsPageProps) {
   const deferredSort = useDeferredValue(sort);
   const detailsRef = useRef<ScrollBoxRenderable>(null);
 
-  const query = { search: search.deferredText, sort: deferredSort };
+  const query: MetricQuery = { search: search.deferredText, sort: deferredSort };
   const metricList = useSuspenseQuery(metricListQuery(connection, query));
   const { metrics, totalCount } = metricList.data;
 
