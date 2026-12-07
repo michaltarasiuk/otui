@@ -214,3 +214,15 @@ test("shows an error when metrics cannot be loaded and retries", async () => {
     "metric.e",
   ]);
 });
+
+test("drops the unit, type, and service columns in turn on a narrow terminal", async () => {
+  const app = await renderMetricList({ size: { width: 80, height: 30 } });
+
+  let frame = await app.waitFor((frame) => frame.lines.includes("Time Service Name ▴ Type Series"));
+  expect(frame.tableRows).toContain("12:00:20.000 • service-b metric.c.b histogram 1");
+
+  app.resize(50, 30);
+
+  frame = await app.waitFor((frame) => frame.lines.includes("Time Name ▴ Series"));
+  expect(frame.tableRows).toContain("12:00:20.000 metric.c.b 1");
+});

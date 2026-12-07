@@ -286,3 +286,24 @@ test("compares numeric attributes", async () => {
     expect.stringContaining("operation-2"),
   ]);
 });
+
+test("drops the name column rather than squeezing it on a narrow terminal", async () => {
+  const app = await renderTraceList({ size: { width: 75, height: 30 } });
+
+  const frame = await app.waitFor((frame) => frame.tableRows.length === 3);
+
+  expect(frame.lines).toContain("Time ▾ Service Spans Errors Duration");
+  expect(frame.tableRows).toContain("12:00:01.000 • service-c 3 2 500.0ms");
+});
+
+test("drops columns one by one so the ones left stay whole", async () => {
+  const app = await renderTraceList({ size: { width: 50, height: 30 } });
+
+  let frame = await app.waitFor((frame) => frame.lines.includes("Time ▾ Service Duration"));
+  expect(frame.tableRows).toContain("12:00:01.000 • service-c 500.0ms");
+
+  app.resize(40, 30);
+
+  frame = await app.waitFor((frame) => frame.lines.includes("Time ▾ Duration"));
+  expect(frame.tableRows).toContain("12:00:01.000 500.0ms");
+});
