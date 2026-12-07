@@ -45,11 +45,10 @@ const START_LOCATION: Location = {
   },
 };
 
-function visit({ stacks }: Location, to: To): Location {
+function visit({ stacks }: Location, to: To, replace: boolean): Location {
   const tab = PAGE_TABS[to.page];
   const stack = stacks[tab];
-  const index = stack.findIndex(({ page }) => page === to.page);
-  const below = index === -1 ? stack : stack.slice(0, index);
+  const below = replace && stack.at(-1)?.page === to.page ? stack.slice(0, -1) : stack;
   return { tab, stacks: { ...stacks, [tab]: [...below, to] } };
 }
 
@@ -82,7 +81,7 @@ export function useRouter() {
     },
     navigate: (to: To, { replace = false } = {}) => {
       setHistory(({ location, previous }) => ({
-        location: visit(location, to),
+        location: visit(location, to, replace),
         previous: replace ? previous : [...previous, location],
       }));
     },
@@ -118,15 +117,24 @@ interface RouteProps<P extends Page> {
   children: (params: Params<P>) => React.ReactNode;
 }
 
+function isPage<P extends Page>(to: To, page: P): to is Params<P> {
+  return to.page === page;
+}
+
 export function Route<P extends Page>({ page, children }: RouteProps<P>) {
   const { tab, stacks } = use(LocationContext);
-  const params = Object.values(stacks)
-    .flat()
-    .find((to): to is Params<P> => to.page === page);
+  const pageTab = PAGE_TABS[page];
+  const stack = stacks[pageTab];
 
-  if (!isDefined(params)) {
-    return null;
-  }
-  const visible = params === stacks[tab].at(-1);
-  return <Activity mode={visible ? "visible" : "hidden"}>{children(params)}</Activity>;
+  return stack.map((to, index) => {
+    if (!isPage(to, page)) {
+      return null;
+    }
+    const visible = pageTab === tab && index === stack.length - 1;
+    return (
+      <Activity key={index} mode={visible ? "visible" : "hidden"}>
+        {children(to)}
+      </Activity>
+    );
+  });
 }

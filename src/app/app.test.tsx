@@ -14,7 +14,7 @@ import {
   STATUS_CODE,
   tracesRequest,
 } from "#testing/fixtures/otlp.ts";
-import { otlpTraces } from "#testing/fixtures/traces.ts";
+import { failedTraceId, nestedTraceId, openTrace, otlpTraces } from "#testing/fixtures/traces.ts";
 import traceList from "#traces/sql/trace-list.sql" with { type: "text" };
 
 function queriesRun(runAndReadAll: Mock<DuckDBConnection["runAndReadAll"]>) {
@@ -138,6 +138,27 @@ test("forgets where a trace was opened from after switching tabs", async () => {
   expect((await app.captureStyles()).tabs).toMatchObject({
     Traces: { highlighted: false, fg: "text" },
   });
+});
+
+test("goes back to the trace a link was opened from after switching tabs", async () => {
+  const app = await openTrace("operation-d");
+  await app.waitFor((frame) => frame.details.includes("Links"));
+  app.press("tab");
+  await app.waitFor((frame) => frame.hints.includes("return open link"));
+  app.press("return");
+  await app.waitForSelection("operation-a");
+
+  app.press("shift+tab");
+  await app.waitFor((frame) => !frame.onDetails);
+  app.press("right");
+  await app.waitForText("Waiting for metrics...");
+  app.press("left");
+  await app.waitFor((frame) => frame.lines.includes(`operation-a ${nestedTraceId}`));
+  app.press("tab");
+  await app.waitFor((frame) => frame.onDetails);
+  app.press("escape");
+
+  await app.waitFor((frame) => frame.lines.includes(`operation-d ${failedTraceId}`));
 });
 
 test("clears the telemetry with ctrl+l and starts the current tab over", async () => {
