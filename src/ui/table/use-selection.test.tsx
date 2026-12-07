@@ -89,7 +89,7 @@ test("selects a key that joins the list in the same update", async () => {
   await screen.waitFor(shows("delta (2)"));
 });
 
-test("falls back to the first item while the selected one is gone and returns to it", async () => {
+test("falls back to the item in its place while the selected one is gone and returns to it", async () => {
   const screen = await render(
     <SelectionProbe
       items={["alpha", "beta", "gamma"]}
@@ -106,10 +106,50 @@ test("falls back to the first item while the selected one is gone and returns to
   await screen.waitFor(shows("beta (1)"));
 
   screen.press("x");
-  await screen.waitFor(shows("alpha (0)"));
+  await screen.waitFor(shows("gamma (1)"));
   screen.press("y");
 
   await screen.waitFor(shows("beta (1)"));
+});
+
+test("falls back to where the selected item last was after items arrive above it", async () => {
+  const screen = await render(
+    <SelectionProbe
+      items={["alpha", "beta", "gamma"]}
+      keys={{
+        j: (selection) => selection.move(1),
+        a: (_, setItems) => setItems(["delta", "epsilon", "alpha", "beta", "gamma"]),
+        x: (_, setItems) => setItems(["delta", "epsilon", "alpha", "gamma"]),
+      }}
+    />,
+    SCREEN_SIZE,
+  );
+  await screen.waitFor(shows("alpha (0)"));
+  screen.press("j");
+  await screen.waitFor(shows("beta (1)"));
+  screen.press("a");
+  await screen.waitFor(shows("beta (3)"));
+
+  screen.press("x");
+
+  await screen.waitFor(shows("gamma (3)"));
+});
+
+test("falls back to the last item when the list gets shorter than the selected place", async () => {
+  const screen = await render(
+    <SelectionProbe
+      items={["alpha", "beta", "gamma"]}
+      keys={{ end: (selection) => selection.move(2), x: (_, setItems) => setItems(["alpha"]) }}
+    />,
+    SCREEN_SIZE,
+  );
+  await screen.waitFor(shows("alpha (0)"));
+  screen.press("end");
+  await screen.waitFor(shows("gamma (2)"));
+
+  screen.press("x");
+
+  await screen.waitFor(shows("alpha (0)"));
 });
 
 test("selects nothing in an empty list and the first item once items arrive", async () => {
