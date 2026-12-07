@@ -14,10 +14,10 @@ export const Search = z
   .string()
   .default("")
   .describe(
-    "Words match names, services, and IDs. " +
+    "Plain words match names, services, and IDs. " +
       "key=value, key!=value, and key>number (also >=, <, <=) match span, log, metric, " +
       "or resource attributes. " +
-      "On traces, duration>500ms compares span durations.",
+      "For traces, duration>500ms compares span durations.",
   );
 
 export const Limit = z
@@ -26,7 +26,7 @@ export const Limit = z
   .min(1)
   .max(MAX_LIMIT)
   .default(20)
-  .describe("How many to return at most");
+  .describe("Maximum number of results");
 
 function textContent(text: string) {
   return { type: "text" as const, text };
@@ -47,29 +47,29 @@ export function jsonResult<T extends Record<string, unknown>>(value: T) {
 export const AttributeObject = z.record(z.string(), z.string().nullable());
 
 export const Page = z.object({
-  more: z.boolean().describe("Whether more match than limit"),
-  note: z.string().optional().describe("What to do next, when there is something to do"),
+  more: z.boolean().describe("True if more results match than the limit"),
+  hint: z.string().optional().describe("What to do next, if anything"),
 });
 
-function moreNote(noun: string, limit: number) {
-  const shown = `More ${noun}s match than the ${limit} shown.`;
+function moreHint(item: string, limit: number) {
+  const shown = `More ${item}s match than the ${limit} shown.`;
   return limit < MAX_LIMIT
     ? `${shown} Narrow the search, or raise limit up to ${MAX_LIMIT}.`
     : `${shown} Narrow the search.`;
 }
 
-export function listPage<T>(rows: T[], limit: number, noun: string) {
+export function listPage<T>(rows: T[], limit: number, item: string) {
   const more = rows.length > limit;
-  return { rows: rows.slice(0, limit), more, ...(more ? { note: moreNote(noun, limit) } : {}) };
+  return { rows: rows.slice(0, limit), more, ...(more ? { hint: moreHint(item, limit) } : {}) };
 }
 
-export function emptyPage(noun: string, storedCount: number) {
-  const note =
-    storedCount === 0
-      ? `otui has received no ${noun}s yet.`
-      : `None match, of the ${formatCount(storedCount, noun)} otui stores. ` +
+export function emptyPage(item: string, totalCount: number) {
+  const hint =
+    totalCount === 0
+      ? `otui has received no ${item}s yet.`
+      : `None match, of the ${formatCount(totalCount, item)} otui stores. ` +
         "Loosen the search or filters.";
-  return { rows: [], more: false, note };
+  return { rows: [], more: false, hint };
 }
 
 export function shortText(text: string | null) {

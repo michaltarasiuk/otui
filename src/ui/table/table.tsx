@@ -39,7 +39,7 @@ interface CellLayout {
   align?: Align;
 }
 
-interface Droppable {
+interface Hideable {
   hideBelow?: number;
 }
 
@@ -61,7 +61,7 @@ export function TableHeader({ children }: TableHeaderProps) {
   return <Row>{children}</Row>;
 }
 
-interface ColumnProps extends CellLayout, Droppable {
+interface ColumnProps extends CellLayout, Hideable {
   sort?: SortDirection;
   children: string;
 }
@@ -101,7 +101,7 @@ export function Row({ children }: RowProps) {
   );
 }
 
-interface CellProps extends CellLayout, Droppable {
+interface CellProps extends CellLayout, Hideable {
   muted?: boolean;
   color?: ColorInput;
   children?: React.ReactNode;

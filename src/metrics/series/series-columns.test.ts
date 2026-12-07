@@ -74,7 +74,7 @@ describe("attributeColumns", () => {
     ]);
   });
 
-  test("weighs a column by its longest value within limits", () => {
+  test("sizes a column by its longest value within limits", () => {
     const rows = [
       series("1", { "attribute.a": "x".repeat(31), "attribute.b": "x" }),
       series("2", { "attribute.a": "x", "attribute.b": "x".repeat(40) }),

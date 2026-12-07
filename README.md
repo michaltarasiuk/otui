@@ -174,9 +174,10 @@ it in the background; `ctrl+c` stops it.
 
 ## Configuration
 
-Telemetry is kept in memory for the retention period. When it nears the memory
-limit, the oldest telemetry is dropped first. A burst that outpaces this spills
-to a temporary directory for a few seconds, which is removed on exit.
+Telemetry is kept in memory for the retention period. When it gets close to the
+memory limit, the oldest telemetry is dropped first. A burst that arrives faster
+than that is written to a temporary directory for a few seconds, which is
+removed on exit.
 
 | Flag             | Variable                 | Default     | Meaning                      |
 | ---------------- | ------------------------ | ----------- | ---------------------------- |
@@ -189,7 +190,7 @@ to a temporary directory for a few seconds, which is removed on exit.
 | `--mcp-port`     | `OTUI_MCP_PORT`          | `4320`      | Port for MCP                 |
 | `--headless`     | `OTUI_HEADLESS`          | off         | Run without the terminal UI  |
 
-A flag wins over its variable. `otui --help` lists them, and
+A flag overrides its variable. `otui --help` lists them, and
 `otui --version` prints the version.
 
 ## Development

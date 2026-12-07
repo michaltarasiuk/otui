@@ -78,7 +78,7 @@ const Comparison = z.object({
       self_delta_ms: z.number(),
     }),
   ),
-  changed_spans_left_out: z.number(),
+  changed_spans_hidden: z.number(),
   operations: z.array(
     z.object({
       name: z.string(),
@@ -89,7 +89,7 @@ const Comparison = z.object({
       after_self_ms: z.number(),
     }),
   ),
-  operations_left_out: z.number(),
+  operations_hidden: z.number(),
 });
 
 const SpanDetails = z.object({
@@ -208,19 +208,19 @@ export function registerTraceTools(server: McpServer, connection: DuckDBConnecti
     "list_traces",
     {
       title: "List traces",
-      description: "Traces whose root span arrived, newest or slowest first.",
+      description: "Lists traces that have their root span, newest or slowest first.",
       inputSchema: z.strictObject({
         search: Search,
         service: z.string().optional().describe("Only traces with a span from this service"),
         operation: z
           .string()
           .optional()
-          .describe("With service: only traces with this server or consumer span name"),
-        errors_only: z.boolean().default(false).describe("Only traces with a span that failed"),
+          .describe("Needs service. Only traces with a server or consumer span of this name"),
+        errors_only: z.boolean().default(false).describe("Only traces with a failed span"),
         sort: z
           .enum(["start_time", "duration_ms", "span_count", "error_count"])
           .default("start_time")
-          .describe("Newest, longest, or most first"),
+          .describe("Newest start, longest duration, most spans, or most errors first"),
         limit: Limit,
       }),
       outputSchema: TraceList,
@@ -257,10 +257,10 @@ export function registerTraceTools(server: McpServer, connection: DuckDBConnecti
     {
       title: "Get a trace",
       description:
-        "A trace's span tree: each span's name, service, kind, duration, " +
-        "offset from the trace start, ID, and error status, with the critical path marked. " +
-        "Large traces keep the critical path and the spans with errors. " +
-        "Use get_span for a span's attributes, events, and links.",
+        "Shows the span tree of a trace. Each span has its name, service, kind, duration, " +
+        "start time from the trace start, ID, and error status. The critical path is marked. " +
+        "For large traces, only the critical path and the spans with errors are shown. " +
+        "Use get_span to see a span's attributes, events, and links.",
       inputSchema: z.strictObject({
         trace_id: z.string().describe("Trace ID, as list_traces or list_logs returns it"),
       }),
@@ -282,16 +282,17 @@ export function registerTraceTools(server: McpServer, connection: DuckDBConnecti
     {
       title: "Compare two traces",
       description:
-        "Pairs the spans of two traces with the same root span by service, name, " +
-        "and place in the tree, and lists the spans whose self time changed by more than " +
-        "a tenth or that only one trace has, in tree order. " +
-        "Self time is a span's duration minus the time its children cover. " +
-        "Operations sum self time per service and name, biggest change first, " +
-        "so they show where the time went. " +
-        "list_traces with service and operation finds traces with the same root span.",
+        "Compares two traces that start with the same root span. " +
+        "It matches spans by service, name, and place in the tree. " +
+        "It lists, in tree order, the spans whose self time changed by more than 10%, " +
+        "and the spans that only one trace has. " +
+        "Self time is a span's duration minus the time spent in its children. " +
+        "operations adds up self time for each service and name, biggest change first, " +
+        "to show where the time went. " +
+        "To find traces with the same root span, use list_traces with service and operation.",
       inputSchema: z.strictObject({
-        before_trace_id: z.string().describe("The trace to compare from, such as a fast one"),
-        after_trace_id: z.string().describe("The trace to compare to, such as a slow one"),
+        before_trace_id: z.string().describe("The first trace, for example a fast one"),
+        after_trace_id: z.string().describe("The second trace, for example a slow one"),
       }),
       outputSchema: Comparison,
       annotations: READ_ONLY,
@@ -325,11 +326,11 @@ export function registerTraceTools(server: McpServer, connection: DuckDBConnecti
         before: traceTotals(before_trace_id, before),
         after: traceTotals(after_trace_id, after),
         changed_spans: changed.slice(0, MAX_COMPARED_ROWS).map((row) => spanDiffSummary(row)),
-        changed_spans_left_out: Math.max(0, changed.length - MAX_COMPARED_ROWS),
+        changed_spans_hidden: Math.max(0, changed.length - MAX_COMPARED_ROWS),
         operations: operations
           .slice(0, MAX_COMPARED_ROWS)
           .map((operation) => operationDiffSummary(operation)),
-        operations_left_out: Math.max(0, operations.length - MAX_COMPARED_ROWS),
+        operations_hidden: Math.max(0, operations.length - MAX_COMPARED_ROWS),
       });
     },
   );
@@ -339,10 +340,10 @@ export function registerTraceTools(server: McpServer, connection: DuckDBConnecti
     {
       title: "Get a span",
       description:
-        "A span's name, service, kind, duration, and status, " +
+        "Shows a span's name, service, kind, duration, and status, " +
         "with its attributes, resource attributes, scope, events, and links.",
       inputSchema: z.strictObject({
-        trace_id: z.string().describe("ID of the trace the span belongs to"),
+        trace_id: z.string().describe("ID of the span's trace"),
         span_id: z.string().describe("Span ID, as get_trace or list_logs returns it"),
       }),
       outputSchema: SpanDetails,

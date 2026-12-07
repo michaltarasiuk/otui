@@ -97,7 +97,7 @@ test("says when more traces match than the limit", async () => {
   expect(list).toEqual({
     traces: [expect.anything(), expect.anything()],
     more: true,
-    note: "More traces match than the 2 shown. Narrow the search, or raise limit up to 200.",
+    hint: "More traces match than the 2 shown. Narrow the search, or raise limit up to 200.",
   });
 });
 
@@ -115,7 +115,7 @@ test("only asks to narrow the search at the largest limit", async () => {
 
   expect(list).toMatchObject({
     more: true,
-    note: "More traces match than the 200 shown. Narrow the search.",
+    hint: "More traces match than the 200 shown. Narrow the search.",
   });
 });
 
@@ -124,7 +124,7 @@ test("says when otui has received nothing to list", async () => {
 
   const list = await mcp.callJson("list_traces");
 
-  expect(list).toEqual({ traces: [], more: false, note: "otui has received no traces yet." });
+  expect(list).toEqual({ traces: [], more: false, hint: "otui has received no traces yet." });
 });
 
 test("says how many are stored when none match", async () => {
@@ -135,7 +135,7 @@ test("says how many are stored when none match", async () => {
   expect(list).toEqual({
     traces: [],
     more: false,
-    note: "None match, of the 3 traces otui stores. Loosen the search or filters.",
+    hint: "None match, of the 3 traces otui stores. Loosen the search or filters.",
   });
 });
 
@@ -204,7 +204,7 @@ test("compares two traces by self time", async () => {
       { name: "operation-b", change: "changed", self_delta_ms: 20 },
       { name: "operation-c", change: "added", before_span_id: null, self_delta_ms: 140 },
     ],
-    changed_spans_left_out: 0,
+    changed_spans_hidden: 0,
     operations: [
       { name: "operation-c", before_count: 1, after_count: 2, after_self_ms: 200 },
       { name: "operation-a" },
@@ -442,7 +442,7 @@ test("shows a metric's first series by attributes and counts the rest", async ()
           expect.objectContaining({ attributes: { "attribute.a": "value-1" } }),
           expect.objectContaining({ attributes: { "attribute.a": "value-2" } }),
         ],
-        series_left_out: 497,
+        series_hidden: 497,
       }),
     ],
   });

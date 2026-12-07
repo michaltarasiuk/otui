@@ -70,7 +70,7 @@ const MetricDetails = z.object({
           p99: Stat,
         }),
       ),
-      series_left_out: z.number(),
+      series_hidden: z.number(),
     }),
   ),
 });
@@ -108,7 +108,8 @@ export function registerMetricTools(server: McpServer, connection: DuckDBConnect
     {
       title: "List metrics",
       description:
-        "Metrics with their type, unit, service, description, series count, and last update.",
+        "Lists metrics. Each metric has its type, unit, service, description, " +
+        "number of series, and last update time.",
       inputSchema: z.strictObject({ search: Search, limit: Limit }),
       outputSchema: MetricList,
       annotations: READ_ONLY,
@@ -132,11 +133,11 @@ export function registerMetricTools(server: McpServer, connection: DuckDBConnect
     {
       title: "Get a metric",
       description:
-        "A metric's series with their attributes. " +
-        "Counters give their latest rate per second and their total, " +
-        "gauges and up-down counters their last value, min, and max, " +
-        "and histograms their count, sum, min, max, and p50, p95, and p99. " +
-        "Series are sorted by attributes; series_left_out counts the ones past limit.",
+        "Shows the series of a metric and their attributes. " +
+        "Counters show the latest rate per second and the total. " +
+        "Gauges and up-down counters show the last value, min, and max. " +
+        "Histograms show count, sum, min, max, p50, p95, and p99. " +
+        "Series are sorted by attributes. series_hidden counts the series hidden by the limit.",
       inputSchema: z.strictObject({
         name: z.string().describe("Exact metric name, as list_metrics returns it"),
         service: z
@@ -165,7 +166,7 @@ export function registerMetricTools(server: McpServer, connection: DuckDBConnect
             unit: metric.unit,
             service: metric.service_name,
             series: series.slice(0, limit).map((one) => seriesResult(metric, one)),
-            series_left_out: Math.max(0, series.length - limit),
+            series_hidden: Math.max(0, series.length - limit),
           };
         }),
       );

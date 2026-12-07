@@ -17,11 +17,11 @@ export function formatInteger(value: number) {
   return integerFormat.format(value);
 }
 
-export function formatCount(count: number, noun: string, plural = `${noun}s`) {
-  return `${formatInteger(count)} ${count === 1 ? noun : plural}`;
+export function formatCount(count: number, item: string, plural = `${item}s`) {
+  return `${formatInteger(count)} ${count === 1 ? item : plural}`;
 }
 
-export function formatShownCount(shown: number, total: number, noun: string) {
-  const all = formatCount(total, noun);
+export function formatShownCount(shown: number, total: number, item: string) {
+  const all = formatCount(total, item);
   return shown === total ? all : `${formatInteger(shown)} of ${all}`;
 }
