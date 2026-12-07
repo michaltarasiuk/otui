@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import { renderApp } from "#testing/app.tsx";
 import { at } from "#testing/clock.ts";
 import { tracesRequest } from "#testing/fixtures/otlp.ts";
+import { THEME } from "#ui/theme.ts";
 
 test("starts on the traces tab with the tab bar focused", async () => {
   const app = await renderApp();
@@ -15,6 +16,14 @@ test("starts on the traces tab with the tab bar focused", async () => {
     Metrics: { highlighted: false, fg: "muted" },
     Logs: { highlighted: false, fg: "muted" },
   });
+});
+
+test("draws the focused tab bar's current tab in the selected text color", async () => {
+  const app = await renderApp();
+
+  await app.waitForSelection("Traces");
+
+  expect((await app.captureStyles()).line("Traces").fg("Traces")).toBe(THEME.textSelected);
 });
 
 test("switches tabs with the arrow keys while the tab bar is focused", async () => {

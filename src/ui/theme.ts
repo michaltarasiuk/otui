@@ -2,6 +2,8 @@ import { RGBA } from "@opentui/core";
 
 export const THEME = {
   text: RGBA.defaultForeground(),
+  textSelected: "#FFFFFF",
+  textOverlay: "#FFFFFF",
   textMuted: "#808080",
   textWarning: "#FFD75F",
   textError: "#FF5F5F",

@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 
 import { renderApp } from "#testing/app.tsx";
+import { THEME } from "#ui/theme.ts";
 import { collapseWhitespace } from "#utils/text.ts";
 
 test("lists every key of the focused page in a help overlay", async () => {
@@ -83,4 +84,18 @@ test("lists the arrow keys that switch tabs while the tab bar is focused", async
   const text = collapseWhitespace((await app.waitForText("Keys")).text);
   expect(text).toContain("right next tab");
   expect(text).toContain("left previous tab");
+});
+
+test("draws the help overlay's text in the overlay text color", async () => {
+  const app = await renderApp();
+  await app.openTab("traces");
+  app.press("tab");
+  await app.waitFor((frame) => frame.onList);
+
+  app.press("?");
+  await app.waitForText("Keys");
+
+  const frame = await app.captureStyles();
+  expect(frame.line("Keys").fg("Keys")).toBe(THEME.textOverlay);
+  expect(frame.line("clear telemetry").fg("ctrl+l")).toBe(THEME.textOverlay);
 });
