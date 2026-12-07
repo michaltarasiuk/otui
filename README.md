@@ -42,6 +42,10 @@ as on Linux Docker, use `--host 0.0.0.0` and point the exporter at
 `host.docker.internal` or the host's address, but only on a network you trust:
 anyone who can reach the port can send data.
 
+OTLP/gRPC takes uncompressed requests only. The Collector's `otlp` exporter
+compresses with gzip by default, so set `compression: none` on it, or send
+over OTLP/HTTP, which takes gzip.
+
 ## Views
 
 otui opens on Traces. The tabs follow the way you dig into a problem: Traces
