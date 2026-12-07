@@ -28,10 +28,14 @@ export function metricListQuery(connection: DuckDBConnection, query: MetricQuery
   });
 }
 
-export function metricSeriesQuery(connection: DuckDBConnection, metric: Metric) {
+function windowStart(windowMs: number | undefined) {
+  return isDefined(windowMs) ? Date.now() - windowMs : undefined;
+}
+
+export function metricSeriesQuery(connection: DuckDBConnection, metric: Metric, windowMs?: number) {
   return queryOptions({
-    queryKey: ["metrics", metric.metric_id, "series"],
-    queryFn: () => readMetricSeries(connection, metric),
+    queryKey: ["metrics", metric.metric_id, "series", { windowMs }],
+    queryFn: () => readMetricSeries(connection, metric, windowStart(windowMs)),
   });
 }
 
@@ -46,9 +50,13 @@ export function seriesExemplarsQuery(
   connection: DuckDBConnection,
   metric: Metric,
   seriesId: string | undefined,
+  windowMs?: number,
 ) {
   return queryOptions({
-    queryKey: ["metrics", metric.metric_id, "series", seriesId, "exemplars"],
-    queryFn: () => (isDefined(seriesId) ? readSeriesExemplars(connection, metric, seriesId) : []),
+    queryKey: ["metrics", metric.metric_id, "series", seriesId, "exemplars", { windowMs }],
+    queryFn: () =>
+      isDefined(seriesId)
+        ? readSeriesExemplars(connection, metric, seriesId, windowStart(windowMs))
+        : [],
   });
 }

@@ -73,8 +73,12 @@ export async function readMetricCount(connection: DuckDBConnection) {
   return z.number().parse(reader.value(0, 0));
 }
 
-export async function readMetricSeries(connection: DuckDBConnection, metric: Metric) {
-  const identity = metricIdentity(metric);
+export async function readMetricSeries(
+  connection: DuckDBConnection,
+  metric: Metric,
+  windowStartMs?: number,
+) {
+  const identity = { ...metricIdentity(metric), windowStartMs: windowStartMs ?? null };
   switch (metric.type) {
     case "gauge":
     case "counter":
@@ -142,11 +146,13 @@ export async function readSeriesExemplars(
   connection: DuckDBConnection,
   metric: Metric,
   seriesId: string,
+  windowStartMs?: number,
 ) {
   const reader = await connection.runAndReadAll(seriesExemplars, {
     ...metricIdentity(metric),
     type: metric.type,
     seriesId,
+    windowStartMs: windowStartMs ?? null,
     limit: 10,
   });
   return Exemplar.array().parse(reader.getRowObjectsJS());

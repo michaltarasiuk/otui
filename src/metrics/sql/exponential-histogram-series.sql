@@ -2,6 +2,7 @@ WITH points AS MATERIALIZED (
   SELECT
     hash(resource_attributes, scope_name, scope_version, metric_attributes)::VARCHAR AS series_id,
     time_unix_nano AS time,
+    start_time_unix_nano AS start_time,
     count::DOUBLE AS count,
     sum,
     min,
@@ -27,22 +28,46 @@ WITH points AS MATERIALIZED (
     AND unit = $unit
     AND service_name IS NOT DISTINCT FROM $serviceName
     AND aggregation_temporality = $temporality
+), marked AS (
+  SELECT
+    *,
+    $windowStartMs IS NULL OR epoch_ms(time) >= $windowStartMs AS in_window,
+    epoch_ms(lead(time) OVER series_points) >= $windowStartMs AS next_in_window,
+    $temporality = 1
+      OR lead(time) OVER series_points IS NULL
+      OR lead(start_time) OVER series_points IS DISTINCT FROM start_time
+      OR lead(count) OVER series_points < count AS segment_end
+  FROM points
+  WINDOW series_points AS (PARTITION BY series_id ORDER BY time)
+), counted AS (
+  SELECT *, 1 AS weight
+  FROM marked
+  WHERE segment_end AND in_window
+  UNION ALL
+  SELECT *, -1
+  FROM marked
+  WHERE NOT segment_end AND NOT in_window AND next_in_window
 ), series AS (
   SELECT
     series_id,
     arg_max(points, time) AS latest,
     min(time) AS first_time,
-    max(time) AS last_time,
-    sum(count) AS count,
-    sum(sum) AS sum,
-    min(min) AS min,
-    max(max) AS max,
-    min(scale) AS scale,
-    sum(zero_count) AS zero_count,
-    max(zero_threshold) AS zero_threshold
+    max(time) AS last_time
   FROM points
   GROUP BY series_id
-), delta_buckets AS (
+), counted_series AS (
+  SELECT
+    series_id,
+    sum(weight * count) AS count,
+    sum(weight * sum) AS sum,
+    min(min) FILTER (WHERE weight = 1) AS min,
+    max(max) FILTER (WHERE weight = 1) AS max,
+    min(scale) AS scale,
+    sum(weight * zero_count) AS zero_count,
+    max(zero_threshold) AS zero_threshold
+  FROM counted
+  GROUP BY series_id
+), counted_buckets AS (
   SELECT
     series_id,
     list({index: bucket_index, count: bucket_count} ORDER BY bucket_index) FILTER (WHERE sign = 1) AS positive_buckets,
@@ -51,18 +76,16 @@ WITH points AS MATERIALIZED (
     SELECT
       series_id,
       sign,
-      bucket.index >> (point_scale - series.scale) AS bucket_index,
-      sum(bucket.count) AS bucket_count
+      bucket.index >> (point_scale - counted_series.scale) AS bucket_index,
+      sum(weight * bucket.count) AS bucket_count
     FROM (
-      SELECT series_id, scale AS point_scale, 1 AS sign, unnest(positive_buckets) AS bucket
-      FROM points
-      WHERE $temporality = 1
+      SELECT series_id, weight, scale AS point_scale, 1 AS sign, unnest(positive_buckets) AS bucket
+      FROM counted
       UNION ALL
-      SELECT series_id, scale, -1, unnest(negative_buckets)
-      FROM points
-      WHERE $temporality = 1
+      SELECT series_id, weight, scale, -1, unnest(negative_buckets)
+      FROM counted
     )
-    JOIN series USING (series_id)
+    JOIN counted_series USING (series_id)
     GROUP BY ALL
   )
   GROUP BY series_id
@@ -77,29 +100,17 @@ SELECT
   attribute_entries(latest.resource_attributes) AS resource_attributes,
   first_time,
   last_time,
-  CASE
-    WHEN $temporality = 1 THEN {
-      count: series.count,
-      sum: series.sum,
-      min: series.min,
-      max: series.max,
-      scale: series.scale,
-      zero_count: series.zero_count,
-      zero_threshold: series.zero_threshold,
-      positive_buckets: delta_buckets.positive_buckets,
-      negative_buckets: delta_buckets.negative_buckets
-    }
-    ELSE {
-      count: latest.count,
-      sum: latest.sum,
-      min: latest.min,
-      max: latest.max,
-      scale: latest.scale,
-      zero_count: latest.zero_count,
-      zero_threshold: latest.zero_threshold,
-      positive_buckets: latest.positive_buckets,
-      negative_buckets: latest.negative_buckets
-    }
-  END AS stats
+  {
+    count: coalesce(counted_series.count, 0),
+    sum: counted_series.sum,
+    min: counted_series.min,
+    max: counted_series.max,
+    scale: coalesce(counted_series.scale, latest.scale),
+    zero_count: coalesce(counted_series.zero_count, 0),
+    zero_threshold: coalesce(counted_series.zero_threshold, latest.zero_threshold),
+    positive_buckets: counted_buckets.positive_buckets,
+    negative_buckets: counted_buckets.negative_buckets
+  } AS stats
 FROM series
-LEFT JOIN delta_buckets USING (series_id)
+LEFT JOIN counted_series USING (series_id)
+LEFT JOIN counted_buckets USING (series_id)
