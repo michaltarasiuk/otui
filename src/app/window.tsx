@@ -2,6 +2,7 @@ import { AvailableSizeProvider, useAvailableSize } from "#ui/available-size.tsx"
 import { COLUMN_GAP } from "#ui/columns.ts";
 
 const TOP_BAR_HEIGHT = 1;
+export const TOP_BAR_PADDING_RIGHT = 1;
 
 interface WindowProps {
   children: React.ReactNode;
@@ -22,7 +23,7 @@ export function TopBar({ children }: TopBarProps) {
       flexDirection="row"
       justifyContent="space-between"
       gap={COLUMN_GAP}
-      paddingRight={1}
+      paddingRight={TOP_BAR_PADDING_RIGHT}
     >
       {children}
     </box>

@@ -75,3 +75,14 @@ test("scrolls the help overlay in a short terminal", async () => {
   expect(text).toContain("ctrl+l clear telemetry");
   expect(text).toContain("escape close ctrl+d scroll");
 });
+
+test("lists the arrow keys that switch tabs while the tab bar is focused", async () => {
+  const app = await renderApp();
+  await app.waitForText("Waiting for traces...");
+
+  app.press("?");
+
+  const text = collapseWhitespace((await app.waitForText("Keys")).text);
+  expect(text).toContain("right next tab");
+  expect(text).toContain("left previous tab");
+});
