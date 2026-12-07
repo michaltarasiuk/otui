@@ -27,5 +27,7 @@ test("formatBytes uses binary units", () => {
   expect(formatBytes(1023.96)).toBe("1.0 KiB");
   expect(formatBytes(1536)).toBe("1.5 KiB");
   expect(formatBytes(2 * 1024 ** 2)).toBe("2.0 MiB");
-  expect(formatBytes(2048 * 1024 ** 4)).toBe("2048.0 TiB");
+  expect(formatBytes(2048 * 1024 ** 4)).toBe("2.0 PiB");
+  expect(formatBytes(1.2e18)).toBe("1.0 EiB");
+  expect(formatBytes(2048 * 1024 ** 6)).toBe("2048.0 EiB");
 });

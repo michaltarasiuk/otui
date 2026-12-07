@@ -12,6 +12,8 @@ const BYTE_UNITS: readonly [Unit, ...Unit[]] = [
   { suffix: " MiB", size: 1024 ** 2, digits: 1 },
   { suffix: " GiB", size: 1024 ** 3, digits: 1 },
   { suffix: " TiB", size: 1024 ** 4, digits: 1 },
+  { suffix: " PiB", size: 1024 ** 5, digits: 1 },
+  { suffix: " EiB", size: 1024 ** 6, digits: 1 },
 ];
 
 export function formatInUnits(value: number, units: readonly [Unit, ...Unit[]]) {
