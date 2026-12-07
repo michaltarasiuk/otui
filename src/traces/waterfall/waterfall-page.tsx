@@ -33,7 +33,7 @@ import { around } from "#utils/cycle.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import { toggle } from "#utils/set.ts";
 
-import { canOpenLink, LinkList } from "./link-list.tsx";
+import { canOpenLink, LinkList, linkKey } from "./link-list.tsx";
 import { SpanDetails } from "./span-details.tsx";
 import { SpanWaterfall } from "./span-waterfall.tsx";
 import { TraceHeader } from "./trace-header.tsx";
@@ -108,7 +108,7 @@ export function WaterfallPage({
   const spanContentOptions = spanContentQuery(connection, traceId, selectedSpanId);
   const spanContent = useQuery({ ...spanContentOptions, enabled: isDefined(selectedSpanId) });
   const links = spanContent.data?.links ?? [];
-  const linkSelection = useSelection(links, (link) => link.span_id);
+  const linkSelection = useSelection(links, linkKey);
   const link = linkSelection.selected;
 
   const regions = useRegions(links.length > 0 ? ["spans", "links"] : ["spans"]);

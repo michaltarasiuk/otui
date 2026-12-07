@@ -239,3 +239,49 @@ test("scrolls the span panel down and back up", async () => {
   app.press("ctrl+u");
   await app.waitFor((frame) => frame.details.includes("attribute.1 value-a"));
 });
+
+test("highlights a selected link's attributes with the link", async () => {
+  const app = await openTrace("operation-d");
+  await app.waitFor((frame) => frame.details.includes("Links"));
+
+  app.press("tab");
+  await app.waitFor((frame) => frame.hints.includes("return open link"));
+
+  const styles = await app.captureStyles();
+  expect(styles.line(`${nestedTraceId} ${nestedRootSpanId}`).isSelected).toBe(true);
+  expect(styles.line("attribute.c 4").isSelected).toBe(true);
+});
+
+test("selects each link to the same span ID in different traces in turn", async () => {
+  const traceId = fakeTraceId("c");
+  const spanId = fakeSpanId("ea");
+  const app = await renderPage("traces", {
+    send: [
+      tracesRequest({
+        service: "service-a",
+        spans: [
+          {
+            traceId,
+            spanId: fakeSpanId("ca"),
+            name: "operation-a",
+            start: at(0),
+            end: at(100),
+            links: [
+              { traceId: fakeTraceId("d"), spanId },
+              { traceId: fakeTraceId("e"), spanId },
+            ],
+          },
+        ],
+      }),
+    ],
+  });
+  await app.waitFor((frame) => frame.hints.includes("return open"));
+  app.press("return");
+  await app.waitFor((frame) => frame.details.includes("Links"));
+
+  app.press("tab");
+  await app.waitForSelection(`${fakeTraceId("d")} ${spanId}`);
+  app.press("down");
+
+  await app.waitForSelection(`${fakeTraceId("e")} ${spanId}`);
+});
