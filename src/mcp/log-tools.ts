@@ -6,15 +6,32 @@ import type { Log } from "#logs/log.ts";
 import { readLogCount, readLogList } from "#logs/read-logs.ts";
 
 import {
+  AttributeObject,
   attributeObject,
-  emptyResult,
+  emptyPage,
   isoTime,
+  jsonResult,
   Limit,
-  listResult,
+  listPage,
+  Page,
   READ_ONLY,
   Search,
   shortText,
 } from "./results.ts";
+
+const LogList = Page.extend({
+  logs: z.array(
+    z.object({
+      time: z.string().nullable(),
+      severity: z.string().nullable(),
+      service: z.string().nullable(),
+      body: z.string().nullable(),
+      trace_id: z.string().nullable(),
+      span_id: z.string().nullable(),
+      attributes: AttributeObject,
+    }),
+  ),
+});
 
 function logSummary(log: Log) {
   return {
@@ -45,19 +62,21 @@ export function registerLogTools(server: McpServer, connection: DuckDBConnection
         span_id: z.string().optional().describe("Only logs from this span"),
         limit: Limit,
       }),
+      outputSchema: LogList,
       annotations: READ_ONLY,
     },
     async ({ search, min_severity, trace_id, span_id, limit }) => {
       const query = { search, minSeverity: min_severity, traceId: trace_id, spanId: span_id };
       const logs = await readLogList(connection, query, limit + 1);
-      if (logs.length === 0) {
-        return emptyResult("log", await readLogCount(connection));
-      }
-      return listResult(
-        logs.map((log) => logSummary(log)),
-        limit,
-        "log",
-      );
+      const { rows, ...page } =
+        logs.length === 0
+          ? emptyPage("log", await readLogCount(connection))
+          : listPage(
+              logs.map((log) => logSummary(log)),
+              limit,
+              "log",
+            );
+      return jsonResult({ logs: rows, ...page });
     },
   );
 }

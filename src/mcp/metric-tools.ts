@@ -15,16 +15,65 @@ import { isDefined } from "#utils/is-defined.ts";
 import { compareText } from "#utils/text.ts";
 
 import {
+  AttributeObject,
   attributeObject,
-  emptyResult,
+  emptyPage,
   errorResult,
   isoTime,
   jsonResult,
   Limit,
-  listResult,
+  listPage,
+  Page,
   READ_ONLY,
   Search,
 } from "./results.ts";
+
+const Stat = z.number().nullable().optional();
+
+const MetricList = Page.extend({
+  metrics: z.array(
+    z.object({
+      name: z.string(),
+      type: z.string(),
+      temporality: z.enum(["delta", "cumulative"]).nullable(),
+      unit: z.string(),
+      service_name: z.string().nullable(),
+      description: z.string(),
+      last_time: z.string().nullable(),
+      series_count: z.number(),
+    }),
+  ),
+});
+
+const MetricDetails = z.object({
+  metrics: z.array(
+    z.object({
+      name: z.string(),
+      type: z.string(),
+      unit: z.string(),
+      service: z.string().nullable(),
+      series: z.array(
+        z.object({
+          attributes: AttributeObject,
+          service: z.string().nullable(),
+          first_time: z.string().nullable(),
+          last_time: z.string().nullable(),
+          rate_per_second: Stat,
+          total: Stat,
+          last: Stat,
+          count: Stat,
+          sum: Stat,
+          min: Stat,
+          max: Stat,
+          p50: Stat,
+          p95: Stat,
+          p99: Stat,
+        }),
+      ),
+      series_left_out: z.number(),
+    }),
+  ),
+});
 
 function metricSummary(metric: Metric) {
   return {
@@ -61,18 +110,20 @@ export function registerMetricTools(server: McpServer, connection: DuckDBConnect
       description:
         "Metrics with their type, unit, service, description, series count, and last update.",
       inputSchema: z.strictObject({ search: Search, limit: Limit }),
+      outputSchema: MetricList,
       annotations: READ_ONLY,
     },
     async ({ search, limit }) => {
       const metrics = await readMetricList(connection, { search, sort: BY_NAME }, limit + 1);
-      if (metrics.length === 0) {
-        return emptyResult("metric", await readMetricCount(connection));
-      }
-      return listResult(
-        metrics.map((metric) => metricSummary(metric)),
-        limit,
-        "metric",
-      );
+      const { rows, ...page } =
+        metrics.length === 0
+          ? emptyPage("metric", await readMetricCount(connection))
+          : listPage(
+              metrics.map((metric) => metricSummary(metric)),
+              limit,
+              "metric",
+            );
+      return jsonResult({ metrics: rows, ...page });
     },
   );
 
@@ -94,6 +145,7 @@ export function registerMetricTools(server: McpServer, connection: DuckDBConnect
           .describe("Only the metric from this service, when several services send it"),
         limit: Limit,
       }),
+      outputSchema: MetricDetails,
       annotations: READ_ONLY,
     },
     async ({ name, service, limit }) => {
@@ -117,7 +169,7 @@ export function registerMetricTools(server: McpServer, connection: DuckDBConnect
           };
         }),
       );
-      return jsonResult(summaries);
+      return jsonResult({ metrics: summaries });
     },
   );
 }
