@@ -1,5 +1,6 @@
 import { type BoxRenderable, MouseButton } from "@opentui/core";
 import { useBindings } from "@opentui/keymap/react";
+import { useTerminalDimensions } from "@opentui/react";
 import { createContext, use, useEffectEvent, useRef, useState } from "react";
 
 import { useFocus } from "#ui/keys/focus.tsx";
@@ -25,9 +26,11 @@ export function Rows<T>({ selection, halfPageKeys = false, children }: RowsProps
     itemCount: selection.items.length,
   });
   const rowsRef = useRef<BoxRenderable>(null);
+  const terminal = useTerminalDimensions();
 
   const { items } = selection;
-  const visibleRowCount = measured.height < measured.itemCount ? measured.height : items.length;
+  const clipped = measured.height < measured.itemCount;
+  const visibleRowCount = clipped ? measured.height : Math.min(items.length, terminal.height);
   const hiddenRowCount = items.length - visibleRowCount;
   const halfPage = Math.max(1, Math.floor(visibleRowCount / 2));
 
@@ -115,7 +118,7 @@ export function Rows<T>({ selection, halfPageKeys = false, children }: RowsProps
           </Selectable>
         ))}
       </box>
-      {visibleRowCount > 0 && hiddenRowCount > 0 && (
+      {clipped && visibleRowCount > 0 && hiddenRowCount > 0 && (
         <text position="absolute" right={0} top={scrollThumbTop} fg={THEME.textMuted}>
           █
         </text>
