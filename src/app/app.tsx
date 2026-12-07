@@ -1,6 +1,6 @@
 import { useKeymap } from "@opentui/keymap/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Fragment, Suspense, useState } from "react";
+import { Activity, Fragment, Suspense, useState } from "react";
 
 import { LogsPage } from "#logs/logs-page.tsx";
 import { MetricsPage } from "#metrics/list/metrics-page.tsx";
@@ -14,14 +14,15 @@ import { KeysScope } from "#ui/keys/focus.tsx";
 import { AppKeysContext, Key } from "#ui/keys/key-hints.tsx";
 import { PauseKey } from "#ui/keys/pause.tsx";
 import { Region, RegionKeys, useRegions } from "#ui/keys/region.tsx";
+import { assertNever } from "#utils/assert-never.ts";
 import { isDefined } from "#utils/is-defined.ts";
 
 import { activeHelp, Help, type HelpEntry } from "./help.tsx";
 import { PageError, PageLoading } from "./page-fallback.tsx";
 import { ReceiverStatus } from "./receiver-status.tsx";
-import { Route, Routes, useRouter } from "./router.tsx";
 import { TabKeys, Tabs } from "./tabs.tsx";
 import { useEditing } from "./use-editing.ts";
+import { type To, useRouter } from "./use-router.ts";
 import { Content, TopBar, Window } from "./window.tsx";
 
 interface AppProps {
@@ -35,7 +36,7 @@ export function App({ httpUrl, grpcUrl, mcpUrl, onClear }: AppProps) {
   const queryClient = useQueryClient();
   const keymap = useKeymap();
   const editing = useEditing();
-  const { tab, location, canGoBack, back, navigate, selectTab, reset } = useRouter();
+  const { tab, pages, canGoBack, back, navigate, replace, selectTab, reset } = useRouter();
   const regions = useRegions(["tabs", "content"]);
   const [clears, setClears] = useState(0);
   const [help, setHelp] = useState<HelpEntry[]>();
@@ -52,6 +53,94 @@ export function App({ httpUrl, grpcUrl, mcpUrl, onClear }: AppProps) {
     setMarked(undefined);
     setClears((clears) => clears + 1);
     await queryClient.resetQueries();
+  }
+
+  function renderPage(to: To) {
+    switch (to.page) {
+      case "traces":
+        return (
+          <ErrorBoundary
+            fallback={
+              <PageError text="Failed to load traces" onBack={canGoBack ? back : undefined} />
+            }
+          >
+            <TracesPage
+              marked={marked}
+              onOpen={(traceId, spanId) => navigate({ page: "trace", traceId, spanId })}
+              onMark={(marked) => setMarked(marked)}
+              onCompare={(before, after) => navigate({ page: "compare", before, after })}
+              onBack={canGoBack ? back : undefined}
+            />
+          </ErrorBoundary>
+        );
+      case "compare":
+        return (
+          <ErrorBoundary fallback={<PageError text="Failed to load traces" onBack={back} />}>
+            <Fragment key={to.before}>
+              <TraceComparePage
+                key={to.after}
+                before={to.before}
+                after={to.after}
+                onBack={back}
+                onOpenTrace={(traceId, spanId) => navigate({ page: "trace", traceId, spanId })}
+              />
+            </Fragment>
+          </ErrorBoundary>
+        );
+      case "trace":
+        return (
+          <ErrorBoundary fallback={<PageError text="Failed to load trace" onBack={back} />}>
+            <Fragment key={to.traceId}>
+              <WaterfallPage
+                key={to.spanId}
+                traceId={to.traceId}
+                spanId={to.spanId}
+                marked={marked}
+                onBack={back}
+                onMark={(marked) => setMarked(marked)}
+                onCompare={(before, after) => navigate({ page: "compare", before, after })}
+                onOpenLogs={(spanId) => navigate({ page: "logs", traceId: to.traceId, spanId })}
+                onOpenTrace={(traceId, spanId) => navigate({ page: "trace", traceId, spanId })}
+              />
+            </Fragment>
+          </ErrorBoundary>
+        );
+      case "metrics":
+        return (
+          <ErrorBoundary fallback={<PageError text="Failed to load metrics" />}>
+            <MetricsPage onOpen={(metric) => navigate({ page: "series", metric })} />
+          </ErrorBoundary>
+        );
+      case "series":
+        return (
+          <ErrorBoundary fallback={<PageError text="Failed to load metric" onBack={back} />}>
+            <SeriesPage
+              key={to.metric.metric_id}
+              metric={to.metric}
+              onBack={back}
+              onOpenTrace={(traceId, spanId) => navigate({ page: "trace", traceId, spanId })}
+            />
+          </ErrorBoundary>
+        );
+      case "logs":
+        return (
+          <ErrorBoundary
+            fallback={
+              <PageError text="Failed to load logs" onBack={canGoBack ? back : undefined} />
+            }
+          >
+            <LogsPage
+              traceId={to.traceId}
+              spanId={to.spanId}
+              onTraceChange={(traceId) => replace({ page: "logs", traceId })}
+              onOpenTrace={(traceId, spanId) => navigate({ page: "trace", traceId, spanId })}
+              onBack={canGoBack ? back : undefined}
+            />
+          </ErrorBoundary>
+        );
+      default:
+        return assertNever(to);
+    }
   }
 
   const keys = (
@@ -85,121 +174,11 @@ export function App({ httpUrl, grpcUrl, mcpUrl, onClear }: AppProps) {
           <Region key={clears} regions={regions} name="content">
             <Content>
               <Suspense fallback={<PageLoading />}>
-                <Routes location={location}>
-                  <Route page="traces">
-                    {() => (
-                      <ErrorBoundary
-                        fallback={
-                          <PageError
-                            text="Failed to load traces"
-                            onBack={canGoBack ? back : undefined}
-                          />
-                        }
-                      >
-                        <TracesPage
-                          marked={marked}
-                          onOpen={(traceId, spanId) => navigate({ page: "trace", traceId, spanId })}
-                          onMark={(marked) => setMarked(marked)}
-                          onCompare={(before, after) =>
-                            navigate({ page: "compare", before, after })
-                          }
-                          onBack={canGoBack ? back : undefined}
-                        />
-                      </ErrorBoundary>
-                    )}
-                  </Route>
-                  <Route page="compare">
-                    {({ before, after }) => (
-                      <ErrorBoundary
-                        fallback={<PageError text="Failed to load traces" onBack={back} />}
-                      >
-                        <Fragment key={before}>
-                          <TraceComparePage
-                            key={after}
-                            before={before}
-                            after={after}
-                            onBack={back}
-                            onOpenTrace={(traceId, spanId) =>
-                              navigate({ page: "trace", traceId, spanId })
-                            }
-                          />
-                        </Fragment>
-                      </ErrorBoundary>
-                    )}
-                  </Route>
-                  <Route page="trace">
-                    {({ traceId, spanId }) => (
-                      <ErrorBoundary
-                        fallback={<PageError text="Failed to load trace" onBack={back} />}
-                      >
-                        <Fragment key={traceId}>
-                          <WaterfallPage
-                            key={spanId}
-                            traceId={traceId}
-                            spanId={spanId}
-                            marked={marked}
-                            onBack={back}
-                            onMark={(marked) => setMarked(marked)}
-                            onCompare={(before, after) =>
-                              navigate({ page: "compare", before, after })
-                            }
-                            onOpenLogs={(spanId) => navigate({ page: "logs", traceId, spanId })}
-                            onOpenTrace={(traceId, spanId) =>
-                              navigate({ page: "trace", traceId, spanId })
-                            }
-                          />
-                        </Fragment>
-                      </ErrorBoundary>
-                    )}
-                  </Route>
-                  <Route page="metrics">
-                    {() => (
-                      <ErrorBoundary fallback={<PageError text="Failed to load metrics" />}>
-                        <MetricsPage onOpen={(metric) => navigate({ page: "series", metric })} />
-                      </ErrorBoundary>
-                    )}
-                  </Route>
-                  <Route page="series">
-                    {({ metric }) => (
-                      <ErrorBoundary
-                        fallback={<PageError text="Failed to load metric" onBack={back} />}
-                      >
-                        <SeriesPage
-                          key={metric.metric_id}
-                          metric={metric}
-                          onBack={back}
-                          onOpenTrace={(traceId, spanId) =>
-                            navigate({ page: "trace", traceId, spanId })
-                          }
-                        />
-                      </ErrorBoundary>
-                    )}
-                  </Route>
-                  <Route page="logs">
-                    {({ traceId, spanId }) => (
-                      <ErrorBoundary
-                        fallback={
-                          <PageError
-                            text="Failed to load logs"
-                            onBack={canGoBack ? back : undefined}
-                          />
-                        }
-                      >
-                        <LogsPage
-                          traceId={traceId}
-                          spanId={spanId}
-                          onTraceChange={(traceId) =>
-                            navigate({ page: "logs", traceId }, { replace: true })
-                          }
-                          onOpenTrace={(traceId, spanId) =>
-                            navigate({ page: "trace", traceId, spanId })
-                          }
-                          onBack={canGoBack ? back : undefined}
-                        />
-                      </ErrorBoundary>
-                    )}
-                  </Route>
-                </Routes>
+                {pages.map(({ key, to, visible }) => (
+                  <Activity key={key} mode={visible ? "visible" : "hidden"}>
+                    {renderPage(to)}
+                  </Activity>
+                ))}
               </Suspense>
             </Content>
           </Region>
