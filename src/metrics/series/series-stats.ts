@@ -4,7 +4,7 @@ import { formatMetricRate, formatMetricValue } from "#metrics/metric-value.ts";
 import type { Metric, MetricType } from "#metrics/metric.ts";
 import type { Series } from "#metrics/series.ts";
 import { isDefined } from "#utils/is-defined.ts";
-import { formatInteger } from "#utils/number.ts";
+import { formatInteger, roundSignificant } from "#utils/number.ts";
 
 type NumberStats = Extract<Series["stats"], { kind: "number" }>;
 
@@ -27,15 +27,22 @@ export function statLabels(type: MetricType) {
   }
 }
 
+const PERCENTILE_DIGITS = 6;
+
+function percentile(distribution: Distribution, q: number) {
+  const value = quantile(distribution, q);
+  return isDefined(value) ? roundSignificant(value, PERCENTILE_DIGITS) : value;
+}
+
 function distributionSummary(distribution: Distribution) {
   return {
     count: distribution.count,
     sum: distribution.sum,
     min: distribution.min,
     max: distribution.max,
-    p50: quantile(distribution, 0.5),
-    p95: quantile(distribution, 0.95),
-    p99: quantile(distribution, 0.99),
+    p50: percentile(distribution, 0.5),
+    p95: percentile(distribution, 0.95),
+    p99: percentile(distribution, 0.99),
   };
 }
 

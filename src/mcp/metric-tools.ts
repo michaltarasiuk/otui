@@ -2,14 +2,21 @@ import type { DuckDBConnection } from "@duckdb/node-api";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { BY_NAME, type Metric } from "#metrics/metric.ts";
-import { readMetricList, readMetricSeries, readNamedMetrics } from "#metrics/read-metrics.ts";
+import { BY_NAME, type Metric, temporalityLabel } from "#metrics/metric.ts";
+import {
+  readMetricCount,
+  readMetricList,
+  readMetricSeries,
+  readNamedMetrics,
+} from "#metrics/read-metrics.ts";
 import type { Series } from "#metrics/series.ts";
 import { seriesSummary } from "#metrics/series/series-stats.ts";
 import { isDefined } from "#utils/is-defined.ts";
+import { compareText } from "#utils/text.ts";
 
 import {
   attributeObject,
+  emptyResult,
   errorResult,
   isoTime,
   jsonResult,
@@ -20,7 +27,20 @@ import {
 } from "./results.ts";
 
 function metricSummary(metric: Metric) {
-  return { ...metric, last_time: isoTime(metric.last_time) };
+  return {
+    name: metric.name,
+    type: metric.type,
+    temporality: temporalityLabel(metric),
+    unit: metric.unit,
+    service_name: metric.service_name,
+    description: metric.description,
+    last_time: isoTime(metric.last_time),
+    series_count: metric.series_count,
+  };
+}
+
+function byAttributes(a: Series, b: Series) {
+  return compareText(JSON.stringify(a.attributes), JSON.stringify(b.attributes));
 }
 
 function seriesResult(metric: Metric, series: Series) {
@@ -45,10 +65,13 @@ export function registerMetricTools(server: McpServer, connection: DuckDBConnect
     },
     async ({ search, limit }) => {
       const metrics = await readMetricList(connection, { search, sort: BY_NAME }, limit + 1);
+      if (metrics.length === 0) {
+        return emptyResult("metric", await readMetricCount(connection));
+      }
       return listResult(
         metrics.map((metric) => metricSummary(metric)),
         limit,
-        "metrics",
+        "metric",
       );
     },
   );
@@ -61,17 +84,19 @@ export function registerMetricTools(server: McpServer, connection: DuckDBConnect
         "A metric's series with their attributes. " +
         "Counters give their latest rate per second and their total, " +
         "gauges and up-down counters their last value, min, and max, " +
-        "and histograms their count, sum, min, max, and p50, p95, and p99.",
+        "and histograms their count, sum, min, max, and p50, p95, and p99. " +
+        "Series are sorted by attributes; series_left_out counts the ones past limit.",
       inputSchema: z.strictObject({
         name: z.string().describe("Exact metric name, as list_metrics returns it"),
         service: z
           .string()
           .optional()
           .describe("Only the metric from this service, when several services send it"),
+        limit: Limit,
       }),
       annotations: READ_ONLY,
     },
-    async ({ name, service }) => {
+    async ({ name, service, limit }) => {
       const metrics = await readNamedMetrics(connection, name, service);
       if (metrics.length === 0) {
         const from = isDefined(service) ? ` from ${service}` : "";
@@ -79,13 +104,16 @@ export function registerMetricTools(server: McpServer, connection: DuckDBConnect
       }
       const summaries = await Promise.all(
         metrics.map(async (metric) => {
-          const series = await readMetricSeries(connection, metric);
+          const series = (await readMetricSeries(connection, metric)).toSorted((a, b) =>
+            byAttributes(a, b),
+          );
           return {
             name: metric.name,
             type: metric.type,
             unit: metric.unit,
             service: metric.service_name,
-            series: series.map((one) => seriesResult(metric, one)),
+            series: series.slice(0, limit).map((one) => seriesResult(metric, one)),
+            series_left_out: Math.max(0, series.length - limit),
           };
         }),
       );
