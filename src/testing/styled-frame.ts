@@ -10,7 +10,12 @@ interface TabStyle {
   fg: "text" | "muted";
 }
 
+export const DEFAULT_COLOR = "default";
+
 export function hex(color: RGBA) {
+  if (color.intent === "default") {
+    return DEFAULT_COLOR;
+  }
   const [red, green, blue, alpha] = color.toInts();
   const channels = alpha === 255 ? [red, green, blue] : [red, green, blue, alpha];
   return `#${channels.map((channel) => channel.toString(16).padStart(2, "0").toUpperCase()).join("")}`;
