@@ -107,6 +107,15 @@ test("names each invalid option with its flag and variable", () => {
   expect(() => parseOptions(args, env)).toThrow(error);
 });
 
+test("rejects the same port for OTLP/HTTP and OTLP/gRPC", () => {
+  const error = new OptionsError(
+    "--grpc-port (OTUI_GRPC_PORT) must differ from --http-port (OTUI_HTTP_PORT)",
+  );
+
+  expect(() => parseOptions(["--http-port", "4317"], {})).toThrow(error);
+  expect(() => parseOptions([], { OTUI_GRPC_PORT: "4318" })).toThrow(error);
+});
+
 test("rejects unknown options", () => {
   expect(() => parseOptions(["--bogus"], {})).toThrow(OptionsError);
 });

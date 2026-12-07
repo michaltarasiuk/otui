@@ -27,16 +27,20 @@ function toggle(name: string) {
   return z.union([z.boolean(), z.stringbool()], { error: `${name} must be true or false` });
 }
 
-const Options = z.object({
-  host: host("--host (OTUI_HOST)").default(LOOPBACK_HOST),
-  httpPort: port("--http-port (OTUI_HTTP_PORT)").default(4318),
-  grpcPort: port("--grpc-port (OTUI_GRPC_PORT)").default(4317),
-  retentionMinutes: positive("--retention (OTUI_RETENTION_MINUTES)").default(60),
-  memoryLimitMb: positive("--memory-limit (OTUI_MEMORY_LIMIT_MB)").default(1024),
-  mcp: toggle("--mcp (OTUI_MCP)").default(false),
-  mcpPort: port("--mcp-port (OTUI_MCP_PORT)").default(4320),
-  headless: toggle("--headless (OTUI_HEADLESS)").default(false),
-});
+const Options = z
+  .object({
+    host: host("--host (OTUI_HOST)").default(LOOPBACK_HOST),
+    httpPort: port("--http-port (OTUI_HTTP_PORT)").default(4318),
+    grpcPort: port("--grpc-port (OTUI_GRPC_PORT)").default(4317),
+    retentionMinutes: positive("--retention (OTUI_RETENTION_MINUTES)").default(60),
+    memoryLimitMb: positive("--memory-limit (OTUI_MEMORY_LIMIT_MB)").default(1024),
+    mcp: toggle("--mcp (OTUI_MCP)").default(false),
+    mcpPort: port("--mcp-port (OTUI_MCP_PORT)").default(4320),
+    headless: toggle("--headless (OTUI_HEADLESS)").default(false),
+  })
+  .refine((options) => options.httpPort !== options.grpcPort, {
+    error: "--grpc-port (OTUI_GRPC_PORT) must differ from --http-port (OTUI_HTTP_PORT)",
+  });
 export type Options = z.infer<typeof Options>;
 
 export const VERSION = packageJson.version;
