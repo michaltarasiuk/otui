@@ -11,6 +11,7 @@ WITH points AS MATERIALIZED (
     resource_attributes,
     scope_name,
     scope_version,
+    scope_attributes,
     metric_attributes
   FROM otlp_metrics_histogram
   WHERE name = $name
@@ -51,6 +52,7 @@ SELECT
   hash(latest.scope_name, latest.scope_version)::VARCHAR AS scope_id,
   latest.scope_name,
   latest.scope_version,
+  attribute_entries(latest.scope_attributes) AS scope_attributes,
   attribute_entries(latest.metric_attributes) AS attributes,
   attribute_entries(latest.resource_attributes) AS resource_attributes,
   first_time,

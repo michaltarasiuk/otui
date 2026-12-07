@@ -42,7 +42,11 @@ function traceSummary(trace: Trace) {
 
 function spanSummary(content: SpanContent) {
   return {
-    scope: { name: content.scope_name, version: content.scope_version },
+    scope: {
+      name: content.scope_name,
+      version: content.scope_version,
+      attributes: attributeObject(content.scope_attributes),
+    },
     attributes: attributeObject(content.attributes),
     resource: attributeObject(content.resource_attributes),
     events: content.events.map((event) => ({

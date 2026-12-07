@@ -31,6 +31,27 @@ test("shows the selected span's attributes, resource, and scope", async () => {
   ]);
 });
 
+test("lists the scope's attributes under its name", async () => {
+  const traceId = fakeTraceId("d");
+  const app = await renderPage("traces", {
+    send: [
+      tracesRequest({
+        service: "service-a",
+        scope: { name: "scope-a", version: "1.0.0", attributes: { "attribute.s": "value-s" } },
+        spans: [
+          { traceId, spanId: fakeSpanId("da"), name: "operation-a", start: at(0), end: at(100) },
+        ],
+      }),
+    ],
+  });
+  await app.waitForRows(["operation-a"]);
+
+  app.press("return");
+  const frame = await app.waitForText("Scope");
+
+  expect(frame.details.slice(-3)).toEqual(["Scope", "scope-a 1.0.0", "attribute.s value-s"]);
+});
+
 test("shows the selected span's events with their offsets", async () => {
   const app = await openTrace("operation-a");
   await app.waitForText("Scope");

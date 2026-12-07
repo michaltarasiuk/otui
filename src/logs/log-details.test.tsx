@@ -26,6 +26,22 @@ test("shows the selected log's body, attributes, resource, and scope", async () 
   ]);
 });
 
+test("lists the scope's attributes under its name", async () => {
+  const app = await renderPage("logs", {
+    send: [
+      logsRequest({
+        service: "service-a",
+        scope: { name: "scope-a", attributes: { "attribute.s": "value-s" } },
+        logs: [{ time: at(0), body: "message-a" }],
+      }),
+    ],
+  });
+
+  const frame = await app.waitForText("Scope");
+
+  expect(frame.details.slice(-3)).toEqual(["Scope", "scope-a", "attribute.s value-s"]);
+});
+
 test("pretty-prints a JSON body", async () => {
   const app = await renderLogList();
 
