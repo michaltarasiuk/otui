@@ -15,7 +15,22 @@ test("formatDuration picks microseconds, milliseconds, or seconds", () => {
   expect(formatDuration(0.25)).toBe("250µs");
   expect(formatDuration(12.34)).toBe("12.3ms");
   expect(formatDuration(1500)).toBe("1.50s");
-  expect(formatDuration(61_234)).toBe("61.23s");
+  expect(formatDuration(59_990)).toBe("59.99s");
+});
+
+test("formatDuration shows minutes, hours, and days past a minute", () => {
+  expect(formatDuration(60_000)).toBe("1m 0s");
+  expect(formatDuration(61_234)).toBe("1m 1s");
+  expect(formatDuration(3_599_000)).toBe("59m 59s");
+  expect(formatDuration(3_600_000)).toBe("1h 0m");
+  expect(formatDuration(90_000_000)).toBe("1d 1h");
+  expect(formatDuration(259_200_000)).toBe("3d 0h");
+});
+
+test("formatDuration rounds into the next unit past a minute", () => {
+  expect(formatDuration(59_996)).toBe("1m 0s");
+  expect(formatDuration(3_599_600)).toBe("1h 0m");
+  expect(formatDuration(86_399_000)).toBe("1d 0h");
 });
 
 test("formatDuration rounds before choosing the unit", () => {

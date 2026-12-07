@@ -1,4 +1,5 @@
 import { isDefined } from "./is-defined.ts";
+import { round } from "./number.ts";
 import { formatInUnits, type Unit } from "./units.ts";
 
 export const SECOND_MS = 1000;
@@ -38,7 +39,22 @@ export function formatDuration(ms: number) {
   if (ms < 0) {
     throw new RangeError(`Duration must not be negative: ${ms}ms`);
   }
-  return formatInUnits(ms, DURATION_UNITS);
+  if (round(ms / SECOND_MS, 2) < MINUTE_MS / SECOND_MS) {
+    return formatInUnits(ms, DURATION_UNITS);
+  }
+  const seconds = Math.round(ms / SECOND_MS);
+  if (seconds < HOUR_MS / SECOND_MS) {
+    return formatInTwoUnits(seconds, 60, "m", "s");
+  }
+  const minutes = Math.round(ms / MINUTE_MS);
+  if (minutes < DAY_MS / MINUTE_MS) {
+    return formatInTwoUnits(minutes, 60, "h", "m");
+  }
+  return formatInTwoUnits(Math.round(ms / HOUR_MS), 24, "d", "h");
+}
+
+function formatInTwoUnits(total: number, perLarger: number, larger: string, smaller: string) {
+  return `${Math.floor(total / perLarger)}${larger} ${total % perLarger}${smaller}`;
 }
 
 export function formatOffset(ms: number) {
