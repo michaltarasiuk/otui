@@ -21,6 +21,7 @@ import {
   otlpTraces,
   renderTraceList,
 } from "#testing/fixtures/traces.ts";
+import { DEFAULT_COLOR } from "#testing/styled-frame.ts";
 import { THEME } from "#ui/theme.ts";
 import { collapseWhitespace } from "#utils/text.ts";
 
@@ -67,7 +68,7 @@ test("mutes the spans that don't match a search", async () => {
   await app.waitForText("1 of 3 spans");
 
   const frame = await app.captureStyles();
-  expect(frame.line("operation-c").fg("operation-c")).toBe(THEME.text);
+  expect(frame.line("operation-c").fg("operation-c")).toBe(DEFAULT_COLOR);
   expect(frame.line("operation-b").fg("operation-b")).toBe(THEME.textMuted);
 });
 

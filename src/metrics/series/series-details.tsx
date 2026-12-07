@@ -36,7 +36,9 @@ export function SeriesDetails({
   children,
 }: SeriesDetailsProps) {
   const stats = seriesStats(metric, series);
-  const color = isDefined(metric.service_name) ? serviceColor(metric.service_name) : THEME.text;
+  const color = isDefined(metric.service_name)
+    ? serviceColor(metric.service_name)
+    : THEME.textMuted;
 
   return (
     <>

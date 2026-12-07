@@ -8,6 +8,7 @@ import { failedTrace, otlpLogs, renderLogList } from "#testing/fixtures/logs.ts"
 import { logsRequest, SEVERITY_NUMBER, tracesRequest } from "#testing/fixtures/otlp.ts";
 import { failedRootSpanId, failedTraceId } from "#testing/fixtures/traces.ts";
 import type { Key } from "#testing/key.ts";
+import { DEFAULT_COLOR } from "#testing/styled-frame.ts";
 import { THEME } from "#ui/theme.ts";
 
 test("waits for logs before any arrive", async () => {
@@ -308,7 +309,7 @@ test("colors each severity", async () => {
 
   expect(frame.line("message-c").fg("ERROR")).toBe(THEME.textError);
   expect(frame.line("message-b").fg("WARN")).toBe(THEME.textWarning);
-  expect(frame.line("message-a").fg("INFO")).toBe(THEME.text);
+  expect(frame.line("message-a").fg("INFO")).toBe(DEFAULT_COLOR);
 });
 
 test("charts the logs over time and narrows the list to a column", async () => {
