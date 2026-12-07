@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import type { Metric, MetricType } from "#metrics/metric.ts";
 import { HistogramSeries, NumberSeries } from "#metrics/series.ts";
 
-import { seriesStats, statLabels } from "./series-stats.ts";
+import { seriesStats, seriesSummary, statLabels } from "./series-stats.ts";
 
 const seriesIdentity = {
   series_id: "1",
@@ -124,5 +124,56 @@ describe("seriesStats", () => {
       "",
       "",
     ]);
+  });
+});
+
+describe("seriesSummary", () => {
+  test("gives a counter's latest rate per second and its total", () => {
+    const series = NumberSeries.parse({
+      ...seriesIdentity,
+      stats: { value: 150, min: 100, max: 150, latest_points: [point(20, 150), point(10, 100)] },
+    });
+
+    expect(seriesSummary(metric("counter", "metric.a", "{request}"), series)).toEqual({
+      rate_per_second: 5,
+      total: 150,
+    });
+  });
+
+  test("gives a gauge's last, lowest, and highest values", () => {
+    const series = NumberSeries.parse({
+      ...seriesIdentity,
+      stats: { value: 1536, min: 512, max: 2048, latest_points: [] },
+    });
+
+    expect(seriesSummary(metric("gauge", "metric.a", "By", null), series)).toEqual({
+      last: 1536,
+      min: 512,
+      max: 2048,
+    });
+  });
+
+  test("gives a histogram's count, sum, extremes, and percentiles", () => {
+    const series = HistogramSeries.parse({
+      ...seriesIdentity,
+      stats: {
+        count: 10,
+        sum: 400,
+        min: 12,
+        max: 80,
+        bounds: [10, 20, 50],
+        bucket_counts: [0, 4, 4, 2],
+      },
+    });
+
+    expect(seriesSummary(metric("histogram", "metric.a", "ms"), series)).toEqual({
+      count: 10,
+      sum: 400,
+      min: 12,
+      max: 80,
+      p50: 27.5,
+      p95: 72.5,
+      p99: 78.5,
+    });
   });
 });

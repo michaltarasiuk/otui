@@ -2,11 +2,10 @@ import type { DuckDBConnection } from "@duckdb/node-api";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { quantile } from "#metrics/distribution.ts";
-import { latestRate } from "#metrics/intervals.ts";
 import { BY_NAME, type Metric } from "#metrics/metric.ts";
 import { readMetricList, readMetricSeries, readNamedMetrics } from "#metrics/read-metrics.ts";
 import type { Series } from "#metrics/series.ts";
+import { seriesSummary } from "#metrics/series/series-stats.ts";
 import { isDefined } from "#utils/is-defined.ts";
 
 import {
@@ -24,30 +23,13 @@ function metricSummary(metric: Metric) {
   return { ...metric, last_time: isoTime(metric.last_time) };
 }
 
-function seriesSummary(metric: Metric, series: Series) {
-  const identity = {
+function seriesResult(metric: Metric, series: Series) {
+  return {
     attributes: attributeObject(series.attributes),
     service: attributeObject(series.resource_attributes)["service.name"] ?? null,
     first_time: isoTime(series.first_time),
     last_time: isoTime(series.last_time),
-  };
-  if (series.stats.kind === "number") {
-    const { value, min, max, latestPoints } = series.stats;
-    if (metric.type === "counter") {
-      return { ...identity, rate_per_second: latestRate(metric, latestPoints), total: value };
-    }
-    return { ...identity, last: value, min, max };
-  }
-  const { distribution } = series.stats;
-  return {
-    ...identity,
-    count: distribution.count,
-    sum: distribution.sum,
-    min: distribution.min,
-    max: distribution.max,
-    p50: quantile(distribution, 0.5),
-    p95: quantile(distribution, 0.95),
-    p99: quantile(distribution, 0.99),
+    ...seriesSummary(metric, series),
   };
 }
 
@@ -103,7 +85,7 @@ export function registerMetricTools(server: McpServer, connection: DuckDBConnect
             type: metric.type,
             unit: metric.unit,
             service: metric.service_name,
-            series: series.map((one) => seriesSummary(metric, one)),
+            series: series.map((one) => seriesResult(metric, one)),
           };
         }),
       );
