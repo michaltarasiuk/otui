@@ -19,7 +19,7 @@ import { activeHelp, Help, type HelpEntry } from "./help.tsx";
 import { PageError, PageLoading } from "./page-fallback.tsx";
 import { ReceiverStatus } from "./receiver-status.tsx";
 import { Route, Routes, useRouter } from "./router.tsx";
-import { Tabs } from "./tabs.tsx";
+import { TabKeys, Tabs } from "./tabs.tsx";
 import { useEditing } from "./use-editing.ts";
 import { Content, TopBar, Window } from "./window.tsx";
 
@@ -57,6 +57,9 @@ export function App({ httpUrl, grpcUrl, mcpUrl, onClear }: AppProps) {
     <>
       {!editing && (
         <>
+          <Region regions={regions} name="tabs">
+            <TabKeys current={tab} onSelect={(tab) => selectTab(tab)} />
+          </Region>
           <RegionKeys regions={regions}>next region</RegionKeys>
           <Key name="?" onPress={() => setHelp(activeHelp(keymap))}>
             help
