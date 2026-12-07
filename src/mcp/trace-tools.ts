@@ -12,8 +12,8 @@ import {
   diffOperations,
   diffSpans,
   hasChanged,
-  type OperationDiff,
   selfDelta,
+  type OperationDiff,
   type SpanDiff,
 } from "#traces/span-diff.ts";
 import { traceDuration } from "#traces/span-tree.ts";
@@ -26,19 +26,23 @@ import {
   AttributeObject,
   attributeObject,
   emptyPage,
-  errorResult,
   isoTime,
   jsonResult,
   Limit,
-  listPage,
+  page,
   Page,
   READ_ONLY,
   Search,
   textResult,
+  toolError,
 } from "./results.ts";
 
-const MAX_TRACE_SPANS = 200;
-const MAX_COMPARED_ROWS = 50;
+const MAX_OUTLINE_SPANS = 200;
+const MAX_COMPARISON_ROWS = 50;
+
+const DIFFERENT_ROOTS =
+  "The traces start with different root spans, so they don't compare. " +
+  "list_traces with service and operation finds traces with the same root span.";
 
 const TraceList = Page.extend({
   traces: z.array(
@@ -120,19 +124,86 @@ const SpanDetails = z.object({
   ),
 });
 
-function descending<T>(column: T) {
-  return { column, descending: true };
-}
-
-function traceSummary({ operation_span_id, ...trace }: Trace) {
+function listedTrace(trace: Trace) {
   return {
-    ...trace,
+    trace_id: trace.trace_id,
     start_time: isoTime(trace.start_time),
-    ...(isDefined(operation_span_id) ? { operation_span_id } : {}),
+    service_name: trace.service_name,
+    name: trace.name,
+    span_count: trace.span_count,
+    error_count: trace.error_count,
+    duration_ms: trace.duration_ms,
+    ...(isDefined(trace.operation_span_id) ? { operation_span_id: trace.operation_span_id } : {}),
   };
 }
 
-function spanSummary(span: Span, content: SpanContent) {
+function noSpansMessage(traceIds: string[]) {
+  return `No spans stored for trace ${traceIds.join(" or ")}. list_traces returns the stored trace IDs.`;
+}
+
+function traceTotals(traceId: string, spans: Span[]) {
+  return {
+    trace_id: traceId,
+    duration_ms: traceDuration(spans),
+    span_count: spans.length,
+    error_count: spans.filter((span) => span.is_error).length,
+  };
+}
+
+function spanChange({ before, after }: SpanDiff) {
+  if (!isDefined(before)) {
+    return "added";
+  }
+  if (!isDefined(after)) {
+    return "removed";
+  }
+  return "changed";
+}
+
+function changedSpan(row: SpanDiff) {
+  return {
+    name: row.name,
+    service: row.serviceName,
+    depth: row.depth,
+    change: spanChange(row),
+    before_span_id: row.before?.span_id ?? null,
+    after_span_id: row.after?.span_id ?? null,
+    before_self_ms: row.beforeSelfMs,
+    after_self_ms: row.afterSelfMs,
+    self_delta_ms: selfDelta(row),
+  };
+}
+
+function changedSpans(before: Span[], after: Span[]) {
+  const changed = diffSpans(before, after).filter((row) => hasChanged(row));
+  const shown = changed.slice(0, MAX_COMPARISON_ROWS);
+  return {
+    changed_spans: shown.map((row) => changedSpan(row)),
+    changed_spans_hidden: changed.length - shown.length,
+  };
+}
+
+function operationChange(operation: OperationDiff) {
+  return {
+    name: operation.name,
+    service: operation.serviceName,
+    before_count: operation.beforeCount,
+    after_count: operation.afterCount,
+    before_self_ms: operation.beforeMs,
+    after_self_ms: operation.afterMs,
+  };
+}
+
+function operationChanges(before: Span[], after: Span[]) {
+  const operations = diffOperations(before, after);
+  const shown = operations.slice(0, MAX_COMPARISON_ROWS);
+  return {
+    operations: shown.map((operation) => operationChange(operation)),
+    operations_hidden: operations.length - shown.length,
+  };
+}
+
+function spanDetails(span: Span, content: SpanContent) {
   return {
     span_id: span.span_id,
     name: span.name,
@@ -162,47 +233,6 @@ function spanSummary(span: Span, content: SpanContent) {
   };
 }
 
-function traceTotals(traceId: string, spans: Span[]) {
-  return {
-    trace_id: traceId,
-    duration_ms: traceDuration(spans),
-    span_count: spans.length,
-    error_count: spans.filter((span) => span.is_error).length,
-  };
-}
-
-function spanChange(row: SpanDiff) {
-  if (!isDefined(row.before)) {
-    return "added";
-  }
-  return isDefined(row.after) ? "changed" : "removed";
-}
-
-function spanDiffSummary(row: SpanDiff) {
-  return {
-    name: row.name,
-    service: row.serviceName,
-    depth: row.depth,
-    change: spanChange(row),
-    before_span_id: row.before?.span_id ?? null,
-    after_span_id: row.after?.span_id ?? null,
-    before_self_ms: row.beforeSelfMs,
-    after_self_ms: row.afterSelfMs,
-    self_delta_ms: selfDelta(row),
-  };
-}
-
-function operationDiffSummary(operation: OperationDiff) {
-  return {
-    name: operation.name,
-    service: operation.serviceName,
-    before_count: operation.beforeCount,
-    after_count: operation.afterCount,
-    before_self_ms: operation.beforeMs,
-    after_self_ms: operation.afterMs,
-  };
-}
-
 export function registerTraceTools(server: McpServer, connection: DuckDBConnection) {
   server.registerTool(
     "list_traces",
@@ -228,27 +258,29 @@ export function registerTraceTools(server: McpServer, connection: DuckDBConnecti
     },
     async ({ search, service, operation, errors_only, sort, limit }) => {
       if (isDefined(operation) && !isDefined(service)) {
-        return errorResult(
+        return toolError(
           "operation needs service: an operation is a span name within one service.",
         );
       }
-      const query = {
-        search,
-        errorsOnly: errors_only,
-        serviceName: service,
-        operationName: operation,
-        sort: descending(sort),
-      };
-      const traces = await readTraceList(connection, query, limit + 1);
-      const { rows, ...page } =
-        traces.length === 0
-          ? emptyPage("trace", await readTraceCount(connection))
-          : listPage(
-              traces.map((trace) => traceSummary(trace)),
-              limit,
-              "trace",
-            );
-      return jsonResult({ traces: rows, ...page });
+      const traces = await readTraceList(
+        connection,
+        {
+          search,
+          errorsOnly: errors_only,
+          serviceName: service,
+          operationName: operation,
+          sort: { column: sort, descending: true },
+        },
+        limit + 1,
+      );
+      if (traces.length === 0) {
+        const storedCount = await readTraceCount(connection);
+        return jsonResult({ traces: [], ...emptyPage(storedCount, "trace") });
+      }
+      return jsonResult({
+        traces: traces.slice(0, limit).map((trace) => listedTrace(trace)),
+        ...page(traces.length, limit, "trace"),
+      });
     },
   );
 
@@ -269,11 +301,9 @@ export function registerTraceTools(server: McpServer, connection: DuckDBConnecti
     async ({ trace_id }) => {
       const spans = await readTraceSpans(connection, trace_id);
       if (spans.length === 0) {
-        return errorResult(
-          `No spans stored for trace ${trace_id}. list_traces returns the stored trace IDs.`,
-        );
+        return toolError(noSpansMessage([trace_id]));
       }
-      return textResult(traceOutline(trace_id, spans, MAX_TRACE_SPANS));
+      return textResult(traceOutline(trace_id, spans, MAX_OUTLINE_SPANS));
     },
   );
 
@@ -302,35 +332,23 @@ export function registerTraceTools(server: McpServer, connection: DuckDBConnecti
         readTraceSpans(connection, before_trace_id),
         readTraceSpans(connection, after_trace_id),
       ]);
-      const missing = [
-        ...(before.length === 0 ? [before_trace_id] : []),
-        ...(after.length === 0 ? [after_trace_id] : []),
-      ];
-      if (missing.length > 0) {
-        return errorResult(
-          `No spans stored for trace ${missing.join(" or ")}. ` +
-            "list_traces returns the stored trace IDs.",
-        );
-      }
       const [beforeRoot] = before;
       const [afterRoot] = after;
-      if (!isDefined(beforeRoot) || !isDefined(afterRoot) || !sameRoot(beforeRoot, afterRoot)) {
-        return errorResult(
-          "The traces start with different root spans, so they don't compare. " +
-            "list_traces with service and operation finds traces with the same root span.",
-        );
+      if (!isDefined(beforeRoot) || !isDefined(afterRoot)) {
+        const missing = [
+          ...(isDefined(beforeRoot) ? [] : [before_trace_id]),
+          ...(isDefined(afterRoot) ? [] : [after_trace_id]),
+        ];
+        return toolError(noSpansMessage(missing));
       }
-      const changed = diffSpans(before, after).filter((row) => hasChanged(row));
-      const operations = diffOperations(before, after);
+      if (!sameRoot(beforeRoot, afterRoot)) {
+        return toolError(DIFFERENT_ROOTS);
+      }
       return jsonResult({
         before: traceTotals(before_trace_id, before),
         after: traceTotals(after_trace_id, after),
-        changed_spans: changed.slice(0, MAX_COMPARED_ROWS).map((row) => spanDiffSummary(row)),
-        changed_spans_hidden: Math.max(0, changed.length - MAX_COMPARED_ROWS),
-        operations: operations
-          .slice(0, MAX_COMPARED_ROWS)
-          .map((operation) => operationDiffSummary(operation)),
-        operations_hidden: Math.max(0, operations.length - MAX_COMPARED_ROWS),
+        ...changedSpans(before, after),
+        ...operationChanges(before, after),
       });
     },
   );
@@ -356,12 +374,11 @@ export function registerTraceTools(server: McpServer, connection: DuckDBConnecti
       ]);
       const span = spans.find((candidate) => candidate.span_id === span_id);
       if (!isDefined(span) || !isDefined(content)) {
-        return errorResult(
-          `No span ${span_id} stored in trace ${trace_id}. ` +
-            "get_trace lists the span IDs of a trace.",
+        return toolError(
+          `No span ${span_id} stored in trace ${trace_id}. get_trace lists the span IDs of a trace.`,
         );
       }
-      return jsonResult(spanSummary(span, content));
+      return jsonResult(spanDetails(span, content));
     },
   );
 }

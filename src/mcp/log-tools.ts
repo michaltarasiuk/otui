@@ -12,11 +12,11 @@ import {
   isoTime,
   jsonResult,
   Limit,
-  listPage,
+  page,
   Page,
   READ_ONLY,
   Search,
-  shortText,
+  truncateText,
 } from "./results.ts";
 
 const LogList = Page.extend({
@@ -33,12 +33,12 @@ const LogList = Page.extend({
   ),
 });
 
-function logSummary(log: Log) {
+function listedLog(log: Log) {
   return {
     time: isoTime(log.time),
     severity: log.severity ?? log.severity_text,
     service: log.service_name,
-    body: shortText(log.body),
+    body: truncateText(log.body),
     trace_id: log.trace_id,
     span_id: log.span_id,
     attributes: attributeObject(log.attributes),
@@ -67,17 +67,19 @@ export function registerLogTools(server: McpServer, connection: DuckDBConnection
       annotations: READ_ONLY,
     },
     async ({ search, min_severity, trace_id, span_id, limit }) => {
-      const query = { search, minSeverity: min_severity, traceId: trace_id, spanId: span_id };
-      const logs = await readLogList(connection, query, limit + 1);
-      const { rows, ...page } =
-        logs.length === 0
-          ? emptyPage("log", await readLogCount(connection))
-          : listPage(
-              logs.map((log) => logSummary(log)),
-              limit,
-              "log",
-            );
-      return jsonResult({ logs: rows, ...page });
+      const logs = await readLogList(
+        connection,
+        { search, minSeverity: min_severity, traceId: trace_id, spanId: span_id },
+        limit + 1,
+      );
+      if (logs.length === 0) {
+        const storedCount = await readLogCount(connection);
+        return jsonResult({ logs: [], ...emptyPage(storedCount, "log") });
+      }
+      return jsonResult({
+        logs: logs.slice(0, limit).map((log) => listedLog(log)),
+        ...page(logs.length, limit, "log"),
+      });
     },
   );
 }

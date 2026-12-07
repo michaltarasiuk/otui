@@ -2,7 +2,7 @@ import type { DuckDBConnection } from "@duckdb/node-api";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { BY_NAME, type Metric, temporalityLabel } from "#metrics/metric.ts";
+import { BY_NAME, temporalityLabel, type Metric } from "#metrics/metric.ts";
 import {
   readMetricCount,
   readMetricList,
@@ -18,14 +18,14 @@ import {
   AttributeObject,
   attributeObject,
   emptyPage,
-  errorResult,
   isoTime,
   jsonResult,
   Limit,
-  listPage,
+  page,
   Page,
   READ_ONLY,
   Search,
+  toolError,
 } from "./results.ts";
 
 const Stat = z.number().nullable().optional();
@@ -75,7 +75,7 @@ const MetricDetails = z.object({
   ),
 });
 
-function metricSummary(metric: Metric) {
+function listedMetric(metric: Metric) {
   return {
     name: metric.name,
     type: metric.type,
@@ -88,17 +88,40 @@ function metricSummary(metric: Metric) {
   };
 }
 
-function byAttributes(a: Series, b: Series) {
+function noMetricMessage(name: string, service: string | undefined) {
+  const from = isDefined(service) ? ` from ${service}` : "";
+  return `No metric named ${name}${from}. list_metrics returns metric names.`;
+}
+
+function compareAttributes(a: Series, b: Series) {
   return compareText(JSON.stringify(a.attributes), JSON.stringify(b.attributes));
 }
 
-function seriesResult(metric: Metric, series: Series) {
+function seriesService(series: Series) {
+  const service = series.resource_attributes.find(({ key }) => key === "service.name");
+  return service?.value ?? null;
+}
+
+function seriesDetails(metric: Metric, series: Series) {
   return {
     attributes: attributeObject(series.attributes),
-    service: attributeObject(series.resource_attributes)["service.name"] ?? null,
+    service: seriesService(series),
     first_time: isoTime(series.first_time),
     last_time: isoTime(series.last_time),
     ...seriesSummary(metric, series),
+  };
+}
+
+async function metricDetails(connection: DuckDBConnection, metric: Metric, limit: number) {
+  const series: Series[] = await readMetricSeries(connection, metric);
+  const shown = series.toSorted((a, b) => compareAttributes(a, b)).slice(0, limit);
+  return {
+    name: metric.name,
+    type: metric.type,
+    unit: metric.unit,
+    service: metric.service_name,
+    series: shown.map((one) => seriesDetails(metric, one)),
+    series_hidden: series.length - shown.length,
   };
 }
 
@@ -116,15 +139,14 @@ export function registerMetricTools(server: McpServer, connection: DuckDBConnect
     },
     async ({ search, limit }) => {
       const metrics = await readMetricList(connection, { search, sort: BY_NAME }, limit + 1);
-      const { rows, ...page } =
-        metrics.length === 0
-          ? emptyPage("metric", await readMetricCount(connection))
-          : listPage(
-              metrics.map((metric) => metricSummary(metric)),
-              limit,
-              "metric",
-            );
-      return jsonResult({ metrics: rows, ...page });
+      if (metrics.length === 0) {
+        const storedCount = await readMetricCount(connection);
+        return jsonResult({ metrics: [], ...emptyPage(storedCount, "metric") });
+      }
+      return jsonResult({
+        metrics: metrics.slice(0, limit).map((metric) => listedMetric(metric)),
+        ...page(metrics.length, limit, "metric"),
+      });
     },
   );
 
@@ -152,25 +174,12 @@ export function registerMetricTools(server: McpServer, connection: DuckDBConnect
     async ({ name, service, limit }) => {
       const metrics = await readNamedMetrics(connection, name, service);
       if (metrics.length === 0) {
-        const from = isDefined(service) ? ` from ${service}` : "";
-        return errorResult(`No metric named ${name}${from}. list_metrics returns metric names.`);
+        return toolError(noMetricMessage(name, service));
       }
-      const summaries = await Promise.all(
-        metrics.map(async (metric) => {
-          const series = (await readMetricSeries(connection, metric)).toSorted((a, b) =>
-            byAttributes(a, b),
-          );
-          return {
-            name: metric.name,
-            type: metric.type,
-            unit: metric.unit,
-            service: metric.service_name,
-            series: series.slice(0, limit).map((one) => seriesResult(metric, one)),
-            series_hidden: Math.max(0, series.length - limit),
-          };
-        }),
+      const details = await Promise.all(
+        metrics.map((metric) => metricDetails(connection, metric, limit)),
       );
-      return jsonResult({ metrics: summaries });
+      return jsonResult({ metrics: details });
     },
   );
 }
