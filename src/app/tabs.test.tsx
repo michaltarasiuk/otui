@@ -37,7 +37,9 @@ test("moves focus between the tab bar and the view with tab and shift+tab", asyn
   const app = await renderApp();
 
   await app.waitForText("Waiting for traces...");
-  expect((await app.waitForText("tab next region")).hints).toBe("tab next region ? help");
+  expect((await app.waitForText("tab next region")).hints).toBe(
+    "right next tab left previous tab p pause tab next region ? help",
+  );
 
   app.press("tab");
   await app.waitFor((frame) => frame.onList);

@@ -18,7 +18,6 @@ import type { MarkedTrace } from "#traces/trace.ts";
 import { CopyKey } from "#ui/keys/clipboard.tsx";
 import { FocusScope } from "#ui/keys/focus.tsx";
 import { ErrorKeys, Key, KeyHints, ListKeys, StepKeys } from "#ui/keys/key-hints.tsx";
-import { PauseKey } from "#ui/keys/pause.tsx";
 import { Region, RegionKeys, useRegions } from "#ui/keys/region.tsx";
 import { PageBody } from "#ui/page-body.tsx";
 import { PageHeader } from "#ui/page-header.tsx";
@@ -248,7 +247,6 @@ export function WaterfallPage({
           </Region>
         </FocusScope>
         <FocusScope focused={browsing}>
-          <PauseKey />
           <RegionKeys regions={regions} />
         </FocusScope>
       </KeyHints>

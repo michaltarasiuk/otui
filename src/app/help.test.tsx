@@ -62,15 +62,13 @@ test("scrolls the help overlay in a short terminal", async () => {
   app.press("?");
 
   let text = collapseWhitespace((await app.waitForText("Keys")).text);
-  expect(text).toContain("p pause");
+  expect(text).toContain("tab next region");
   expect(text).toContain("escape close ctrl+d scroll");
-  expect(text).not.toContain("tab next region");
+  expect(text).not.toContain("p pause");
 
   app.press("ctrl+d");
 
-  const frame = await app.waitFor((frame) =>
-    collapseWhitespace(frame.text).includes("tab next region"),
-  );
+  const frame = await app.waitFor((frame) => collapseWhitespace(frame.text).includes("p pause"));
   text = collapseWhitespace(frame.text);
   expect(text).toContain("ctrl+l clear telemetry");
   expect(text).toContain("escape close ctrl+d scroll");

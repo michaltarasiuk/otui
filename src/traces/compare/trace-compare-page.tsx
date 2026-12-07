@@ -14,7 +14,6 @@ import {
 import { traceSpansQuery } from "#traces/trace-queries.ts";
 import { CopyKey } from "#ui/keys/clipboard.tsx";
 import { Key, KeyHints, StepKeys } from "#ui/keys/key-hints.tsx";
-import { PauseKey } from "#ui/keys/pause.tsx";
 import { Region, RegionKeys, useRegions } from "#ui/keys/region.tsx";
 import { PageBody } from "#ui/page-body.tsx";
 import { PageHeader } from "#ui/page-header.tsx";
@@ -151,7 +150,6 @@ export function TraceComparePage({ before, after, onBack, onOpenTrace }: TraceCo
         <CopyKey name="y" text={afterId}>
           copy id
         </CopyKey>
-        <PauseKey />
         <RegionKeys regions={regions} />
       </KeyHints>
     </box>

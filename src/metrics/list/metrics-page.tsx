@@ -9,7 +9,6 @@ import { Meta } from "#ui/details.tsx";
 import { CopyKey } from "#ui/keys/clipboard.tsx";
 import { FocusScope } from "#ui/keys/focus.tsx";
 import { Key, KeyHints, SortKeys } from "#ui/keys/key-hints.tsx";
-import { PauseKey } from "#ui/keys/pause.tsx";
 import { PageBody } from "#ui/page-body.tsx";
 import { Count, PageHeader } from "#ui/page-header.tsx";
 import { Placeholder } from "#ui/placeholder.tsx";
@@ -95,7 +94,6 @@ export function MetricsPage({ onOpen }: MetricsPageProps) {
             onChange={(action) => setSort(action)}
           />
           {isDefined(selected) && <ScrollKeys target={detailsRef} />}
-          <PauseKey />
         </FocusScope>
       </KeyHints>
     </box>

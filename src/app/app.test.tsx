@@ -34,6 +34,16 @@ test("queries only the view on screen", async () => {
   expect(queriesRun(runAndReadAll)).not.toContain(logList);
 });
 
+test("pauses from the tab bar before the view has focus", async () => {
+  const app = await renderApp();
+  await app.waitForText("Waiting for traces...");
+
+  app.press("p");
+
+  const frame = await app.waitFor((frame) => frame.hints.includes("p resume"));
+  expect(frame.tabBar).toContain("paused · ");
+});
+
 test("hints the view's described keys, the selected row's actions first", async () => {
   const app = await renderApp({
     size: { width: 160, height: 10 },

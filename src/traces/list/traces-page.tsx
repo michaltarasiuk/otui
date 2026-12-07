@@ -18,7 +18,6 @@ import { useTimeRange } from "#ui/histogram/use-time-range.ts";
 import { CopyKey } from "#ui/keys/clipboard.tsx";
 import { FocusScope } from "#ui/keys/focus.tsx";
 import { ErrorKeys, Key, KeyHints, SortKeys } from "#ui/keys/key-hints.tsx";
-import { PauseKey } from "#ui/keys/pause.tsx";
 import { PageBody } from "#ui/page-body.tsx";
 import { Chip, Count, PageHeader } from "#ui/page-header.tsx";
 import { Placeholder } from "#ui/placeholder.tsx";
@@ -182,7 +181,6 @@ export function TracesPage({ marked, onOpen, onMark, onCompare, onBack }: Traces
             status
           </Key>
           <SortKeys columns={TRACE_SORT_COLUMNS} onChange={(action) => setSort(action)} />
-          <PauseKey />
         </FocusScope>
       </KeyHints>
     </box>

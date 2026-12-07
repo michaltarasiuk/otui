@@ -14,7 +14,6 @@ import { useTimeRange } from "#ui/histogram/use-time-range.ts";
 import { CopyKey } from "#ui/keys/clipboard.tsx";
 import { FocusScope } from "#ui/keys/focus.tsx";
 import { ErrorKeys, Key, KeyHints, StepKeys } from "#ui/keys/key-hints.tsx";
-import { PauseKey } from "#ui/keys/pause.tsx";
 import { PageBody } from "#ui/page-body.tsx";
 import { Chip, Count, PageHeader } from "#ui/page-header.tsx";
 import { Placeholder } from "#ui/placeholder.tsx";
@@ -203,7 +202,6 @@ export function LogsPage({ traceId, spanId, onTraceChange, onOpenTrace, onBack }
             severity
           </StepKeys>
           {isDefined(selected) && <ScrollKeys target={detailsRef} />}
-          <PauseKey />
         </FocusScope>
       </KeyHints>
     </box>

@@ -81,8 +81,12 @@ export function TabKeys({ current, onSelect }: TabKeysProps) {
 
   return (
     <>
-      <Key name="right" description="next tab" onPress={() => selectAt(index + 1, onSelect)} />
-      <Key name="left" description="previous tab" onPress={() => selectAt(index - 1, onSelect)} />
+      <Key name="right" onPress={() => selectAt(index + 1, onSelect)}>
+        next tab
+      </Key>
+      <Key name="left" onPress={() => selectAt(index - 1, onSelect)}>
+        previous tab
+      </Key>
     </>
   );
 }
