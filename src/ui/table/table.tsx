@@ -107,20 +107,23 @@ interface CellProps extends CellLayout, Droppable {
   children?: React.ReactNode;
 }
 
-function useMutedColor() {
+function useTextColors() {
+  const { focused } = useFocus();
   const selected = useIsSelected();
-  return selected ? THEME.text : THEME.textMuted;
+  const text = selected && focused ? THEME.textSelected : THEME.text;
+  return { text, muted: selected ? text : THEME.textMuted };
 }
 
 export function Cell({ muted = false, color, hideBelow, children, ...layout }: CellProps) {
-  const mutedColor = useMutedColor();
+  const textColors = useTextColors();
+  const fg = color ?? (muted ? textColors.muted : THEME.text);
   const shown = useShown(hideBelow);
   if (!shown) {
     return null;
   }
 
   return (
-    <text {...cellLayoutProps(layout)} fg={color ?? (muted ? mutedColor : THEME.text)}>
+    <text {...cellLayoutProps(layout)} fg={fg === THEME.text ? textColors.text : fg}>
       {children}
     </text>
   );
@@ -131,5 +134,5 @@ interface SecondaryProps {
 }
 
 export function Secondary({ children }: SecondaryProps) {
-  return <span fg={useMutedColor()}>{children}</span>;
+  return <span fg={useTextColors().muted}>{children}</span>;
 }

@@ -57,7 +57,7 @@ export function Tabs({ current, onSelect }: TabsProps) {
       width={TABS_WIDTH}
       flexShrink={0}
       textColor={THEME.textMuted}
-      selectedTextColor={THEME.text}
+      selectedTextColor={focused ? THEME.textSelected : THEME.text}
       selectedBackgroundColor={focused ? THEME.backgroundSelected : THEME.background}
       showDescription={false}
       showUnderline={false}

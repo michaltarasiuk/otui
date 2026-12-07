@@ -46,7 +46,7 @@ export function Help({ entries, onClose }: HelpProps) {
       >
         {entries.map(({ keys, desc }) => (
           <box key={desc} flexDirection="row" gap={COLUMN_GAP}>
-            <text width={keysWidth} fg={THEME.text} flexShrink={0}>
+            <text width={keysWidth} fg={THEME.textOverlay} flexShrink={0}>
               {keys}
             </text>
             <text fg={THEME.textMuted} wrapMode="none">

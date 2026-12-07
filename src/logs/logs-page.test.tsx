@@ -302,6 +302,17 @@ test("copies the selected log's body", async () => {
   expect(app.copied).toEqual(["message-f"]);
 });
 
+test("draws the selected row's text in the selected text color", async () => {
+  const app = await renderLogList();
+  await app.selectRow("message-a");
+
+  const line = (await app.captureStyles()).line("message-a");
+
+  expect(line.isSelected).toBe(true);
+  expect(line.fg("12:00:00.000")).toBe(THEME.textSelected);
+  expect(line.fg("service-c")).toBe(THEME.textSelected);
+});
+
 test("colors each severity", async () => {
   const app = await renderLogList();
 
