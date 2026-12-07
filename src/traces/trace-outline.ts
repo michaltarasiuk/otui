@@ -45,9 +45,14 @@ export function traceOutline(traceId: string, spans: Span[], maxSpans: number) {
   );
   const errorCount = spans.filter((span) => span.is_error).length;
 
+  const hasRoot = spans.some((span) => !isDefined(span.parent_span_id));
+
   const lines = [
     `trace ${traceId}: ${spans.length} spans, ${formatDuration(durationMs)}, ` +
       `${errorCount} with errors`,
+    ...(hasRoot
+      ? []
+      : ["The root span hasn't arrived, so spans whose parent is missing start the tree."]),
     "* marks the critical path. Each line: name [service, kind] duration at +offset span_id",
     ...shown.map((span) => spanLine(span, path.has(span.span_id))),
   ];

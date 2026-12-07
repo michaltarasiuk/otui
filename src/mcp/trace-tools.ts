@@ -2,7 +2,12 @@ import type { DuckDBConnection } from "@duckdb/node-api";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { readSpanContent, readTraceList, readTraceSpans } from "#traces/read-traces.ts";
+import {
+  readSpanContent,
+  readTraceCount,
+  readTraceList,
+  readTraceSpans,
+} from "#traces/read-traces.ts";
 import {
   diffOperations,
   diffSpans,
@@ -19,6 +24,7 @@ import { isDefined } from "#utils/is-defined.ts";
 
 import {
   attributeObject,
+  emptyResult,
   errorResult,
   isoTime,
   jsonResult,
@@ -36,12 +42,23 @@ function descending<T>(column: T) {
   return { column, descending: true };
 }
 
-function traceSummary(trace: Trace) {
-  return { ...trace, start_time: isoTime(trace.start_time) };
+function traceSummary({ operation_span_id, ...trace }: Trace) {
+  return {
+    ...trace,
+    start_time: isoTime(trace.start_time),
+    ...(isDefined(operation_span_id) ? { operation_span_id } : {}),
+  };
 }
 
-function spanSummary(content: SpanContent) {
+function spanSummary(span: Span, content: SpanContent) {
   return {
+    span_id: span.span_id,
+    name: span.name,
+    service_name: span.service_name,
+    kind: span.kind,
+    duration_ms: span.duration_ms,
+    is_error: span.is_error,
+    status_message: span.status_message,
     scope: {
       name: content.scope_name,
       version: content.scope_version,
@@ -127,6 +144,11 @@ export function registerTraceTools(server: McpServer, connection: DuckDBConnecti
       annotations: READ_ONLY,
     },
     async ({ search, service, operation, errors_only, sort, limit }) => {
+      if (isDefined(operation) && !isDefined(service)) {
+        return errorResult(
+          "operation needs service: an operation is a span name within one service.",
+        );
+      }
       const query = {
         search,
         errorsOnly: errors_only,
@@ -135,10 +157,13 @@ export function registerTraceTools(server: McpServer, connection: DuckDBConnecti
         sort: descending(sort),
       };
       const traces = await readTraceList(connection, query, limit + 1);
+      if (traces.length === 0) {
+        return emptyResult("trace", await readTraceCount(connection));
+      }
       return listResult(
         traces.map((trace) => traceSummary(trace)),
         limit,
-        "traces",
+        "trace",
       );
     },
   );
@@ -228,7 +253,9 @@ export function registerTraceTools(server: McpServer, connection: DuckDBConnecti
     "get_span",
     {
       title: "Get a span",
-      description: "A span's attributes, resource attributes, scope, events, and links.",
+      description:
+        "A span's name, service, kind, duration, and status, " +
+        "with its attributes, resource attributes, scope, events, and links.",
       inputSchema: z.strictObject({
         trace_id: z.string().describe("ID of the trace the span belongs to"),
         span_id: z.string().describe("Span ID, as get_trace or list_logs returns it"),
@@ -236,14 +263,18 @@ export function registerTraceTools(server: McpServer, connection: DuckDBConnecti
       annotations: READ_ONLY,
     },
     async ({ trace_id, span_id }) => {
-      const content = await readSpanContent(connection, trace_id, span_id);
-      if (!isDefined(content)) {
+      const [spans, content] = await Promise.all([
+        readTraceSpans(connection, trace_id),
+        readSpanContent(connection, trace_id, span_id),
+      ]);
+      const span = spans.find((candidate) => candidate.span_id === span_id);
+      if (!isDefined(span) || !isDefined(content)) {
         return errorResult(
           `No span ${span_id} stored in trace ${trace_id}. ` +
             "get_trace lists the span IDs of a trace.",
         );
       }
-      return jsonResult(spanSummary(content));
+      return jsonResult(spanSummary(span, content));
     },
   );
 }

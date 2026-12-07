@@ -10,6 +10,7 @@ import {
   tracesRequest,
 } from "#testing/fixtures/otlp.ts";
 import {
+  nestedChildSpanId,
   nestedRootSpanId,
   nestedTraceId,
   ERROR_MESSAGE,
@@ -24,6 +25,15 @@ import { startTestMcp } from "#testing/mcp.ts";
 import { StartupError } from "#utils/startup-error.ts";
 
 import { startMcpServer } from "./mcp-server.ts";
+
+function gaugeWithSeries(count: number) {
+  const gauge = Array.from({ length: count }, (_, index) => ({
+    time: new Date(),
+    value: index,
+    attributes: { "attribute.a": `value-${index}` },
+  }));
+  return metricsRequest({ service: "service-a", metrics: [{ name: "metric.a", gauge }] });
+}
 
 test("lists read-only tools for each view", async () => {
   const mcp = await startTestMcp();
@@ -41,6 +51,12 @@ test("lists read-only tools for each view", async () => {
   ]);
   expect(tools.every((tool) => tool.annotations?.readOnlyHint === true)).toBe(true);
   expect(mcp.client.getInstructions()).toContain("list_traces gives trace IDs");
+});
+
+test("only describes data the tools return", async () => {
+  const mcp = await startTestMcp();
+
+  expect(mcp.client.getInstructions()).not.toContain("Service rates");
 });
 
 test("serves clients of the 2025 protocol", async () => {
@@ -87,6 +103,51 @@ test("says when more traces match than the limit", async () => {
   );
 });
 
+test("only asks to narrow the search at the largest limit", async () => {
+  const time = new Date();
+  const spans = Array.from({ length: 201 }, (_, index) => ({
+    traceId: fakeTraceId((index + 1).toString(16).padStart(4, "0")),
+    name: "operation-a",
+    start: time,
+    end: time,
+  }));
+  const mcp = await startTestMcp({ send: [tracesRequest({ service: "service-a", spans })] });
+
+  const { texts } = await mcp.call("list_traces", { limit: 200 });
+
+  expect(texts[1]).toBe("More traces match than the 200 shown. Narrow the search.");
+});
+
+test("says when otui has received nothing to list", async () => {
+  const mcp = await startTestMcp();
+
+  const { texts } = await mcp.call("list_traces");
+
+  expect(texts).toEqual(["[]", "otui has received no traces yet."]);
+});
+
+test("says how many are stored when none match", async () => {
+  const mcp = await startTestMcp({ send: [otlpTraces] });
+
+  const { texts } = await mcp.call("list_traces", { search: "operation-z" });
+
+  expect(texts).toEqual([
+    "[]",
+    "None match, of the 3 traces otui stores. Loosen the search or filters.",
+  ]);
+});
+
+test("refuses an operation without its service", async () => {
+  const mcp = await startTestMcp({ send: [otlpTraces] });
+
+  const result = await mcp.call("list_traces", { operation: "operation-a" });
+
+  expect(result).toEqual({
+    isError: true,
+    texts: ["operation needs service: an operation is a span name within one service."],
+  });
+});
+
 test("reports a trace it doesn't store as a tool error", async () => {
   const mcp = await startTestMcp();
 
@@ -112,6 +173,16 @@ test("outlines a trace's spans with the critical path and errors", async () => {
   );
   expect(lines.some((line) => line.startsWith("*   operation-e [service-d, client] 300.0ms"))).toBe(
     true,
+  );
+});
+
+test("says when a trace's root span hasn't arrived", async () => {
+  const mcp = await startTestMcp({ send: [otlpTraces] });
+
+  const outline = await mcp.callText("get_trace", { trace_id: fakeTraceId("4") });
+
+  expect(outline.split("\n")[1]).toBe(
+    "The root span hasn't arrived, so spans whose parent is missing start the tree.",
   );
 });
 
@@ -188,6 +259,25 @@ test("reads a span's scope with its attributes", async () => {
   });
 });
 
+test("reads a span's name, service, duration, and status with its content", async () => {
+  const mcp = await startTestMcp({ send: [otlpTraces] });
+
+  const span = await mcp.callJson("get_span", {
+    trace_id: failedTraceId,
+    span_id: failedRootSpanId,
+  });
+
+  expect(span).toMatchObject({
+    span_id: failedRootSpanId,
+    name: "operation-d",
+    service_name: "service-c",
+    kind: "server",
+    duration_ms: 450,
+    is_error: true,
+    status_message: ERROR_MESSAGE,
+  });
+});
+
 test("lists logs at or above a severity", async () => {
   const mcp = await startTestMcp({
     send: [
@@ -206,6 +296,50 @@ test("lists logs at or above a severity", async () => {
   expect(logs).toEqual([
     expect.objectContaining({ severity: "ERROR", service: "service-a", body: "message-b" }),
   ]);
+});
+
+test("cuts a long log body and says how much it left out", async () => {
+  const mcp = await startTestMcp({
+    send: [
+      logsRequest({ service: "service-a", logs: [{ time: new Date(), body: "a".repeat(5000) }] }),
+    ],
+  });
+
+  const logs = await mcp.callJson("list_logs");
+
+  expect(logs).toEqual([
+    expect.objectContaining({ body: `${"a".repeat(1000)}… (4,000 more characters)` }),
+  ]);
+});
+
+test("cuts a long attribute value on a span", async () => {
+  const time = new Date();
+  const mcp = await startTestMcp({
+    send: [
+      tracesRequest({
+        service: "service-a",
+        spans: [
+          {
+            traceId: singleTraceId,
+            spanId: nestedRootSpanId,
+            name: "operation-a",
+            start: time,
+            end: time,
+            attributes: { "attribute.a": "a".repeat(1500) },
+          },
+        ],
+      }),
+    ],
+  });
+
+  const span = await mcp.callJson("get_span", {
+    trace_id: singleTraceId,
+    span_id: nestedRootSpanId,
+  });
+
+  expect(span).toMatchObject({
+    attributes: { "attribute.a": `${"a".repeat(1000)}… (500 more characters)` },
+  });
 });
 
 test("reads a metric's series", async () => {
@@ -283,6 +417,117 @@ test("finds a metric by its exact name among many that contain it", async () => 
 
   expect(metrics).toEqual([
     expect.objectContaining({ name: "metric.a", series: [expect.objectContaining({ last: 7 })] }),
+  ]);
+});
+
+test("shows a metric's first series by attributes and counts the rest", async () => {
+  const mcp = await startTestMcp({ send: [gaugeWithSeries(500)] });
+
+  const text = await mcp.callText("get_metric", { name: "metric.a", limit: 3 });
+
+  expect(JSON.parse(text)).toEqual([
+    expect.objectContaining({
+      series: [
+        expect.objectContaining({ attributes: { "attribute.a": "value-0" } }),
+        expect.objectContaining({ attributes: { "attribute.a": "value-1" } }),
+        expect.objectContaining({ attributes: { "attribute.a": "value-2" } }),
+      ],
+      series_left_out: 497,
+    }),
+  ]);
+});
+
+test("keeps a metric with many series to a readable size", async () => {
+  const mcp = await startTestMcp({ send: [gaugeWithSeries(500)] });
+
+  const text = await mcp.callText("get_metric", { name: "metric.a" });
+
+  expect(text.length).toBeLessThan(50_000);
+});
+
+test("lists metrics without internal IDs, with temporality as a word", async () => {
+  const time = new Date();
+  const mcp = await startTestMcp({
+    send: [
+      metricsRequest({
+        service: "service-a",
+        metrics: [
+          {
+            name: "metric.a",
+            sum: [{ start: time, time, value: 1 }],
+            monotonic: true,
+            temporality: TEMPORALITY.delta,
+          },
+        ],
+      }),
+    ],
+  });
+
+  const metrics = await mcp.callJson("list_metrics");
+
+  expect(metrics).toEqual([
+    {
+      name: "metric.a",
+      type: "counter",
+      temporality: "delta",
+      unit: "",
+      service_name: "service-a",
+      description: "",
+      last_time: time.toISOString(),
+      series_count: 1,
+    },
+  ]);
+});
+
+test("names the operation's span only when listing by operation", async () => {
+  const mcp = await startTestMcp({ send: [otlpTraces] });
+
+  const all = await mcp.callJson("list_traces");
+  const byOperation = await mcp.callJson("list_traces", {
+    service: "service-b",
+    operation: "operation-b",
+  });
+
+  expect(JSON.stringify(all)).not.toContain("operation_span_id");
+  expect(byOperation).toEqual([
+    expect.objectContaining({ trace_id: nestedTraceId, operation_span_id: nestedChildSpanId }),
+  ]);
+});
+
+test("rounds a histogram's percentiles", async () => {
+  const time = new Date();
+  const mcp = await startTestMcp({
+    send: [
+      metricsRequest({
+        service: "service-a",
+        metrics: [
+          {
+            name: "metric.a",
+            histogram: [
+              {
+                start: time,
+                time,
+                count: 10,
+                sum: 3,
+                min: 0.05,
+                max: 0.9,
+                bounds: [0.1, 0.5, 1],
+                counts: [3, 5, 2, 0],
+              },
+            ],
+            temporality: TEMPORALITY.cumulative,
+          },
+        ],
+      }),
+    ],
+  });
+
+  const metrics = await mcp.callJson("get_metric", { name: "metric.a" });
+
+  expect(metrics).toEqual([
+    expect.objectContaining({
+      series: [expect.objectContaining({ p50: 0.26, p95: 0.8, p99: 0.88 })],
+    }),
   ]);
 });
 

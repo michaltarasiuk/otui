@@ -19,7 +19,6 @@ const INSTRUCTIONS = dedent`
   Start from a list tool and follow its IDs and names:
   list_traces gives trace IDs for get_trace, compare_traces, and list_logs,
   get_trace gives span IDs for get_span, and list_metrics gives names for get_metric.
-  Service rates, error ratios, and latencies cover the last 5 minutes.
 `;
 
 interface McpServerOptions {
