@@ -19,7 +19,7 @@ describe("formatMetricValue", () => {
     [1, "kBy", "1000 B"],
     [1.5, "MBy", "1.4 MiB"],
     [2048, "KiBy", "2.0 MiB"],
-    [2048, "TiBy", "2048.0 TiB"],
+    [2048, "TiBy", "2.0 PiB"],
   ] as const)("shows %s %s as %s", (value, unit, formatted) => {
     expect(formatMetricValue(value, unit)).toBe(formatted);
   });
