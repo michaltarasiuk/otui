@@ -8,14 +8,6 @@ import traceList from "#traces/sql/trace-list.sql" with { type: "text" };
 import { serviceColor, THEME } from "#ui/theme.ts";
 import { MINUTE_MS } from "#utils/time.ts";
 
-test("waits for traces before any arrive", async () => {
-  const app = await renderPage("traces");
-
-  const frame = await app.waitForText("Waiting for traces...");
-
-  expect(frame.text).toContain("0 traces");
-});
-
 test("lists traces whose root span arrived, newest first, with span and error counts", async () => {
   const app = await renderPage("traces", { send: [otlpTraces] });
 

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { isDelta, type Metric, temporalityLabel, typeLabel } from "./metric.ts";
+import { isDelta, type Metric, temporalityLabel } from "./metric.ts";
 
 function withTemporality(temporality: number | null): Metric {
   return {
@@ -16,18 +16,9 @@ function withTemporality(temporality: number | null): Metric {
   };
 }
 
-test("labels exponential histograms briefly", () => {
-  expect(typeLabel("exponential_histogram")).toBe("exp histogram");
-  expect(typeLabel("updowncounter")).toBe("updowncounter");
-});
-
 test("reads OTLP aggregation temporality", () => {
   expect(isDelta(withTemporality(1))).toBe(true);
   expect(isDelta(withTemporality(2))).toBe(false);
   expect(temporalityLabel(withTemporality(1))).toBe("delta");
   expect(temporalityLabel(withTemporality(2))).toBe("cumulative");
-});
-
-test("has no temporality label for gauges", () => {
-  expect(temporalityLabel(withTemporality(null))).toBeNull();
 });

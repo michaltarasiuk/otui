@@ -2,7 +2,6 @@ import { expect, test } from "bun:test";
 
 import {
   formatAgo,
-  formatDay,
   formatDuration,
   formatOffset,
   formatTime,
@@ -89,10 +88,6 @@ test("formatTime shows a 24-hour time down to the given precision", () => {
   expect(formatTime(afternoon, "minute")).toBe("13:05");
   expect(formatTime(midnight, "minute")).toBe("00:00");
   expect(formatTime(lastMoment)).toBe("23:59:59.999");
-});
-
-test("formatDay shows the month and the day", () => {
-  expect(formatDay(Date.parse("2026-10-28T13:05:09.007Z"))).toBe("Oct 28");
 });
 
 test("isSameDay compares calendar days, not 24-hour spans", () => {

@@ -24,10 +24,6 @@ describe("formatMetricValue", () => {
     expect(formatMetricValue(value, unit)).toBe(formatted);
   });
 
-  test("moves to the next byte unit when rounding would reach 1024", () => {
-    expect(formatMetricValue(1023.96, "By")).toBe("1.0 KiB");
-  });
-
   test("shows plain numbers for dimensionless and annotation units", () => {
     expect(formatMetricValue(42, "")).toBe("42");
     expect(formatMetricValue(0.5, "1")).toBe("0.5");

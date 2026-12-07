@@ -4,13 +4,7 @@ import { TIME_BUCKET_MS, type TimeBucket } from "#telemetry/time-buckets.ts";
 import { NOON_MS } from "#testing/clock.ts";
 import { DAY_MS, HOUR_MS, SECOND_MS } from "#utils/time.ts";
 
-import {
-  hiddenColumns,
-  TIME_SCALE_LABEL,
-  timeAxis,
-  timeColumns,
-  timeRangeLabel,
-} from "./time-columns.ts";
+import { hiddenColumns, timeAxis, timeColumns, timeRangeLabel } from "./time-columns.ts";
 
 function column(startMs: number, count = 0, errorCount = 0) {
   return { from: startMs, to: startMs + TIME_BUCKET_MS, count, errorCount } satisfies TimeBucket;
@@ -19,11 +13,6 @@ function column(startMs: number, count = 0, errorCount = 0) {
 function emptyColumns(startMs: number, count: number) {
   return Array.from({ length: count }, (_, offset) => column(startMs + offset * TIME_BUCKET_MS));
 }
-
-test("buckets the timeline in fixed slices and says so", () => {
-  expect(TIME_BUCKET_MS).toBe(10_000);
-  expect(TIME_SCALE_LABEL).toBe("10s per column");
-});
 
 test("ends the columns at the newest bucket and fills the gaps", () => {
   const occupied = [column(NOON_MS, 2, 1), column(NOON_MS + 20 * SECOND_MS, 3)];

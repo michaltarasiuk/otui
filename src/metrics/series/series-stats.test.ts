@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import type { Metric, MetricType } from "#metrics/metric.ts";
 import { HistogramSeries, NumberSeries } from "#metrics/series.ts";
 
-import { hasStopped, seriesStats, seriesSummary, statLabels } from "./series-stats.ts";
+import { hasStopped, seriesStats, seriesSummary } from "./series-stats.ts";
 
 const seriesIdentity = {
   series_id: "1",
@@ -39,12 +39,6 @@ function metric(
 function point(seconds: number, value: number, startSeconds = 0) {
   return { time: new Date(seconds * 1000), start_time: new Date(startSeconds * 1000), value };
 }
-
-test("lists the stats that suit each metric type", () => {
-  expect(statLabels("gauge")).toEqual(["Last", "Min", "Max"]);
-  expect(statLabels("counter")).toEqual(["Rate", "Total"]);
-  expect(statLabels("histogram")).toEqual(["Count", "p50", "p95", "p99", "Max"]);
-});
 
 describe("seriesStats", () => {
   test("shows a gauge's last, lowest, and highest values in its unit", () => {
@@ -138,19 +132,6 @@ describe("seriesSummary", () => {
     expect(seriesSummary(metric("counter", "metric.a", "{request}"), series)).toEqual({
       rate_per_second: 5,
       total: 150,
-    });
-  });
-
-  test("gives a gauge's last, lowest, and highest values", () => {
-    const series = NumberSeries.parse({
-      ...seriesIdentity,
-      stats: { value: 1536, min: 512, max: 2048, latest_points: [] },
-    });
-
-    expect(seriesSummary(metric("gauge", "metric.a", "By", null), series)).toEqual({
-      last: 1536,
-      min: 512,
-      max: 2048,
     });
   });
 

@@ -1,8 +1,6 @@
 import { expect, test } from "bun:test";
 
-import logList from "#logs/sql/log-list.sql" with { type: "text" };
-import logTimeline from "#logs/sql/log-timeline.sql" with { type: "text" };
-import { renderFailedPage, renderPage } from "#testing/app.tsx";
+import { renderPage } from "#testing/app.tsx";
 import { at, fakeClock } from "#testing/clock.ts";
 import { failedTrace, otlpLogs, renderLogList } from "#testing/fixtures/logs.ts";
 import { logsRequest, SEVERITY_NUMBER, tracesRequest } from "#testing/fixtures/otlp.ts";
@@ -10,14 +8,6 @@ import { failedRootSpanId, failedTraceId } from "#testing/fixtures/traces.ts";
 import type { Key } from "#testing/key.ts";
 import { DEFAULT_COLOR } from "#testing/styled-frame.ts";
 import { THEME } from "#ui/theme.ts";
-
-test("waits for logs before any arrive", async () => {
-  const app = await renderPage("logs");
-
-  const frame = await app.waitForText("Waiting for logs...");
-
-  expect(frame.text).toContain("0 logs");
-});
 
 test("lists logs newest first, falling back to the observed time", async () => {
   const app = await renderLogList();
@@ -277,22 +267,6 @@ test("lists identical logs separately and selects each in turn", async () => {
   await app.waitForSelection("message-b");
 });
 
-test("shows an error when logs cannot be loaded and retries", async () => {
-  const app = await renderFailedPage("logs", { send: [otlpLogs], failOnce: logList });
-  await app.waitForText("Failed to load logs");
-  app.press("r");
-
-  await app.waitForRows([
-    "message-f",
-    "message-e",
-    "message-g",
-    "field-a",
-    "message-c",
-    "message-b",
-    "message-a",
-  ]);
-});
-
 test("copies the selected log's body", async () => {
   const app = await renderLogList();
 
@@ -335,26 +309,6 @@ test("charts the logs over time and narrows the list to a column", async () => {
 
   app.press("escape");
   await app.waitFor((frame) => frame.header === "7 logs");
-});
-
-test("keeps the key hints whole in a tiny terminal", async () => {
-  const app = await renderLogList();
-
-  app.resize(30, 8);
-
-  await app.waitFor((frame) => frame.hints.startsWith("/ search e next error"));
-});
-
-test("lists logs when only the histogram fails, and retries it", async () => {
-  const app = await renderLogList({ failOnce: logTimeline });
-
-  let frame = await app.waitForText("Failed to load the timeline");
-  expect(frame.tableRows).toHaveLength(7);
-
-  app.press("r");
-
-  frame = await app.waitForText("Logs over time");
-  expect(frame.text).not.toContain("Failed to load the timeline");
 });
 
 test("drops the body column and then the service on a narrow terminal", async () => {

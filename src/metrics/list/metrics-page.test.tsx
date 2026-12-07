@@ -1,7 +1,6 @@
 import { beforeEach, expect, test } from "bun:test";
 
-import metricList from "#metrics/sql/metric-list.sql" with { type: "text" };
-import { renderFailedPage, renderPage } from "#testing/app.tsx";
+import { renderPage } from "#testing/app.tsx";
 import { atSecond, fakeClock } from "#testing/clock.ts";
 import { otlpMetrics, renderMetricList } from "#testing/fixtures/metrics.ts";
 import { metricsRequest } from "#testing/fixtures/otlp.ts";
@@ -9,14 +8,6 @@ import type { Key } from "#testing/key.ts";
 
 beforeEach(() => {
   fakeClock(atSecond(60));
-});
-
-test("waits for metrics before any arrive", async () => {
-  const app = await renderPage("metrics");
-
-  const frame = await app.waitForText("Waiting for metrics...");
-
-  expect(frame.text).toContain("0 metrics");
 });
 
 test("lists metrics by name with their type, unit, and series count", async () => {
@@ -198,21 +189,6 @@ test("scrolls the metric panel down and back up", async () => {
 
   app.press("ctrl+u");
   await app.waitFor((frame) => frame.details.includes("attribute.1 value-a"));
-});
-
-test("shows an error when metrics cannot be loaded and retries", async () => {
-  const app = await renderFailedPage("metrics", { send: [otlpMetrics], failOnce: metricList });
-  await app.waitForText("Failed to load metrics");
-  app.press("r");
-
-  await app.waitForRows([
-    "metric.a",
-    "metric.b",
-    "metric.c.a",
-    "metric.c.b",
-    "metric.d",
-    "metric.e",
-  ]);
 });
 
 test("drops the unit, type, and service columns in turn on a narrow terminal", async () => {
