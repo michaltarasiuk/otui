@@ -27,15 +27,19 @@ function NumberedRow({ name }: NumberedRowProps) {
 interface NumberedRowsProps {
   count: number;
   halfPageKeys?: boolean;
+  rendered?: Set<string>;
 }
 
-function NumberedRows({ count, halfPageKeys = false }: NumberedRowsProps) {
+function NumberedRows({ count, halfPageKeys = false, rendered }: NumberedRowsProps) {
   const rows = Array.from({ length: count }, (_, index) => `row ${index + 1}`);
   const selection = useSelection(rows, (row) => row);
 
   return (
     <Rows selection={selection} halfPageKeys={halfPageKeys}>
-      {(row) => <NumberedRow name={row} />}
+      {(row) => {
+        rendered?.add(row);
+        return <NumberedRow name={row} />;
+      }}
     </Rows>
   );
 }
@@ -43,14 +47,15 @@ function NumberedRows({ count, halfPageKeys = false }: NumberedRowsProps) {
 interface GrowingRowsProps {
   from: number;
   to: number;
+  rendered?: Set<string>;
 }
 
-function GrowingRows({ from, to }: GrowingRowsProps) {
+function GrowingRows({ from, to, rendered }: GrowingRowsProps) {
   const [count, setCount] = useState(from);
 
   return (
     <>
-      <NumberedRows count={count} />
+      <NumberedRows count={count} rendered={rendered} />
       <Key name="g" onPress={() => setCount(to)} />
     </>
   );
@@ -74,6 +79,26 @@ test("renders only the rows that fit", async () => {
   const frame = await screen.waitFor(selected(1));
 
   expect(visibleRows(frame)).toEqual(["> row 1", "row 2", "row 3", "row 4", "row 5"]);
+});
+
+test("renders no more rows than the terminal holds", async () => {
+  const rendered = new Set<string>();
+  const screen = await render(<NumberedRows count={1000} rendered={rendered} />, SCREEN_SIZE);
+
+  await screen.waitFor(selected(1));
+
+  expect(rendered.size).toBeLessThanOrEqual(SCREEN_SIZE.height);
+});
+
+test("renders no more rows than the terminal holds after many rows arrive", async () => {
+  const rendered = new Set<string>();
+  const screen = await render(<GrowingRows from={3} to={1000} rendered={rendered} />, SCREEN_SIZE);
+  await screen.waitFor(selected(1));
+
+  screen.press("g");
+
+  await screen.waitFor((frame) => visibleRows(frame).includes("row 5"));
+  expect(rendered.size).toBeLessThanOrEqual(SCREEN_SIZE.height);
 });
 
 test("keeps the selection in the middle as it moves down", async () => {
