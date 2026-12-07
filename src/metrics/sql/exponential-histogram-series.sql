@@ -33,6 +33,7 @@ WITH points AS MATERIALIZED (
     *,
     $windowStartMs IS NULL OR epoch_ms(time) >= $windowStartMs AS in_window,
     epoch_ms(lead(time) OVER series_points) >= $windowStartMs AS next_in_window,
+    epoch_ms(time) - epoch_ms(lag(time) OVER series_points) AS spacing_ms,
     $temporality = 1
       OR lead(time) OVER series_points IS NULL
       OR lead(start_time) OVER series_points IS DISTINCT FROM start_time
@@ -50,10 +51,11 @@ WITH points AS MATERIALIZED (
 ), series AS (
   SELECT
     series_id,
-    arg_max(points, time) AS latest,
+    arg_max(marked, time) AS latest,
     min(time) AS first_time,
-    max(time) AS last_time
-  FROM points
+    max(time) AS last_time,
+    median(spacing_ms) AS spacing_ms
+  FROM marked
   GROUP BY series_id
 ), counted_series AS (
   SELECT
@@ -100,6 +102,7 @@ SELECT
   attribute_entries(latest.resource_attributes) AS resource_attributes,
   first_time,
   last_time,
+  spacing_ms,
   {
     count: coalesce(counted_series.count, 0),
     sum: counted_series.sum,

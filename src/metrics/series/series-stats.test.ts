@@ -14,6 +14,7 @@ const seriesIdentity = {
   resource_attributes: [],
   first_time: new Date(0),
   last_time: new Date(0),
+  spacing_ms: null,
 };
 
 function metric(

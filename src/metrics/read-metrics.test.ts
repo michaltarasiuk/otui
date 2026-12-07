@@ -437,3 +437,55 @@ test("lists only the exemplars recorded within the window", async () => {
 
   expect(exemplars.map((exemplar) => exemplar.value)).toEqual([2]);
 });
+
+test("gives each series the median time between its points", async () => {
+  await using receiver = await startTestReceiver();
+  await receiver.send(
+    metricsRequest({
+      service: "service-a",
+      metrics: [
+        {
+          name: "metric.a",
+          gauge: [
+            { time: at(10), value: 1 },
+            { time: at(20), value: 2 },
+            { time: at(30), value: 3 },
+            { time: at(60), value: 4 },
+          ],
+        },
+        {
+          name: "metric.b",
+          temporality: TEMPORALITY.delta,
+          histogram: [
+            { start: at(0), time: at(10), count: 1, bounds: [10], counts: [1, 0] },
+            { start: at(10), time: at(15), count: 1, bounds: [10], counts: [1, 0] },
+          ],
+        },
+        {
+          name: "metric.c",
+          temporality: TEMPORALITY.delta,
+          exponentialHistogram: [
+            {
+              start: at(0),
+              time: at(10),
+              count: 1,
+              scale: 0,
+              positive: { offset: 0, counts: [1] },
+            },
+          ],
+        },
+      ],
+    }),
+  );
+  const connection = await receiver.connect();
+
+  async function spacing(name: string) {
+    const [metric] = await readNamedMetrics(connection, name, undefined);
+    const [series] = await readMetricSeries(connection, metric!);
+    return series?.spacing_ms;
+  }
+
+  expect(await spacing("metric.a")).toBe(10 * SECOND_MS);
+  expect(await spacing("metric.b")).toBe(5 * SECOND_MS);
+  expect(await spacing("metric.c")).toBeNull();
+});

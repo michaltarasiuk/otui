@@ -95,6 +95,7 @@ const SeriesIdentity = z.object({
   resource_attributes: Attributes,
   first_time: Timestamp,
   last_time: Timestamp,
+  spacing_ms: z.number().nullable(),
 });
 
 export const NumberSeries = SeriesIdentity.extend({
