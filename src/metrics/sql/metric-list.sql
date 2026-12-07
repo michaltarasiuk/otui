@@ -67,7 +67,7 @@ WITH series AS (
       name ILIKE $pattern ESCAPE '\'
       OR service_name ILIKE $pattern ESCAPE '\'
       OR description ILIKE $pattern ESCAPE '\'
-      OR bool_or(metric_attributes ILIKE $pattern ESCAPE '\')
+      OR bool_or(matches_attribute_text(metric_attributes, $pattern))
     )
     AND bool_or(matches_filters($attributes, NULL::JSON, metric_attributes, resource_attributes))
     AND ($name IS NULL OR name = $name)

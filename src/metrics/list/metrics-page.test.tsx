@@ -95,6 +95,30 @@ test("searches names, descriptions, attribute values, and key=value pairs", asyn
   await expectSearch("attribute.a=value-a", ["metric.b"]);
 });
 
+test("searches attribute values as written, not as JSON", async () => {
+  const quotedMetric = metricsRequest({
+    service: "service-g",
+    metrics: [
+      {
+        name: "metric.f",
+        gauge: [{ time: atSecond(10), value: 1, attributes: { "attribute.c": 'C:\\value "c"' } }],
+      },
+    ],
+  });
+  const app = await renderPage("metrics", { send: [otlpMetrics, quotedMetric] });
+  await app.waitFor((frame) => frame.tableRows.length === 7);
+
+  await app.search('C:\\value "c"');
+  let frame = await app.waitForRows(["metric.f"]);
+  expect(frame.text).toContain("1 of 7 metrics");
+  app.press("escape");
+  await app.waitFor((frame) => frame.tableRows.length === 7);
+
+  await app.search('":"');
+  frame = await app.waitForText("No metrics match");
+  expect(frame.text).toContain("0 of 7 metrics");
+});
+
 test("keeps an applied search while browsing", async () => {
   const app = await renderMetricList();
 

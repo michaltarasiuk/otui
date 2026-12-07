@@ -21,4 +21,9 @@ CREATE MACRO matches_filters(filters, fields, attributes, resource_attributes) A
     filter.number,
     filter_value(filter.key, fields, attributes, resource_attributes)
   )
-)) = 0
+)) = 0;
+
+CREATE MACRO matches_attribute_text(attributes, pattern) AS len(list_filter(
+  attribute_entries(attributes),
+  lambda attribute: attribute.key ILIKE pattern ESCAPE '\' OR attribute.value ILIKE pattern ESCAPE '\'
+)) > 0

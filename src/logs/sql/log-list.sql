@@ -10,7 +10,7 @@ WITH recent_logs AS (
     AND (
       body ILIKE $pattern ESCAPE '\'
       OR event_name ILIKE $pattern ESCAPE '\'
-      OR log_attributes ILIKE $pattern ESCAPE '\'
+      OR matches_attribute_text(log_attributes, $pattern)
       OR service_name ILIKE $pattern ESCAPE '\'
       OR trace_id ILIKE $pattern ESCAPE '\'
     )
