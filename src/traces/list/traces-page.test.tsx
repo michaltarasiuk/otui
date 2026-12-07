@@ -1,11 +1,12 @@
 import { expect, test } from "bun:test";
 
 import { renderFailedPage, renderPage, type TestApp } from "#testing/app.tsx";
-import { at } from "#testing/clock.ts";
+import { at, atSecond, fakeClock } from "#testing/clock.ts";
 import { tracesRequest } from "#testing/fixtures/otlp.ts";
 import { otlpTraces, renderTraceList, singleTraceId } from "#testing/fixtures/traces.ts";
 import traceList from "#traces/sql/trace-list.sql" with { type: "text" };
 import { serviceColor, THEME } from "#ui/theme.ts";
+import { MINUTE_MS } from "#utils/time.ts";
 
 test("waits for traces before any arrive", async () => {
   const app = await renderPage("traces");
@@ -204,6 +205,52 @@ test("pauses and resumes live updates", async () => {
   const resumed = await app.waitFor((frame) => frame.header === "4 traces");
   expect(resumed.tabBar).not.toContain("paused · ");
   expect(resumed.hints).toContain("p pause");
+});
+
+test("keeps the paused rows after a search is cleared", async () => {
+  const clock = fakeClock(atSecond(10));
+  const app = await renderTraceList();
+  app.press("p");
+  await app.waitFor((frame) => frame.hints.includes("p resume"));
+  clock.advance(MINUTE_MS);
+
+  await app.receiver.send(
+    tracesRequest({
+      service: "service-a",
+      spans: [{ name: "operation-z", start: at(3000), end: at(3001) }],
+    }),
+  );
+  await app.search("operation-z");
+  await app.waitForText("1 of 4 traces");
+  app.press("return");
+  await app.waitFor((frame) => frame.onList);
+  app.press("escape");
+  await app.waitFor((frame) => !frame.header.includes(" of "));
+
+  const frame = await app.settle();
+  expect(frame.header).toBe("3 traces");
+  expect(frame.tableRows).toHaveLength(3);
+});
+
+test("shows the paused rows after switching tabs and back", async () => {
+  const clock = fakeClock(atSecond(10));
+  const app = await renderTraceList();
+  app.press("p");
+  await app.waitFor((frame) => frame.hints.includes("p resume"));
+  clock.advance(MINUTE_MS);
+
+  await app.receiver.send(
+    tracesRequest({
+      service: "service-a",
+      spans: [{ name: "operation-z", start: at(3000), end: at(3001) }],
+    }),
+  );
+  await app.openTab("metrics");
+  await app.openTab("traces");
+
+  const frame = await app.settle();
+  expect(frame.header).toBe("3 traces");
+  expect(frame.text).not.toContain("operation-z");
 });
 
 test("colors each service and the error count", async () => {
