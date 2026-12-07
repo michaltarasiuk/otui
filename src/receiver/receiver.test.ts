@@ -8,6 +8,7 @@ import { z } from "zod";
 import { fakeTimers } from "#testing/clock.ts";
 import { silenceConsoleError } from "#testing/console.ts";
 import { logsRequest, metricsRequest, TEMPORALITY, tracesRequest } from "#testing/fixtures/otlp.ts";
+import { freePortPair } from "#testing/free-port.ts";
 import { pollUntil } from "#testing/poll.ts";
 import { startTestReceiver, type TestReceiver } from "#testing/receiver.ts";
 import { LOOPBACK_HOST } from "#utils/loopback.ts";
@@ -331,4 +332,25 @@ test("names the ports when it can't listen on them", async () => {
       `couldn't listen on ${LOOPBACK_HOST}:${httpPort} and ${LOOPBACK_HOST}:${grpcPort}`,
     ),
   );
+});
+
+test("blames the ports only when another receiver is using them", async () => {
+  const [httpPort, grpcPort] = freePortPair();
+
+  const error = await startReceiver({
+    host: LOOPBACK_HOST,
+    httpPort,
+    grpcPort,
+    retentionMs: RETENTION_MS,
+    memoryLimitBytes: 1024 * 1024,
+  }).catch((error: unknown) => error);
+
+  expect(error).toBeInstanceOf(StartupError);
+  expect(error).toHaveProperty(
+    "message",
+    expect.stringContaining(
+      `couldn't start the OTLP receiver on ${LOOPBACK_HOST}:${httpPort} and ${LOOPBACK_HOST}:${grpcPort}\n`,
+    ),
+  );
+  expect(error).toHaveProperty("message", expect.not.stringContaining("--http-port"));
 });

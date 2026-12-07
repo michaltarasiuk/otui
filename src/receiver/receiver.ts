@@ -34,9 +34,12 @@ export const PRUNE_INTERVAL_MS = 5 * SECOND_MS;
 const TRIM_WHEN_MEMORY_ABOVE = 0.8;
 const TRIM_MEMORY_DOWN_TO = 0.6;
 
+const ADDRESS_IN_USE = /address already in use/i;
+
 function firstLine(error: unknown) {
   const message = error instanceof Error ? error.message : String(error);
-  return message.split("\n")[0];
+  const [line = ""] = message.split("\n");
+  return line;
 }
 
 async function loadOtlpExtension(connection: DuckDBConnection) {
@@ -80,9 +83,13 @@ async function serveOtlp(connection: DuckDBConnection, { host, httpPort, grpcPor
       },
     );
   } catch (error) {
+    const ports = `${host}:${httpPort} and ${host}:${grpcPort}`;
+    const advice = ADDRESS_IN_USE.test(firstLine(error))
+      ? `couldn't listen on ${ports}; another OTLP receiver may be using them, so pick other ports with --http-port and --grpc-port`
+      : `couldn't start the OTLP receiver on ${ports}`;
     throw new StartupError(
       dedent`
-        couldn't listen on ${host}:${httpPort} and ${host}:${grpcPort}; another OTLP receiver may be using them, so pick other ports with --http-port and --grpc-port
+        ${advice}
         ${firstLine(error)}
       `,
       { cause: error },
