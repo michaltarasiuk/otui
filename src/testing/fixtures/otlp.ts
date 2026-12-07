@@ -41,6 +41,7 @@ type AttributeMap = Record<string, AttributeValue>;
 interface ScopeFixture {
   name: string;
   version?: string;
+  attributes?: AttributeMap;
 }
 
 interface ResourceFixture {
@@ -189,6 +190,14 @@ function numberValue(value: number) {
   return Number.isInteger(value) ? { asInt: int64(value) } : { asDouble: value };
 }
 
+function scope(fixture: ScopeFixture | undefined) {
+  if (!isDefined(fixture)) {
+    return undefined;
+  }
+  const { attributes, ...fields } = fixture;
+  return { ...fields, attributes: keyValues(attributes) };
+}
+
 function resource({ service, attributes }: ResourceFixture) {
   return { attributes: keyValues({ "service.name": service, ...attributes }) };
 }
@@ -325,7 +334,10 @@ export function tracesRequest(
   const resourceSpans = resources.map((fixture) => ({
     resource: resource(fixture),
     scopeSpans: [
-      { scope: fixture.scope, spans: fixture.spans.map((item) => span(fixture.service, item)) },
+      {
+        scope: scope(fixture.scope),
+        spans: fixture.spans.map((item) => span(fixture.service, item)),
+      },
     ],
   }));
   return { path: "/v1/traces", body: { resourceSpans } };
@@ -336,7 +348,9 @@ export function logsRequest(
 ): OtlpRequest {
   const resourceLogs = resources.map((fixture) => ({
     resource: resource(fixture),
-    scopeLogs: [{ scope: fixture.scope, logRecords: fixture.logs.map((item) => logRecord(item)) }],
+    scopeLogs: [
+      { scope: scope(fixture.scope), logRecords: fixture.logs.map((item) => logRecord(item)) },
+    ],
   }));
   return { path: "/v1/logs", body: { resourceLogs } };
 }
@@ -346,7 +360,9 @@ export function metricsRequest(
 ): OtlpRequest {
   const resourceMetrics = resources.map((fixture) => ({
     resource: resource(fixture),
-    scopeMetrics: [{ scope: fixture.scope, metrics: fixture.metrics.map((item) => metric(item)) }],
+    scopeMetrics: [
+      { scope: scope(fixture.scope), metrics: fixture.metrics.map((item) => metric(item)) },
+    ],
   }));
   return { path: "/v1/metrics", body: { resourceMetrics } };
 }
