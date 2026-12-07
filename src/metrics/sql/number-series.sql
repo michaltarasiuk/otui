@@ -31,14 +31,27 @@ WITH points AS MATERIALIZED (
     AND name = $name
     AND unit = $unit
     AND service_name IS NOT DISTINCT FROM $serviceName
+), increases AS (
+  SELECT
+    *,
+    CASE
+      WHEN $temporality = 1 THEN value
+      WHEN start_time IS NOT DISTINCT FROM lag(start_time) OVER series_points
+        AND value >= lag(value) OVER series_points
+        THEN value - lag(value) OVER series_points
+      ELSE value
+    END AS increase
+  FROM points
+  WINDOW series_points AS (PARTITION BY series_id ORDER BY time)
 ), totals AS (
   SELECT
     *,
     CASE
       WHEN $temporality = 1 THEN sum(value) OVER (PARTITION BY series_id ORDER BY time)
       ELSE value
-    END AS total
-  FROM points
+    END AS total,
+    $windowStartMs IS NULL OR epoch_ms(time) >= $windowStartMs AS in_window
+  FROM increases
 )
 SELECT
   series_id,
@@ -51,9 +64,12 @@ SELECT
   min(time) AS first_time,
   max(time) AS last_time,
   {
-    value: arg_max(total, time),
-    min: min(total),
-    max: max(total),
+    value: CASE
+      WHEN $type = 'counter' THEN coalesce(sum(increase) FILTER (WHERE in_window), 0)
+      ELSE coalesce(arg_max(total, time) FILTER (WHERE in_window), arg_max(total, time))
+    END,
+    min: coalesce(min(total) FILTER (WHERE in_window), arg_max(total, time)),
+    max: coalesce(max(total) FILTER (WHERE in_window), arg_max(total, time)),
     latest_points: arg_max({time: time, start_time: start_time, value: value}, time, 2)
   } AS stats
 FROM totals

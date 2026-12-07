@@ -6,6 +6,7 @@ import { DETAILS_SIZE, openMetric, renderMetricList } from "#testing/fixtures/me
 import { metricsRequest, TEMPORALITY } from "#testing/fixtures/otlp.ts";
 import { failedChildSpanId, failedTraceId, otlpTraces } from "#testing/fixtures/traces.ts";
 import { CHART_DOTS } from "#testing/frame.ts";
+import { SECOND_MS } from "#utils/time.ts";
 
 beforeEach(() => {
   fakeClock(atSecond(60));
@@ -320,4 +321,31 @@ test("narrows the chart to a shorter window and back", async () => {
   app.press("shift+w");
 
   await app.waitFor((frame) => frame.details.includes("Rate · last 15 min"));
+});
+
+test("narrows the stats, buckets, and exemplars to the chart window", async () => {
+  const clock = fakeClock(atSecond(60));
+  const app = await openMetric("metric.c.b");
+  await app.waitFor((frame) => frame.text.includes("Exemplars"));
+
+  clock.advance(15 * SECOND_MS);
+  app.press("w");
+  app.press("w");
+  app.press("w");
+  const frame = await app.waitFor(
+    (frame) =>
+      frame.details.includes("Percentiles · last 1 min") &&
+      frame.details.some((line) => line.startsWith("count 5 ")),
+  );
+
+  const panel = frame.details;
+  expect(panel.filter((line) => line.includes("■")).map((line) => line.replace(/ ■+/, ""))).toEqual(
+    ["≤ 50.0ms 2", "≤ 100.0ms 2", "> 100.0ms 1"],
+  );
+  const exemplarsIndex = panel.indexOf("Exemplars");
+  expect(panel.slice(exemplarsIndex, exemplarsIndex + 2)).toEqual([
+    "Exemplars",
+    `12:00:19.000 140.0ms ${failedTraceId} ${failedChildSpanId} (not stored)`,
+  ]);
+  expect(panel).not.toContain("12:00:09.000 75.0ms no trace");
 });

@@ -2,6 +2,7 @@ WITH points AS MATERIALIZED (
   SELECT
     hash(resource_attributes, scope_name, scope_version, metric_attributes)::VARCHAR AS series_id,
     time_unix_nano AS time,
+    start_time_unix_nano AS start_time,
     count::DOUBLE AS count,
     sum,
     min,
@@ -18,30 +19,55 @@ WITH points AS MATERIALIZED (
     AND unit = $unit
     AND service_name IS NOT DISTINCT FROM $serviceName
     AND aggregation_temporality = $temporality
+), marked AS (
+  SELECT
+    *,
+    $windowStartMs IS NULL OR epoch_ms(time) >= $windowStartMs AS in_window,
+    epoch_ms(lead(time) OVER series_points) >= $windowStartMs AS next_in_window,
+    $temporality = 1
+      OR lead(time) OVER series_points IS NULL
+      OR lead(start_time) OVER series_points IS DISTINCT FROM start_time
+      OR lead(count) OVER series_points < count AS segment_end
+  FROM points
+  WINDOW series_points AS (PARTITION BY series_id ORDER BY time)
+), counted AS (
+  SELECT *, 1 AS weight
+  FROM marked
+  WHERE segment_end AND in_window
+  UNION ALL
+  SELECT *, -1
+  FROM marked
+  WHERE NOT segment_end AND NOT in_window AND next_in_window
 ), series AS (
   SELECT
     series_id,
     arg_max(points, time) AS latest,
     min(time) AS first_time,
-    max(time) AS last_time,
-    sum(count) AS count,
-    sum(sum) AS sum,
-    min(min) AS min,
-    max(max) AS max
+    max(time) AS last_time
   FROM points
   GROUP BY series_id
-), delta_buckets AS (
+), counted_series AS (
+  SELECT
+    series_id,
+    sum(weight * count) AS count,
+    sum(weight * sum) AS sum,
+    min(min) FILTER (WHERE weight = 1) AS min,
+    max(max) FILTER (WHERE weight = 1) AS max
+  FROM counted
+  GROUP BY series_id
+), counted_buckets AS (
   SELECT series_id, list(bucket_count ORDER BY bucket_index) AS bucket_counts
   FROM (
-    SELECT series_id, bucket_index, sum(bucket_count) AS bucket_count
+    SELECT series_id, bucket_index, sum(weight * bucket_count) AS bucket_count
     FROM (
       SELECT
-        points.series_id,
-        unnest(points.bucket_counts) AS bucket_count,
-        generate_subscripts(points.bucket_counts, 1) AS bucket_index
-      FROM points
+        counted.series_id,
+        counted.weight,
+        unnest(counted.bucket_counts) AS bucket_count,
+        generate_subscripts(counted.bucket_counts, 1) AS bucket_index
+      FROM counted
       JOIN series USING (series_id)
-      WHERE $temporality = 1 AND points.explicit_bounds = series.latest.explicit_bounds
+      WHERE counted.explicit_bounds = series.latest.explicit_bounds
     )
     GROUP BY series_id, bucket_index
   )
@@ -57,23 +83,14 @@ SELECT
   attribute_entries(latest.resource_attributes) AS resource_attributes,
   first_time,
   last_time,
-  CASE
-    WHEN $temporality = 1 THEN {
-      count: series.count,
-      sum: series.sum,
-      min: series.min,
-      max: series.max,
-      bounds: latest.explicit_bounds,
-      bucket_counts: coalesce(delta_buckets.bucket_counts, [])
-    }
-    ELSE {
-      count: latest.count,
-      sum: latest.sum,
-      min: latest.min,
-      max: latest.max,
-      bounds: latest.explicit_bounds,
-      bucket_counts: latest.bucket_counts
-    }
-  END AS stats
+  {
+    count: coalesce(counted_series.count, 0),
+    sum: counted_series.sum,
+    min: counted_series.min,
+    max: counted_series.max,
+    bounds: latest.explicit_bounds,
+    bucket_counts: coalesce(counted_buckets.bucket_counts, [])
+  } AS stats
 FROM series
-LEFT JOIN delta_buckets USING (series_id)
+LEFT JOIN counted_series USING (series_id)
+LEFT JOIN counted_buckets USING (series_id)

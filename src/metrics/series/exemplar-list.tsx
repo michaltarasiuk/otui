@@ -28,13 +28,14 @@ function traceLabel({ trace_id, span_id, has_trace }: Exemplar) {
 interface ExemplarListProps {
   metric: Metric;
   seriesId: string;
+  windowMs: number | undefined;
   selection: Selection<Exemplar>;
 }
 
-export function ExemplarList({ metric, seriesId, selection }: ExemplarListProps) {
+export function ExemplarList({ metric, seriesId, windowMs, selection }: ExemplarListProps) {
   const connection = useConnection();
   const { data: exemplars, isError } = useSuspenseQuery(
-    seriesExemplarsQuery(connection, metric, seriesId),
+    seriesExemplarsQuery(connection, metric, seriesId, windowMs),
   );
 
   if (isError) {

@@ -38,9 +38,10 @@ interface SeriesPageProps {
 export function SeriesPage({ metric, onBack, onOpenTrace }: SeriesPageProps) {
   const connection = useConnection();
   const [chartWindow, setChartWindow] = useState<(typeof CHART_WINDOWS)[number]>();
+  const deferredWindow = useDeferredValue(chartWindow);
   const detailsRef = useRef<ScrollBoxRenderable>(null);
 
-  const metricSeries = useSuspenseQuery(metricSeriesQuery(connection, metric));
+  const metricSeries = useSuspenseQuery(metricSeriesQuery(connection, metric, deferredWindow));
   const { data: series } = metricSeries;
   const columns = attributeColumns(series);
   const rows = sortByColumns(series, columns);
@@ -51,7 +52,7 @@ export function SeriesPage({ metric, onBack, onOpenTrace }: SeriesPageProps) {
   const deferredSelected = useDeferredValue(selected);
 
   const seriesId = deferredSelected?.series_id;
-  const exemplarsOptions = seriesExemplarsQuery(connection, metric, seriesId);
+  const exemplarsOptions = seriesExemplarsQuery(connection, metric, seriesId, deferredWindow);
   const { data: exemplars = [] } = useQuery({ ...exemplarsOptions, enabled: isDefined(seriesId) });
   const exemplarSelection = useSelection(exemplars, (exemplar) => exemplar.exemplar_id);
   const exemplar = exemplarSelection.selected;
@@ -96,6 +97,7 @@ export function SeriesPage({ metric, onBack, onOpenTrace }: SeriesPageProps) {
                     <ExemplarList
                       metric={metric}
                       seriesId={deferredSelected.series_id}
+                      windowMs={deferredWindow}
                       selection={exemplarSelection}
                     />
                   </ErrorBoundary>
