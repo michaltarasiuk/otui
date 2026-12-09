@@ -55,21 +55,29 @@ export function App({ httpUrl, grpcUrl, mcpUrl, onClear }: AppProps) {
     await queryClient.resetQueries();
   }
 
+  function openTrace(traceId: string, spanId: string | null) {
+    navigate({ name: "trace", traceId, spanId });
+  }
+
+  function compare(before: string, after: string) {
+    navigate({ name: "compare", before, after });
+  }
+
+  const optionalBack = canGoBack ? back : undefined;
+
   function renderPage(page: Page) {
     switch (page.name) {
       case "traces":
         return (
           <ErrorBoundary
-            fallback={
-              <PageError text="Failed to load traces" onBack={canGoBack ? back : undefined} />
-            }
+            fallback={<PageError text="Failed to load traces" onBack={optionalBack} />}
           >
             <TracesPage
               marked={marked}
-              onOpen={(traceId, spanId) => navigate({ name: "trace", traceId, spanId })}
+              onOpen={(traceId, spanId) => openTrace(traceId, spanId)}
               onMark={(marked) => setMarked(marked)}
-              onCompare={(before, after) => navigate({ name: "compare", before, after })}
-              onBack={canGoBack ? back : undefined}
+              onCompare={(before, after) => compare(before, after)}
+              onBack={optionalBack}
             />
           </ErrorBoundary>
         );
@@ -80,7 +88,7 @@ export function App({ httpUrl, grpcUrl, mcpUrl, onClear }: AppProps) {
               before={page.before}
               after={page.after}
               onBack={back}
-              onOpenTrace={(traceId, spanId) => navigate({ name: "trace", traceId, spanId })}
+              onOpenTrace={(traceId, spanId) => openTrace(traceId, spanId)}
             />
           </ErrorBoundary>
         );
@@ -93,9 +101,9 @@ export function App({ httpUrl, grpcUrl, mcpUrl, onClear }: AppProps) {
               marked={marked}
               onBack={back}
               onMark={(marked) => setMarked(marked)}
-              onCompare={(before, after) => navigate({ name: "compare", before, after })}
+              onCompare={(before, after) => compare(before, after)}
               onOpenLogs={(spanId) => navigate({ name: "logs", traceId: page.traceId, spanId })}
-              onOpenTrace={(traceId, spanId) => navigate({ name: "trace", traceId, spanId })}
+              onOpenTrace={(traceId, spanId) => openTrace(traceId, spanId)}
             />
           </ErrorBoundary>
         );
@@ -111,23 +119,19 @@ export function App({ httpUrl, grpcUrl, mcpUrl, onClear }: AppProps) {
             <SeriesPage
               metric={page.metric}
               onBack={back}
-              onOpenTrace={(traceId, spanId) => navigate({ name: "trace", traceId, spanId })}
+              onOpenTrace={(traceId, spanId) => openTrace(traceId, spanId)}
             />
           </ErrorBoundary>
         );
       case "logs":
         return (
-          <ErrorBoundary
-            fallback={
-              <PageError text="Failed to load logs" onBack={canGoBack ? back : undefined} />
-            }
-          >
+          <ErrorBoundary fallback={<PageError text="Failed to load logs" onBack={optionalBack} />}>
             <LogsPage
               traceId={page.traceId}
               spanId={page.spanId}
               onTraceChange={(traceId) => replace({ name: "logs", traceId })}
-              onOpenTrace={(traceId, spanId) => navigate({ name: "trace", traceId, spanId })}
-              onBack={canGoBack ? back : undefined}
+              onOpenTrace={(traceId, spanId) => openTrace(traceId, spanId)}
+              onBack={optionalBack}
             />
           </ErrorBoundary>
         );
