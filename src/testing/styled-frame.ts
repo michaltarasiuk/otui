@@ -1,6 +1,6 @@
 import type { CapturedFrame, CapturedSpan, RGBA } from "@opentui/core";
 
-import { TABS } from "#app/tabs.tsx";
+import { TABS } from "#app/tab-bar.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import { collapseWhitespace } from "#utils/text.ts";

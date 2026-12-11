@@ -3,7 +3,7 @@ import { TextAttributes } from "@opentui/core";
 import type { TimeBucket, TimeRange } from "#telemetry/time-buckets.ts";
 import { useAvailableSize } from "#ui/available-size.tsx";
 import { COLUMN_GAP } from "#ui/columns.ts";
-import { KEY_HINTS_HEIGHT } from "#ui/keys/key-hints.tsx";
+import { KEY_HINTS_HEIGHT } from "#ui/keys/footer.tsx";
 import { PAGE_HEADER_HEIGHT } from "#ui/page-header.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/is-defined.ts";

@@ -1,7 +1,7 @@
 import { useBindings } from "@opentui/keymap/react";
-import { createContext, type SetStateAction, use, useEffectEvent, useId } from "react";
+import { createPortal } from "@opentui/react";
+import { type SetStateAction, use, useEffectEvent, useId } from "react";
 
-import { COLUMN_GAP } from "#ui/columns.ts";
 import type { Selection } from "#ui/table/use-selection.ts";
 import { THEME } from "#ui/theme.ts";
 import { cycle, type Step } from "#utils/cycle.ts";
@@ -9,22 +9,27 @@ import { isDefined } from "#utils/is-defined.ts";
 import type { Sort } from "#utils/sort.ts";
 
 import { FocusRoot, useFocus } from "./focus.tsx";
-
-export const KEY_HINTS_HEIGHT = 1;
-
-export const AppKeysContext = createContext<React.ReactNode>(null);
+import { FooterContext } from "./footer.tsx";
 
 interface KeyHintsProps {
   children?: React.ReactNode;
 }
 
 export function KeyHints({ children }: KeyHintsProps) {
-  return (
-    <box flexDirection="row" gap={COLUMN_GAP} paddingX={1} marginTop="auto" overflow="hidden">
+  const { target, appKeys, shown } = use(FooterContext);
+
+  if (!shown || !isDefined(target)) {
+    return null;
+  }
+
+  return createPortal(
+    <>
       {children}
-      <FocusRoot>{use(AppKeysContext)}</FocusRoot>
-    </box>
-  );
+      <FocusRoot>{appKeys}</FocusRoot>
+    </>,
+    target,
+    null,
+  ) as unknown as React.ReactNode;
 }
 
 interface KeyProps {

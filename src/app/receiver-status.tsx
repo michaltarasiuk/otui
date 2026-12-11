@@ -5,14 +5,15 @@ import { useConnection } from "#query/connection.ts";
 import { type ReceiverCounters, readReceiverCounters } from "#receiver/receiver-counters.ts";
 import { useAvailableSize } from "#ui/available-size.tsx";
 import { COLUMN_GAP } from "#ui/columns.ts";
-import { usePaused } from "#ui/keys/pause.tsx";
+import { usePause } from "#ui/keys/pause.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import { formatCount } from "#utils/number.ts";
 import { formatAgo } from "#utils/time.ts";
 
-import { TABS_WIDTH } from "./tabs.tsx";
-import { TOP_BAR_PADDING_RIGHT } from "./window.tsx";
+import { useReceiver } from "./receiver-provider.tsx";
+import { TABS_WIDTH } from "./tab-bar.tsx";
+import { HEADER_PADDING_RIGHT } from "./window.tsx";
 
 const SEPARATOR = " · ";
 const PAUSED = `paused${SEPARATOR}`;
@@ -46,14 +47,9 @@ function fitDetails(details: string[], width: number) {
   return fitted;
 }
 
-interface ReceiverStatusProps {
-  httpUrl: string;
-  grpcUrl: string;
-  mcpUrl?: string;
-}
-
-export function ReceiverStatus({ httpUrl, grpcUrl, mcpUrl }: ReceiverStatusProps) {
-  const paused = usePaused();
+export function ReceiverStatus() {
+  const { httpUrl, grpcUrl, mcpUrl } = useReceiver();
+  const { paused } = usePause();
   const { width } = useAvailableSize();
   const connection = useConnection();
   const { data: counters } = useQuery(receiverCountersQuery(connection, httpUrl));
@@ -65,7 +61,7 @@ export function ReceiverStatus({ httpUrl, grpcUrl, mcpUrl }: ReceiverStatusProps
     isDefined(mcpUrl) ? formatEndpoint("MCP", mcpUrl) : undefined,
   ].filter((detail) => isDefined(detail));
   const statusWidth =
-    width - TABS_WIDTH - COLUMN_GAP - TOP_BAR_PADDING_RIGHT - (paused ? PAUSED.length : 0);
+    width - TABS_WIDTH - COLUMN_GAP - HEADER_PADDING_RIGHT - (paused ? PAUSED.length : 0);
 
   return (
     <text fg={THEME.textMuted} wrapMode="none" truncate>

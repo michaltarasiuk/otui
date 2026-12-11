@@ -6,8 +6,9 @@ import type { TimeRange } from "#telemetry/time-buckets.ts";
 import { MarkKeys } from "#traces/mark-keys.tsx";
 import type { TraceFilter, TraceQuery } from "#traces/read-traces.ts";
 import { traceDuration } from "#traces/span-tree.ts";
+import { useTraceMark } from "#traces/trace-mark.tsx";
 import { traceListQuery, traceSpansQuery, traceTimelineQuery } from "#traces/trace-queries.ts";
-import { type MarkedTrace, TRACE_SORT_COLUMNS, type Trace, type TraceSort } from "#traces/trace.ts";
+import { TRACE_SORT_COLUMNS, type Trace, type TraceSort } from "#traces/trace.ts";
 import { useAvailableSize } from "#ui/available-size.tsx";
 import { Meta } from "#ui/details.tsx";
 import { HistogramBoundary } from "#ui/histogram/histogram-boundary.tsx";
@@ -61,15 +62,14 @@ function TracesHistogram({ filter, selected }: TracesHistogramProps) {
 }
 
 interface TracesPageProps {
-  marked?: MarkedTrace;
   onOpen: (traceId: string, spanId: string | null) => void;
-  onMark: (marked: MarkedTrace | undefined) => void;
   onCompare: (before: string, after: string) => void;
   onBack?: () => void;
 }
 
-export function TracesPage({ marked, onOpen, onMark, onCompare, onBack }: TracesPageProps) {
+export function TracesPage({ onOpen, onCompare, onBack }: TracesPageProps) {
   const connection = useConnection();
+  const { marked, mark } = useTraceMark();
   const { height = 0 } = useAvailableSize();
   const search = useSearch();
   const [errorsOnly, setErrorsOnly] = useState(false);
@@ -155,7 +155,7 @@ export function TracesPage({ marked, onOpen, onMark, onCompare, onBack }: Traces
                   root: { service_name: selected.service_name, name: selected.name },
                 }}
                 marked={markedStored ? marked : undefined}
-                onMark={onMark}
+                onMark={mark}
                 onCompare={onCompare}
               />
               <CopyKey name="y" text={selected.trace_id}>

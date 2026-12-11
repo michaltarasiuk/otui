@@ -13,8 +13,8 @@ import {
   shownSpans,
 } from "#traces/span-tree.ts";
 import type { Span, SpanLink } from "#traces/span.ts";
+import { useTraceMark } from "#traces/trace-mark.tsx";
 import { spanContentQuery, spanMatchesQuery, traceSpansQuery } from "#traces/trace-queries.ts";
-import type { MarkedTrace } from "#traces/trace.ts";
 import { CopyKey } from "#ui/keys/clipboard.tsx";
 import { FocusScope } from "#ui/keys/focus.tsx";
 import { ErrorKeys, Key, KeyHints, ListKeys, StepKeys } from "#ui/keys/key-hints.tsx";
@@ -40,9 +40,7 @@ import { TraceHeader } from "./trace-header.tsx";
 interface WaterfallPageProps {
   traceId: string;
   spanId: string | null;
-  marked?: MarkedTrace;
   onBack: () => void;
-  onMark: (marked: MarkedTrace | undefined) => void;
   onCompare: (before: string, after: string) => void;
   onOpenLogs: (spanId?: string) => void;
   onOpenTrace: (traceId: string, spanId: string) => void;
@@ -51,14 +49,13 @@ interface WaterfallPageProps {
 export function WaterfallPage({
   traceId,
   spanId,
-  marked,
   onBack,
-  onMark,
   onCompare,
   onOpenLogs,
   onOpenTrace,
 }: WaterfallPageProps) {
   const connection = useConnection();
+  const { marked, mark } = useTraceMark();
   const search = useSearch();
   const [jumping, setJumping] = useState(false);
   const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
@@ -182,7 +179,7 @@ export function WaterfallPage({
             <MarkKeys
               trace={{ traceId, root: { service_name: root.service_name, name: root.name } }}
               marked={marked}
-              onMark={onMark}
+              onMark={mark}
               onCompare={onCompare}
             />
           )}
