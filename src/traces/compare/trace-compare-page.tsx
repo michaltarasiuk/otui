@@ -1,5 +1,5 @@
 import { useSuspenseQueries } from "@tanstack/react-query";
-import { useDeferredValue, useState } from "react";
+import { useDeferredValue } from "react";
 
 import { useConnection } from "#query/connection.ts";
 import {
@@ -26,18 +26,33 @@ import { OperationDiffTable } from "./operation-diff-table.tsx";
 import { SpanDiffTable } from "./span-diff-table.tsx";
 import { TraceCompareHeader } from "./trace-compare-header.tsx";
 
+export interface CompareState {
+  swapped: boolean;
+  changedOnly: boolean;
+}
+
+export const FIRST_COMPARE_STATE: CompareState = { swapped: false, changedOnly: false };
+
 interface TraceComparePageProps {
   before: string;
   after: string;
+  state: CompareState;
+  onStateChange: (update: (state: CompareState) => CompareState) => void;
   onBack: () => void;
   onOpenTrace: (traceId: string, spanId: string) => void;
 }
 
-export function TraceComparePage({ before, after, onBack, onOpenTrace }: TraceComparePageProps) {
+export function TraceComparePage({
+  before,
+  after,
+  state,
+  onStateChange,
+  onBack,
+  onOpenTrace,
+}: TraceComparePageProps) {
   const connection = useConnection();
-  const [swapped, setSwapped] = useState(false);
-  const deferredSwapped = useDeferredValue(swapped);
-  const [changedOnly, setChangedOnly] = useState(false);
+  const deferredSwapped = useDeferredValue(state.swapped);
+  const { changedOnly } = state;
 
   const [beforeId, afterId] = deferredSwapped ? [after, before] : [before, after];
 
@@ -133,7 +148,9 @@ export function TraceComparePage({ before, after, onBack, onOpenTrace }: TraceCo
               <Key
                 name="d"
                 description={changedOnly ? "show every span" : "show only the spans that changed"}
-                onPress={() => setChangedOnly((changedOnly) => !changedOnly)}
+                onPress={() =>
+                  onStateChange((state) => ({ ...state, changedOnly: !state.changedOnly }))
+                }
               >
                 {changedOnly ? "all spans" : "changed"}
               </Key>
@@ -143,7 +160,7 @@ export function TraceComparePage({ before, after, onBack, onOpenTrace }: TraceCo
         <Key
           name="x"
           description="swap the traces"
-          onPress={() => setSwapped((swapped) => !swapped)}
+          onPress={() => onStateChange((state) => ({ ...state, swapped: !state.swapped }))}
         >
           swap
         </Key>

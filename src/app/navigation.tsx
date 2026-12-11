@@ -1,17 +1,23 @@
 import { createContext, use, useDeferredValue, useState } from "react";
 
+import { FIRST_LOGS_STATE, type LogsState } from "#logs/logs-page.tsx";
+import { FIRST_METRICS_STATE, type MetricsState } from "#metrics/list/metrics-page.tsx";
 import type { Metric } from "#metrics/metric.ts";
+import type { SeriesState } from "#metrics/series/series-page.tsx";
+import type { CompareState } from "#traces/compare/trace-compare-page.tsx";
+import { FIRST_TRACES_STATE, type TracesState } from "#traces/list/traces-page.tsx";
+import type { WaterfallState } from "#traces/waterfall/waterfall-page.tsx";
 import { isDefined } from "#utils/is-defined.ts";
 
 export type Tab = "traces" | "metrics" | "logs";
 
 export type To =
-  | { name: "traces" }
-  | { name: "trace"; traceId: string; spanId: string | null }
-  | { name: "compare"; before: string; after: string }
-  | { name: "metrics" }
-  | { name: "series"; metric: Metric }
-  | { name: "logs"; traceId?: string; spanId?: string };
+  | { name: "traces"; state: TracesState }
+  | { name: "trace"; traceId: string; spanId: string | null; state: WaterfallState }
+  | { name: "compare"; before: string; after: string; state: CompareState }
+  | { name: "metrics"; state: MetricsState }
+  | { name: "series"; metric: Metric; state: SeriesState }
+  | { name: "logs"; state: LogsState };
 
 export type Page = To & { key: string; returnTo?: Tab };
 
@@ -32,9 +38,9 @@ const TABS_OF_PAGES: Record<To["name"], Tab> = {
 };
 
 const FIRST_STACKS: Stacks = {
-  traces: [{ key: "traces", name: "traces" }],
-  metrics: [{ key: "metrics", name: "metrics" }],
-  logs: [{ key: "logs", name: "logs" }],
+  traces: [{ key: "traces", name: "traces", state: FIRST_TRACES_STATE }],
+  metrics: [{ key: "metrics", name: "metrics", state: FIRST_METRICS_STATE }],
+  logs: [{ key: "logs", name: "logs", state: FIRST_LOGS_STATE }],
 };
 
 function currentPage({ tab, stacks }: Pages) {
@@ -63,13 +69,8 @@ function mapStacks({ traces, metrics, logs }: Stacks, map: (page: Page) => Page)
   };
 }
 
-function replace(pages: Pages, to: To): Pages {
-  const { tab, stacks } = pages;
-  const { key, returnTo } = currentPage(pages);
-  return {
-    tab,
-    stacks: { ...stacks, [tab]: [...stacks[tab].slice(0, -1), { ...to, key, returnTo }] },
-  };
+function updatePage({ tab, stacks }: Pages, key: string, update: (page: Page) => Page): Pages {
+  return { tab, stacks: mapStacks(stacks, (page) => (page.key === key ? update(page) : page)) };
 }
 
 function back(pages: Pages): Pages {
@@ -100,7 +101,9 @@ function useNavigationState() {
     currentPage: currentPage(shown),
     canGoBack: canGoBack(shown),
     open: (to: To) => setPages((pages) => open(pages, to)),
-    replace: (to: To) => setPages((pages) => replace(pages, to)),
+    livePage: (page: Page) => allPages(pages).find(({ key }) => key === page.key) ?? page,
+    updatePage: (key: string, update: (page: Page) => Page) =>
+      setPages((pages) => updatePage(pages, key, update)),
     back: () => setPages((pages) => back(pages)),
     switchTab: (tab: Tab) => setPages((pages) => switchTab(pages, tab)),
     restartTab: () => setPages(({ tab }) => ({ tab, stacks: FIRST_STACKS })),

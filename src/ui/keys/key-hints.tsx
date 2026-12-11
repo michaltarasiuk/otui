@@ -1,6 +1,6 @@
 import { useBindings } from "@opentui/keymap/react";
 import { createPortal } from "@opentui/react";
-import { type SetStateAction, use, useEffectEvent, useId } from "react";
+import { use, useEffectEvent, useId } from "react";
 
 import type { Selection } from "#ui/table/use-selection.ts";
 import { THEME } from "#ui/theme.ts";
@@ -131,7 +131,7 @@ export function ListKeys<T>({
 interface SortKeysProps<C> {
   columns: readonly [C, ...C[]];
   ascending?: readonly NoInfer<C>[];
-  onChange: (action: SetStateAction<Sort<C>>) => void;
+  onChange: (update: (sort: Sort<C>) => Sort<C>) => void;
 }
 
 export function SortKeys<C>({ columns, ascending = [], onChange }: SortKeysProps<C>) {
