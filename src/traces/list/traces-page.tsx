@@ -1,5 +1,5 @@
 import { usePrefetchQuery, useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { useDeferredValue, useState } from "react";
+import { useDeferredValue } from "react";
 
 import { useConnection } from "#query/connection.ts";
 import type { TimeRange } from "#telemetry/time-buckets.ts";
@@ -61,22 +61,39 @@ function TracesHistogram({ filter, selected }: TracesHistogramProps) {
   );
 }
 
+export interface TracesState {
+  search: string;
+  errorsOnly: boolean;
+  timeRange?: TimeRange;
+  sort: TraceSort;
+}
+
+export const FIRST_TRACES_STATE: TracesState = {
+  search: "",
+  errorsOnly: false,
+  sort: { column: "start_time", descending: true },
+};
+
 interface TracesPageProps {
+  state: TracesState;
+  onStateChange: (update: (state: TracesState) => TracesState) => void;
   onOpen: (traceId: string, spanId: string | null) => void;
   onCompare: (before: string, after: string) => void;
   onBack?: () => void;
 }
 
-export function TracesPage({ onOpen, onCompare, onBack }: TracesPageProps) {
+export function TracesPage({ state, onStateChange, onOpen, onCompare, onBack }: TracesPageProps) {
   const connection = useConnection();
   const { marked, mark } = useTraceMark();
   const { height = 0 } = useAvailableSize();
-  const search = useSearch();
-  const [errorsOnly, setErrorsOnly] = useState(false);
-  const deferredErrorsOnly = useDeferredValue(errorsOnly);
-  const timeRange = useTimeRange();
-  const [sort, setSort] = useState<TraceSort>({ column: "start_time", descending: true });
-  const deferredSort = useDeferredValue(sort);
+  const search = useSearch(state.search, (search) =>
+    onStateChange((state) => ({ ...state, search })),
+  );
+  const deferredErrorsOnly = useDeferredValue(state.errorsOnly);
+  const timeRange = useTimeRange(state.timeRange, (update) =>
+    onStateChange((state) => ({ ...state, timeRange: update(state.timeRange) })),
+  );
+  const deferredSort = useDeferredValue(state.sort);
 
   const filter: TraceFilter = { search: search.deferredText, errorsOnly: deferredErrorsOnly };
   const query: TraceQuery = {
@@ -109,7 +126,7 @@ export function TracesPage({ onOpen, onCompare, onBack }: TracesPageProps) {
       <PageBody>
         <PageHeader>
           <Meta>
-            {errorsOnly && <Chip color={THEME.textError}>errors only</Chip>}
+            {state.errorsOnly && <Chip color={THEME.textError}>errors only</Chip>}
             {isDefined(timeRange.selected) && <Chip>{timeRangeLabel(timeRange.selected)}</Chip>}
             {isDefined(marked) && (
               <Chip>
@@ -181,10 +198,18 @@ export function TracesPage({ onOpen, onCompare, onBack }: TracesPageProps) {
           {isDefined(timeline) && timeline.occupied.length > 0 && (
             <RangeKeys timeRange={timeRange} occupied={timeline.occupied} />
           )}
-          <Key name="s" onPress={() => setErrorsOnly((errorsOnly) => !errorsOnly)}>
+          <Key
+            name="s"
+            onPress={() => onStateChange((state) => ({ ...state, errorsOnly: !state.errorsOnly }))}
+          >
             status
           </Key>
-          <SortKeys columns={TRACE_SORT_COLUMNS} onChange={(action) => setSort(action)} />
+          <SortKeys
+            columns={TRACE_SORT_COLUMNS}
+            onChange={(update) =>
+              onStateChange((state) => ({ ...state, sort: update(state.sort) }))
+            }
+          />
         </FocusScope>
       </KeyHints>
     </box>

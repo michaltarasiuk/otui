@@ -1,6 +1,6 @@
 import type { ScrollBoxRenderable } from "@opentui/core";
 import { usePrefetchQuery, useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { useDeferredValue, useRef, useState } from "react";
+import { useDeferredValue, useRef } from "react";
 
 import { useConnection } from "#query/connection.ts";
 import type { TimeRange } from "#telemetry/time-buckets.ts";
@@ -67,22 +67,39 @@ function LogsHistogram({ filter, selected }: LogsHistogramProps) {
   );
 }
 
-interface LogsPageProps {
+export interface LogsState {
+  search: string;
+  minSeverity: MinSeverity;
   traceId?: string;
   spanId?: string;
-  onTraceChange: (traceId: string | undefined) => void;
+  timeRange?: TimeRange;
+}
+
+export const FIRST_LOGS_STATE: LogsState = { search: "", minSeverity: undefined };
+
+interface LogsPageProps {
+  state: LogsState;
+  onStateChange: (update: (state: LogsState) => LogsState) => void;
   onOpenTrace: (traceId: string, spanId: string | null) => void;
   onBack?: () => void;
 }
 
-export function LogsPage({ traceId, spanId, onTraceChange, onOpenTrace, onBack }: LogsPageProps) {
+export function LogsPage({ state, onStateChange, onOpenTrace, onBack }: LogsPageProps) {
   const connection = useConnection();
   const { height = 0 } = useAvailableSize();
-  const search = useSearch();
-  const [minSeverity, setMinSeverity] = useState<MinSeverity>(undefined);
+  const search = useSearch(state.search, (search) =>
+    onStateChange((state) => ({ ...state, search })),
+  );
+  const { minSeverity, traceId, spanId } = state;
   const deferredMinSeverity = useDeferredValue(minSeverity);
-  const timeRange = useTimeRange();
+  const timeRange = useTimeRange(state.timeRange, (update) =>
+    onStateChange((state) => ({ ...state, timeRange: update(state.timeRange) })),
+  );
   const detailsRef = useRef<ScrollBoxRenderable>(null);
+
+  function filterTrace(traceId: string | undefined) {
+    onStateChange((state) => ({ ...state, traceId, spanId: undefined }));
+  }
 
   const filter: LogFilter = {
     search: search.deferredText,
@@ -161,9 +178,7 @@ export function LogsPage({ traceId, spanId, onTraceChange, onOpenTrace, onBack }
               <Key
                 name="t"
                 onPress={() =>
-                  onTraceChange(
-                    traceId === selectedTrace.traceId ? undefined : selectedTrace.traceId,
-                  )
+                  filterTrace(traceId === selectedTrace.traceId ? undefined : selectedTrace.traceId)
                 }
               >
                 trace
@@ -188,7 +203,7 @@ export function LogsPage({ traceId, spanId, onTraceChange, onOpenTrace, onBack }
               </Key>
             ) : (
               isDefined(traceId) && (
-                <Key name="escape" onPress={() => onTraceChange(undefined)}>
+                <Key name="escape" onPress={() => filterTrace(undefined)}>
                   all logs
                 </Key>
               )
@@ -201,7 +216,10 @@ export function LogsPage({ traceId, spanId, onTraceChange, onOpenTrace, onBack }
             backwardDescription="lower severity"
             backward="shift+s"
             onStep={(step) =>
-              setMinSeverity((minSeverity) => cycle(MIN_SEVERITIES, minSeverity, step))
+              onStateChange((state) => ({
+                ...state,
+                minSeverity: cycle(MIN_SEVERITIES, state.minSeverity, step),
+              }))
             }
           >
             severity
