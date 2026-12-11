@@ -6,7 +6,7 @@ import { Key } from "#ui/keys/key-hints.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/is-defined.ts";
 
-import type { Tab } from "./use-navigation.ts";
+import type { Tab } from "./navigation.tsx";
 
 const TAB_WIDTH = 10;
 
@@ -33,16 +33,16 @@ function selectAt(index: number, onSelect: (tab: Tab) => void) {
   }
 }
 
-interface TabsProps {
-  current: Tab;
+interface TabBarProps {
+  active: Tab;
   onSelect: (tab: Tab) => void;
 }
 
-export function Tabs({ current, onSelect }: TabsProps) {
+export function TabBar({ active, onSelect }: TabBarProps) {
   const { focused, requestFocus } = useFocus();
   const tabsRef = useRef<TabSelectRenderable>(null);
 
-  const index = tabIndex(current);
+  const index = tabIndex(active);
 
   useEffect(() => {
     tabsRef.current?.setSelectedIndex(index);
@@ -72,12 +72,12 @@ export function Tabs({ current, onSelect }: TabsProps) {
 }
 
 interface TabKeysProps {
-  current: Tab;
+  active: Tab;
   onSelect: (tab: Tab) => void;
 }
 
-export function TabKeys({ current, onSelect }: TabKeysProps) {
-  const index = tabIndex(current);
+export function TabKeys({ active, onSelect }: TabKeysProps) {
+  const index = tabIndex(active);
 
   return (
     <>

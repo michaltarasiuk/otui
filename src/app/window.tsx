@@ -1,8 +1,8 @@
 import { AvailableSizeProvider, useAvailableSize } from "#ui/available-size.tsx";
 import { COLUMN_GAP } from "#ui/columns.ts";
 
-const TOP_BAR_HEIGHT = 1;
-export const TOP_BAR_PADDING_RIGHT = 1;
+const HEADER_HEIGHT = 1;
+export const HEADER_PADDING_RIGHT = 1;
 
 interface WindowProps {
   children: React.ReactNode;
@@ -12,18 +12,18 @@ export function Window({ children }: WindowProps) {
   return <box flexGrow={1}>{children}</box>;
 }
 
-interface TopBarProps {
+interface HeaderProps {
   children: React.ReactNode;
 }
 
-export function TopBar({ children }: TopBarProps) {
+export function Header({ children }: HeaderProps) {
   return (
     <box
-      height={TOP_BAR_HEIGHT}
+      height={HEADER_HEIGHT}
       flexDirection="row"
       justifyContent="space-between"
       gap={COLUMN_GAP}
-      paddingRight={TOP_BAR_PADDING_RIGHT}
+      paddingRight={HEADER_PADDING_RIGHT}
     >
       {children}
     </box>
@@ -39,7 +39,7 @@ export function Content({ children }: ContentProps) {
 
   return (
     <box flexGrow={1}>
-      <AvailableSizeProvider value={{ width, height: height - TOP_BAR_HEIGHT }}>
+      <AvailableSizeProvider value={{ width, height: height - HEADER_HEIGHT }}>
         {children}
       </AvailableSizeProvider>
     </box>

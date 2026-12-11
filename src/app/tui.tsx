@@ -13,17 +13,12 @@ import {
 import { createDefaultOpenTuiKeymap } from "@opentui/keymap/opentui";
 import { KeymapProvider } from "@opentui/keymap/react";
 import { createRoot } from "@opentui/react";
-import { QueryCache, QueryClient } from "@tanstack/react-query";
+import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 
-import {
-  QUERY_CLIENT_CONFIG,
-  QueryProvider,
-  waitForInFlightQueries,
-} from "#query/query-client.tsx";
+import { QUERY_CLIENT_CONFIG, waitForInFlightQueries } from "#query/query-client.tsx";
 import { TerminalSizeProvider } from "#ui/available-size.tsx";
 import { ClipboardContext } from "#ui/keys/clipboard.tsx";
-import { isDefined } from "#utils/is-defined.ts";
 
 import { App } from "./app.tsx";
 
@@ -56,12 +51,6 @@ export async function startTui({ connection, httpUrl, grpcUrl, mcpUrl, onClear }
     }),
   });
 
-  renderer.keyInput.on("keypress", (key) => {
-    if (key.name === "`" && !isDefined(renderer.currentFocusedEditor)) {
-      renderer.console.toggle();
-    }
-  });
-
   const clipboard = createClipboard({
     host: createHostClipboard(),
     terminal: createRendererClipboardAdapter(renderer),
@@ -79,11 +68,17 @@ export async function startTui({ connection, httpUrl, grpcUrl, mcpUrl, onClear }
     <StrictMode>
       <KeymapProvider keymap={keymap}>
         <TerminalSizeProvider>
-          <QueryProvider queryClient={queryClient} connection={connection}>
+          <QueryClientProvider client={queryClient}>
             <ClipboardContext value={(text) => copy(text)}>
-              <App httpUrl={httpUrl} grpcUrl={grpcUrl} mcpUrl={mcpUrl} onClear={onClear} />
+              <App
+                connection={connection}
+                httpUrl={httpUrl}
+                grpcUrl={grpcUrl}
+                mcpUrl={mcpUrl}
+                onClear={onClear}
+              />
             </ClipboardContext>
-          </QueryProvider>
+          </QueryClientProvider>
         </TerminalSizeProvider>
       </KeymapProvider>
     </StrictMode>,

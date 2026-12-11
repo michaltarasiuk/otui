@@ -1,16 +1,17 @@
 import { onTestFinished, spyOn } from "bun:test";
 
 import type { DuckDBConnection } from "@duckdb/node-api";
-import { focusManager, notifyManager, QueryClient } from "@tanstack/react-query";
+import {
+  focusManager,
+  notifyManager,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
 
 import { App } from "#app/app.tsx";
-import { TABS } from "#app/tabs.tsx";
-import type { Tab } from "#app/use-navigation.ts";
-import {
-  QUERY_CLIENT_CONFIG,
-  QueryProvider,
-  waitForInFlightQueries,
-} from "#query/query-client.tsx";
+import type { Tab } from "#app/navigation.tsx";
+import { TABS } from "#app/tab-bar.tsx";
+import { QUERY_CLIENT_CONFIG, waitForInFlightQueries } from "#query/query-client.tsx";
 import { ClipboardContext } from "#ui/keys/clipboard.tsx";
 import { isDefined } from "#utils/is-defined.ts";
 
@@ -46,7 +47,7 @@ export async function renderApp({
   const queryClient = new QueryClient(QUERY_CLIENT_CONFIG);
   const copied: string[] = [];
   const { screen, unmount } = await mount(
-    <QueryProvider queryClient={queryClient} connection={connection}>
+    <QueryClientProvider client={queryClient}>
       <ClipboardContext
         value={(text) => {
           copied.push(text);
@@ -54,12 +55,13 @@ export async function renderApp({
         }}
       >
         <App
+          connection={connection}
           httpUrl={receiver.httpUrl}
           grpcUrl={receiver.grpcUrl}
           onClear={() => receiver.clear()}
         />
       </ClipboardContext>
-    </QueryProvider>,
+    </QueryClientProvider>,
     size,
   );
   resources.defer(() => focusManager.setFocused(undefined));

@@ -1,5 +1,4 @@
-import type { KeyEvent, Renderable, ScrollBoxRenderable } from "@opentui/core";
-import type { Keymap } from "@opentui/keymap";
+import type { ScrollBoxRenderable } from "@opentui/core";
 import { useRef } from "react";
 
 import { COLUMN_GAP } from "#ui/columns.ts";
@@ -7,23 +6,18 @@ import { Dialog } from "#ui/dialog.tsx";
 import { Key } from "#ui/keys/key-hints.tsx";
 import { SCROLLBAR_WIDTH, ScrollKeys } from "#ui/scroll-box.tsx";
 import { THEME } from "#ui/theme.ts";
+import { isDefined } from "#utils/is-defined.ts";
 
-export interface HelpEntry {
-  keys: string;
-  desc: string;
-}
+import { type HelpEntry, useAppKeymap } from "./keymap-provider.tsx";
 
-export function activeHelp(keymap: Keymap<Renderable, KeyEvent>): HelpEntry[] {
-  const active = keymap.getActiveKeys({ includeMetadata: true });
-  const described = active.flatMap(({ display, commandAttrs: { desc } = {} }) =>
-    typeof desc === "string" ? [{ display, desc }] : [],
-  );
-  const byDesc = Map.groupBy(described, ({ desc }) => desc);
+export function HelpOverlay() {
+  const { help, closeHelp } = useAppKeymap();
 
-  return Array.from(byDesc, ([desc, group]) => {
-    const keys = new Set(group.map(({ display }) => display));
-    return { keys: [...keys].join(", "), desc };
-  });
+  if (!isDefined(help)) {
+    return null;
+  }
+
+  return <Help entries={help} onClose={() => closeHelp()} />;
 }
 
 interface HelpProps {
@@ -31,7 +25,7 @@ interface HelpProps {
   onClose: () => void;
 }
 
-export function Help({ entries, onClose }: HelpProps) {
+function Help({ entries, onClose }: HelpProps) {
   const keysWidth = Math.max(...entries.map(({ keys }) => keys.length));
   const descWidth = Math.max(...entries.map(({ desc }) => desc.length));
   const scroll = useRef<ScrollBoxRenderable>(null);
