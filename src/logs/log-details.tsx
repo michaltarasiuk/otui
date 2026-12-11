@@ -27,41 +27,62 @@ function SeverityLabel({ severity, children }: SeverityLabelProps) {
   );
 }
 
+interface LogHeadingProps {
+  log: Log;
+}
+
+function LogHeading({ log }: LogHeadingProps) {
+  const severityLabel = log.severity ?? log.severity_text;
+
+  return (
+    <DetailsHeader>
+      <Meta>
+        {isDefined(severityLabel) && (
+          <SeverityLabel severity={log.severity}>{severityLabel}</SeverityLabel>
+        )}
+        {isDefined(log.service_name) && (
+          <Fact>
+            <ServiceName name={log.service_name} />
+          </Fact>
+        )}
+        {isDefined(log.time) && <Fact>{formatTime(log.time)}</Fact>}
+        {isDefined(log.event_name) && <Fact>{log.event_name}</Fact>}
+      </Meta>
+      {isDefined(log.trace_id) && (
+        <Id>
+          {log.trace_id} {log.span_id}
+        </Id>
+      )}
+    </DetailsHeader>
+  );
+}
+
+interface LogBodyProps {
+  body: Log["body"];
+}
+
+function LogBody({ body }: LogBodyProps) {
+  if (!isDefined(body)) {
+    return null;
+  }
+  return (
+    <Section title="Body">
+      <text fg={THEME.text}>{formatJson(body)}</text>
+    </Section>
+  );
+}
+
 interface LogDetailsProps {
   ref: React.Ref<ScrollBoxRenderable>;
   log: Log;
 }
 
 export function LogDetails({ ref, log }: LogDetailsProps) {
-  const severityLabel = log.severity ?? log.severity_text;
-
   return (
     <>
-      <DetailsHeader>
-        <Meta>
-          {isDefined(severityLabel) && (
-            <SeverityLabel severity={log.severity}>{severityLabel}</SeverityLabel>
-          )}
-          {isDefined(log.service_name) && (
-            <Fact>
-              <ServiceName name={log.service_name} />
-            </Fact>
-          )}
-          {isDefined(log.time) && <Fact>{formatTime(log.time)}</Fact>}
-          {isDefined(log.event_name) && <Fact>{log.event_name}</Fact>}
-        </Meta>
-        {isDefined(log.trace_id) && (
-          <Id>
-            {log.trace_id} {log.span_id}
-          </Id>
-        )}
-      </DetailsHeader>
+      <LogHeading log={log} />
       <ScrollBox ref={ref}>
-        {isDefined(log.body) && (
-          <Section title="Body">
-            <text fg={THEME.text}>{formatJson(log.body)}</text>
-          </Section>
-        )}
+        <LogBody body={log.body} />
         <AttributesSection title="Attributes" entries={log.attributes} />
         <AttributesSection title="Resource" entries={log.resource_attributes} />
         <ScopeSection
