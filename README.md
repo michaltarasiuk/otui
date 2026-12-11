@@ -243,5 +243,9 @@ Each view queries DuckDB with SQL built from its own search and filters, and
 - `src/traces/`, `src/metrics/`, `src/logs/`: each view's model, SQL, and
   queries, with one folder per page (`list/`, `waterfall/`, `compare/`,
   `series/`) where a view has more than one.
-- `src/app/`: the app shell that puts the views together.
+- `src/app/`: the app shell that puts the views together. Providers for the
+  receiver, pause, keys, navigation, and the marked trace wrap a shell that lays
+  out the tab bar, the current page, and one footer of key hints. Each tab keeps
+  its own stack of pages, and each page's search, sort, and filters live in its
+  entry, so `escape` brings a page back as you left it.
 - `src/mcp/`: the MCP server over the same queries.
