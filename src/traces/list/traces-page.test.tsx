@@ -146,6 +146,24 @@ test("keeps the search and sort when switching tabs", async () => {
   await app.waitForRows(["operation-a"]);
 });
 
+test("keeps the search and sort after coming back from a trace", async () => {
+  const app = await renderTraceList();
+  app.press("o");
+  await app.waitForText("▾ Spans");
+  await app.search("service-b");
+  app.press("return");
+  await app.waitForRows(["operation-a"]);
+
+  app.press("return");
+  await app.waitFor((frame) => frame.onDetails);
+  app.press("escape");
+
+  const frame = await app.waitFor((frame) => frame.onList && frame.tableRows.length === 1);
+  expect(frame.header).toBe("1 of 3 traces");
+  expect(frame.hints).toStartWith("/service-b ");
+  expect(frame.lines).toContain("Time Service Name ▾ Spans Errors Duration");
+});
+
 test("shows an error when traces cannot be loaded and retries", async () => {
   const app = await renderFailedPage("traces", { send: [otlpTraces], failOnce: traceList });
   await app.waitForText("Failed to load traces");
