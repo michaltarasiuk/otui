@@ -14,6 +14,36 @@ import { BucketBars } from "./bucket-bars.tsx";
 import { SeriesChart } from "./series-chart.tsx";
 import { hasStopped, seriesStats, statLabels } from "./series-stats.ts";
 
+interface SeriesHeadingProps {
+  metric: Metric;
+  series: Series;
+  label: string;
+  now: number;
+}
+
+function SeriesHeading({ metric, series, label, now }: SeriesHeadingProps) {
+  const stats = seriesStats(metric, series);
+
+  return (
+    <>
+      <DetailsHeader>
+        <Title>{label}</Title>
+        <Id>
+          {hasStopped(series, now) && `stopped ${formatAgo(now - series.last_time)} · `}
+          {formatTime(series.last_time)}
+        </Id>
+      </DetailsHeader>
+      <Meta>
+        {statLabels(metric.type).map((label, index) => (
+          <Stat key={label} label={label.toLowerCase()}>
+            {stats[index]}
+          </Stat>
+        ))}
+      </Meta>
+    </>
+  );
+}
+
 interface SeriesDetailsProps {
   ref: React.Ref<ScrollBoxRenderable>;
   metric: Metric;
@@ -35,27 +65,13 @@ export function SeriesDetails({
   windowMs,
   children,
 }: SeriesDetailsProps) {
-  const stats = seriesStats(metric, series);
   const color = isDefined(metric.service_name)
     ? serviceColor(metric.service_name)
     : THEME.textMuted;
 
   return (
     <>
-      <DetailsHeader>
-        <Title>{label}</Title>
-        <Id>
-          {hasStopped(series, now) && `stopped ${formatAgo(now - series.last_time)} · `}
-          {formatTime(series.last_time)}
-        </Id>
-      </DetailsHeader>
-      <Meta>
-        {statLabels(metric.type).map((label, index) => (
-          <Stat key={label} label={label.toLowerCase()}>
-            {stats[index]}
-          </Stat>
-        ))}
-      </Meta>
+      <SeriesHeading metric={metric} series={series} label={label} now={now} />
       <ScrollBox ref={ref}>
         <SeriesChart
           metric={metric}
