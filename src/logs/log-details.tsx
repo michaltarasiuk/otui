@@ -1,8 +1,8 @@
 import type { ScrollBoxRenderable } from "@opentui/core";
 import { TextAttributes } from "@opentui/core";
 
-import { DetailsHeader, Id, Meta, Fact, ScopeName } from "#ui/details.tsx";
-import { AttributesSection, KeyValueList } from "#ui/key-value-list.tsx";
+import { DetailsHeader, Id, Meta, Fact } from "#ui/details.tsx";
+import { AttributesSection, ScopeSection } from "#ui/key-value-list.tsx";
 import { ScrollBox } from "#ui/scroll-box.tsx";
 import { Section } from "#ui/section.tsx";
 import { ServiceName } from "#ui/service-name.tsx";
@@ -64,12 +64,11 @@ export function LogDetails({ ref, log }: LogDetailsProps) {
         )}
         <AttributesSection title="Attributes" entries={log.attributes} />
         <AttributesSection title="Resource" entries={log.resource_attributes} />
-        {isDefined(log.scope_name) && (
-          <Section title="Scope">
-            <ScopeName name={log.scope_name} version={log.scope_version} />
-            <KeyValueList entries={log.scope_attributes} />
-          </Section>
-        )}
+        <ScopeSection
+          name={log.scope_name}
+          version={log.scope_version}
+          attributes={log.scope_attributes}
+        />
       </ScrollBox>
     </>
   );

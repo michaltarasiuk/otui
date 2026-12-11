@@ -1,6 +1,8 @@
 import type { Attributes } from "#telemetry/attributes.ts";
+import { isDefined } from "#utils/is-defined.ts";
 
 import { COLUMN_GAP } from "./columns.ts";
+import { ScopeName } from "./details.tsx";
 import { Section } from "./section.tsx";
 import { THEME } from "./theme.ts";
 
@@ -36,6 +38,24 @@ export function AttributesSection({ title, entries }: AttributesSectionProps) {
   return (
     <Section title={title}>
       <KeyValueList entries={entries} />
+    </Section>
+  );
+}
+
+interface ScopeSectionProps {
+  name: string | null;
+  version: string | null;
+  attributes: Attributes;
+}
+
+export function ScopeSection({ name, version, attributes }: ScopeSectionProps) {
+  if (!isDefined(name)) {
+    return null;
+  }
+  return (
+    <Section title="Scope">
+      <ScopeName name={name} version={version} />
+      <KeyValueList entries={attributes} />
     </Section>
   );
 }
