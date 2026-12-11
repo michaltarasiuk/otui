@@ -4,9 +4,9 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useConnection } from "#query/connection.ts";
 import type { Span } from "#traces/span.ts";
 import { spanContentQuery } from "#traces/trace-queries.ts";
-import { Description, DetailsHeader, Id, Meta, Fact, ScopeName, Title } from "#ui/details.tsx";
+import { Description, DetailsHeader, Id, Meta, Fact, Title } from "#ui/details.tsx";
 import { ErrorBoundary } from "#ui/error-boundary.tsx";
-import { AttributesSection, KeyValueList } from "#ui/key-value-list.tsx";
+import { AttributesSection, KeyValueList, ScopeSection } from "#ui/key-value-list.tsx";
 import { ScrollBox } from "#ui/scroll-box.tsx";
 import { Section } from "#ui/section.tsx";
 import { ServiceName } from "#ui/service-name.tsx";
@@ -52,12 +52,11 @@ function SpanSections({ traceId, spanId, children }: SpanSectionsProps) {
       <AttributesSection title="Attributes" entries={content.attributes} />
       {children}
       <AttributesSection title="Resource" entries={content.resource_attributes} />
-      {isDefined(content.scope_name) && (
-        <Section title="Scope">
-          <ScopeName name={content.scope_name} version={content.scope_version} />
-          <KeyValueList entries={content.scope_attributes} />
-        </Section>
-      )}
+      <ScopeSection
+        name={content.scope_name}
+        version={content.scope_version}
+        attributes={content.scope_attributes}
+      />
     </>
   );
 }
