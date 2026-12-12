@@ -2,16 +2,6 @@ import { useSuspenseQueries } from "@tanstack/react-query";
 import { useDeferredValue } from "react";
 
 import { useConnection } from "#query/connection.ts";
-import {
-  diffOperations,
-  diffSpans,
-  hasChanged,
-  isAddedOrRemoved,
-  operationDelta,
-  selfDelta,
-  type SpanDiff,
-} from "#traces/span-diff.ts";
-import { traceSpansQuery } from "#traces/trace-queries.ts";
 import { CopyKey } from "#ui/keys/clipboard.tsx";
 import { Key, KeyHints, StepKeys } from "#ui/keys/key-hints.tsx";
 import { Region, RegionKeys, useRegions } from "#ui/keys/region.tsx";
@@ -24,7 +14,17 @@ import { isDefined } from "#utils/is-defined.ts";
 
 import { OperationDiffTable } from "./operation-diff-table.tsx";
 import { SpanDiffTable } from "./span-diff-table.tsx";
+import {
+  diffOperations,
+  diffSpans,
+  hasChanged,
+  isAddedOrRemoved,
+  operationDelta,
+  selfDelta,
+  type SpanDiff,
+} from "./span-diff.ts";
 import { TraceCompareHeader } from "./trace-compare-header.tsx";
+import { traceSpansQuery } from "./trace-queries.ts";
 
 export interface CompareState {
   swapped: boolean;

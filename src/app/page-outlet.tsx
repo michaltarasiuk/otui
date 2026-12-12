@@ -1,11 +1,11 @@
 import { Activity, Suspense, use } from "react";
 
 import { FIRST_LOGS_STATE, LogsPage } from "#logs/logs-page.tsx";
-import { MetricsPage } from "#metrics/list/metrics-page.tsx";
-import { FIRST_SERIES_STATE, SeriesPage } from "#metrics/series/series-page.tsx";
-import { FIRST_COMPARE_STATE, TraceComparePage } from "#traces/compare/trace-compare-page.tsx";
-import { TracesPage } from "#traces/list/traces-page.tsx";
-import { FIRST_WATERFALL_STATE, WaterfallPage } from "#traces/waterfall/waterfall-page.tsx";
+import { MetricsPage } from "#metrics/metrics-page.tsx";
+import { FIRST_SERIES_STATE, SeriesPage } from "#metrics/series-page.tsx";
+import { FIRST_COMPARE_STATE, TraceComparePage } from "#traces/trace-compare-page.tsx";
+import { TracesPage } from "#traces/traces-page.tsx";
+import { FIRST_WATERFALL_STATE, WaterfallPage } from "#traces/waterfall-page.tsx";
 import { ErrorBoundary } from "#ui/error-boundary.tsx";
 import { FooterContext } from "#ui/keys/footer.tsx";
 import { assertNever } from "#utils/assert-never.ts";

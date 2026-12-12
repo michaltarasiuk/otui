@@ -2,8 +2,6 @@ import type { ScrollBoxRenderable } from "@opentui/core";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
 import { useConnection } from "#query/connection.ts";
-import type { Span, SpanContent } from "#traces/span.ts";
-import { spanContentQuery } from "#traces/trace-queries.ts";
 import { Description, DetailsHeader, Id, Meta, Fact, Title } from "#ui/details.tsx";
 import { ErrorBoundary } from "#ui/error-boundary.tsx";
 import { AttributesSection, KeyValueList, ScopeSection } from "#ui/key-value-list.tsx";
@@ -13,6 +11,9 @@ import { ServiceName } from "#ui/service-name.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import { formatDuration, formatOffset, formatTime } from "#utils/time.ts";
+
+import type { Span, SpanContent } from "./span.ts";
+import { spanContentQuery } from "./trace-queries.ts";
 
 interface SpanHeadingProps {
   span: Span;
