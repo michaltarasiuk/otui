@@ -162,6 +162,6 @@ export async function openMetric(row: string, options?: AppOptions) {
   const app = await renderMetricList({ size: DETAILS_SIZE, ...options });
   await app.selectRow(row);
   app.press("return");
-  await app.waitFor((frame) => frame.onDetails);
+  await app.waitFor((frame) => frame.isOnDetails);
   return app;
 }

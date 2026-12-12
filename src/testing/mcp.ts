@@ -6,10 +6,10 @@ import {
   type VersionNegotiationMode,
 } from "@modelcontextprotocol/client";
 
-import { startMcpServer } from "#mcp/mcp-server.ts";
+import { startMcpServer } from "#mcp/mcpServer.ts";
 
 import type { OtlpRequest } from "./fixtures/otlp.ts";
-import { freePort } from "./free-port.ts";
+import { freePort } from "./freePort.ts";
 import { startTestReceiver } from "./receiver.ts";
 
 const VERSION = "0.0.0";

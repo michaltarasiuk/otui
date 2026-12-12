@@ -1,0 +1,55 @@
+import { DetailsHeader, Fact, Id, Meta, Title } from "#ui/Details.tsx";
+import { ServiceName } from "#ui/ServiceName.tsx";
+import { THEME } from "#ui/theme.ts";
+import { isDefined } from "#utils/isDefined.ts";
+import { formatInteger } from "#utils/number.ts";
+import { shortId } from "#utils/text.ts";
+import { formatDuration, formatOffset } from "#utils/time.ts";
+
+import type { Span } from "./span.ts";
+import { errorCount, traceDuration } from "./spanTree.ts";
+
+interface Props {
+  beforeId: string;
+  afterId: string;
+  root: Span;
+  before: Span[];
+  after: Span[];
+}
+
+export function TraceCompareHeader({ beforeId, afterId, root, before, after }: Props) {
+  const beforeMs = traceDuration(before);
+  const afterMs = traceDuration(after);
+  const beforeErrors = errorCount(before);
+  const afterErrors = errorCount(after);
+
+  return (
+    <>
+      <DetailsHeader>
+        <Title>{root.name}</Title>
+        <Id>
+          {shortId(beforeId)} → {shortId(afterId)}
+        </Id>
+      </DetailsHeader>
+      <Meta>
+        {isDefined(root.service_name) && (
+          <Fact>
+            <ServiceName name={root.service_name} />
+          </Fact>
+        )}
+        <Fact color={THEME.text}>
+          {formatDuration(beforeMs)} → {formatDuration(afterMs)}
+        </Fact>
+        <Fact>{formatOffset(afterMs - beforeMs)}</Fact>
+        <Fact>
+          {formatInteger(before.length)} → {formatInteger(after.length)} spans
+        </Fact>
+        {beforeErrors + afterErrors > 0 && (
+          <Fact color={THEME.textError}>
+            {formatInteger(beforeErrors)} → {formatInteger(afterErrors)} errors
+          </Fact>
+        )}
+      </Meta>
+    </>
+  );
+}

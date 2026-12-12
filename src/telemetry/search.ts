@@ -1,12 +1,12 @@
-import { isDefined } from "#utils/is-defined.ts";
+import { isDefined } from "#utils/isDefined.ts";
 import { parseDuration } from "#utils/time.ts";
 
-import { substringPattern } from "./substring-pattern.ts";
+import { substringPattern } from "./substringPattern.ts";
 
 const OPERATORS = ["=", "!=", ">", ">=", "<", "<="] as const;
 type Operator = (typeof OPERATORS)[number];
 
-const FILTER_TERM = /^([^\s=!<>]+)(!=|>=|<=|=|>|<)(\S*)$/;
+const FILTER_TERM_REGEX = /^([^\s=!<>]+)(!=|>=|<=|=|>|<)(\S*)$/;
 
 interface Filter {
   key: string;
@@ -32,7 +32,7 @@ function parseNumber(key: string, value: string) {
 }
 
 function parseFilter(term: string): Filter | undefined {
-  const match = FILTER_TERM.exec(term);
+  const match = FILTER_TERM_REGEX.exec(term);
   const [, key, operator, value] = match ?? [];
   if (!isDefined(key) || !isDefined(operator) || !isOperator(operator) || !isDefined(value)) {
     return undefined;

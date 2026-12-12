@@ -4,7 +4,22 @@ import { startReceiver } from "#receiver/receiver.ts";
 import { LOOPBACK_HOST } from "#utils/loopback.ts";
 
 import type { OtlpRequest } from "./fixtures/otlp.ts";
-import { freePortPair } from "./free-port.ts";
+import { freePortPair } from "./freePort.ts";
+
+function flush(connection: DuckDBConnection, uri: string) {
+  return connection.run("SELECT * FROM otlp_flush($uri)", { uri });
+}
+
+async function post(httpUrl: string, { path, body }: OtlpRequest) {
+  const response = await fetch(new URL(path, httpUrl), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) {
+    throw new Error(`POST ${path} failed with ${response.status}: ${await response.text()}`);
+  }
+}
 
 interface TestReceiverOptions {
   retentionMs?: number;
@@ -26,26 +41,11 @@ export async function startTestReceiver({
   const connection = await receiver.connect();
   const uri = `otlp:${new URL(receiver.httpUrl).host}`;
 
-  function flush() {
-    return connection.run("SELECT * FROM otlp_flush($uri)", { uri });
-  }
-
-  async function post({ path, body }: OtlpRequest) {
-    const response = await fetch(new URL(path, receiver.httpUrl), {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    if (!response.ok) {
-      throw new Error(`POST ${path} failed with ${response.status}: ${await response.text()}`);
-    }
-  }
-
   async function send(...requests: OtlpRequest[]) {
     for (const request of requests) {
-      await post(request);
+      await post(receiver.httpUrl, request);
     }
-    await flush();
+    await flush(connection, uri);
   }
 
   return {

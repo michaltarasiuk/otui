@@ -1,4 +1,4 @@
-import { isDefined } from "#utils/is-defined.ts";
+import { isDefined } from "#utils/isDefined.ts";
 
 export const SPAN_KIND = { server: 2, client: 3, consumer: 5 } as const;
 export const STATUS_CODE = { error: 2 } as const;

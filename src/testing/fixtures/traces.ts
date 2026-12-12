@@ -147,7 +147,7 @@ export async function openTrace(row: string, options?: AppOptions) {
   const app = await renderTraceList(options);
   await app.selectRow(row);
   app.press("return");
-  await app.waitFor((frame) => frame.onDetails);
+  await app.waitFor((frame) => frame.isOnDetails);
   return app;
 }
 

@@ -1,4 +1,4 @@
-import { isDefined } from "#utils/is-defined.ts";
+import { isDefined } from "#utils/isDefined.ts";
 
 import { type Distribution, hasNegativeCounts, subtractDistributions } from "./distribution.ts";
 import { isDelta, type Metric } from "./metric.ts";
@@ -23,24 +23,24 @@ function intervalsOf<P extends TimedPoint, T>(
   points: P[],
   delta: boolean,
   ownValue: (point: P) => T,
-  increaseSince: (point: P, previous: P) => T | null,
+  increaseSince: (point: P, prevPoint: P) => T | null,
 ) {
   const intervals: Interval<T>[] = [];
 
   for (const [index, point] of points.entries()) {
-    const previous = points[index - 1];
+    const prevPoint = points[index - 1];
     const end = point.time;
     if (!delta) {
-      if (!isDefined(previous)) {
+      if (!isDefined(prevPoint)) {
         continue;
       }
-      const increase = sameStart(point, previous) ? increaseSince(point, previous) : null;
+      const increase = sameStart(point, prevPoint) ? increaseSince(point, prevPoint) : null;
       if (isDefined(increase)) {
-        intervals.push({ start: previous.time, end, value: increase });
+        intervals.push({ start: prevPoint.time, end, value: increase });
         continue;
       }
     }
-    const start = Math.max(point.start_time ?? -Infinity, previous?.time ?? -Infinity);
+    const start = Math.max(point.start_time ?? -Infinity, prevPoint?.time ?? -Infinity);
     if (Number.isFinite(start) && start < end) {
       intervals.push({ start, end, value: ownValue(point) });
     }
@@ -54,7 +54,7 @@ export function counterIntervals(points: NumberPoint[], delta: boolean) {
     points,
     delta,
     (point) => point.value,
-    (point, previous) => (point.value >= previous.value ? point.value - previous.value : null),
+    (point, prevPoint) => (point.value >= prevPoint.value ? point.value - prevPoint.value : null),
   );
 }
 
@@ -63,8 +63,8 @@ export function distributionIntervals(points: DistributionPoint[], delta: boolea
     points,
     delta,
     (point) => point.distribution,
-    (point, previous) => {
-      const increase = subtractDistributions(point.distribution, previous.distribution);
+    (point, prevPoint) => {
+      const increase = subtractDistributions(point.distribution, prevPoint.distribution);
       return !isDefined(increase) || hasNegativeCounts(increase) ? null : increase;
     },
   );
