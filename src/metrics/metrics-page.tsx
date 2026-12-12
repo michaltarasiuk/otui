@@ -1,6 +1,6 @@
 import type { ScrollBoxRenderable } from "@opentui/core";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useDeferredValue, useRef } from "react";
+import { useDeferredValue, useRef, useState } from "react";
 
 import { useConnection } from "#query/connection.ts";
 import { Meta } from "#ui/details.tsx";
@@ -22,28 +22,18 @@ import { formatShownCount } from "#utils/number.ts";
 import { MetricDetails } from "./metric-details.tsx";
 import { metricListQuery } from "./metric-queries.ts";
 import { MetricTable } from "./metric-table.tsx";
-import { BY_NAME, METRIC_SORT_COLUMNS, type Metric, type MetricSort } from "./metric.ts";
+import { BY_NAME, METRIC_SORT_COLUMNS, type Metric } from "./metric.ts";
 import type { MetricQuery } from "./read-metrics.ts";
 
-export interface MetricsState {
-  search: string;
-  sort: MetricSort;
-}
-
-export const FIRST_METRICS_STATE: MetricsState = { search: "", sort: BY_NAME };
-
 interface MetricsPageProps {
-  state: MetricsState;
-  onStateChange: (update: (state: MetricsState) => MetricsState) => void;
   onOpen: (metric: Metric) => void;
 }
 
-export function MetricsPage({ state, onStateChange, onOpen }: MetricsPageProps) {
+export function MetricsPage({ onOpen }: MetricsPageProps) {
   const connection = useConnection();
-  const search = useSearch(state.search, (search) =>
-    onStateChange((state) => ({ ...state, search })),
-  );
-  const deferredSort = useDeferredValue(state.sort);
+  const search = useSearch();
+  const [sort, setSort] = useState(BY_NAME);
+  const deferredSort = useDeferredValue(sort);
   const detailsRef = useRef<ScrollBoxRenderable>(null);
 
   const query: MetricQuery = { search: search.deferredText, sort: deferredSort };
@@ -102,9 +92,7 @@ export function MetricsPage({ state, onStateChange, onOpen }: MetricsPageProps) 
           <SortKeys
             columns={METRIC_SORT_COLUMNS}
             ascending={["name"]}
-            onChange={(update) =>
-              onStateChange((state) => ({ ...state, sort: update(state.sort) }))
-            }
+            onChange={(action) => setSort(action)}
           />
           {isDefined(selected) && <ScrollKeys target={detailsRef} />}
         </FocusScope>

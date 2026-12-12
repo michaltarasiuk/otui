@@ -1,6 +1,6 @@
 import type { ScrollBoxRenderable } from "@opentui/core";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { useDeferredValue, useRef } from "react";
+import { useDeferredValue, useRef, useState } from "react";
 
 import { useConnection } from "#query/connection.ts";
 import { Description } from "#ui/details.tsx";
@@ -28,23 +28,15 @@ import { SeriesTable } from "./series-table.tsx";
 
 const CHART_WINDOWS = [undefined, 15 * MINUTE_MS, 5 * MINUTE_MS, MINUTE_MS] as const;
 
-export interface SeriesState {
-  chartWindow: (typeof CHART_WINDOWS)[number];
-}
-
-export const FIRST_SERIES_STATE: SeriesState = { chartWindow: undefined };
-
 interface SeriesPageProps {
   metric: Metric;
-  state: SeriesState;
-  onStateChange: (update: (state: SeriesState) => SeriesState) => void;
   onBack: () => void;
   onOpenTrace: (traceId: string, spanId: string | null) => void;
 }
 
-export function SeriesPage({ metric, state, onStateChange, onBack, onOpenTrace }: SeriesPageProps) {
+export function SeriesPage({ metric, onBack, onOpenTrace }: SeriesPageProps) {
   const connection = useConnection();
-  const { chartWindow } = state;
+  const [chartWindow, setChartWindow] = useState<(typeof CHART_WINDOWS)[number]>();
   const deferredWindow = useDeferredValue(chartWindow);
   const detailsRef = useRef<ScrollBoxRenderable>(null);
 
@@ -146,12 +138,7 @@ export function SeriesPage({ metric, state, onStateChange, onBack, onOpenTrace }
               backward="shift+w"
               forwardDescription="narrow the chart to a shorter window"
               backwardDescription="widen the chart window"
-              onStep={(step) =>
-                onStateChange((state) => ({
-                  ...state,
-                  chartWindow: cycle(CHART_WINDOWS, state.chartWindow, step),
-                }))
-              }
+              onStep={(step) => setChartWindow((window) => cycle(CHART_WINDOWS, window, step))}
             >
               window
             </StepKeys>
