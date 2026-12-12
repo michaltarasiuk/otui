@@ -8,12 +8,12 @@ import {
   QueryClientProvider,
 } from "@tanstack/react-query";
 
-import { App } from "#app/app.tsx";
-import type { Tab } from "#app/navigation.tsx";
-import { TABS } from "#app/tab-bar.tsx";
-import { QUERY_CLIENT_CONFIG, waitForInFlightQueries } from "#query/query-client.tsx";
-import { ClipboardContext } from "#ui/keys/clipboard.tsx";
-import { isDefined } from "#utils/is-defined.ts";
+import { App } from "#app/App.tsx";
+import type { Tab } from "#app/navigation.ts";
+import { TABS } from "#app/TabBar.tsx";
+import { QUERY_CLIENT_CONFIG, waitForInFlightQueries } from "#query/queryClient.ts";
+import { ClipboardContext } from "#ui/keys/Clipboard.tsx";
+import { isDefined } from "#utils/isDefined.ts";
 
 import { silenceConsoleError } from "./console.ts";
 import type { OtlpRequest } from "./fixtures/otlp.ts";
@@ -78,8 +78,8 @@ export async function renderApp({
   }
 
   function waitForPage(tab: Tab) {
-    const count = new RegExp(` ${tab.slice(0, -1)}s?$`);
-    return screen.waitFor((frame) => count.test(frame.header), `the ${tab} page`);
+    const countRegex = new RegExp(` ${tab.slice(0, -1)}s?$`);
+    return screen.waitFor((frame) => countRegex.test(frame.header), `the ${tab} page`);
   }
 
   async function openTab(tab: Tab) {
@@ -105,7 +105,7 @@ export async function renderPage(tab: Tab, options?: AppOptions) {
   const app = await renderApp(options);
   await app.openTab(tab);
   app.press("tab");
-  await app.waitFor((frame) => frame.onList);
+  await app.waitFor((frame) => frame.isOnList);
   return app;
 }
 

@@ -2,7 +2,7 @@ import type { CallToolResult } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
 import type { Attributes } from "#telemetry/attributes.ts";
-import { isDefined } from "#utils/is-defined.ts";
+import { isDefined } from "#utils/isDefined.ts";
 import { formatCount } from "#utils/number.ts";
 import { truncate } from "#utils/text.ts";
 

@@ -3,6 +3,7 @@ import { parseArgs } from "node:util";
 import dedent from "dedent";
 import { z } from "zod";
 
+import { errorMessage } from "#utils/errorMessage.ts";
 import { LOOPBACK_HOST } from "#utils/loopback.ts";
 
 import packageJson from "../package.json" with { type: "json" };
@@ -85,7 +86,7 @@ function readArgs(args: string[]) {
       },
     }).values;
   } catch (error) {
-    throw new OptionsError(error instanceof Error ? error.message : String(error));
+    throw new OptionsError(errorMessage(error));
   }
 }
 

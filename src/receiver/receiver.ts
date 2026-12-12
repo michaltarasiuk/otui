@@ -11,8 +11,10 @@ import dedent from "dedent";
 import { z } from "zod";
 
 import { installMacros } from "#telemetry/macros.ts";
-import { isDefined } from "#utils/is-defined.ts";
-import { StartupError } from "#utils/startup-error.ts";
+import { errorMessage } from "#utils/errorMessage.ts";
+import { isDefined } from "#utils/isDefined.ts";
+import { StartupError } from "#utils/startupError.ts";
+import { firstLine } from "#utils/text.ts";
 import { SECOND_MS } from "#utils/time.ts";
 
 const OtlpServeRows = z.tuple([
@@ -34,13 +36,7 @@ export const PRUNE_INTERVAL_MS = 5 * SECOND_MS;
 const TRIM_WHEN_MEMORY_ABOVE = 0.8;
 const TRIM_MEMORY_DOWN_TO = 0.6;
 
-const ADDRESS_IN_USE = /address already in use/i;
-
-function firstLine(error: unknown) {
-  const message = error instanceof Error ? error.message : String(error);
-  const [line = ""] = message.split("\n");
-  return line;
-}
+const ADDRESS_IN_USE_REGEX = /address already in use/i;
 
 async function loadOtlpExtension(connection: DuckDBConnection) {
   try {
@@ -50,7 +46,7 @@ async function loadOtlpExtension(connection: DuckDBConnection) {
     throw new StartupError(
       dedent`
         couldn't install DuckDB's otlp extension; the first run downloads it, so it needs network access once
-        ${firstLine(error)}
+        ${firstLine(errorMessage(error))}
       `,
       { cause: error },
     );
@@ -83,14 +79,15 @@ async function serveOtlp(connection: DuckDBConnection, { host, httpPort, grpcPor
       },
     );
   } catch (error) {
+    const reason = firstLine(errorMessage(error));
     const ports = `${host}:${httpPort} and ${host}:${grpcPort}`;
-    const advice = ADDRESS_IN_USE.test(firstLine(error))
+    const advice = ADDRESS_IN_USE_REGEX.test(reason)
       ? `couldn't listen on ${ports}; another OTLP receiver may be using them, so pick other ports with --http-port and --grpc-port`
       : `couldn't start the OTLP receiver on ${ports}`;
     throw new StartupError(
       dedent`
         ${advice}
-        ${firstLine(error)}
+        ${reason}
       `,
       { cause: error },
     );
@@ -99,20 +96,91 @@ async function serveOtlp(connection: DuckDBConnection, { host, httpPort, grpcPor
   return { httpUrl: http.listen_url, grpcUrl: grpc.listen_url };
 }
 
-interface ReceiverOptions {
-  host: string;
-  httpPort: number;
-  grpcPort: number;
+async function startOtlp(connection: DuckDBConnection, options: ServeOptions) {
+  await loadOtlpExtension(connection);
+  await installMacros(connection);
+  return serveOtlp(connection, options);
+}
+
+async function releaseDeletedRows(connection: DuckDBConnection) {
+  await connection.run("CHECKPOINT");
+}
+
+async function deleteTelemetryUpTo(connection: DuckDBConnection, cutoff: DuckDBValue) {
+  for (const [table, time] of Object.entries(TABLE_TIME_COLUMNS)) {
+    await connection.run(`DELETE FROM ${table} WHERE ${time} <= $cutoff`, { cutoff });
+  }
+  await releaseDeletedRows(connection);
+}
+
+async function deleteAllTelemetry(connection: DuckDBConnection) {
+  for (const table of Object.keys(TABLE_TIME_COLUMNS)) {
+    await connection.run(`DELETE FROM ${table}`);
+  }
+  await releaseDeletedRows(connection);
+}
+
+async function retentionCutoff(connection: DuckDBConnection, retentionMs: number) {
+  const reader = await connection.runAndReadAll(
+    "SELECT (now() AT TIME ZONE 'UTC') - to_milliseconds($retentionMs)",
+    { retentionMs },
+  );
+  return reader.value(0, 0);
+}
+
+async function storedBytes(connection: DuckDBConnection) {
+  const reader = await connection.runAndReadAll(
+    "SELECT sum(memory_usage_bytes + temporary_storage_bytes)::FLOAT FROM duckdb_memory()",
+  );
+  return z.number().parse(reader.value(0, 0));
+}
+
+async function oldestTelemetryCutoff(connection: DuckDBConnection, share: number) {
+  const times = Object.entries(TABLE_TIME_COLUMNS)
+    .map(([table, time]) => `SELECT ${time} AS time FROM ${table}`)
+    .join(" UNION ALL ");
+  const reader = await connection.runAndReadAll(
+    `SELECT approx_quantile(time, $share::FLOAT) FROM (${times})`,
+    { share },
+  );
+  return reader.value(0, 0);
+}
+
+async function trimOldestTelemetry(connection: DuckDBConnection, memoryLimitBytes: number) {
+  const bytes = await storedBytes(connection);
+  if (bytes <= TRIM_WHEN_MEMORY_ABOVE * memoryLimitBytes) {
+    return;
+  }
+
+  const targetBytes = TRIM_MEMORY_DOWN_TO * memoryLimitBytes;
+  await deleteTelemetryUpTo(
+    connection,
+    await oldestTelemetryCutoff(connection, 1 - targetBytes / bytes),
+  );
+}
+
+async function pruneTelemetry(
+  connection: DuckDBConnection,
+  retentionMs: number,
+  memoryLimitBytes: number,
+) {
+  try {
+    await deleteTelemetryUpTo(connection, await retentionCutoff(connection, retentionMs));
+    await trimOldestTelemetry(connection, memoryLimitBytes);
+  } catch (error) {
+    console.error("Failed to prune telemetry", error);
+  }
+}
+
+interface ReceiverOptions extends ServeOptions {
   retentionMs: number;
   memoryLimitBytes: number;
 }
 
 export async function startReceiver({
-  host,
-  httpPort,
-  grpcPort,
   retentionMs,
   memoryLimitBytes,
+  ...serveOptions
 }: ReceiverOptions) {
   const instance = await DuckDBInstance.create(":memory:", {
     memory_limit: `${memoryLimitBytes}B`,
@@ -123,9 +191,7 @@ export async function startReceiver({
   let httpUrl: string;
   let grpcUrl: string;
   try {
-    await loadOtlpExtension(receiverConnection);
-    await installMacros(receiverConnection);
-    ({ httpUrl, grpcUrl } = await serveOtlp(receiverConnection, { host, httpPort, grpcPort }));
+    ({ httpUrl, grpcUrl } = await startOtlp(receiverConnection, serveOptions));
   } catch (error) {
     receiverConnection.closeSync();
     instance.closeSync();
@@ -138,70 +204,6 @@ export async function startReceiver({
     const connection = await instance.connect();
     connections.add(connection);
     return connection;
-  }
-
-  async function releaseDeletedRows() {
-    await receiverConnection.run("CHECKPOINT");
-  }
-
-  async function deleteTelemetryUpTo(cutoff: DuckDBValue) {
-    for (const [table, time] of Object.entries(TABLE_TIME_COLUMNS)) {
-      await receiverConnection.run(`DELETE FROM ${table} WHERE ${time} <= $cutoff`, { cutoff });
-    }
-  }
-
-  async function deleteAllTelemetry() {
-    for (const table of Object.keys(TABLE_TIME_COLUMNS)) {
-      await receiverConnection.run(`DELETE FROM ${table}`);
-    }
-    await releaseDeletedRows();
-  }
-
-  async function retentionCutoff() {
-    const reader = await receiverConnection.runAndReadAll(
-      "SELECT (now() AT TIME ZONE 'UTC') - to_milliseconds($retentionMs)",
-      { retentionMs },
-    );
-    return reader.value(0, 0);
-  }
-
-  async function storedBytes() {
-    const reader = await receiverConnection.runAndReadAll(
-      "SELECT sum(memory_usage_bytes + temporary_storage_bytes)::FLOAT FROM duckdb_memory()",
-    );
-    return z.number().parse(reader.value(0, 0));
-  }
-
-  async function oldestTelemetryCutoff(share: number) {
-    const times = Object.entries(TABLE_TIME_COLUMNS)
-      .map(([table, time]) => `SELECT ${time} AS time FROM ${table}`)
-      .join(" UNION ALL ");
-    const reader = await receiverConnection.runAndReadAll(
-      `SELECT approx_quantile(time, $share::FLOAT) FROM (${times})`,
-      { share },
-    );
-    return reader.value(0, 0);
-  }
-
-  async function trimOldestTelemetry() {
-    const bytes = await storedBytes();
-    if (bytes <= TRIM_WHEN_MEMORY_ABOVE * memoryLimitBytes) {
-      return;
-    }
-
-    const targetBytes = TRIM_MEMORY_DOWN_TO * memoryLimitBytes;
-    await deleteTelemetryUpTo(await oldestTelemetryCutoff(1 - targetBytes / bytes));
-    await releaseDeletedRows();
-  }
-
-  async function pruneTelemetry() {
-    try {
-      await deleteTelemetryUpTo(await retentionCutoff());
-      await releaseDeletedRows();
-      await trimOldestTelemetry();
-    } catch (error) {
-      console.error("Failed to prune telemetry", error);
-    }
   }
 
   let deleting: Promise<void> | undefined;
@@ -219,20 +221,20 @@ export async function startReceiver({
     }
   }
 
-  const pruneInterval = setInterval(() => {
+  const pruneIntervalID = setInterval(() => {
     if (!isDefined(deleting)) {
-      void startDeleting(() => pruneTelemetry());
+      void startDeleting(() => pruneTelemetry(receiverConnection, retentionMs, memoryLimitBytes));
     }
   }, PRUNE_INTERVAL_MS);
-  pruneInterval.unref();
+  pruneIntervalID.unref();
 
   async function clear() {
     await finishDeleting();
-    await startDeleting(() => deleteAllTelemetry());
+    await startDeleting(() => deleteAllTelemetry(receiverConnection));
   }
 
   async function close() {
-    clearInterval(pruneInterval);
+    clearInterval(pruneIntervalID);
     await finishDeleting();
 
     await receiverConnection.run("SELECT * FROM otlp_stop()");

@@ -1,4 +1,4 @@
-import { isDefined } from "./is-defined.ts";
+import { isDefined } from "./isDefined.ts";
 import { round } from "./number.ts";
 import { formatInUnits, type Unit } from "./units.ts";
 
@@ -25,7 +25,7 @@ const MS_PER_UNIT: Record<string, number> = {
 
 const dayFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
 
-const DURATION = /^(\d+(?:\.\d+)?)(ns|us|µs|ms|s|m|h)?$/;
+const DURATION_REGEX = /^(\d+(?:\.\d+)?)(ns|us|µs|ms|s|m|h)?$/;
 
 const AGE_UNITS = [
   ["h", HOUR_MS],
@@ -62,7 +62,7 @@ export function formatOffset(ms: number) {
 }
 
 export function parseDuration(text: string) {
-  const [, amount, unit = "ms"] = DURATION.exec(text) ?? [];
+  const [, amount, unit = "ms"] = DURATION_REGEX.exec(text) ?? [];
   const size = MS_PER_UNIT[unit];
   return isDefined(amount) && isDefined(size) ? Number(amount) * size : undefined;
 }

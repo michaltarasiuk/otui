@@ -1,6 +1,8 @@
 import type { DuckDBConnection } from "@duckdb/node-api";
 import {
+  type CliRenderer,
   type CliRendererConfig,
+  type ClipboardService,
   createClipboard,
   createCliRenderer,
   createHostClipboard,
@@ -16,15 +18,42 @@ import { createRoot } from "@opentui/react";
 import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 
-import { QUERY_CLIENT_CONFIG, waitForInFlightQueries } from "#query/query-client.tsx";
-import { TerminalSizeProvider } from "#ui/available-size.tsx";
-import { ClipboardContext } from "#ui/keys/clipboard.tsx";
+import { QUERY_CLIENT_CONFIG, waitForInFlightQueries } from "#query/queryClient.ts";
+import { TerminalSizeContextController } from "#ui/AvailableSizeContext.tsx";
+import { ClipboardContext } from "#ui/keys/Clipboard.tsx";
 
-import { App } from "./app.tsx";
+import { App } from "./App.tsx";
 
 const FOCUS_CONTROLLED_BY_APP = true;
 
 export const RENDERER_CONFIG = { autoFocus: !FOCUS_CONTROLLED_BY_APP } satisfies CliRendererConfig;
+
+function createKeymap(renderer: CliRenderer) {
+  const keymap = createDefaultOpenTuiKeymap(renderer);
+  registerDeadBindingWarnings(keymap);
+  registerUnresolvedCommandWarnings(keymap);
+  keymap.on("warning", ({ message }) => console.warn(message));
+  keymap.on("error", ({ message }) => console.error(message));
+  return keymap;
+}
+
+function createQueryClient() {
+  return new QueryClient({
+    ...QUERY_CLIENT_CONFIG,
+    queryCache: new QueryCache({
+      onError: (error, query) =>
+        console.error(`Query ${JSON.stringify(query.queryKey)} failed`, error),
+    }),
+  });
+}
+
+async function copyToClipboard(clipboard: ClipboardService, text: string) {
+  const { host, terminal } = await clipboard.writeText(text, { destination: "best-available" });
+  if (host.status === "failed") {
+    console.error("Copying to the host clipboard failed", host.error);
+  }
+  return host.status === "written" || terminal.status === "attempted";
+}
 
 interface TuiOptions {
   connection: DuckDBConnection;
@@ -36,40 +65,19 @@ interface TuiOptions {
 
 export async function startTui({ connection, httpUrl, grpcUrl, mcpUrl, onClear }: TuiOptions) {
   const renderer = await createCliRenderer(RENDERER_CONFIG);
-
-  const keymap = createDefaultOpenTuiKeymap(renderer);
-  registerDeadBindingWarnings(keymap);
-  registerUnresolvedCommandWarnings(keymap);
-  keymap.on("warning", ({ message }) => console.warn(message));
-  keymap.on("error", ({ message }) => console.error(message));
-
-  const queryClient = new QueryClient({
-    ...QUERY_CLIENT_CONFIG,
-    queryCache: new QueryCache({
-      onError: (error, query) =>
-        console.error(`Query ${JSON.stringify(query.queryKey)} failed`, error),
-    }),
-  });
-
+  const keymap = createKeymap(renderer);
+  const queryClient = createQueryClient();
   const clipboard = createClipboard({
     host: createHostClipboard(),
     terminal: createRendererClipboardAdapter(renderer),
   });
 
-  async function copy(text: string) {
-    const { host, terminal } = await clipboard.writeText(text, { destination: "best-available" });
-    if (host.status === "failed") {
-      console.error("Copying to the host clipboard failed", host.error);
-    }
-    return host.status === "written" || terminal.status === "attempted";
-  }
-
   createRoot(renderer).render(
     <StrictMode>
       <KeymapProvider keymap={keymap}>
-        <TerminalSizeProvider>
+        <TerminalSizeContextController>
           <QueryClientProvider client={queryClient}>
-            <ClipboardContext value={(text) => copy(text)}>
+            <ClipboardContext value={(text) => copyToClipboard(clipboard, text)}>
               <App
                 connection={connection}
                 httpUrl={httpUrl}
@@ -79,7 +87,7 @@ export async function startTui({ connection, httpUrl, grpcUrl, mcpUrl, onClear }
               />
             </ClipboardContext>
           </QueryClientProvider>
-        </TerminalSizeProvider>
+        </TerminalSizeContextController>
       </KeymapProvider>
     </StrictMode>,
   );

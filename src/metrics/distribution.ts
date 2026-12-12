@@ -1,4 +1,4 @@
-import { isDefined } from "#utils/is-defined.ts";
+import { isDefined } from "#utils/isDefined.ts";
 
 export interface Bucket {
   lower: number;
@@ -69,6 +69,16 @@ function downscale(counts: Map<number, number>, by: number) {
   return downscaled;
 }
 
+function rescale(buckets: ExponentialBuckets, scale: number) {
+  const by = buckets.scale - scale;
+  return {
+    ...buckets,
+    scale,
+    positive: downscale(buckets.positive, by),
+    negative: downscale(buckets.negative, by),
+  };
+}
+
 function combineCounts(a: Map<number, number>, b: Map<number, number>, sign: 1 | -1) {
   const combined = new Map(a);
 
@@ -97,21 +107,15 @@ function combineBuckets(
   }
   if (a.kind === "exponential" && b.kind === "exponential") {
     const scale = Math.min(a.scale, b.scale);
+    const rescaledA = rescale(a, scale);
+    const rescaledB = rescale(b, scale);
     return {
       kind: "exponential",
       scale,
       zeroCount: a.zeroCount + sign * b.zeroCount,
       zeroThreshold: Math.max(a.zeroThreshold, b.zeroThreshold),
-      positive: combineCounts(
-        downscale(a.positive, a.scale - scale),
-        downscale(b.positive, b.scale - scale),
-        sign,
-      ),
-      negative: combineCounts(
-        downscale(a.negative, a.scale - scale),
-        downscale(b.negative, b.scale - scale),
-        sign,
-      ),
+      positive: combineCounts(rescaledA.positive, rescaledB.positive, sign),
+      negative: combineCounts(rescaledA.negative, rescaledB.negative, sign),
     } satisfies ExponentialBuckets;
   }
   return null;
@@ -184,12 +188,7 @@ export function limitBuckets(distribution: Distribution, maxBuckets: number) {
     buckets.kind === "exponential" &&
     indexRange(buckets.positive).length + indexRange(buckets.negative).length > maxBuckets
   ) {
-    buckets = {
-      ...buckets,
-      scale: buckets.scale - 1,
-      positive: downscale(buckets.positive, 1),
-      negative: downscale(buckets.negative, 1),
-    };
+    buckets = rescale(buckets, buckets.scale - 1);
   }
   return { ...distribution, buckets };
 }

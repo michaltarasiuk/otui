@@ -242,9 +242,10 @@ Each view queries DuckDB with SQL built from its own search and filters, and
 - `src/receiver/`: DuckDB instance and OTLP receiver.
 - `src/traces/`, `src/metrics/`, `src/logs/`: each view's model, SQL, queries,
   and pages.
-- `src/app/`: the app shell that puts the views together. Providers for the
-  receiver, pause, keys, navigation, and the marked trace wrap a shell that lays
-  out the tab bar, the current page, and one footer of key hints. Each tab keeps
-  its own stack of pages, and pages under the top one stay mounted but hidden,
-  so `escape` brings a page back as you left it.
+- `src/app/`: the app shell that puts the views together. Context controllers
+  for the receiver, pause, keys, and the marked trace wrap a shell that lays
+  out the tab bar, the current page, and one footer of key hints. The shell
+  keeps the open pages in a reducer, and each tab has its own stack of them.
+  Pages under the top one stay mounted but hidden, so `escape` brings a page
+  back as you left it.
 - `src/mcp/`: the MCP server over the same queries.

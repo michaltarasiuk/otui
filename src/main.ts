@@ -1,10 +1,10 @@
 import dedent from "dedent";
 
 import { startTui } from "#app/tui.tsx";
-import { startMcpServer } from "#mcp/mcp-server.ts";
+import { startMcpServer } from "#mcp/mcpServer.ts";
 import { type Receiver, startReceiver } from "#receiver/receiver.ts";
-import { isDefined } from "#utils/is-defined.ts";
-import { StartupError } from "#utils/startup-error.ts";
+import { isDefined } from "#utils/isDefined.ts";
+import { StartupError } from "#utils/startupError.ts";
 import { MINUTE_MS } from "#utils/time.ts";
 
 import { HELP, type Options, OptionsError, parseOptions, VERSION } from "./options.ts";
@@ -70,33 +70,47 @@ function stopSignal() {
   });
 }
 
-const parsed = command();
+async function runHeadless(receiver: Receiver, mcpUrl: string | undefined) {
+  console.log(dedent`
+    otui ${VERSION} is receiving OTLP/HTTP on ${receiver.httpUrl} and OTLP/gRPC on ${receiver.grpcUrl}
+    ${isDefined(mcpUrl) ? `MCP: ${mcpUrl}` : "MCP is off; --mcp serves it"}
+    Press ctrl+c to stop.
+  `);
+  await stopSignal();
+}
 
-if (parsed.kind === "help") {
-  console.log(HELP);
-} else if (parsed.kind === "version") {
-  console.log(VERSION);
-} else {
-  const { options } = parsed;
+async function runTui(receiver: Receiver, mcpUrl: string | undefined) {
+  const tui = await startTui({
+    connection: await receiver.connect(),
+    httpUrl: receiver.httpUrl,
+    grpcUrl: receiver.grpcUrl,
+    mcpUrl,
+    onClear: () => receiver.clear(),
+  });
+  await tui.closed;
+}
 
+async function run(options: Options) {
   await using receiver = await receive(options);
   await using mcp = options.mcp ? await serveMcp(receiver, options.mcpPort) : undefined;
 
   if (options.headless) {
-    console.log(dedent`
-      otui ${VERSION} is receiving OTLP/HTTP on ${receiver.httpUrl} and OTLP/gRPC on ${receiver.grpcUrl}
-      ${isDefined(mcp) ? `MCP: ${mcp.url}` : "MCP is off; --mcp serves it"}
-      Press ctrl+c to stop.
-    `);
-    await stopSignal();
+    await runHeadless(receiver, mcp?.url);
   } else {
-    const tui = await startTui({
-      connection: await receiver.connect(),
-      httpUrl: receiver.httpUrl,
-      grpcUrl: receiver.grpcUrl,
-      mcpUrl: mcp?.url,
-      onClear: () => receiver.clear(),
-    });
-    await tui.closed;
+    await runTui(receiver, mcp?.url);
   }
+}
+
+const parsed = command();
+
+switch (parsed.kind) {
+  case "help":
+    console.log(HELP);
+    break;
+  case "version":
+    console.log(VERSION);
+    break;
+  case "run":
+    await run(parsed.options);
+    break;
 }

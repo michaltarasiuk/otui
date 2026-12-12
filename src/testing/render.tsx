@@ -12,12 +12,12 @@ import { createRoot, flushSync } from "@opentui/react";
 import { StrictMode } from "react";
 
 import { RENDERER_CONFIG } from "#app/tui.tsx";
-import { TerminalSizeProvider } from "#ui/available-size.tsx";
-import { isDefined } from "#utils/is-defined.ts";
+import { TerminalSizeContextController } from "#ui/AvailableSizeContext.tsx";
+import { isDefined } from "#utils/isDefined.ts";
 
 import { Frame } from "./frame.ts";
 import { type Key, pressKey } from "./key.ts";
-import { StyledFrame } from "./styled-frame.ts";
+import { StyledFrame } from "./styledFrame.ts";
 
 const WAIT_TIMEOUT_MS = 3000;
 
@@ -45,7 +45,7 @@ export async function mount(node: React.ReactNode, size: Size) {
   root.render(
     <StrictMode>
       <KeymapProvider keymap={keymap}>
-        <TerminalSizeProvider>{node}</TerminalSizeProvider>
+        <TerminalSizeContextController>{node}</TerminalSizeContextController>
       </KeymapProvider>
     </StrictMode>,
   );
@@ -121,12 +121,12 @@ export async function mount(node: React.ReactNode, size: Size) {
     while (!selected.text.includes(text)) {
       const target = (await captureStyles()).nearestLineOf(text, selected.line);
       const direction = target < selected.line ? "up" : "down";
-      const previous = selected.text;
+      const prevText = selected.text;
       press(direction);
       selected = await waitUntil(
         selection,
-        (next) => next.text !== previous,
-        `the selection to move ${direction} from "${previous}" toward "${text}"`,
+        (next) => next.text !== prevText,
+        `the selection to move ${direction} from "${prevText}" toward "${text}"`,
       );
     }
     return selected.text;

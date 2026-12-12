@@ -1,6 +1,6 @@
-import type { TimeBucket, TimeRange } from "#telemetry/time-buckets.ts";
+import type { TimeBucket, TimeRange } from "#telemetry/timeBuckets.ts";
 import type { Step } from "#utils/cycle.ts";
-import { isDefined } from "#utils/is-defined.ts";
+import { isDefined } from "#utils/isDefined.ts";
 import { clamp } from "#utils/number.ts";
 
 const LOWER_BLOCKS = "▁▂▃▄▅▆▇█";

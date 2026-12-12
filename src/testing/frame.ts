@@ -1,11 +1,11 @@
 import { collapseWhitespace } from "#utils/text.ts";
 
 const DETAILS_BORDER = "─";
-const SCROLLBAR = /[▀-▟]/g;
-const TABLE_ROW = /^\d{2}:\d{2}:\d{2}\.\d{3} /;
-const CHART_TITLE = /^\w+ over time /;
+const SCROLLBAR_REGEX = /[▀-▟]/g;
+const TABLE_ROW_REGEX = /^\d{2}:\d{2}:\d{2}\.\d{3} /;
+const CHART_TITLE_REGEX = /^\w+ over time /;
 
-export const CHART_DOTS = /[⠁-⣿]/;
+export const CHART_DOTS_REGEX = /[⠁-⣿]/;
 
 function textLines(text: string) {
   return text
@@ -36,12 +36,12 @@ export class Frame {
   }
 
   get tableRows() {
-    return this.lines.filter((line) => TABLE_ROW.test(line));
+    return this.lines.filter((line) => TABLE_ROW_REGEX.test(line));
   }
 
   get chart() {
-    const title = this.lines.findIndex((line) => CHART_TITLE.test(line));
-    const firstRow = this.lines.findIndex((line) => TABLE_ROW.test(line));
+    const title = this.lines.findIndex((line) => CHART_TITLE_REGEX.test(line));
+    const firstRow = this.lines.findIndex((line) => TABLE_ROW_REGEX.test(line));
     const columnHeader = firstRow - 1;
     return title === -1 || firstRow === -1 ? [] : this.lines.slice(title, columnHeader);
   }
@@ -52,7 +52,7 @@ export class Frame {
   }
 
   get details() {
-    const lines = textLines(this.text.replaceAll(SCROLLBAR, ""));
+    const lines = textLines(this.text.replaceAll(SCROLLBAR_REGEX, ""));
     const border = lines.findIndex((line) => line.startsWith(DETAILS_BORDER));
     return border === -1 ? [] : lines.slice(border + 1, -1);
   }
@@ -66,14 +66,14 @@ export class Frame {
   }
 
   get hasChart() {
-    return CHART_DOTS.test(this.text);
+    return CHART_DOTS_REGEX.test(this.text);
   }
 
-  get onList() {
+  get isOnList() {
     return this.text.includes("/ search");
   }
 
-  get onDetails() {
+  get isOnDetails() {
     return this.text.includes("escape back");
   }
 

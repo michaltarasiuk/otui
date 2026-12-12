@@ -1,0 +1,70 @@
+import type { DuckDBConnection } from "@duckdb/node-api";
+import { z } from "zod";
+
+import logCount from "#logs/sql/logCount.sql" with { type: "text" };
+import logList from "#logs/sql/logList.sql" with { type: "text" };
+import logTimeline from "#logs/sql/logTimeline.sql" with { type: "text" };
+import { searchParams } from "#telemetry/search.ts";
+import {
+  bucketParams,
+  bucketStart,
+  TimeBucket,
+  timeRangeParams,
+  type TimeRange,
+} from "#telemetry/timeBuckets.ts";
+import { isDefined } from "#utils/isDefined.ts";
+
+import { Log } from "./log.ts";
+import { lowestSeverityNumber, type SeverityLevel } from "./severity.ts";
+
+const ANY_SEVERITY_NUMBER = 0;
+
+export interface LogFilter {
+  search: string;
+  minSeverity?: SeverityLevel;
+  traceId?: string;
+  spanId?: string;
+}
+
+export interface LogQuery extends LogFilter {
+  timeRange?: TimeRange;
+}
+
+function filterParams({ search, minSeverity, traceId, spanId }: LogFilter) {
+  return {
+    ...searchParams(search),
+    minSeverityNumber: isDefined(minSeverity)
+      ? lowestSeverityNumber(minSeverity)
+      : ANY_SEVERITY_NUMBER,
+    traceId: traceId ?? null,
+    spanId: spanId ?? null,
+  };
+}
+
+export async function readLogList(
+  connection: DuckDBConnection,
+  { timeRange, ...filter }: LogQuery,
+  limit: number,
+) {
+  const reader = await connection.runAndReadAll(logList, {
+    ...filterParams(filter),
+    ...timeRangeParams(timeRange),
+    limit,
+  });
+  return Log.array().parse(reader.getRowObjectsJS());
+}
+
+export async function readLogTimeline(connection: DuckDBConnection, filter: LogFilter) {
+  const newestBucketMs = bucketStart(Date.now());
+  const reader = await connection.runAndReadAll(logTimeline, {
+    ...filterParams(filter),
+    ...bucketParams(newestBucketMs),
+    errorSeverityNumber: lowestSeverityNumber("ERROR"),
+  });
+  return { newestBucketMs, occupied: TimeBucket.array().parse(reader.getRowObjectsJS()) };
+}
+
+export async function readLogCount(connection: DuckDBConnection) {
+  const reader = await connection.runAndReadAll(logCount);
+  return z.number().parse(reader.value(0, 0));
+}

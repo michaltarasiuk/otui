@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { isDefined } from "#utils/is-defined.ts";
+import { isDefined } from "#utils/isDefined.ts";
 import { SECOND_MS } from "#utils/time.ts";
 
 import { type Distribution, explicitBuckets } from "./distribution.ts";

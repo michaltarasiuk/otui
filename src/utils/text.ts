@@ -1,10 +1,15 @@
-import { isDefined } from "./is-defined.ts";
+import { isDefined } from "./isDefined.ts";
 import { formatCount } from "./number.ts";
 
 const collator = new Intl.Collator("en-US", { numeric: true });
 
 export function collapseWhitespace(text: string) {
   return text.trim().replace(/\s+/g, " ");
+}
+
+export function firstLine(text: string) {
+  const [line = ""] = text.split("\n");
+  return line;
 }
 
 export function indent(depth: number) {
