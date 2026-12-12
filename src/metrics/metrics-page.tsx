@@ -2,9 +2,6 @@ import type { ScrollBoxRenderable } from "@opentui/core";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useDeferredValue, useRef } from "react";
 
-import { metricListQuery } from "#metrics/metric-queries.ts";
-import { BY_NAME, METRIC_SORT_COLUMNS, type Metric, type MetricSort } from "#metrics/metric.ts";
-import type { MetricQuery } from "#metrics/read-metrics.ts";
 import { useConnection } from "#query/connection.ts";
 import { Meta } from "#ui/details.tsx";
 import { CopyKey } from "#ui/keys/clipboard.tsx";
@@ -23,7 +20,10 @@ import { isDefined } from "#utils/is-defined.ts";
 import { formatShownCount } from "#utils/number.ts";
 
 import { MetricDetails } from "./metric-details.tsx";
+import { metricListQuery } from "./metric-queries.ts";
 import { MetricTable } from "./metric-table.tsx";
+import { BY_NAME, METRIC_SORT_COLUMNS, type Metric, type MetricSort } from "./metric.ts";
+import type { MetricQuery } from "./read-metrics.ts";
 
 export interface MetricsState {
   search: string;

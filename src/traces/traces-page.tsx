@@ -3,12 +3,6 @@ import { useDeferredValue } from "react";
 
 import { useConnection } from "#query/connection.ts";
 import type { TimeRange } from "#telemetry/time-buckets.ts";
-import { MarkKeys } from "#traces/mark-keys.tsx";
-import type { TraceFilter, TraceQuery } from "#traces/read-traces.ts";
-import { traceDuration } from "#traces/span-tree.ts";
-import { useTraceMark } from "#traces/trace-mark.tsx";
-import { traceListQuery, traceSpansQuery, traceTimelineQuery } from "#traces/trace-queries.ts";
-import { TRACE_SORT_COLUMNS, type Trace, type TraceSort } from "#traces/trace.ts";
 import { useAvailableSize } from "#ui/available-size.tsx";
 import { Meta } from "#ui/details.tsx";
 import { HistogramBoundary } from "#ui/histogram/histogram-boundary.tsx";
@@ -31,7 +25,13 @@ import { isDefined } from "#utils/is-defined.ts";
 import { formatShownCount } from "#utils/number.ts";
 import { formatDuration } from "#utils/time.ts";
 
+import { MarkKeys } from "./mark-keys.tsx";
+import type { TraceFilter, TraceQuery } from "./read-traces.ts";
+import { traceDuration } from "./span-tree.ts";
+import { useTraceMark } from "./trace-mark.tsx";
+import { traceListQuery, traceSpansQuery, traceTimelineQuery } from "./trace-queries.ts";
 import { TraceTable } from "./trace-table.tsx";
+import { TRACE_SORT_COLUMNS, type Trace, type TraceSort } from "./trace.ts";
 
 const MIN_TABLE_HEIGHT = 6;
 

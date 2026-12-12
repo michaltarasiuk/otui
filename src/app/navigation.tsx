@@ -1,12 +1,12 @@
 import { createContext, use, useDeferredValue, useState } from "react";
 
 import { FIRST_LOGS_STATE, type LogsState } from "#logs/logs-page.tsx";
-import { FIRST_METRICS_STATE, type MetricsState } from "#metrics/list/metrics-page.tsx";
 import type { Metric } from "#metrics/metric.ts";
-import type { SeriesState } from "#metrics/series/series-page.tsx";
-import type { CompareState } from "#traces/compare/trace-compare-page.tsx";
-import { FIRST_TRACES_STATE, type TracesState } from "#traces/list/traces-page.tsx";
-import type { WaterfallState } from "#traces/waterfall/waterfall-page.tsx";
+import { FIRST_METRICS_STATE, type MetricsState } from "#metrics/metrics-page.tsx";
+import type { SeriesState } from "#metrics/series-page.tsx";
+import type { CompareState } from "#traces/trace-compare-page.tsx";
+import { FIRST_TRACES_STATE, type TracesState } from "#traces/traces-page.tsx";
+import type { WaterfallState } from "#traces/waterfall-page.tsx";
 import { isDefined } from "#utils/is-defined.ts";
 
 export type Tab = "traces" | "metrics" | "logs";

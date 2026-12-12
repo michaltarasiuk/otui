@@ -1,12 +1,12 @@
-import { type Distribution, quantile } from "#metrics/distribution.ts";
-import { latestRate } from "#metrics/intervals.ts";
-import { formatMetricRate, formatMetricValue } from "#metrics/metric-value.ts";
-import type { Metric, MetricType } from "#metrics/metric.ts";
-import type { Series } from "#metrics/series.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import { formatInteger, roundSignificant } from "#utils/number.ts";
 
+import { type Distribution, quantile } from "./distribution.ts";
+import { latestRate } from "./intervals.ts";
+import { formatMetricRate, formatMetricValue } from "./metric-value.ts";
+import type { Metric, MetricType } from "./metric.ts";
 import { MISSED_EXPORTS_BEFORE_GAP } from "./series-lines.ts";
+import type { Series } from "./series.ts";
 
 type NumberStats = Extract<Series["stats"], { kind: "number" }>;
 

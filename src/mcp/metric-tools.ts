@@ -9,8 +9,8 @@ import {
   readMetricSeries,
   readNamedMetrics,
 } from "#metrics/read-metrics.ts";
+import { seriesSummary } from "#metrics/series-stats.ts";
 import type { Series } from "#metrics/series.ts";
-import { seriesSummary } from "#metrics/series/series-stats.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import { compareText } from "#utils/text.ts";
 

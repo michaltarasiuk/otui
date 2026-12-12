@@ -1,9 +1,10 @@
-import type { Span, SpanLink } from "#traces/span.ts";
 import { KeyValueList } from "#ui/key-value-list.tsx";
 import { Section } from "#ui/section.tsx";
 import { Selectable } from "#ui/table/rows.tsx";
 import { Cell, Row } from "#ui/table/table.tsx";
 import type { Selection } from "#ui/table/use-selection.ts";
+
+import type { Span, SpanLink } from "./span.ts";
 
 function linkLabel(link: SpanLink, traceId: string) {
   const ids = `${link.trace_id} ${link.span_id}`;

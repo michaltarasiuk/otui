@@ -1,4 +1,3 @@
-import { operationDelta, type OperationDiff } from "#traces/span-diff.ts";
 import { COLUMN_SERVICE_WIDTH } from "#ui/columns.ts";
 import { DeltaBar, DeltaScale } from "#ui/delta-bar.tsx";
 import { ServiceName } from "#ui/service-name.tsx";
@@ -7,6 +6,8 @@ import { Cell, Column, Row, rowWidth, TableHeader, useShown } from "#ui/table/ta
 import type { Selection } from "#ui/table/use-selection.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import { formatDuration, formatOffset } from "#utils/time.ts";
+
+import { operationDelta, type OperationDiff } from "./span-diff.ts";
 
 const COLUMN_NAME_GROW = 3;
 const COLUMN_COUNT_WIDTH = 11;

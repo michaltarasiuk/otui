@@ -1,4 +1,3 @@
-import { type Metric, type MetricSort, typeLabel } from "#metrics/metric.ts";
 import { COLUMN_SERVICE_WIDTH, COLUMN_SORT_ARROW_WIDTH, COLUMN_TIME_WIDTH } from "#ui/columns.ts";
 import { ServiceName } from "#ui/service-name.tsx";
 import { Rows } from "#ui/table/rows.tsx";
@@ -7,6 +6,8 @@ import type { Selection } from "#ui/table/use-selection.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import { formatInteger } from "#utils/number.ts";
 import { formatTime } from "#utils/time.ts";
+
+import { type Metric, type MetricSort, typeLabel } from "./metric.ts";
 
 const COLUMN_TYPE_WIDTH = 13;
 const COLUMN_UNIT_WIDTH = 10;

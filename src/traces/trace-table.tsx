@@ -1,4 +1,3 @@
-import type { Trace, TraceSort } from "#traces/trace.ts";
 import { COLUMN_SERVICE_WIDTH, COLUMN_SORT_ARROW_WIDTH, COLUMN_TIME_WIDTH } from "#ui/columns.ts";
 import { ServiceName } from "#ui/service-name.tsx";
 import { Rows } from "#ui/table/rows.tsx";
@@ -7,6 +6,8 @@ import type { Selection } from "#ui/table/use-selection.ts";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/is-defined.ts";
 import { formatDuration, formatTime } from "#utils/time.ts";
+
+import type { Trace, TraceSort } from "./trace.ts";
 
 const COLUMN_SPANS_WIDTH = 5 + COLUMN_SORT_ARROW_WIDTH;
 const COLUMN_ERRORS_WIDTH = 6 + COLUMN_SORT_ARROW_WIDTH;
