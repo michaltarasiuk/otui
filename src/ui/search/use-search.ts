@@ -1,6 +1,7 @@
 import { useDeferredValue, useState } from "react";
 
-export function useSearch(text: string, onTextChange: (text: string) => void) {
+export function useSearch() {
+  const [text, setText] = useState("");
   const deferredText = useDeferredValue(text);
   const [isEditing, setIsEditing] = useState(false);
 
@@ -8,9 +9,7 @@ export function useSearch(text: string, onTextChange: (text: string) => void) {
     text,
     deferredText,
     isEditing,
-    setText(text: string) {
-      onTextChange(text);
-    },
+    setText,
     edit() {
       setIsEditing(true);
     },
@@ -18,7 +17,7 @@ export function useSearch(text: string, onTextChange: (text: string) => void) {
       setIsEditing(false);
     },
     clear() {
-      onTextChange("");
+      setText("");
       setIsEditing(false);
     },
   };

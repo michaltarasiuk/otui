@@ -1,11 +1,11 @@
 import { Activity, Suspense, use } from "react";
 
-import { FIRST_LOGS_STATE, LogsPage } from "#logs/logs-page.tsx";
+import { LogsPage } from "#logs/logs-page.tsx";
 import { MetricsPage } from "#metrics/metrics-page.tsx";
-import { FIRST_SERIES_STATE, SeriesPage } from "#metrics/series-page.tsx";
-import { FIRST_COMPARE_STATE, TraceComparePage } from "#traces/trace-compare-page.tsx";
+import { SeriesPage } from "#metrics/series-page.tsx";
+import { TraceComparePage } from "#traces/trace-compare-page.tsx";
 import { TracesPage } from "#traces/traces-page.tsx";
-import { FIRST_WATERFALL_STATE, WaterfallPage } from "#traces/waterfall-page.tsx";
+import { WaterfallPage } from "#traces/waterfall-page.tsx";
 import { ErrorBoundary } from "#ui/error-boundary.tsx";
 import { FooterContext } from "#ui/keys/footer.tsx";
 import { assertNever } from "#utils/assert-never.ts";
@@ -19,16 +19,16 @@ interface ShownPageProps {
 }
 
 function ShownPage({ page }: ShownPageProps) {
-  const { canGoBack, open, back, updatePage } = useNavigation();
+  const { canGoBack, open, replace, back } = useNavigation();
 
   const optionalBack = canGoBack ? back : undefined;
 
   function openTrace(traceId: string, spanId: string | null) {
-    open({ name: "trace", traceId, spanId, state: FIRST_WATERFALL_STATE });
+    open({ name: "trace", traceId, spanId });
   }
 
   function compare(before: string, after: string) {
-    open({ name: "compare", before, after, state: FIRST_COMPARE_STATE });
+    open({ name: "compare", before, after });
   }
 
   switch (page.name) {
@@ -36,12 +36,6 @@ function ShownPage({ page }: ShownPageProps) {
       return (
         <ErrorBoundary fallback={<PageError text="Failed to load traces" onBack={optionalBack} />}>
           <TracesPage
-            state={page.state}
-            onStateChange={(update) =>
-              updatePage(page.key, (page) =>
-                page.name === "traces" ? { ...page, state: update(page.state) } : page,
-              )
-            }
             onOpen={(traceId, spanId) => openTrace(traceId, spanId)}
             onCompare={(before, after) => compare(before, after)}
             onBack={optionalBack}
@@ -54,12 +48,6 @@ function ShownPage({ page }: ShownPageProps) {
           <TraceComparePage
             before={page.before}
             after={page.after}
-            state={page.state}
-            onStateChange={(update) =>
-              updatePage(page.key, (page) =>
-                page.name === "compare" ? { ...page, state: update(page.state) } : page,
-              )
-            }
             onBack={back}
             onOpenTrace={(traceId, spanId) => openTrace(traceId, spanId)}
           />
@@ -71,17 +59,9 @@ function ShownPage({ page }: ShownPageProps) {
           <WaterfallPage
             traceId={page.traceId}
             spanId={page.spanId}
-            state={page.state}
-            onStateChange={(update) =>
-              updatePage(page.key, (page) =>
-                page.name === "trace" ? { ...page, state: update(page.state) } : page,
-              )
-            }
             onBack={back}
             onCompare={(before, after) => compare(before, after)}
-            onOpenLogs={(spanId) =>
-              open({ name: "logs", state: { ...FIRST_LOGS_STATE, traceId: page.traceId, spanId } })
-            }
+            onOpenLogs={(spanId) => open({ name: "logs", traceId: page.traceId, spanId })}
             onOpenTrace={(traceId, spanId) => openTrace(traceId, spanId)}
           />
         </ErrorBoundary>
@@ -89,15 +69,7 @@ function ShownPage({ page }: ShownPageProps) {
     case "metrics":
       return (
         <ErrorBoundary fallback={<PageError text="Failed to load metrics" />}>
-          <MetricsPage
-            state={page.state}
-            onStateChange={(update) =>
-              updatePage(page.key, (page) =>
-                page.name === "metrics" ? { ...page, state: update(page.state) } : page,
-              )
-            }
-            onOpen={(metric) => open({ name: "series", metric, state: FIRST_SERIES_STATE })}
-          />
+          <MetricsPage onOpen={(metric) => open({ name: "series", metric })} />
         </ErrorBoundary>
       );
     case "series":
@@ -105,12 +77,6 @@ function ShownPage({ page }: ShownPageProps) {
         <ErrorBoundary fallback={<PageError text="Failed to load metric" onBack={back} />}>
           <SeriesPage
             metric={page.metric}
-            state={page.state}
-            onStateChange={(update) =>
-              updatePage(page.key, (page) =>
-                page.name === "series" ? { ...page, state: update(page.state) } : page,
-              )
-            }
             onBack={back}
             onOpenTrace={(traceId, spanId) => openTrace(traceId, spanId)}
           />
@@ -120,12 +86,9 @@ function ShownPage({ page }: ShownPageProps) {
       return (
         <ErrorBoundary fallback={<PageError text="Failed to load logs" onBack={optionalBack} />}>
           <LogsPage
-            state={page.state}
-            onStateChange={(update) =>
-              updatePage(page.key, (page) =>
-                page.name === "logs" ? { ...page, state: update(page.state) } : page,
-              )
-            }
+            traceId={page.traceId}
+            spanId={page.spanId}
+            onTraceChange={(traceId) => replace({ name: "logs", traceId })}
             onOpenTrace={(traceId, spanId) => openTrace(traceId, spanId)}
             onBack={optionalBack}
           />
@@ -137,7 +100,7 @@ function ShownPage({ page }: ShownPageProps) {
 }
 
 export function PageOutlet() {
-  const { shown, currentPage, livePage } = useNavigation();
+  const { shown, currentPage } = useNavigation();
   const footer = use(FooterContext);
 
   return (
@@ -148,7 +111,7 @@ export function PageOutlet() {
           return (
             <Activity key={page.key} mode={isCurrent ? "visible" : "hidden"}>
               <FooterContext value={{ ...footer, shown: isCurrent }}>
-                <ShownPage page={livePage(page)} />
+                <ShownPage page={page} />
               </FooterContext>
             </Activity>
           );

@@ -37,23 +37,9 @@ import { TraceHeader } from "./trace-header.tsx";
 import { useTraceMark } from "./trace-mark.tsx";
 import { spanContentQuery, spanMatchesQuery, traceSpansQuery } from "./trace-queries.ts";
 
-export interface WaterfallState {
-  search: string;
-  folded: ReadonlySet<string>;
-  showCriticalPath: boolean;
-}
-
-export const FIRST_WATERFALL_STATE: WaterfallState = {
-  search: "",
-  folded: new Set(),
-  showCriticalPath: false,
-};
-
 interface WaterfallPageProps {
   traceId: string;
   spanId: string | null;
-  state: WaterfallState;
-  onStateChange: (update: (state: WaterfallState) => WaterfallState) => void;
   onBack: () => void;
   onCompare: (before: string, after: string) => void;
   onOpenLogs: (spanId?: string) => void;
@@ -63,8 +49,6 @@ interface WaterfallPageProps {
 export function WaterfallPage({
   traceId,
   spanId,
-  state,
-  onStateChange,
   onBack,
   onCompare,
   onOpenLogs,
@@ -72,11 +56,10 @@ export function WaterfallPage({
 }: WaterfallPageProps) {
   const connection = useConnection();
   const { marked, mark } = useTraceMark();
-  const search = useSearch(state.search, (search) =>
-    onStateChange((state) => ({ ...state, search })),
-  );
+  const search = useSearch();
   const [jumping, setJumping] = useState(false);
-  const { folded, showCriticalPath } = state;
+  const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
+  const [showCriticalPath, setShowCriticalPath] = useState(false);
   const detailsRef = useRef<ScrollBoxRenderable>(null);
 
   const [traceSpans, spanMatches] = useSuspenseQueries({
@@ -99,10 +82,6 @@ export function WaterfallPage({
   const selection = useSelection(shown, (span) => span.span_id, spanId);
   const { selected } = selection;
   const deferredSelected = useDeferredValue(selected);
-
-  function setFolded(update: (folded: ReadonlySet<string>) => ReadonlySet<string>) {
-    onStateChange((state) => ({ ...state, folded: update(state.folded) }));
-  }
 
   function selectSpan(spanId: string) {
     setFolded((folded) => unfoldTo(spans, folded, spanId));
@@ -239,12 +218,7 @@ export function WaterfallPage({
                 <Key
                   name="c"
                   description={showCriticalPath ? "show every span" : "highlight the critical path"}
-                  onPress={() =>
-                    onStateChange((state) => ({
-                      ...state,
-                      showCriticalPath: !state.showCriticalPath,
-                    }))
-                  }
+                  onPress={() => setShowCriticalPath((show) => !show)}
                 >
                   {showCriticalPath ? "all spans" : "critical"}
                 </Key>
