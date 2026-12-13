@@ -15,7 +15,7 @@ const TraceMarkContext = createContext<TraceMark | undefined>(undefined);
 export function useTraceMark() {
   const traceMark = use(TraceMarkContext);
   if (!isDefined(traceMark)) {
-    throw new Error("useTraceMark must be used within a TraceMarkContextController");
+    throw new Error("useTraceMark must be used within a TraceMarkProvider");
   }
   return traceMark;
 }
@@ -24,7 +24,7 @@ interface Props {
   children: React.ReactNode;
 }
 
-export function TraceMarkContextController({ children }: Props) {
+export function TraceMarkProvider({ children }: Props) {
   const [marked, setMarked] = useState<MarkedTrace>();
 
   return (

@@ -19,7 +19,7 @@ import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-qu
 import { StrictMode } from "react";
 
 import { QUERY_CLIENT_CONFIG, waitForInFlightQueries } from "#query/queryClient.ts";
-import { TerminalSizeContextController } from "#ui/AvailableSizeContext.tsx";
+import { TerminalSizeProvider } from "#ui/AvailableSizeContext.tsx";
 import { ClipboardContext } from "#ui/keys/Clipboard.tsx";
 
 import { App } from "./App.tsx";
@@ -75,7 +75,7 @@ export async function startTui({ connection, httpUrl, grpcUrl, mcpUrl, onClear }
   createRoot(renderer).render(
     <StrictMode>
       <KeymapProvider keymap={keymap}>
-        <TerminalSizeContextController>
+        <TerminalSizeProvider>
           <QueryClientProvider client={queryClient}>
             <ClipboardContext value={(text) => copyToClipboard(clipboard, text)}>
               <App
@@ -87,7 +87,7 @@ export async function startTui({ connection, httpUrl, grpcUrl, mcpUrl, onClear }
               />
             </ClipboardContext>
           </QueryClientProvider>
-        </TerminalSizeContextController>
+        </TerminalSizeProvider>
       </KeymapProvider>
     </StrictMode>,
   );

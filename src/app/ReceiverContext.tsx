@@ -16,7 +16,7 @@ const ReceiverContext = createContext<Receiver | undefined>(undefined);
 export function useReceiver() {
   const receiver = use(ReceiverContext);
   if (!isDefined(receiver)) {
-    throw new Error("useReceiver must be used within a ReceiverContextController");
+    throw new Error("useReceiver must be used within a ReceiverProvider");
   }
   return receiver;
 }
@@ -30,7 +30,7 @@ interface Props {
   children: React.ReactNode;
 }
 
-export function ReceiverContextController({
+export function ReceiverProvider({
   connection,
   httpUrl,
   grpcUrl,

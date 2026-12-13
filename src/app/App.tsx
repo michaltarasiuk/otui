@@ -1,10 +1,10 @@
 import type { DuckDBConnection } from "@duckdb/node-api";
 
-import { TraceMarkContextController } from "#traces/TraceMarkContext.tsx";
-import { PauseContextController } from "#ui/keys/PauseContext.tsx";
+import { TraceMarkProvider } from "#traces/TraceMarkContext.tsx";
+import { PauseProvider } from "#ui/keys/PauseContext.tsx";
 
-import { AppKeymapContextController } from "./AppKeymapContext.tsx";
-import { ReceiverContextController } from "./ReceiverContext.tsx";
+import { AppKeymapProvider } from "./AppKeymapContext.tsx";
+import { ReceiverProvider } from "./ReceiverContext.tsx";
 import { Shell } from "./Shell.tsx";
 
 interface Props {
@@ -17,20 +17,20 @@ interface Props {
 
 export function App({ connection, httpUrl, grpcUrl, mcpUrl, onClear }: Props) {
   return (
-    <ReceiverContextController
+    <ReceiverProvider
       connection={connection}
       httpUrl={httpUrl}
       grpcUrl={grpcUrl}
       mcpUrl={mcpUrl}
       onClear={onClear}
     >
-      <PauseContextController>
-        <AppKeymapContextController>
-          <TraceMarkContextController>
+      <PauseProvider>
+        <AppKeymapProvider>
+          <TraceMarkProvider>
             <Shell />
-          </TraceMarkContextController>
-        </AppKeymapContextController>
-      </PauseContextController>
-    </ReceiverContextController>
+          </TraceMarkProvider>
+        </AppKeymapProvider>
+      </PauseProvider>
+    </ReceiverProvider>
   );
 }

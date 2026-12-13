@@ -38,7 +38,7 @@ const AppKeymapContext = createContext<AppKeymap | undefined>(undefined);
 export function useAppKeymap() {
   const keymap = use(AppKeymapContext);
   if (!isDefined(keymap)) {
-    throw new Error("useAppKeymap must be used within a AppKeymapContextController");
+    throw new Error("useAppKeymap must be used within an AppKeymapProvider");
   }
   return keymap;
 }
@@ -47,7 +47,7 @@ interface Props {
   children: React.ReactNode;
 }
 
-export function AppKeymapContextController({ children }: Props) {
+export function AppKeymapProvider({ children }: Props) {
   const bindings = useBindingRegistry();
   const regions = useRegions<AppRegion>(["tabs", "content"]);
   const [help, setHelp] = useState<HelpEntry[]>();
