@@ -12,18 +12,18 @@ const TerminalSizeContext = createContext<Required<Size> | undefined>(undefined)
 
 export const AvailableSizeContext = createContext<Size | undefined>(undefined);
 
-interface TerminalSizeContextControllerProps {
+interface TerminalSizeProviderProps {
   children: React.ReactNode;
 }
 
-export function TerminalSizeContextController({ children }: TerminalSizeContextControllerProps) {
+export function TerminalSizeProvider({ children }: TerminalSizeProviderProps) {
   return <TerminalSizeContext value={useTerminalDimensions()}>{children}</TerminalSizeContext>;
 }
 
 export function useTerminalSize() {
   const size = use(TerminalSizeContext);
   if (!isDefined(size)) {
-    throw new Error("useTerminalSize must be used inside a TerminalSizeContextController");
+    throw new Error("useTerminalSize must be used inside a TerminalSizeProvider");
   }
   return size;
 }

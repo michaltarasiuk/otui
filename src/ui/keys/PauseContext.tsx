@@ -24,7 +24,7 @@ interface Props {
   children: React.ReactNode;
 }
 
-export function PauseContextController({ children }: Props) {
+export function PauseProvider({ children }: Props) {
   const isPaused = useSyncExternalStore(subscribe, () => getSnapshot());
 
   return (
@@ -37,7 +37,7 @@ export function PauseContextController({ children }: Props) {
 export function usePause() {
   const pause = use(PauseContext);
   if (!isDefined(pause)) {
-    throw new Error("usePause must be used within a PauseContextController");
+    throw new Error("usePause must be used within a PauseProvider");
   }
   return pause;
 }
