@@ -72,12 +72,12 @@ function LogBody({ body }: LogBodyProps) {
   );
 }
 
-interface Props {
+interface LogDetailsProps {
   ref: React.Ref<ScrollBoxRenderable>;
   log: Log;
 }
 
-export function LogDetails({ ref, log }: Props) {
+export function LogDetails({ ref, log }: LogDetailsProps) {
   return (
     <>
       <LogHeading log={log} />

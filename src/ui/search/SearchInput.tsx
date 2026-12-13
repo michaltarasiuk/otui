@@ -3,12 +3,12 @@ import { THEME } from "#ui/theme.ts";
 
 import type { Search } from "./useSearch.ts";
 
-interface Props {
+interface SearchInputProps {
   search: Search;
   placeholder: string;
 }
 
-export function SearchInput({ search, placeholder }: Props) {
+export function SearchInput({ search, placeholder }: SearchInputProps) {
   const { focused } = useFocus();
 
   if (!search.isEditing && search.text === "") {

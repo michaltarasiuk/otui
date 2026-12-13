@@ -20,11 +20,11 @@ function getSnapshot() {
   return !focusManager.isFocused();
 }
 
-interface Props {
+interface PauseProviderProps {
   children: React.ReactNode;
 }
 
-export function PauseProvider({ children }: Props) {
+export function PauseProvider({ children }: PauseProviderProps) {
   const isPaused = useSyncExternalStore(subscribe, () => getSnapshot());
 
   return (

@@ -44,7 +44,7 @@ function SeriesHeading({ metric, series, label, now }: SeriesHeadingProps) {
   );
 }
 
-interface Props {
+interface SeriesDetailsProps {
   ref: React.Ref<ScrollBoxRenderable>;
   metric: Metric;
   series: Series;
@@ -64,7 +64,7 @@ export function SeriesDetails({
   windowStart,
   windowMs,
   children,
-}: Props) {
+}: SeriesDetailsProps) {
   const color = isDefined(metric.service_name)
     ? serviceColor(metric.service_name)
     : THEME.textMuted;

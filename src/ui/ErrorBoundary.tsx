@@ -33,12 +33,12 @@ class Catch extends Component<CatchProps, CatchState> {
   }
 }
 
-interface Props {
+interface ErrorBoundaryProps {
   fallback: React.ReactNode;
   children: React.ReactNode;
 }
 
-export function ErrorBoundary({ fallback, children }: Props) {
+export function ErrorBoundary({ fallback, children }: ErrorBoundaryProps) {
   const { reset } = useQueryErrorResetBoundary();
 
   return (

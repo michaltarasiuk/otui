@@ -28,13 +28,13 @@ import { SeriesTable } from "./SeriesTable.tsx";
 
 const CHART_WINDOWS = [undefined, 15 * MINUTE_MS, 5 * MINUTE_MS, MINUTE_MS] as const;
 
-interface Props {
+interface SeriesPageProps {
   metric: Metric;
   onBack: () => void;
   onOpenTrace: (traceId: string, spanId: string | null) => void;
 }
 
-export function SeriesPage({ metric, onBack, onOpenTrace }: Props) {
+export function SeriesPage({ metric, onBack, onOpenTrace }: SeriesPageProps) {
   const connection = useConnection();
   const [chartWindow, setChartWindow] = useState<(typeof CHART_WINDOWS)[number]>();
   const deferredChartWindow = useDeferredValue(chartWindow);

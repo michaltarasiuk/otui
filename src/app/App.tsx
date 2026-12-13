@@ -7,7 +7,7 @@ import { AppKeymapProvider } from "./AppKeymapContext.tsx";
 import { ReceiverProvider } from "./ReceiverContext.tsx";
 import { Shell } from "./Shell.tsx";
 
-interface Props {
+interface AppProps {
   connection: DuckDBConnection;
   httpUrl: string;
   grpcUrl: string;
@@ -15,7 +15,7 @@ interface Props {
   onClear: () => Promise<void>;
 }
 
-export function App({ connection, httpUrl, grpcUrl, mcpUrl, onClear }: Props) {
+export function App({ connection, httpUrl, grpcUrl, mcpUrl, onClear }: AppProps) {
   return (
     <ReceiverProvider
       connection={connection}

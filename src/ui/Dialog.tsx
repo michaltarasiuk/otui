@@ -2,12 +2,12 @@ import { TextAttributes } from "@opentui/core";
 
 import { THEME } from "./theme.ts";
 
-interface Props {
+interface DialogProps {
   title: string;
   children: React.ReactNode;
 }
 
-export function Dialog({ title, children }: Props) {
+export function Dialog({ title, children }: DialogProps) {
   return (
     <box
       position="absolute"

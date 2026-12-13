@@ -25,12 +25,12 @@ export function canOpenLink(link: SpanLink, traceId: string, spans: Span[]) {
   return link.has_trace;
 }
 
-interface Props {
+interface LinkListProps {
   traceId: string;
   selection: Selection<SpanLink>;
 }
 
-export function LinkList({ traceId, selection }: Props) {
+export function LinkList({ traceId, selection }: LinkListProps) {
   if (selection.items.length === 0) {
     return null;
   }

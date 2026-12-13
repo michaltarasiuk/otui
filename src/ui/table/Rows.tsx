@@ -13,13 +13,13 @@ import type { Selection } from "./useSelection.ts";
 
 const SelectedContext = createContext(false);
 
-interface Props<T> {
+interface RowsProps<T> {
   selection: Selection<T>;
   halfPageKeys?: boolean;
   children: (item: T) => React.ReactNode;
 }
 
-export function Rows<T>({ selection, halfPageKeys = false, children }: Props<T>) {
+export function Rows<T>({ selection, halfPageKeys = false, children }: RowsProps<T>) {
   const { focused, keysEnabled } = useFocus();
   const [measured, setMeasured] = useState({
     height: selection.items.length,

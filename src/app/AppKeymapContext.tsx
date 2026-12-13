@@ -43,11 +43,11 @@ export function useAppKeymap() {
   return keymap;
 }
 
-interface Props {
+interface AppKeymapProviderProps {
   children: React.ReactNode;
 }
 
-export function AppKeymapProvider({ children }: Props) {
+export function AppKeymapProvider({ children }: AppKeymapProviderProps) {
   const bindings = useBindingRegistry();
   const regions = useRegions<AppRegion>(["tabs", "content"]);
   const [help, setHelp] = useState<HelpEntry[]>();

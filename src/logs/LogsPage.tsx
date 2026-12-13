@@ -67,7 +67,7 @@ function LogsHistogram({ filter, selected }: LogsHistogramProps) {
   );
 }
 
-interface Props {
+interface LogsPageProps {
   traceId?: string;
   spanId?: string;
   onTraceChange: (traceId: string) => void;
@@ -83,7 +83,7 @@ export function LogsPage({
   onTraceClear,
   onOpenTrace,
   onBack,
-}: Props) {
+}: LogsPageProps) {
   const connection = useConnection();
   const { height = 0 } = useAvailableSize();
   const search = useSearch();

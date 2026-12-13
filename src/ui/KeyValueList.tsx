@@ -6,11 +6,11 @@ import { ScopeName } from "./Details.tsx";
 import { Section } from "./Section.tsx";
 import { THEME } from "./theme.ts";
 
-interface Props {
+interface KeyValueListProps {
   entries: Attributes;
 }
 
-export function KeyValueList({ entries }: Props) {
+export function KeyValueList({ entries }: KeyValueListProps) {
   const longestKey = Math.max(...entries.map(({ key }) => Bun.stringWidth(key)));
   const keyWidth = Math.min(32, longestKey);
 

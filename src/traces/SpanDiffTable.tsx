@@ -67,12 +67,12 @@ function SelfTimeCell({ span, selfMs }: SelfTimeCellProps) {
   );
 }
 
-interface Props {
+interface SpanDiffTableProps {
   selection: Selection<SpanDiff>;
   maxDeltaMs: number;
 }
 
-export function SpanDiffTable({ selection, maxDeltaMs }: Props) {
+export function SpanDiffTable({ selection, maxDeltaMs }: SpanDiffTableProps) {
   const isBarShown = useIsShown(BAR_HIDDEN_BELOW);
 
   return (

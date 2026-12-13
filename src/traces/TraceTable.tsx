@@ -41,12 +41,12 @@ const NAME_HIDDEN_BELOW = rowWidth([
   COLUMN_DURATION_WIDTH,
 ]);
 
-interface Props {
+interface TraceTableProps {
   selection: Selection<Trace>;
   sort: TraceSort;
 }
 
-export function TraceTable({ selection, sort }: Props) {
+export function TraceTable({ selection, sort }: TraceTableProps) {
   return (
     <>
       <TableHeader>

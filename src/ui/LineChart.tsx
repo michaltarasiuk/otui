@@ -185,7 +185,7 @@ function Plot({ plot, height, formatValue }: PlotProps) {
   ));
 }
 
-interface Props {
+interface LineChartProps {
   height: number;
   includeZero: boolean;
   startLabel: string;
@@ -201,7 +201,7 @@ export function LineChart({
   endLabel,
   formatValue,
   getLines,
-}: Props) {
+}: LineChartProps) {
   const { width } = useAvailableSize();
 
   const narrowLabels = plotLines(width, LABEL_WIDTH, includeZero, getLines);

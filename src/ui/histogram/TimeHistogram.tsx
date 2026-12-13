@@ -32,14 +32,14 @@ function columnBackground(column: TimeBucket, selected: TimeRange | undefined) {
     : THEME.background;
 }
 
-interface Props {
+interface TimeHistogramProps {
   title: string;
   occupied: TimeBucket[];
   newestBucketMs: number;
   selected?: TimeRange;
 }
 
-export function TimeHistogram({ title, occupied, newestBucketMs, selected }: Props) {
+export function TimeHistogram({ title, occupied, newestBucketMs, selected }: TimeHistogramProps) {
   const { width } = useAvailableSize();
 
   const columnCount = Math.max(

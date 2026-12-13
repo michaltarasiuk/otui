@@ -4,11 +4,11 @@ import { COLUMN_GAP } from "#ui/columns.ts";
 const HEADER_HEIGHT = 1;
 export const HEADER_PADDING_RIGHT = 1;
 
-interface Props {
+interface WindowProps {
   children: React.ReactNode;
 }
 
-export function Window({ children }: Props) {
+export function Window({ children }: WindowProps) {
   return <box flexGrow={1}>{children}</box>;
 }
 

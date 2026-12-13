@@ -117,12 +117,12 @@ function ShownPage({ page, canGoBack, dispatch }: ShownPageProps) {
   }
 }
 
-interface Props {
+interface PageOutletProps {
   navigation: NavigationState;
   dispatch: NavigationDispatch;
 }
 
-export function PageOutlet({ navigation, dispatch }: Props) {
+export function PageOutlet({ navigation, dispatch }: PageOutletProps) {
   const footer = use(FooterContext);
 
   const current = currentPage(navigation);

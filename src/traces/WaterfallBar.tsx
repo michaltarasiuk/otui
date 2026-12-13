@@ -34,14 +34,14 @@ export function WaterfallScale({ grow, durationMs }: WaterfallScaleProps) {
   );
 }
 
-interface Props {
+interface WaterfallBarProps {
   grow: number;
   span: Span;
   traceDurationMs: number;
   muted: boolean;
 }
 
-export function WaterfallBar({ grow, span, traceDurationMs, muted }: Props) {
+export function WaterfallBar({ grow, span, traceDurationMs, muted }: WaterfallBarProps) {
   const scale = traceDurationMs > 0 ? 1 / traceDurationMs : 0;
   const before = span.offset_ms * scale;
   const during = span.duration_ms * scale;

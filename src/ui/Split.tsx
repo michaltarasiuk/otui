@@ -3,11 +3,11 @@ import { THEME } from "./theme.ts";
 
 const SPLIT_PADDING_X = 1;
 
-interface Props {
+interface SplitProps {
   children: [React.ReactNode, React.ReactNode];
 }
 
-export function Split({ children: [top, bottom] }: Props) {
+export function Split({ children: [top, bottom] }: SplitProps) {
   const { width } = useAvailableSize();
 
   return (

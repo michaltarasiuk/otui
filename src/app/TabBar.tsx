@@ -33,12 +33,12 @@ function selectAt(index: number, onSelect: (tab: Tab) => void) {
   }
 }
 
-interface Props {
+interface TabBarProps {
   active: Tab;
   onSelect: (tab: Tab) => void;
 }
 
-export function TabBar({ active, onSelect }: Props) {
+export function TabBar({ active, onSelect }: TabBarProps) {
   const { focused, requestFocus } = useFocus();
   const tabsRef = useRef<TabSelectRenderable>(null);
 

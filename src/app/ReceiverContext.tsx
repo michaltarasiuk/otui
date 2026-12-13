@@ -21,7 +21,7 @@ export function useReceiver() {
   return receiver;
 }
 
-interface Props {
+interface ReceiverProviderProps {
   connection: DuckDBConnection;
   httpUrl: string;
   grpcUrl: string;
@@ -37,7 +37,7 @@ export function ReceiverProvider({
   mcpUrl,
   onClear,
   children,
-}: Props) {
+}: ReceiverProviderProps) {
   return (
     <ConnectionContext value={connection}>
       <ReceiverContext value={{ httpUrl, grpcUrl, mcpUrl, clear: onClear }}>

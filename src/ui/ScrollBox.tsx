@@ -24,12 +24,12 @@ export function ScrollKeys({ target }: ScrollKeysProps) {
   );
 }
 
-interface Props {
+interface ScrollBoxProps {
   ref: React.Ref<ScrollBoxRenderable>;
   children: React.ReactNode;
 }
 
-export function ScrollBox({ ref, children }: Props) {
+export function ScrollBox({ ref, children }: ScrollBoxProps) {
   const { width } = useAvailableSize();
 
   return (

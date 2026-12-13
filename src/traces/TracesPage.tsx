@@ -61,13 +61,13 @@ function TracesHistogram({ filter, selected }: TracesHistogramProps) {
   );
 }
 
-interface Props {
+interface TracesPageProps {
   onOpen: (traceId: string, spanId: string | null) => void;
   onCompare: (before: string, after: string) => void;
   onBack?: () => void;
 }
 
-export function TracesPage({ onOpen, onCompare, onBack }: Props) {
+export function TracesPage({ onOpen, onCompare, onBack }: TracesPageProps) {
   const connection = useConnection();
   const { marked, mark, unmark } = useTraceMark();
   const { height = 0 } = useAvailableSize();
