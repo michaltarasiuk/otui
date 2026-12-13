@@ -6,7 +6,8 @@ import type { MarkedTrace } from "./trace.ts";
 
 interface TraceMark {
   marked?: MarkedTrace;
-  mark: (marked: MarkedTrace | undefined) => void;
+  mark: (trace: MarkedTrace) => void;
+  unmark: () => void;
 }
 
 const TraceMarkContext = createContext<TraceMark | undefined>(undefined);
@@ -27,7 +28,9 @@ export function TraceMarkContextController({ children }: Props) {
   const [marked, setMarked] = useState<MarkedTrace>();
 
   return (
-    <TraceMarkContext value={{ marked, mark: (marked) => setMarked(marked) }}>
+    <TraceMarkContext
+      value={{ marked, mark: (trace) => setMarked(trace), unmark: () => setMarked(undefined) }}
+    >
       {children}
     </TraceMarkContext>
   );

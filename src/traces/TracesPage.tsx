@@ -69,7 +69,7 @@ interface Props {
 
 export function TracesPage({ onOpen, onCompare, onBack }: Props) {
   const connection = useConnection();
-  const { marked, mark } = useTraceMark();
+  const { marked, mark, unmark } = useTraceMark();
   const { height = 0 } = useAvailableSize();
   const search = useSearch();
   const [showErrorsOnly, setShowErrorsOnly] = useState(false);
@@ -156,6 +156,7 @@ export function TracesPage({ onOpen, onCompare, onBack }: Props) {
                 }}
                 marked={isMarkedStored ? marked : undefined}
                 onMark={mark}
+                onUnmark={unmark}
                 onCompare={onCompare}
               />
               <CopyKey name="y" text={selected.trace_id}>

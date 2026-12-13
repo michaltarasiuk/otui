@@ -6,11 +6,12 @@ import { type MarkedTrace, sameRoot } from "./trace.ts";
 interface Props {
   trace: MarkedTrace;
   marked?: MarkedTrace;
-  onMark: (marked: MarkedTrace | undefined) => void;
+  onMark: (trace: MarkedTrace) => void;
+  onUnmark: () => void;
   onCompare: (before: string, after: string) => void;
 }
 
-export function MarkKeys({ trace, marked, onMark, onCompare }: Props) {
+export function MarkKeys({ trace, marked, onMark, onUnmark, onCompare }: Props) {
   const isMarked = marked?.traceId === trace.traceId;
 
   return (
@@ -20,7 +21,7 @@ export function MarkKeys({ trace, marked, onMark, onCompare }: Props) {
         description={
           isMarked ? "unmark the trace to compare with" : "mark the trace to compare with"
         }
-        onPress={() => onMark(isMarked ? undefined : trace)}
+        onPress={() => (isMarked ? onUnmark() : onMark(trace))}
       >
         {isMarked ? "unmark" : "mark"}
       </Key>

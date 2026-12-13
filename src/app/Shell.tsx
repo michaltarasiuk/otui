@@ -25,7 +25,7 @@ export function Shell() {
   const queryClient = useQueryClient();
   const receiver = useReceiver();
   const { regions, help, openHelp } = useAppKeymap();
-  const { mark } = useTraceMark();
+  const { unmark } = useTraceMark();
   const editing = useEditing();
   const [navigation, dispatch] = useReducer(reduceNavigationState, INITIAL_NAVIGATION_STATE);
   const deferredNavigation = useDeferredValue(navigation);
@@ -40,7 +40,7 @@ export function Shell() {
       return;
     }
     dispatch({ type: "RESET" });
-    mark(undefined);
+    unmark();
     setClears((prevClears) => prevClears + 1);
     await queryClient.resetQueries();
   }
