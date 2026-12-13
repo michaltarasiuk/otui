@@ -106,6 +106,7 @@ function ShownPage({ page, canGoBack, dispatch }: ShownPageProps) {
             onTraceChange={(traceId) =>
               dispatch({ type: "REPLACE_PAGE", payload: { name: "logs", traceId } })
             }
+            onTraceClear={() => dispatch({ type: "REPLACE_PAGE", payload: { name: "logs" } })}
             onOpenTrace={(traceId, spanId) => handleOpenTrace(traceId, spanId)}
             onBack={onBack}
           />
