@@ -13,7 +13,7 @@ interface FooterSlot {
 
 export const FooterContext = createContext<FooterSlot>({
   target: null,
-  appKeys: null,
+  appKeys: undefined,
   shown: true,
 });
 

@@ -37,11 +37,11 @@ const TIMELINE_HIDDEN_BELOW = rowWidth([
   COLUMN_TIMELINE_MIN_WIDTH,
 ]);
 
-function isMuted(span: Span, highlighted: ReadonlySet<string> | null) {
+function isMuted(span: Span, highlighted: ReadonlySet<string> | undefined) {
   return isDefined(highlighted) && !highlighted.has(span.span_id);
 }
 
-function nameColor(span: Span, highlighted: ReadonlySet<string> | null) {
+function nameColor(span: Span, highlighted: ReadonlySet<string> | undefined) {
   if (isMuted(span, highlighted)) {
     return THEME.textMuted;
   }
@@ -52,7 +52,7 @@ interface Props {
   selection: Selection<Span>;
   traceDurationMs: number;
   hiddenCounts: ReadonlyMap<string, number>;
-  highlighted: ReadonlySet<string> | null;
+  highlighted: ReadonlySet<string> | undefined;
 }
 
 export function SpanWaterfall({ selection, traceDurationMs, hiddenCounts, highlighted }: Props) {

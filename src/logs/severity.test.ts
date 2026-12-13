@@ -17,9 +17,9 @@ test.each([
 });
 
 test("has no level for an unset or out-of-range severity number", () => {
-  expect(severityLevel(null)).toBeNull();
-  expect(severityLevel(0)).toBeNull();
-  expect(severityLevel(25)).toBeNull();
+  expect(severityLevel(null)).toBeUndefined();
+  expect(severityLevel(0)).toBeUndefined();
+  expect(severityLevel(25)).toBeUndefined();
 });
 
 test("starts each level at its lowest severity number", () => {

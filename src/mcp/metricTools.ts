@@ -79,7 +79,7 @@ function listedMetric(metric: Metric) {
   return {
     name: metric.name,
     type: metric.type,
-    temporality: temporalityLabel(metric),
+    temporality: temporalityLabel(metric) ?? null,
     unit: metric.unit,
     service_name: metric.service_name,
     description: metric.description,

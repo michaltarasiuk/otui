@@ -5,6 +5,11 @@ import { Timestamp } from "#telemetry/timestamp.ts";
 
 import { type Distribution, explicitBuckets, exponentialBuckets } from "./distribution.ts";
 
+const OptionalNumber = z
+  .number()
+  .nullable()
+  .transform((value) => value ?? undefined);
+
 const IndexedCounts = z
   .array(z.object({ index: z.number(), count: z.number() }))
   .nullish()
@@ -13,9 +18,9 @@ const IndexedCounts = z
 const ExplicitDistribution = z
   .object({
     count: z.number(),
-    sum: z.number().nullable(),
-    min: z.number().nullable(),
-    max: z.number().nullable(),
+    sum: OptionalNumber,
+    min: OptionalNumber,
+    max: OptionalNumber,
     bounds: z.array(z.number()),
     bucket_counts: z.array(z.number()),
   })
@@ -27,9 +32,9 @@ const ExplicitDistribution = z
 const ExponentialDistribution = z
   .object({
     count: z.number(),
-    sum: z.number().nullable(),
-    min: z.number().nullable(),
-    max: z.number().nullable(),
+    sum: OptionalNumber,
+    min: OptionalNumber,
+    max: OptionalNumber,
     scale: z.number(),
     zero_count: z.number(),
     zero_threshold: z.number(),

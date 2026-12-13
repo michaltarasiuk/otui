@@ -410,6 +410,29 @@ test("reads a counter's rate and total like the app", async () => {
   });
 });
 
+test("leaves out a counter's rate until it has one", async () => {
+  const mcp = await startTestMcp({
+    send: [
+      metricsRequest({
+        service: "service-a",
+        metrics: [
+          {
+            name: "metric.a",
+            sum: [{ time: new Date(), value: 10 }],
+            monotonic: true,
+            temporality: TEMPORALITY.cumulative,
+          },
+        ],
+      }),
+    ],
+  });
+
+  const metrics = await mcp.callJson("get_metric", { name: "metric.a" });
+
+  expect(metrics).toMatchObject({ metrics: [{ series: [{ total: 10 }] }] });
+  expect(JSON.stringify(metrics)).not.toContain("rate_per_second");
+});
+
 test("finds a metric by its exact name among many that contain it", async () => {
   const containing = Array.from({ length: 600 }, (_, index) => ({
     name: `metric.a.${index}`,

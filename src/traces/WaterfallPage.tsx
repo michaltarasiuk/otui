@@ -72,14 +72,14 @@ export function WaterfallPage({
   const { data: matches } = spanMatches;
   const [root] = spans;
   const durationMs = traceDuration(spans);
-  const criticalPathSpans = showCriticalPath ? criticalPath(spans) : null;
+  const criticalPathSpans = showCriticalPath ? criticalPath(spans) : undefined;
   const highlighted =
     isDefined(criticalPathSpans) && isDefined(matches)
       ? criticalPathSpans.intersection(matches)
       : (criticalPathSpans ?? matches);
 
   const shown = shownSpans(spans, folded);
-  const selection = useSelection(shown, (span) => span.span_id, spanId);
+  const selection = useSelection(shown, (span) => span.span_id, spanId ?? undefined);
   const { selected } = selection;
   const deferredSelected = useDeferredValue(selected);
 

@@ -10,7 +10,7 @@ const BAR_COLUMNS = 20;
 const LABEL_AND_COUNT_COLUMNS = 24;
 
 function withBuckets(buckets: Distribution["buckets"]): Distribution {
-  return { count: 0, sum: null, min: null, max: null, buckets };
+  return { count: 0, sum: undefined, min: undefined, max: undefined, buckets };
 }
 
 async function renderBars(distribution: Distribution, unit: string) {

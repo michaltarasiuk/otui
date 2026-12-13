@@ -7,9 +7,9 @@ const SEVERITY_NUMBERS_PER_LEVEL = 4;
 
 export function severityLevel(severityNumber: number | null) {
   if (!isDefined(severityNumber)) {
-    return null;
+    return undefined;
   }
-  return SEVERITY_LEVELS[Math.floor((severityNumber - 1) / SEVERITY_NUMBERS_PER_LEVEL)] ?? null;
+  return SEVERITY_LEVELS[Math.floor((severityNumber - 1) / SEVERITY_NUMBERS_PER_LEVEL)];
 }
 
 export function lowestSeverityNumber(level: SeverityLevel) {
@@ -17,6 +17,6 @@ export function lowestSeverityNumber(level: SeverityLevel) {
   return levelIndex * SEVERITY_NUMBERS_PER_LEVEL + 1;
 }
 
-export function isErrorLevel(level: SeverityLevel | null) {
+export function isErrorLevel(level: SeverityLevel | undefined) {
   return level === "ERROR" || level === "FATAL";
 }

@@ -19,12 +19,12 @@ const LABEL_GAP = 1;
 
 interface ChartLine {
   color: ColorInput;
-  values: (number | null)[];
+  values: (number | undefined)[];
 }
 
 interface Cell {
   bits: number;
-  color: ColorInput | null;
+  color: ColorInput | undefined;
 }
 
 interface ValueRange {
@@ -32,10 +32,10 @@ interface ValueRange {
   high: number;
 }
 
-function valueRange(lines: ChartLine[], includeZero: boolean): ValueRange | null {
+function valueRange(lines: ChartLine[], includeZero: boolean): ValueRange | undefined {
   const values = lines.flatMap((line) => line.values).filter((value) => isDefined(value));
   if (values.length === 0) {
-    return null;
+    return undefined;
   }
 
   const low = includeZero ? Math.min(0, ...values) : Math.min(...values);
@@ -69,7 +69,7 @@ function drawLine(
   range: ValueRange,
 ) {
   const dotRowCount = cells.length * BRAILLE_DOT_ROWS;
-  let prevDot: { x: number; y: number } | null = null;
+  let prevDot: { x: number; y: number } | undefined;
   for (const [x, value] of values.entries()) {
     if (!isDefined(value)) {
       continue;
@@ -101,7 +101,7 @@ function plotCells(
   range: ValueRange,
 ) {
   const cells: Cell[][] = Array.from({ length: rows }, () =>
-    Array.from({ length: columns }, () => ({ bits: 0, color: null })),
+    Array.from({ length: columns }, () => ({ bits: 0, color: undefined })),
   );
   for (const line of lines) {
     drawLine(cells, line, gapSlots, range);
@@ -110,7 +110,7 @@ function plotCells(
 }
 
 function toRuns(row: Cell[]) {
-  const runs: { color: ColorInput | null; text: string }[] = [];
+  const runs: { color: ColorInput | undefined; text: string }[] = [];
 
   for (const { bits, color } of row) {
     const char = bits === 0 ? " " : String.fromCharCode(BRAILLE_BLANK + bits);
@@ -133,7 +133,7 @@ function plotLines(width: number, labelWidth: number, includeZero: boolean, getL
   return { labelWidth, columns, lines, gapSlots, range: valueRange(lines, includeZero) };
 }
 
-function widestLabel(range: ValueRange | null, formatValue: (value: number) => string) {
+function widestLabel(range: ValueRange | undefined, formatValue: (value: number) => string) {
   if (!isDefined(range)) {
     return LABEL_WIDTH;
   }

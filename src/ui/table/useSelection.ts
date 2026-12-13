@@ -5,11 +5,11 @@ import { isDefined } from "#utils/isDefined.ts";
 import { clamp } from "#utils/number.ts";
 
 interface Picked {
-  key: string | null;
+  key: string | undefined;
   index: number;
 }
 
-function indexOfKey<T>(items: readonly T[], keyOf: (item: T) => string, key: string | null) {
+function indexOfKey<T>(items: readonly T[], keyOf: (item: T) => string, key: string | undefined) {
   return items.findIndex((item) => keyOf(item) === key);
 }
 
@@ -21,7 +21,7 @@ function pickedIndex<T>(items: readonly T[], keyOf: (item: T) => string, { key, 
 export function useSelection<T>(
   items: readonly T[],
   keyOf: (item: T) => string,
-  initialKey: string | null = null,
+  initialKey?: string,
 ) {
   const [picked, setPicked] = useState<Picked>({ key: initialKey, index: 0 });
 

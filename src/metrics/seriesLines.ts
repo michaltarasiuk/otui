@@ -13,7 +13,7 @@ export interface ChartWindow {
 
 function slotOf(time: number, { start, end, slotCount }: ChartWindow) {
   if (time < start || time > end) {
-    return null;
+    return undefined;
   }
   return Math.min(slotCount - 1, Math.floor(((time - start) / (end - start)) * slotCount));
 }
@@ -34,7 +34,7 @@ export function meanLine(samples: { time: number; value: number }[], window: Cha
     }
   }
 
-  return sums.map((sum, slot) => (counts[slot]! > 0 ? sum / counts[slot]! : null));
+  return sums.map((sum, slot) => (counts[slot]! > 0 ? sum / counts[slot]! : undefined));
 }
 
 export function rateLine(intervals: Interval<number>[], window: ChartWindow) {
@@ -49,7 +49,9 @@ export function rateLine(intervals: Interval<number>[], window: ChartWindow) {
     }
   }
 
-  return increases.map((increase, slot) => (seconds[slot]! > 0 ? increase / seconds[slot]! : null));
+  return increases.map((increase, slot) =>
+    seconds[slot]! > 0 ? increase / seconds[slot]! : undefined,
+  );
 }
 
 export function quantileLines(
@@ -57,18 +59,18 @@ export function quantileLines(
   quantiles: readonly number[],
   window: ChartWindow,
 ) {
-  const merged = emptySlots<Distribution | null>(window, null);
+  const merged = emptySlots<Distribution | undefined>(window, undefined);
 
   for (const { end, value } of intervals) {
     const slot = slotOf(end, window);
     if (isDefined(slot)) {
-      const current = merged[slot] ?? null;
+      const current = merged[slot];
       merged[slot] = isDefined(current) ? (addDistributions(current, value) ?? current) : value;
     }
   }
 
   return quantiles.map((q) =>
-    merged.map((distribution) => (isDefined(distribution) ? quantile(distribution, q) : null)),
+    merged.map((distribution) => (isDefined(distribution) ? quantile(distribution, q) : undefined)),
   );
 }
 
