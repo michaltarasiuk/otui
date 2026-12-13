@@ -26,14 +26,14 @@ import { SpanDiffTable } from "./SpanDiffTable.tsx";
 import { TraceCompareHeader } from "./TraceCompareHeader.tsx";
 import { traceSpansQuery } from "./traceQueries.ts";
 
-interface Props {
+interface TraceComparePageProps {
   before: string;
   after: string;
   onBack: () => void;
   onOpenTrace: (traceId: string, spanId: string) => void;
 }
 
-export function TraceComparePage({ before, after, onBack, onOpenTrace }: Props) {
+export function TraceComparePage({ before, after, onBack, onOpenTrace }: TraceComparePageProps) {
   const connection = useConnection();
   const [isSwapped, setIsSwapped] = useState(false);
   const deferredIsSwapped = useDeferredValue(isSwapped);

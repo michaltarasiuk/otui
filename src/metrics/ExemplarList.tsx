@@ -26,14 +26,14 @@ function traceLabel({ trace_id, span_id, has_trace }: Exemplar) {
   return has_trace ? ids : `${ids} (not stored)`;
 }
 
-interface Props {
+interface ExemplarListProps {
   metric: Metric;
   seriesId: string;
   windowMs: number | undefined;
   selection: Selection<Exemplar>;
 }
 
-export function ExemplarList({ metric, seriesId, windowMs, selection }: Props) {
+export function ExemplarList({ metric, seriesId, windowMs, selection }: ExemplarListProps) {
   const connection = useConnection();
   const { data: exemplars, isError } = useSuspenseQuery(
     seriesExemplarsQuery(connection, metric, seriesId, windowMs),

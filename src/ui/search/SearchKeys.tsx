@@ -3,12 +3,12 @@ import { Key } from "#ui/keys/KeyHints.tsx";
 
 import type { Search } from "./useSearch.ts";
 
-interface Props {
+interface SearchKeysProps {
   search: Search;
   onApply?: () => void;
 }
 
-export function SearchKeys({ search, onApply }: Props) {
+export function SearchKeys({ search, onApply }: SearchKeysProps) {
   return (
     <>
       <FocusScope focused={!search.isEditing}>

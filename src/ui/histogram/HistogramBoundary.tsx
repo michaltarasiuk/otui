@@ -5,11 +5,11 @@ import { THEME } from "#ui/theme.ts";
 
 import { HISTOGRAM_HEIGHT } from "./TimeHistogram.tsx";
 
-interface Props {
+interface HistogramBoundaryProps {
   children: React.ReactNode;
 }
 
-export function HistogramBoundary({ children }: Props) {
+export function HistogramBoundary({ children }: HistogramBoundaryProps) {
   return <ErrorBoundary fallback={<HistogramError />}>{children}</ErrorBoundary>;
 }
 

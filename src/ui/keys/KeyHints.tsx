@@ -11,11 +11,11 @@ import type { Sort } from "#utils/sort.ts";
 import { FocusRoot, useFocus } from "./Focus.tsx";
 import { FooterContext } from "./Footer.tsx";
 
-interface Props {
+interface KeyHintsProps {
   children?: React.ReactNode;
 }
 
-export function KeyHints({ children }: Props) {
+export function KeyHints({ children }: KeyHintsProps) {
   const { target, appKeys, shown } = use(FooterContext);
 
   if (!shown || !isDefined(target)) {

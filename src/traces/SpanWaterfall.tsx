@@ -48,14 +48,19 @@ function nameColor(span: Span, highlighted: ReadonlySet<string> | undefined) {
   return span.is_error ? THEME.textError : THEME.text;
 }
 
-interface Props {
+interface SpanWaterfallProps {
   selection: Selection<Span>;
   traceDurationMs: number;
   hiddenCounts: ReadonlyMap<string, number>;
   highlighted: ReadonlySet<string> | undefined;
 }
 
-export function SpanWaterfall({ selection, traceDurationMs, hiddenCounts, highlighted }: Props) {
+export function SpanWaterfall({
+  selection,
+  traceDurationMs,
+  hiddenCounts,
+  highlighted,
+}: SpanWaterfallProps) {
   const isTimelineShown = useIsShown(TIMELINE_HIDDEN_BELOW);
 
   return (

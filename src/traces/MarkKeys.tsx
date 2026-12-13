@@ -3,7 +3,7 @@ import { isDefined } from "#utils/isDefined.ts";
 
 import { type MarkedTrace, sameRoot } from "./trace.ts";
 
-interface Props {
+interface MarkKeysProps {
   trace: MarkedTrace;
   marked?: MarkedTrace;
   onMark: (trace: MarkedTrace) => void;
@@ -11,7 +11,7 @@ interface Props {
   onCompare: (before: string, after: string) => void;
 }
 
-export function MarkKeys({ trace, marked, onMark, onUnmark, onCompare }: Props) {
+export function MarkKeys({ trace, marked, onMark, onUnmark, onCompare }: MarkKeysProps) {
   const isMarked = marked?.traceId === trace.traceId;
 
   return (

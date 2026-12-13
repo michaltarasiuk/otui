@@ -46,12 +46,12 @@ const BAR_HIDDEN_BELOW = rowWidth([
   COLUMN_BAR_MIN_WIDTH,
 ]);
 
-interface Props {
+interface OperationDiffTableProps {
   selection: Selection<OperationDiff>;
   maxDeltaMs: number;
 }
 
-export function OperationDiffTable({ selection, maxDeltaMs }: Props) {
+export function OperationDiffTable({ selection, maxDeltaMs }: OperationDiffTableProps) {
   const isBarShown = useIsShown(BAR_HIDDEN_BELOW);
 
   return (

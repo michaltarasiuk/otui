@@ -72,12 +72,12 @@ function SeriesSummary({ metric }: SeriesSummaryProps) {
   );
 }
 
-interface Props {
+interface MetricDetailsProps {
   ref: React.Ref<ScrollBoxRenderable>;
   metric: Metric;
 }
 
-export function MetricDetails({ ref, metric }: Props) {
+export function MetricDetails({ ref, metric }: MetricDetailsProps) {
   return (
     <>
       <MetricHeader metric={metric} seriesCount={metric.series_count} />

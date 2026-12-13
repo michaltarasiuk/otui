@@ -4,11 +4,11 @@ import { THEME } from "./theme.ts";
 
 export const PAGE_HEADER_HEIGHT = 1;
 
-interface Props {
+interface PageHeaderProps {
   children: React.ReactNode;
 }
 
-export function PageHeader({ children }: Props) {
+export function PageHeader({ children }: PageHeaderProps) {
   return <box paddingX={1}>{children}</box>;
 }
 

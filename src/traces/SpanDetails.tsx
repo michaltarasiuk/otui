@@ -118,14 +118,14 @@ function SpanSections({ traceId, spanId, children }: SpanSectionsProps) {
   );
 }
 
-interface Props {
+interface SpanDetailsProps {
   ref: React.Ref<ScrollBoxRenderable>;
   traceId: string;
   span: Span;
   children: React.ReactNode;
 }
 
-export function SpanDetails({ ref, traceId, span, children }: Props) {
+export function SpanDetails({ ref, traceId, span, children }: SpanDetailsProps) {
   return (
     <>
       <SpanHeading span={span} />

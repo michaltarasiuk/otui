@@ -25,11 +25,11 @@ import { metricListQuery } from "./metricQueries.ts";
 import { MetricTable } from "./MetricTable.tsx";
 import type { MetricQuery } from "./readMetrics.ts";
 
-interface Props {
+interface MetricsPageProps {
   onOpen: (metric: Metric) => void;
 }
 
-export function MetricsPage({ onOpen }: Props) {
+export function MetricsPage({ onOpen }: MetricsPageProps) {
   const connection = useConnection();
   const search = useSearch();
   const [sort, setSort] = useState(BY_NAME);

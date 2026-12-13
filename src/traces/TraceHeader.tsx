@@ -8,7 +8,7 @@ import { formatDuration, formatTime } from "#utils/time.ts";
 import type { Span } from "./span.ts";
 import { errorCount } from "./spanTree.ts";
 
-interface Props {
+interface TraceHeaderProps {
   traceId: string;
   root: Span;
   spans: Span[];
@@ -16,7 +16,7 @@ interface Props {
   durationMs: number;
 }
 
-export function TraceHeader({ traceId, root, spans, matchCount, durationMs }: Props) {
+export function TraceHeader({ traceId, root, spans, matchCount, durationMs }: TraceHeaderProps) {
   const errors = errorCount(spans);
   const startTime = spans.reduce(
     (start, span) => Math.min(start, span.start_time),

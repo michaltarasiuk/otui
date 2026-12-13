@@ -27,13 +27,13 @@ function barLength(count: number, maxCount: number, barColumns: number) {
   return count > 0 ? Math.max(1, Math.round((count / maxCount) * barColumns)) : 0;
 }
 
-interface Props {
+interface BucketBarsProps {
   distribution: Distribution;
   unit: string;
   color: ColorInput;
 }
 
-export function BucketBars({ distribution, unit, color }: Props) {
+export function BucketBars({ distribution, unit, color }: BucketBarsProps) {
   const { width } = useAvailableSize();
 
   const buckets = nonEmptyRange(bucketsOf(limitBuckets(distribution, 16)));

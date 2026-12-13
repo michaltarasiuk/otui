@@ -9,7 +9,7 @@ import { formatDuration, formatOffset } from "#utils/time.ts";
 import type { Span } from "./span.ts";
 import { errorCount, traceDuration } from "./spanTree.ts";
 
-interface Props {
+interface TraceCompareHeaderProps {
   beforeId: string;
   afterId: string;
   root: Span;
@@ -17,7 +17,13 @@ interface Props {
   after: Span[];
 }
 
-export function TraceCompareHeader({ beforeId, afterId, root, before, after }: Props) {
+export function TraceCompareHeader({
+  beforeId,
+  afterId,
+  root,
+  before,
+  after,
+}: TraceCompareHeaderProps) {
   const beforeMs = traceDuration(before);
   const afterMs = traceDuration(after);
   const beforeErrors = errorCount(before);

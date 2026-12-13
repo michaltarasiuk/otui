@@ -20,11 +20,11 @@ export function useTraceMark() {
   return traceMark;
 }
 
-interface Props {
+interface TraceMarkProviderProps {
   children: React.ReactNode;
 }
 
-export function TraceMarkProvider({ children }: Props) {
+export function TraceMarkProvider({ children }: TraceMarkProviderProps) {
   const [marked, setMarked] = useState<MarkedTrace>();
 
   return (

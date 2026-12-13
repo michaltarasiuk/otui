@@ -25,11 +25,11 @@ const BODY_HIDDEN_BELOW = rowWidth([
   COLUMN_BODY_MIN_WIDTH,
 ]);
 
-interface Props {
+interface LogTableProps {
   selection: Selection<Log>;
 }
 
-export function LogTable({ selection }: Props) {
+export function LogTable({ selection }: LogTableProps) {
   return (
     <>
       <TableHeader>

@@ -36,12 +36,12 @@ const UNIT_HIDDEN_BELOW = rowWidth([
   COLUMN_SERIES_WIDTH,
 ]);
 
-interface Props {
+interface MetricTableProps {
   selection: Selection<Metric>;
   sort: MetricSort;
 }
 
-export function MetricTable({ selection, sort }: Props) {
+export function MetricTable({ selection, sort }: MetricTableProps) {
   return (
     <>
       <TableHeader>

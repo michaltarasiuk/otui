@@ -17,11 +17,11 @@ export const FooterContext = createContext<FooterSlot>({
   shown: true,
 });
 
-interface Props {
+interface FooterProps {
   ref: React.Ref<BoxRenderable>;
 }
 
-export function Footer({ ref }: Props) {
+export function Footer({ ref }: FooterProps) {
   return (
     <box
       ref={ref}

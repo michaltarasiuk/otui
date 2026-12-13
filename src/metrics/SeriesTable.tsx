@@ -11,14 +11,14 @@ import { hasStopped, seriesStats, statLabels } from "./seriesStats.ts";
 
 const COLUMN_STAT_WIDTH = 10;
 
-interface Props {
+interface SeriesTableProps {
   selection: Selection<Series>;
   metric: Metric;
   columns: AttributeColumn[];
   now: number;
 }
 
-export function SeriesTable({ selection, metric, columns, now }: Props) {
+export function SeriesTable({ selection, metric, columns, now }: SeriesTableProps) {
   const columnGroups = [...Map.groupBy(columns, (column) => column.source)];
 
   return (

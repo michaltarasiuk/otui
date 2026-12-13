@@ -37,7 +37,7 @@ import { TraceHeader } from "./TraceHeader.tsx";
 import { useTraceMark } from "./TraceMarkContext.tsx";
 import { spanContentQuery, spanMatchesQuery, traceSpansQuery } from "./traceQueries.ts";
 
-interface Props {
+interface WaterfallPageProps {
   traceId: string;
   spanId: string | null;
   onBack: () => void;
@@ -53,7 +53,7 @@ export function WaterfallPage({
   onCompare,
   onOpenLogs,
   onOpenTrace,
-}: Props) {
+}: WaterfallPageProps) {
   const connection = useConnection();
   const { marked, mark, unmark } = useTraceMark();
   const search = useSearch();

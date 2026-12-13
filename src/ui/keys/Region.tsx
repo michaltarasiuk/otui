@@ -45,13 +45,13 @@ export function useRegions<const T>(names: readonly [T, ...T[]]): Regions<T> {
   return { active, depth, focus, step };
 }
 
-interface Props<T> {
+interface RegionProps<T> {
   regions: Regions<T>;
   name: NoInfer<T>;
   children: React.ReactNode;
 }
 
-export function Region<T>({ regions, name, children }: Props<T>) {
+export function Region<T>({ regions, name, children }: RegionProps<T>) {
   return (
     <EnclosingContext value={{ depth: regions.depth + 1, stepOut: regions.step }}>
       <FocusScope focused={regions.active === name} onFocusRequest={() => regions.focus(name)}>

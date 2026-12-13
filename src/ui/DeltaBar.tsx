@@ -6,13 +6,13 @@ import { THEME } from "./theme.ts";
 
 const HALF_GROW_TOTAL = 1000;
 
-interface Props {
+interface DeltaBarProps {
   grow: number;
   deltaMs: number;
   maxDeltaMs: number;
 }
 
-export function DeltaBar({ grow, deltaMs, maxDeltaMs }: Props) {
+export function DeltaBar({ grow, deltaMs, maxDeltaMs }: DeltaBarProps) {
   const size = maxDeltaMs > 0 ? (Math.abs(deltaMs) / maxDeltaMs) * HALF_GROW_TOTAL : 0;
   const faster = deltaMs < 0 ? size : 0;
   const slower = deltaMs > 0 ? size : 0;

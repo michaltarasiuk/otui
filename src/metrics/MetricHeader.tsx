@@ -5,12 +5,12 @@ import { formatCount } from "#utils/number.ts";
 
 import { type Metric, temporalityLabel, typeLabel } from "./metric.ts";
 
-interface Props {
+interface MetricHeaderProps {
   metric: Metric;
   seriesCount: number;
 }
 
-export function MetricHeader({ metric, seriesCount }: Props) {
+export function MetricHeader({ metric, seriesCount }: MetricHeaderProps) {
   const temporality = temporalityLabel(metric);
 
   return (

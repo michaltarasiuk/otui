@@ -154,7 +154,7 @@ function SeriesPlot({ metric, series, color, windowStart, windowMs }: SeriesPlot
   );
 }
 
-interface Props {
+interface SeriesChartProps {
   metric: Metric;
   series: Series;
   color: string;
@@ -162,7 +162,7 @@ interface Props {
   windowMs?: number;
 }
 
-export function SeriesChart({ metric, series, color, windowStart, windowMs }: Props) {
+export function SeriesChart({ metric, series, color, windowStart, windowMs }: SeriesChartProps) {
   const title = isDefined(windowMs)
     ? `${chartTitle(metric)} · last ${windowMs / MINUTE_MS} min`
     : chartTitle(metric);

@@ -3,12 +3,12 @@ import { StepKeys } from "#ui/keys/KeyHints.tsx";
 
 import type { TimeRangeState } from "./useTimeRange.ts";
 
-interface Props {
+interface RangeKeysProps {
   timeRange: TimeRangeState;
   occupied: TimeRange[];
 }
 
-export function RangeKeys({ timeRange, occupied }: Props) {
+export function RangeKeys({ timeRange, occupied }: RangeKeysProps) {
   return (
     <StepKeys
       forward="right"
