@@ -23,7 +23,7 @@ function intervalsOf<P extends TimedPoint, T>(
   points: P[],
   delta: boolean,
   ownValue: (point: P) => T,
-  increaseSince: (point: P, prevPoint: P) => T | null,
+  increaseSince: (point: P, prevPoint: P) => T | undefined,
 ) {
   const intervals: Interval<T>[] = [];
 
@@ -34,7 +34,7 @@ function intervalsOf<P extends TimedPoint, T>(
       if (!isDefined(prevPoint)) {
         continue;
       }
-      const increase = sameStart(point, prevPoint) ? increaseSince(point, prevPoint) : null;
+      const increase = sameStart(point, prevPoint) ? increaseSince(point, prevPoint) : undefined;
       if (isDefined(increase)) {
         intervals.push({ start: prevPoint.time, end, value: increase });
         continue;
@@ -54,7 +54,8 @@ export function counterIntervals(points: NumberPoint[], delta: boolean) {
     points,
     delta,
     (point) => point.value,
-    (point, prevPoint) => (point.value >= prevPoint.value ? point.value - prevPoint.value : null),
+    (point, prevPoint) =>
+      point.value >= prevPoint.value ? point.value - prevPoint.value : undefined,
   );
 }
 
@@ -65,7 +66,7 @@ export function distributionIntervals(points: DistributionPoint[], delta: boolea
     (point) => point.distribution,
     (point, prevPoint) => {
       const increase = subtractDistributions(point.distribution, prevPoint.distribution);
-      return !isDefined(increase) || hasNegativeCounts(increase) ? null : increase;
+      return !isDefined(increase) || hasNegativeCounts(increase) ? undefined : increase;
     },
   );
 }
@@ -76,5 +77,5 @@ export function perSecond(interval: Interval<number>) {
 
 export function latestRate(metric: Metric, points: NumberPoint[]) {
   const latest = counterIntervals(points, isDelta(metric)).at(-1);
-  return isDefined(latest) ? perSecond(latest) : null;
+  return isDefined(latest) ? perSecond(latest) : undefined;
 }

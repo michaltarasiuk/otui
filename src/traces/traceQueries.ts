@@ -47,6 +47,7 @@ export function spanMatchesQuery(connection: DuckDBConnection, traceId: string, 
   return queryOptions({
     queryKey: ["traces", traceId, "matches", search],
     queryFn: () => (search === "" ? null : readSpanMatches(connection, traceId, search)),
+    select: (matches) => matches ?? undefined,
   });
 }
 

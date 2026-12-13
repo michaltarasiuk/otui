@@ -23,9 +23,9 @@ interface ExponentialBuckets {
 
 export interface Distribution {
   count: number;
-  sum: number | null;
-  min: number | null;
-  max: number | null;
+  sum: number | undefined;
+  min: number | undefined;
+  max: number | undefined;
   buckets: ExplicitBuckets | ExponentialBuckets;
 }
 
@@ -100,7 +100,7 @@ function combineBuckets(
 ) {
   if (a.kind === "explicit" && b.kind === "explicit") {
     if (!haveSameBounds(a, b)) {
-      return null;
+      return undefined;
     }
     const counts = a.counts.map((count, i) => count + sign * (b.counts[i] ?? 0));
     return explicitBuckets(a.bounds, counts);
@@ -118,7 +118,7 @@ function combineBuckets(
       negative: combineCounts(rescaledA.negative, rescaledB.negative, sign),
     } satisfies ExponentialBuckets;
   }
-  return null;
+  return undefined;
 }
 
 export function hasNegativeCounts({ count, buckets }: Distribution) {
@@ -137,17 +137,17 @@ export function hasNegativeCounts({ count, buckets }: Distribution) {
 }
 
 function combineKnown(
-  a: number | null,
-  b: number | null,
+  a: number | undefined,
+  b: number | undefined,
   combine: (a: number, b: number) => number,
 ) {
-  return isDefined(a) && isDefined(b) ? combine(a, b) : null;
+  return isDefined(a) && isDefined(b) ? combine(a, b) : undefined;
 }
 
 export function addDistributions(a: Distribution, b: Distribution) {
   const buckets = combineBuckets(a.buckets, b.buckets, 1);
   if (!isDefined(buckets)) {
-    return null;
+    return undefined;
   }
   return {
     count: a.count + b.count,
@@ -161,13 +161,13 @@ export function addDistributions(a: Distribution, b: Distribution) {
 export function subtractDistributions(a: Distribution, b: Distribution) {
   const buckets = combineBuckets(a.buckets, b.buckets, -1);
   if (!isDefined(buckets)) {
-    return null;
+    return undefined;
   }
   return {
     count: a.count - b.count,
     sum: combineKnown(a.sum, b.sum, (x, y) => x - y),
-    min: null,
-    max: null,
+    min: undefined,
+    max: undefined,
     buckets,
   };
 }
@@ -223,7 +223,7 @@ export function quantile(distribution: Distribution, q: number) {
   const buckets = bucketsOf(distribution);
   const total = buckets.reduce((sum, bucket) => sum + bucket.count, 0);
   if (total <= 0) {
-    return null;
+    return undefined;
   }
 
   const min = distribution.min ?? -Infinity;
@@ -236,7 +236,7 @@ export function quantile(distribution: Distribution, q: number) {
       const lower = Math.max(bucket.lower, min);
       const upper = Math.min(bucket.upper, max);
       if (!Number.isFinite(lower)) {
-        return Number.isFinite(upper) ? upper : null;
+        return Number.isFinite(upper) ? upper : undefined;
       }
       if (!Number.isFinite(upper)) {
         return lower;
@@ -246,5 +246,5 @@ export function quantile(distribution: Distribution, q: number) {
     below += bucket.count;
   }
 
-  return distribution.max;
+  return undefined;
 }

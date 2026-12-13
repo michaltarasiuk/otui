@@ -21,9 +21,9 @@ function sumOf(counts: number[]) {
 function explicit(bounds: number[], counts: number[], extremes: Extremes = {}): Distribution {
   return {
     count: sumOf(counts),
-    sum: null,
-    min: null,
-    max: null,
+    sum: undefined,
+    min: undefined,
+    max: undefined,
     ...extremes,
     buckets: explicitBuckets(bounds, counts),
   };
@@ -49,9 +49,9 @@ function exponential(
 
   return {
     count: zeroCount + sumOf(Object.values(positive)) + sumOf(Object.values(negative)),
-    sum: null,
-    min: null,
-    max: null,
+    sum: undefined,
+    min: undefined,
+    max: undefined,
     ...extremes,
     buckets: exponentialBuckets(
       scale,
@@ -110,11 +110,11 @@ describe("quantile", () => {
   });
 
   test("has no quantile for an empty distribution", () => {
-    expect(quantile(explicit([10], [0, 0]), 0.5)).toBeNull();
+    expect(quantile(explicit([10], [0, 0]), 0.5)).toBeUndefined();
   });
 
   test("has no quantile for a single unbounded bucket", () => {
-    expect(quantile(explicit([], [5]), 0.5)).toBeNull();
+    expect(quantile(explicit([], [5]), 0.5)).toBeUndefined();
   });
 
   test("interpolates exponential buckets", () => {
@@ -141,15 +141,15 @@ describe("addDistributions", () => {
   test("leaves sum, min, and max unknown when either side lacks them", () => {
     const sum = addDistributions(explicit([10], [1, 2], { sum: 30 }), explicit([10], [3, 4]));
 
-    expect(sum).toMatchObject({ count: 10, sum: null, min: null, max: null });
+    expect(sum).toMatchObject({ count: 10, sum: undefined, min: undefined, max: undefined });
   });
 
   test("cannot add explicit buckets with different bounds", () => {
-    expect(addDistributions(explicit([10], [1, 2]), explicit([20], [1, 2]))).toBeNull();
+    expect(addDistributions(explicit([10], [1, 2]), explicit([20], [1, 2]))).toBeUndefined();
   });
 
   test("cannot add explicit and exponential buckets", () => {
-    expect(addDistributions(explicit([10], [1, 2]), exponential(0, { 0: 3 }))).toBeNull();
+    expect(addDistributions(explicit([10], [1, 2]), exponential(0, { 0: 3 }))).toBeUndefined();
   });
 
   test("adds exponential buckets at the coarser of the two scales", () => {
@@ -170,14 +170,16 @@ describe("subtractDistributions", () => {
     expect(subtractDistributions(later, earlier)).toEqual({
       count: 7,
       sum: 70,
-      min: null,
-      max: null,
+      min: undefined,
+      max: undefined,
       buckets: explicitBuckets([10], [3, 4]),
     });
   });
 
   test("cannot subtract incompatible buckets", () => {
-    expect(subtractDistributions(explicit([10], [5, 7]), explicit([10, 20], [1, 1, 1]))).toBeNull();
+    expect(
+      subtractDistributions(explicit([10], [5, 7]), explicit([10, 20], [1, 1, 1])),
+    ).toBeUndefined();
   });
 });
 

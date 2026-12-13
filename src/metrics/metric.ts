@@ -58,6 +58,6 @@ export function temporalityLabel(metric: Metric) {
     case TEMPORALITY_CUMULATIVE:
       return "cumulative";
     default:
-      return null;
+      return undefined;
   }
 }

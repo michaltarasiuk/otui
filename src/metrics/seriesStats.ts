@@ -63,7 +63,7 @@ export function seriesSummary(metric: Metric, { stats }: Series) {
   return metric.type === "counter" ? counterSummary(metric, stats) : valueSummary(stats);
 }
 
-function formatStat(value: number | null, unit: string) {
+function formatStat(value: number | undefined, unit: string) {
   return isDefined(value) ? formatMetricValue(value, unit) : "";
 }
 

@@ -8,7 +8,7 @@ import { LineChart } from "./LineChart.tsx";
 
 interface ChartLine {
   color: string;
-  values: (number | null)[];
+  values: (number | undefined)[];
 }
 
 async function renderChart(
@@ -35,13 +35,13 @@ async function renderChart(
   return { ...screen, frame, rows: frame.text.split("\n").map((line) => line.trimEnd()) };
 }
 
-function line(values: (number | null)[]) {
+function line(values: (number | undefined)[]) {
   return { color: "#FF0000", values };
 }
 
 const SLOT_COUNT = 20;
 
-const stepWithGap = [1, 1, 1, 1, ...Array<null>(8).fill(null), 3, 3, 3, 3];
+const stepWithGap = [1, 1, 1, 1, ...Array<undefined>(8).fill(undefined), 3, 3, 3, 3];
 
 test("draws a line in braille between labels for its highest and lowest values", async () => {
   const chart = await renderChart([line(Array.from({ length: SLOT_COUNT }, (_, slot) => slot))]);
@@ -92,7 +92,7 @@ test("keeps a flat line at zero on the bottom when zero is included", async () =
 });
 
 test("says when there is nothing to plot yet", async () => {
-  const chart = await renderChart([line(Array.from({ length: SLOT_COUNT }, () => null))]);
+  const chart = await renderChart([line(Array.from({ length: SLOT_COUNT }, () => undefined))]);
 
   expect(chart.frame.lines.join(" ")).toContain("Not enough data points to plot yet");
 });
@@ -100,7 +100,10 @@ test("says when there is nothing to plot yet", async () => {
 test("colors each line's dots", async () => {
   const chart = await renderChart([
     { color: "#FF0000", values: [9, 9, 9, 9] },
-    { color: "#0000FF", values: [null, null, null, null, null, null, 0, 0, 0, 0] },
+    {
+      color: "#0000FF",
+      values: [undefined, undefined, undefined, undefined, undefined, undefined, 0, 0, 0, 0],
+    },
   ]);
 
   const dotColors = (await chart.captureStyles()).lines

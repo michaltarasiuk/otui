@@ -14,6 +14,6 @@ const SEVERITY_COLORS = {
   FATAL: THEME.textError,
 } satisfies Record<SeverityLevel, ColorInput>;
 
-export function severityColor(level: SeverityLevel | null) {
+export function severityColor(level: SeverityLevel | undefined) {
   return isDefined(level) ? SEVERITY_COLORS[level] : THEME.textMuted;
 }

@@ -18,9 +18,9 @@ function point(seconds: number, value: number, startSeconds: number | null = 0):
 function histogramPoint(seconds: number, counts: number[], startSeconds = 0): DistributionPoint {
   const distribution: Distribution = {
     count: counts.reduce((total, count) => total + count, 0),
-    sum: null,
-    min: null,
-    max: null,
+    sum: undefined,
+    min: undefined,
+    max: undefined,
     buckets: explicitBuckets([10], counts),
   };
   return { time: seconds * SECOND_MS, start_time: startSeconds * SECOND_MS, distribution };
