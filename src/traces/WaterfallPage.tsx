@@ -55,7 +55,7 @@ export function WaterfallPage({
   onOpenTrace,
 }: Props) {
   const connection = useConnection();
-  const { marked, mark } = useTraceMark();
+  const { marked, mark, unmark } = useTraceMark();
   const search = useSearch();
   const [isJumping, setIsJumping] = useState(false);
   const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
@@ -180,6 +180,7 @@ export function WaterfallPage({
               trace={{ traceId, root: { service_name: root.service_name, name: root.name } }}
               marked={marked}
               onMark={mark}
+              onUnmark={unmark}
               onCompare={onCompare}
             />
           )}
