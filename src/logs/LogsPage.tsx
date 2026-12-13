@@ -70,12 +70,20 @@ function LogsHistogram({ filter, selected }: LogsHistogramProps) {
 interface Props {
   traceId?: string;
   spanId?: string;
-  onTraceChange: (traceId: string | undefined) => void;
+  onTraceChange: (traceId: string) => void;
+  onTraceClear: () => void;
   onOpenTrace: (traceId: string, spanId: string | null) => void;
   onBack?: () => void;
 }
 
-export function LogsPage({ traceId, spanId, onTraceChange, onOpenTrace, onBack }: Props) {
+export function LogsPage({
+  traceId,
+  spanId,
+  onTraceChange,
+  onTraceClear,
+  onOpenTrace,
+  onBack,
+}: Props) {
   const connection = useConnection();
   const { height = 0 } = useAvailableSize();
   const search = useSearch();
@@ -161,9 +169,9 @@ export function LogsPage({ traceId, spanId, onTraceChange, onOpenTrace, onBack }
               <Key
                 name="t"
                 onPress={() =>
-                  onTraceChange(
-                    traceId === selectedTrace.traceId ? undefined : selectedTrace.traceId,
-                  )
+                  traceId === selectedTrace.traceId
+                    ? onTraceClear()
+                    : onTraceChange(selectedTrace.traceId)
                 }
               >
                 trace
@@ -188,7 +196,7 @@ export function LogsPage({ traceId, spanId, onTraceChange, onOpenTrace, onBack }
               </Key>
             ) : (
               isDefined(traceId) && (
-                <Key name="escape" onPress={() => onTraceChange(undefined)}>
+                <Key name="escape" onPress={() => onTraceClear()}>
                   all logs
                 </Key>
               )
