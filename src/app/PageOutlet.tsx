@@ -1,4 +1,4 @@
-import { Activity, Suspense, use, useDeferredValue } from "react";
+import { Activity, Suspense, useDeferredValue } from "react";
 
 import { LogsPage } from "#logs/LogsPage.tsx";
 import { MetricsPage } from "#metrics/MetricsPage.tsx";
@@ -7,7 +7,6 @@ import { TraceComparePage } from "#traces/TraceComparePage.tsx";
 import { TracesPage } from "#traces/TracesPage.tsx";
 import { WaterfallPage } from "#traces/WaterfallPage.tsx";
 import { ErrorBoundary } from "#ui/ErrorBoundary.tsx";
-import { FooterContext } from "#ui/keys/Footer.tsx";
 import { MatchContext } from "#ui/router.tsx";
 
 import { PageError, PageLoading } from "./PageFallback.tsx";
@@ -29,7 +28,6 @@ const ROUTES: Record<To, Route> = {
 };
 
 export function PageOutlet() {
-  const footer = use(FooterContext);
   const state = useDeferredValue(useRouterStore().state);
 
   const current = state.histories[state.tab].at(-1)!;
@@ -42,13 +40,11 @@ export function PageOutlet() {
           const { component: Page, error } = ROUTES[entry.to];
           return (
             <Activity key={entry.key} mode={isCurrent ? "visible" : "hidden"}>
-              <FooterContext value={{ ...footer, shown: isCurrent }}>
-                <MatchContext value={{ location: entry, canGoBack }}>
-                  <ErrorBoundary fallback={<PageError text={error} />}>
-                    <Page />
-                  </ErrorBoundary>
-                </MatchContext>
-              </FooterContext>
+              <MatchContext value={{ location: entry, canGoBack }}>
+                <ErrorBoundary fallback={<PageError text={error} />}>
+                  <Page />
+                </ErrorBoundary>
+              </MatchContext>
             </Activity>
           );
         })}
