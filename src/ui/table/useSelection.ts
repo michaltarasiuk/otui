@@ -1,65 +1,46 @@
 import { useState } from "react";
 
-import { around, type Step } from "#utils/collection.ts";
+import type { Step } from "#utils/collection.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import { clamp } from "#utils/number.ts";
 
-interface Picked {
-  key: string | undefined;
+import { type Cursor, cursorAtKey, cursorIndex, jumpCursor, moveCursor } from "./cursor.ts";
+
+export interface Selection<T> {
+  items: readonly T[];
   index: number;
-}
-
-function indexOfKey<T>(items: readonly T[], keyOf: (item: T) => string, key: string | undefined) {
-  return items.findIndex((item) => keyOf(item) === key);
-}
-
-function pickedIndex<T>(items: readonly T[], keyOf: (item: T) => string, { key, index }: Picked) {
-  const foundIndex = indexOfKey(items, keyOf, key);
-  return foundIndex === -1 ? clamp(index, 0, items.length - 1) : foundIndex;
+  selected: T | undefined;
+  keyOf: (item: T) => string;
+  move(offset: number): void;
+  jump(step: Step, match: (item: T) => boolean): void;
+  select(key: string): void;
 }
 
 export function useSelection<T>(
   items: readonly T[],
   keyOf: (item: T) => string,
   initialKey?: string,
-) {
-  const [picked, setPicked] = useState<Picked>({ key: initialKey, index: 0 });
+): Selection<T> {
+  const list = { items, keyOf };
+  const [cursor, setCursor] = useState<Cursor>({ key: initialKey, index: 0 });
 
-  function setSelected(update: (prevSelected: T) => T | undefined) {
-    setPicked((prevPicked) => {
-      const prevSelected = items[pickedIndex(items, keyOf, prevPicked)];
-      const nextSelected = isDefined(prevSelected) ? update(prevSelected) : undefined;
-      return isDefined(nextSelected)
-        ? { key: keyOf(nextSelected), index: items.indexOf(nextSelected) }
-        : prevPicked;
-    });
+  const index = cursorIndex(list, cursor);
+  if (isDefined(index) && index !== cursor.index) {
+    setCursor({ key: cursor.key, index });
   }
-
-  const foundIndex = indexOfKey(items, keyOf, picked.key);
-  if (foundIndex !== -1 && foundIndex !== picked.index) {
-    setPicked({ key: picked.key, index: foundIndex });
-  }
-
-  const selected = items[pickedIndex(items, keyOf, picked)];
 
   return {
     items,
-    index: isDefined(selected) ? items.indexOf(selected) : -1,
-    selected,
+    index: index ?? -1,
+    selected: isDefined(index) ? items[index] : undefined,
     keyOf,
     move(offset: number) {
-      setSelected(
-        (prevSelected) => items[clamp(items.indexOf(prevSelected) + offset, 0, items.length - 1)],
-      );
+      setCursor((prevCursor) => moveCursor(list, prevCursor, offset));
     },
     jump(step: Step, match: (item: T) => boolean) {
-      setSelected((prevSelected) => around(items, prevSelected, step).find((item) => match(item)));
+      setCursor((prevCursor) => jumpCursor(list, prevCursor, step, match));
     },
     select(key: string) {
-      const index = indexOfKey(items, keyOf, key);
-      setPicked((prevPicked) => ({ key, index: index === -1 ? prevPicked.index : index }));
+      setCursor((prevCursor) => cursorAtKey(list, prevCursor, key));
     },
   };
 }
-
-export type Selection<T> = ReturnType<typeof useSelection<T>>;
