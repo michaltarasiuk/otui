@@ -59,7 +59,7 @@ test("groups traces into buckets of a fixed width, oldest first", async () => {
   expect(columns.map((column) => column.count)).toEqual([3, 2]);
   expect(columns.every((column) => column.from % TIME_BUCKET_MS === 0)).toBe(true);
   expect(columns.map((column) => column.from)).toEqual(
-    columns.map((column) => column.from).toSorted((a, b) => a - b),
+    columns.map((column) => column.from).sort((a, b) => a - b),
   );
 });
 

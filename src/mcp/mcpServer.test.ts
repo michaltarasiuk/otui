@@ -40,7 +40,7 @@ test("lists read-only tools for each view", async () => {
 
   const { tools } = await mcp.client.listTools();
 
-  expect(tools.map((tool) => tool.name).toSorted()).toEqual([
+  expect(tools.map((tool) => tool.name).sort()).toEqual([
     "compare_traces",
     "get_metric",
     "get_span",
