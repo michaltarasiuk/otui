@@ -180,7 +180,7 @@ export function diffOperations(before: Span[], after: Span[]) {
   for (const span of after) {
     addOperationSpan(operations, span, "after", selfTime(afterSelf, span));
   }
-  return [...operations.values()].toSorted(
+  return [...operations.values()].sort(
     (a, b) => Math.abs(operationDelta(b)) - Math.abs(operationDelta(a)),
   );
 }

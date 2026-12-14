@@ -60,7 +60,7 @@ function getVisibleColumns<T>(columns: ColumnDef<T>[], width: number) {
   const hideOrders = columns
     .map((column) => column.hideOrder)
     .filter((hideOrder) => isDefined(hideOrder))
-    .toSorted((a, b) => a - b);
+    .sort((a, b) => a - b);
   let visibleColumns = columns;
   for (const hideOrder of hideOrders) {
     if (fits(visibleColumns, width)) {
