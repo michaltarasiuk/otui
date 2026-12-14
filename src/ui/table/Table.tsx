@@ -13,42 +13,48 @@ import { Rows, useIsSelected } from "./Rows.tsx";
 import type { Selection } from "./useSelection.ts";
 
 type Align = "left" | "right";
-type SortDirection = "ascending" | "descending";
-
-const SORT_ARROWS = { ascending: "▴", descending: "▾" } satisfies Record<SortDirection, string>;
 
 const ROW_PADDING_X = 1;
 
 const AlignContext = createContext<Align>("left");
+interface RowColors {
+  text: ColorInput;
+  muted: ColorInput;
+}
 
-export interface Column<C = never> {
+const RowColorsContext = createContext<RowColors>({ text: THEME.text, muted: THEME.textMuted });
+
+export interface Column {
   title: React.ReactNode;
   width?: number;
   grow?: number;
   minWidth?: number;
   align?: Align;
-  sortBy?: C;
   hideOrder?: number;
 }
 
-function rowWidth(columns: Column<unknown>[]) {
-  const gaps = Math.max(0, columns.length - 1) * COLUMN_GAP;
-  return columns.reduce(
+function fits(columns: Column[], width: number) {
+  const gaps = (columns.length - 1) * COLUMN_GAP;
+  const columnsWidth = columns.reduce(
     (sum, column) => sum + (column.width ?? column.minWidth ?? 0),
-    gaps + 2 * ROW_PADDING_X,
+    0,
   );
+  return 2 * ROW_PADDING_X + gaps + columnsWidth <= width;
 }
 
-function shownColumns<C>(columns: Record<string, Column<C>>, width: number) {
+function shownColumns(columns: Record<string, Column>, width: number) {
   let shown = Object.entries(columns);
-  const hideOrders = new Set(
-    shown
-      .map(([, column]) => column.hideOrder)
-      .filter((hideOrder) => isDefined(hideOrder))
-      .toSorted((a, b) => a - b),
-  );
+  const hideOrders = shown
+    .map(([, column]) => column.hideOrder)
+    .filter((hideOrder) => isDefined(hideOrder))
+    .sort((a, b) => a - b);
   for (const hideOrder of hideOrders) {
-    if (rowWidth(shown.map(([, column]) => column)) <= width) {
+    if (
+      fits(
+        shown.map(([, column]) => column),
+        width,
+      )
+    ) {
       break;
     }
     shown = shown.filter(([, column]) => column.hideOrder !== hideOrder);
@@ -56,40 +62,35 @@ function shownColumns<C>(columns: Record<string, Column<C>>, width: number) {
   return Object.fromEntries(shown);
 }
 
-function sortDirection<C>(sort: Sort<C> | undefined, column: C | undefined) {
-  if (!isDefined(sort) || !isDefined(column) || sort.column !== column) {
-    return undefined;
-  }
-  return sort.descending ? "descending" : "ascending";
-}
-
-interface TableProps<T, K extends string, C> {
+interface TableProps<T, K extends string> {
   selection: Selection<T>;
-  columns: Record<K, Column<C>>;
-  sort?: Sort<C>;
+  columns: Record<K, Column>;
+  sort?: Sort<NoInfer<K>>;
   halfPageKeys?: boolean;
   children: (item: T) => Record<NoInfer<K>, React.ReactNode>;
 }
 
-export function Table<T, K extends string, C>({
+export function Table<T, K extends string>({
   selection,
   columns,
   sort,
   halfPageKeys,
   children,
-}: TableProps<T, K, C>) {
+}: TableProps<T, K>) {
   const { width } = useAvailableSize();
-  const shown = shownColumns<C>(columns, width);
-  const titles = Object.fromEntries(
-    Object.entries(shown).map(([key, column]) => [
-      key,
-      typeof column.title === "string" ? (
-        <ColumnTitle sort={sortDirection(sort, column.sortBy)}>{column.title}</ColumnTitle>
+  const shown = shownColumns(columns, width);
+
+  const titles: Record<string, React.ReactNode> = {};
+  for (const [key, { title }] of Object.entries(shown)) {
+    titles[key] =
+      typeof title === "string" ? (
+        <ColumnTitle descending={sort?.column === key ? sort.descending : undefined}>
+          {title}
+        </ColumnTitle>
       ) : (
-        column.title
-      ),
-    ]),
-  );
+        title
+      );
+  }
 
   return (
     <>
@@ -102,13 +103,13 @@ export function Table<T, K extends string, C>({
 }
 
 interface ColumnTitleProps {
-  sort: SortDirection | undefined;
+  descending: boolean | undefined;
   children: string;
 }
 
-function ColumnTitle({ sort, children }: ColumnTitleProps) {
+function ColumnTitle({ descending, children }: ColumnTitleProps) {
   const align = use(AlignContext);
-  const arrow = isDefined(sort) ? [SORT_ARROWS[sort]] : [];
+  const arrow = isDefined(descending) ? [descending ? "▾" : "▴"] : [];
   const parts = align === "right" ? [...arrow, children] : [children, ...arrow];
 
   return (
@@ -125,12 +126,16 @@ function ColumnTitle({ sort, children }: ColumnTitleProps) {
 }
 
 interface RowProps {
-  columns: Record<string, Column<unknown>>;
+  columns: Record<string, Column>;
   children: Record<string, React.ReactNode>;
 }
 
 export function Row({ columns, children }: RowProps) {
-  const isHighlighted = useIsHighlighted();
+  const { focused } = useFocus();
+  const isEditing = useIsEditing();
+  const isSelected = useIsSelected();
+  const isHighlighted = isSelected && focused && !isEditing;
+  const text = isHighlighted ? THEME.textSelected : THEME.text;
 
   return (
     <box
@@ -139,30 +144,19 @@ export function Row({ columns, children }: RowProps) {
       paddingX={ROW_PADDING_X}
       backgroundColor={isHighlighted ? THEME.backgroundSelected : THEME.background}
     >
-      {Object.entries(columns).map(([key, { width, grow, align = "left" }]) => (
-        <box
-          key={key}
-          {...(isDefined(width) ? { width } : {})}
-          {...(isDefined(grow) ? { flexGrow: grow, flexBasis: 0 } : {})}
-        >
-          <AlignContext value={align}>{children[key]}</AlignContext>
-        </box>
-      ))}
+      <RowColorsContext value={{ text, muted: isSelected ? text : THEME.textMuted }}>
+        {Object.entries(columns).map(([key, { width, grow, align = "left" }]) => (
+          <box
+            key={key}
+            {...(isDefined(width) && { width })}
+            {...(isDefined(grow) && { flexGrow: grow, flexBasis: 0 })}
+          >
+            <AlignContext value={align}>{children[key]}</AlignContext>
+          </box>
+        ))}
+      </RowColorsContext>
     </box>
   );
-}
-
-function useIsHighlighted() {
-  const { focused } = useFocus();
-  const isEditing = useIsEditing();
-  const isSelected = useIsSelected();
-  return isSelected && focused && !isEditing;
-}
-
-function useTextColors() {
-  const isSelected = useIsSelected();
-  const text = useIsHighlighted() ? THEME.textSelected : THEME.text;
-  return { text, muted: isSelected ? text : THEME.textMuted };
 }
 
 interface CellProps {
@@ -173,11 +167,15 @@ interface CellProps {
 
 export function Cell({ muted = false, color, children }: CellProps) {
   const align = use(AlignContext);
-  const textColors = useTextColors();
-  const fg = color ?? (muted ? textColors.muted : THEME.text);
+  const colors = use(RowColorsContext);
 
   return (
-    <text textAlign={align} wrapMode="none" truncate fg={fg === THEME.text ? textColors.text : fg}>
+    <text
+      textAlign={align}
+      wrapMode="none"
+      truncate
+      fg={color ?? (muted ? colors.muted : colors.text)}
+    >
       {children}
     </text>
   );
@@ -188,5 +186,5 @@ interface SecondaryProps {
 }
 
 export function Secondary({ children }: SecondaryProps) {
-  return <span fg={useTextColors().muted}>{children}</span>;
+  return <span fg={use(RowColorsContext).muted}>{children}</span>;
 }

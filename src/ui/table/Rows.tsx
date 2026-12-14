@@ -6,8 +6,6 @@ import { useTerminalSize } from "#ui/AvailableSizeContext.tsx";
 import { useFocus } from "#ui/keys/Focus.tsx";
 import { useIsEditing } from "#ui/keys/useIsEditing.ts";
 import { THEME } from "#ui/theme.ts";
-import type { Step } from "#utils/collection.ts";
-import { isDefined } from "#utils/isDefined.ts";
 import { clamp } from "#utils/number.ts";
 
 import type { Selection } from "./useSelection.ts";
@@ -21,36 +19,25 @@ interface RowsProps<T> {
 }
 
 export function Rows<T>({ selection, halfPageKeys = false, children }: RowsProps<T>) {
+  const { items } = selection;
   const { focused, keysEnabled } = useFocus();
   const isEditing = useIsEditing();
-  const [measured, setMeasured] = useState({
-    height: selection.items.length,
-    itemCount: selection.items.length,
-  });
-  const rowsRef = useRef<BoxRenderable>(null);
   const terminalSize = useTerminalSize();
+  const ref = useRef<BoxRenderable>(null);
+  const [measured, setMeasured] = useState({ height: items.length, itemCount: items.length });
 
-  const { items } = selection;
   const isClipped = measured.height < measured.itemCount;
-  const visibleRowCount = isClipped ? measured.height : Math.min(items.length, terminalSize.height);
-  const hiddenRowCount = items.length - visibleRowCount;
-  const halfPage = Math.max(1, Math.floor(visibleRowCount / 2));
-
-  const firstVisibleIndex = clamp(
-    selection.index - Math.floor(visibleRowCount / 2),
-    0,
-    hiddenRowCount,
-  );
-  const visibleItems = items.slice(firstVisibleIndex, firstVisibleIndex + visibleRowCount);
-  const scrollThumbTop = Math.round((firstVisibleIndex / hiddenRowCount) * (visibleRowCount - 1));
-
+  const visibleCount = isClipped ? measured.height : Math.min(items.length, terminalSize.height);
+  const hiddenCount = items.length - visibleCount;
+  const firstVisible = clamp(selection.index - Math.floor(visibleCount / 2), 0, hiddenCount);
+  const halfPage = Math.max(1, Math.floor(visibleCount / 2));
   const enabled = focused && keysEnabled && !isEditing;
 
   const onMove = useEffectEvent((offset: number) => selection.move(offset));
-  const onMovePage = useEffectEvent((direction: Step) => onMove(direction * visibleRowCount));
-  const onMoveHalfPage = useEffectEvent((direction: Step) => onMove(direction * halfPage));
-  const onMoveToFirst = useEffectEvent(() => onMove(-items.length));
-  const onMoveToLast = useEffectEvent(() => onMove(items.length));
+  const onMovePage = useEffectEvent((pages: number) => selection.move(pages * visibleCount));
+  const onMoveHalfPage = useEffectEvent((halfPages: number) =>
+    selection.move(halfPages * halfPage),
+  );
 
   useBindings(
     () => ({
@@ -60,8 +47,8 @@ export function Rows<T>({ selection, halfPageKeys = false, children }: RowsProps
         { name: "rows.previous", desc: "previous row", run: () => onMove(-1) },
         { name: "rows.next-page", desc: "next page", run: () => onMovePage(1) },
         { name: "rows.previous-page", desc: "previous page", run: () => onMovePage(-1) },
-        { name: "rows.first", desc: "first row", run: () => onMoveToFirst() },
-        { name: "rows.last", desc: "last row", run: () => onMoveToLast() },
+        { name: "rows.first", desc: "first row", run: () => onMove(-Infinity) },
+        { name: "rows.last", desc: "last row", run: () => onMove(Infinity) },
       ],
       bindings: [
         { key: "down", cmd: "rows.next" },
@@ -92,38 +79,40 @@ export function Rows<T>({ selection, halfPageKeys = false, children }: RowsProps
     [enabled, halfPageKeys],
   );
 
-  function handleSizeChange() {
-    setMeasured({ height: rowsRef.current?.height ?? 0, itemCount: items.length });
+  function measure() {
+    setMeasured({ height: ref.current?.height ?? 0, itemCount: items.length });
   }
 
   return (
     <box
-      ref={rowsRef}
+      ref={ref}
       flexGrow={1}
       flexBasis={0}
       maxHeight={items.length}
       overflow="hidden"
-      onSizeChange={() => handleSizeChange()}
+      onSizeChange={() => measure()}
       onMouseScroll={({ scroll }) => {
-        if (!isDefined(scroll)) {
-          return;
-        }
-        if (scroll.direction === "down") {
+        if (scroll?.direction === "down") {
           selection.move(scroll.delta);
-        } else if (scroll.direction === "up") {
+        } else if (scroll?.direction === "up") {
           selection.move(-scroll.delta);
         }
       }}
     >
-      <box flexShrink={0} onSizeChange={() => handleSizeChange()}>
-        {visibleItems.map((item) => (
+      <box flexShrink={0} onSizeChange={() => measure()}>
+        {items.slice(firstVisible, firstVisible + visibleCount).map((item) => (
           <Selectable key={selection.keyOf(item)} selection={selection} item={item}>
             {children(item)}
           </Selectable>
         ))}
       </box>
-      {isClipped && visibleRowCount > 0 && hiddenRowCount > 0 && (
-        <text position="absolute" right={0} top={scrollThumbTop} fg={THEME.textMuted}>
+      {isClipped && visibleCount > 0 && hiddenCount > 0 && (
+        <text
+          position="absolute"
+          right={0}
+          top={Math.round((firstVisible / hiddenCount) * (visibleCount - 1))}
+          fg={THEME.textMuted}
+        >
           █
         </text>
       )}
@@ -140,8 +129,6 @@ interface SelectableProps<T> {
 export function Selectable<T>({ selection, item, children }: SelectableProps<T>) {
   const { requestFocus } = useFocus();
 
-  const isSelected = selection.selected === item;
-
   return (
     <box
       flexShrink={0}
@@ -152,7 +139,7 @@ export function Selectable<T>({ selection, item, children }: SelectableProps<T>)
         }
       }}
     >
-      <SelectedContext value={isSelected}>{children}</SelectedContext>
+      <SelectedContext value={selection.selected === item}>{children}</SelectedContext>
     </box>
   );
 }
