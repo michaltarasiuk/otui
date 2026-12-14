@@ -2,7 +2,7 @@ import { createContext, use, useReducer } from "react";
 
 import type { Metric } from "#metrics/metric.ts";
 import { type NavigateOptions, RouterContext } from "#ui/router.tsx";
-import { assertNever } from "#utils/assertNever.ts";
+import { assertNever } from "#utils/error.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
 export type Tab = "traces" | "metrics" | "logs";

@@ -11,8 +11,8 @@ import { logsRequest, metricsRequest, TEMPORALITY, tracesRequest } from "#testin
 import { freePortPair } from "#testing/freePort.ts";
 import { pollUntil } from "#testing/poll.ts";
 import { startTestReceiver, type TestReceiver } from "#testing/receiver.ts";
+import { StartupError } from "#utils/error.ts";
 import { LOOPBACK_HOST } from "#utils/loopback.ts";
-import { StartupError } from "#utils/startupError.ts";
 
 import { PRUNE_INTERVAL_MS, startReceiver } from "./receiver.ts";
 

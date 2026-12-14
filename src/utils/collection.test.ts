@@ -1,8 +1,28 @@
 import { expect, test } from "bun:test";
 
-import { around, cycle } from "./cycle.ts";
+import { around, clampIndex, cycle, findIndex, toggle } from "./collection.ts";
 
 const VIEWS = ["traces", "metrics", "logs"] as const;
+
+test("findIndex gives the index of the first match", () => {
+  expect(findIndex(VIEWS, (view) => view === "metrics")).toBe(1);
+  expect(findIndex(["a", "b", "a"], (value) => value === "a")).toBe(0);
+});
+
+test("findIndex gives undefined when nothing matches", () => {
+  expect(findIndex(VIEWS, (view) => view.startsWith("e"))).toBeUndefined();
+  expect(findIndex([], () => true)).toBeUndefined();
+});
+
+test("clampIndex keeps an index inside the items", () => {
+  expect(clampIndex(VIEWS, 1)).toBe(1);
+  expect(clampIndex(VIEWS, -5)).toBe(0);
+  expect(clampIndex(VIEWS, 10)).toBe(2);
+});
+
+test("clampIndex gives undefined when there are no items", () => {
+  expect(clampIndex([], 0)).toBeUndefined();
+});
 
 test("cycle steps to the following and the preceding item", () => {
   expect(cycle(VIEWS, "traces", 1)).toBe("metrics");
@@ -40,4 +60,12 @@ test("around visits every item from the end the step enters at when the current 
   expect(around(values, "value-d", 1)).toEqual(["value-a", "value-b", "value-c"]);
   expect(around(values, "value-d", -1)).toEqual(["value-c", "value-b", "value-a"]);
   expect(around([], "value-d", 1)).toEqual([]);
+});
+
+test("toggle adds a missing value and removes a present one", () => {
+  const set = new Set(["a"]);
+
+  expect(toggle(set, "b")).toEqual(new Set(["a", "b"]));
+  expect(toggle(set, "a")).toEqual(new Set());
+  expect(set).toEqual(new Set(["a"]));
 });

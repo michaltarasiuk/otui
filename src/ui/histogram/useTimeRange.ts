@@ -1,7 +1,7 @@
 import { useDeferredValue, useState } from "react";
 
 import type { TimeRange } from "#telemetry/timeBuckets.ts";
-import type { Step } from "#utils/cycle.ts";
+import type { Step } from "#utils/collection.ts";
 
 import { stepSelection } from "./bars.ts";
 

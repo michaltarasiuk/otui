@@ -3,7 +3,7 @@ import { parseArgs } from "node:util";
 import dedent from "dedent";
 import { z } from "zod";
 
-import { errorMessage } from "#utils/errorMessage.ts";
+import { errorMessage } from "#utils/error.ts";
 import { LOOPBACK_HOST } from "#utils/loopback.ts";
 
 import packageJson from "../package.json" with { type: "json" };

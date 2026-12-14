@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { around, type Step } from "#utils/cycle.ts";
+import { around, type Step } from "#utils/collection.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { clamp } from "#utils/number.ts";
 

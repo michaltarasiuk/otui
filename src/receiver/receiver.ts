@@ -11,9 +11,8 @@ import dedent from "dedent";
 import { z } from "zod";
 
 import { installMacros } from "#telemetry/macros.ts";
-import { errorMessage } from "#utils/errorMessage.ts";
+import { errorMessage, StartupError } from "#utils/error.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import { StartupError } from "#utils/startupError.ts";
 import { firstLine } from "#utils/text.ts";
 import { SECOND_MS } from "#utils/time.ts";
 

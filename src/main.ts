@@ -3,8 +3,8 @@ import dedent from "dedent";
 import { startTui } from "#app/tui.tsx";
 import { startMcpServer } from "#mcp/mcpServer.ts";
 import { type Receiver, startReceiver } from "#receiver/receiver.ts";
+import { StartupError } from "#utils/error.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import { StartupError } from "#utils/startupError.ts";
 import { MINUTE_MS } from "#utils/time.ts";
 
 import { HELP, type Options, OptionsError, parseOptions, VERSION } from "./options.ts";
