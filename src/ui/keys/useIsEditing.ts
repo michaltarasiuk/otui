@@ -49,7 +49,7 @@ function editingStore(renderer: CliRenderer) {
   return store;
 }
 
-export function useEditing() {
+export function useIsEditing() {
   const renderer = useRenderer();
   const store = editingStore(renderer);
 
