@@ -9,18 +9,13 @@ import { formatTime } from "#utils/time.ts";
 import { type Metric, type MetricSort, typeLabel } from "./metric.ts";
 
 const COLUMNS = {
-  time: { title: "Time", width: COLUMN_TIME_WIDTH, sortBy: "last_time" },
+  last_time: { title: "Time", width: COLUMN_TIME_WIDTH },
   service: { title: "Service", width: COLUMN_SERVICE_WIDTH, hideOrder: 3 },
-  name: { title: "Name", grow: 1, minWidth: 12, sortBy: "name" },
+  name: { title: "Name", grow: 1, minWidth: 12 },
   type: { title: "Type", width: 13, hideOrder: 2 },
   unit: { title: "Unit", width: 10, hideOrder: 1 },
-  series: {
-    title: "Series",
-    width: 6 + COLUMN_SORT_ARROW_WIDTH,
-    align: "right",
-    sortBy: "series_count",
-  },
-} satisfies Record<string, Column<MetricSort["column"]>>;
+  series_count: { title: "Series", width: 6 + COLUMN_SORT_ARROW_WIDTH, align: "right" },
+} satisfies Record<string, Column>;
 
 interface MetricTableProps {
   selection: Selection<Metric>;
@@ -31,7 +26,7 @@ export function MetricTable({ selection, sort }: MetricTableProps) {
   return (
     <Table selection={selection} columns={COLUMNS} sort={sort}>
       {(metric) => ({
-        time: <Cell muted>{formatTime(metric.last_time)}</Cell>,
+        last_time: <Cell muted>{formatTime(metric.last_time)}</Cell>,
         service: (
           <Cell muted>
             {isDefined(metric.service_name) && <ServiceName name={metric.service_name} />}
@@ -40,7 +35,7 @@ export function MetricTable({ selection, sort }: MetricTableProps) {
         name: <Cell>{metric.name}</Cell>,
         type: <Cell muted>{typeLabel(metric.type)}</Cell>,
         unit: <Cell muted>{metric.unit}</Cell>,
-        series: <Cell>{formatInteger(metric.series_count)}</Cell>,
+        series_count: <Cell>{formatInteger(metric.series_count)}</Cell>,
       })}
     </Table>
   );

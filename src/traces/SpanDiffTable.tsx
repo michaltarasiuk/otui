@@ -58,7 +58,7 @@ export function SpanDiffTable({ selection, maxDeltaMs }: SpanDiffTableProps) {
           <Cell muted>{isDefined(row.serviceName) && <ServiceName name={row.serviceName} />}</Cell>
         ),
         name: (
-          <Cell color={isError(row) ? THEME.textError : THEME.text}>
+          <Cell color={isError(row) ? THEME.textError : undefined}>
             {indent(row.depth)}
             {row.name}
           </Cell>

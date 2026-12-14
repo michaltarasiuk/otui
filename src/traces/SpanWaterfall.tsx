@@ -18,7 +18,7 @@ function nameColor(span: Span, highlighted: ReadonlySet<string> | undefined) {
   if (isMuted(span, highlighted)) {
     return THEME.textMuted;
   }
-  return span.is_error ? THEME.textError : THEME.text;
+  return span.is_error ? THEME.textError : undefined;
 }
 
 interface SpanWaterfallProps {
