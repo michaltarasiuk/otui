@@ -1,7 +1,7 @@
 import { FocusScope } from "#ui/keys/Focus.tsx";
 import { Key } from "#ui/keys/KeyHints.tsx";
 
-import type { Search } from "./useSearch.ts";
+import type { Search } from "./useSearchField.ts";
 
 interface SearchKeysProps {
   search: Search;

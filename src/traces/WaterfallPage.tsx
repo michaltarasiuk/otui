@@ -13,7 +13,7 @@ import { Placeholder } from "#ui/Placeholder.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
 import { SearchInput } from "#ui/search/SearchInput.tsx";
 import { SearchKeys } from "#ui/search/SearchKeys.tsx";
-import { useSearch } from "#ui/search/useSearch.ts";
+import { useSearchField } from "#ui/search/useSearchField.ts";
 import { Split } from "#ui/Split.tsx";
 import { useSelection } from "#ui/table/useSelection.ts";
 import { around } from "#utils/cycle.ts";
@@ -56,7 +56,7 @@ export function WaterfallPage({
 }: WaterfallPageProps) {
   const connection = useConnection();
   const { marked, mark, unmark } = useTraceMark();
-  const search = useSearch();
+  const search = useSearchField();
   const [isJumping, setIsJumping] = useState(false);
   const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
   const [showCriticalPath, setShowCriticalPath] = useState(false);
