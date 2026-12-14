@@ -1,7 +1,6 @@
 import { COLUMN_SERVICE_WIDTH, COLUMN_SORT_ARROW_WIDTH, COLUMN_TIME_WIDTH } from "#ui/columns.ts";
 import { ServiceName } from "#ui/ServiceName.tsx";
-import { Rows } from "#ui/table/Rows.tsx";
-import { Cell, Column, Row, rowWidth, sortDirection, TableHeader } from "#ui/table/Table.tsx";
+import { Cell, type Column, Table } from "#ui/table/Table.tsx";
 import type { Selection } from "#ui/table/useSelection.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { formatInteger } from "#utils/number.ts";
@@ -9,32 +8,19 @@ import { formatTime } from "#utils/time.ts";
 
 import { type Metric, type MetricSort, typeLabel } from "./metric.ts";
 
-const COLUMN_TYPE_WIDTH = 13;
-const COLUMN_UNIT_WIDTH = 10;
-const COLUMN_SERIES_WIDTH = 6 + COLUMN_SORT_ARROW_WIDTH;
-const COLUMN_NAME_MIN_WIDTH = 12;
-
-const SERVICE_HIDDEN_BELOW = rowWidth([
-  COLUMN_TIME_WIDTH,
-  COLUMN_SERVICE_WIDTH,
-  COLUMN_NAME_MIN_WIDTH,
-  COLUMN_SERIES_WIDTH,
-]);
-const TYPE_HIDDEN_BELOW = rowWidth([
-  COLUMN_TIME_WIDTH,
-  COLUMN_SERVICE_WIDTH,
-  COLUMN_NAME_MIN_WIDTH,
-  COLUMN_TYPE_WIDTH,
-  COLUMN_SERIES_WIDTH,
-]);
-const UNIT_HIDDEN_BELOW = rowWidth([
-  COLUMN_TIME_WIDTH,
-  COLUMN_SERVICE_WIDTH,
-  COLUMN_NAME_MIN_WIDTH,
-  COLUMN_TYPE_WIDTH,
-  COLUMN_UNIT_WIDTH,
-  COLUMN_SERIES_WIDTH,
-]);
+const COLUMNS = {
+  time: { title: "Time", width: COLUMN_TIME_WIDTH, sortBy: "last_time" },
+  service: { title: "Service", width: COLUMN_SERVICE_WIDTH, hideOrder: 3 },
+  name: { title: "Name", grow: 1, minWidth: 12, sortBy: "name" },
+  type: { title: "Type", width: 13, hideOrder: 2 },
+  unit: { title: "Unit", width: 10, hideOrder: 1 },
+  series: {
+    title: "Series",
+    width: 6 + COLUMN_SORT_ARROW_WIDTH,
+    align: "right",
+    sortBy: "series_count",
+  },
+} satisfies Record<string, Column<MetricSort["column"]>>;
 
 interface MetricTableProps {
   selection: Selection<Metric>;
@@ -43,53 +29,19 @@ interface MetricTableProps {
 
 export function MetricTable({ selection, sort }: MetricTableProps) {
   return (
-    <>
-      <TableHeader>
-        <Column width={COLUMN_TIME_WIDTH} sort={sortDirection(sort, "last_time")}>
-          Time
-        </Column>
-        <Column width={COLUMN_SERVICE_WIDTH} hideBelow={SERVICE_HIDDEN_BELOW}>
-          Service
-        </Column>
-        <Column grow={1} sort={sortDirection(sort, "name")}>
-          Name
-        </Column>
-        <Column width={COLUMN_TYPE_WIDTH} hideBelow={TYPE_HIDDEN_BELOW}>
-          Type
-        </Column>
-        <Column width={COLUMN_UNIT_WIDTH} hideBelow={UNIT_HIDDEN_BELOW}>
-          Unit
-        </Column>
-        <Column
-          width={COLUMN_SERIES_WIDTH}
-          align="right"
-          sort={sortDirection(sort, "series_count")}
-        >
-          Series
-        </Column>
-      </TableHeader>
-      <Rows selection={selection}>
-        {(metric) => (
-          <Row>
-            <Cell width={COLUMN_TIME_WIDTH} muted>
-              {formatTime(metric.last_time)}
-            </Cell>
-            <Cell width={COLUMN_SERVICE_WIDTH} hideBelow={SERVICE_HIDDEN_BELOW} muted>
-              {isDefined(metric.service_name) && <ServiceName name={metric.service_name} />}
-            </Cell>
-            <Cell grow={1}>{metric.name}</Cell>
-            <Cell width={COLUMN_TYPE_WIDTH} hideBelow={TYPE_HIDDEN_BELOW} muted>
-              {typeLabel(metric.type)}
-            </Cell>
-            <Cell width={COLUMN_UNIT_WIDTH} hideBelow={UNIT_HIDDEN_BELOW} muted>
-              {metric.unit}
-            </Cell>
-            <Cell width={COLUMN_SERIES_WIDTH} align="right">
-              {formatInteger(metric.series_count)}
-            </Cell>
-          </Row>
-        )}
-      </Rows>
-    </>
+    <Table selection={selection} columns={COLUMNS} sort={sort}>
+      {(metric) => ({
+        time: <Cell muted>{formatTime(metric.last_time)}</Cell>,
+        service: (
+          <Cell muted>
+            {isDefined(metric.service_name) && <ServiceName name={metric.service_name} />}
+          </Cell>
+        ),
+        name: <Cell>{metric.name}</Cell>,
+        type: <Cell muted>{typeLabel(metric.type)}</Cell>,
+        unit: <Cell muted>{metric.unit}</Cell>,
+        series: <Cell>{formatInteger(metric.series_count)}</Cell>,
+      })}
+    </Table>
   );
 }

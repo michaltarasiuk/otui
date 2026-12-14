@@ -1,7 +1,4 @@
-import { Fragment } from "react";
-
-import { Rows } from "#ui/table/Rows.tsx";
-import { Cell, Column, Row, TableHeader } from "#ui/table/Table.tsx";
+import { Cell, type Column, Table } from "#ui/table/Table.tsx";
 import type { Selection } from "#ui/table/useSelection.ts";
 
 import type { Metric } from "./metric.ts";
@@ -11,6 +8,10 @@ import { hasStopped, seriesStats, statLabels } from "./seriesStats.ts";
 
 const COLUMN_STAT_WIDTH = 10;
 
+function columnId({ source, key }: AttributeColumn) {
+  return `${source}.${key}`;
+}
+
 interface SeriesTableProps {
   selection: Selection<Series>;
   metric: Metric;
@@ -19,56 +20,31 @@ interface SeriesTableProps {
 }
 
 export function SeriesTable({ selection, metric, columns, now }: SeriesTableProps) {
-  const columnGroups = [...Map.groupBy(columns, (column) => column.source)];
+  const labels = statLabels(metric.type);
+  const tableColumns: Record<string, Column> = {
+    ...(columns.length === 0 && { none: { title: "Attributes", grow: 1 } }),
+    ...Object.fromEntries(
+      columns.map((column) => [columnId(column), { title: column.key, grow: column.weight }]),
+    ),
+    ...Object.fromEntries(
+      labels.map((label) => [label, { title: label, width: COLUMN_STAT_WIDTH, align: "right" }]),
+    ),
+  };
 
   return (
-    <>
-      <TableHeader>
-        {columns.length === 0 && <Column grow={1}>Attributes</Column>}
-        {columnGroups.map(([source, group]) => (
-          <Fragment key={source}>
-            {group.map(({ key, weight }) => (
-              <Column key={key} grow={weight}>
-                {key}
-              </Column>
-            ))}
-          </Fragment>
-        ))}
-        {statLabels(metric.type).map((label) => (
-          <Column key={label} width={COLUMN_STAT_WIDTH} align="right">
-            {label}
-          </Column>
-        ))}
-      </TableHeader>
-      <Rows selection={selection}>
-        {(row) => {
-          const stats = seriesStats(metric, row);
-          const stopped = hasStopped(row, now);
-          return (
-            <Row>
-              {columns.length === 0 && (
-                <Cell grow={1} muted>
-                  none
-                </Cell>
-              )}
-              {columnGroups.map(([source, group]) => (
-                <Fragment key={source}>
-                  {group.map((column) => (
-                    <Cell key={column.key} grow={column.weight} muted={stopped}>
-                      {cellValue(row, column)}
-                    </Cell>
-                  ))}
-                </Fragment>
-              ))}
-              {stats.map((value, index) => (
-                <Cell key={index} width={COLUMN_STAT_WIDTH} align="right" muted={stopped}>
-                  {value}
-                </Cell>
-              ))}
-            </Row>
-          );
-        }}
-      </Rows>
-    </>
+    <Table selection={selection} columns={tableColumns}>
+      {(row) => {
+        const stats = seriesStats(metric, row);
+        const stopped = hasStopped(row, now);
+        const cells: Record<string, React.ReactNode> = { none: <Cell muted>none</Cell> };
+        for (const column of columns) {
+          cells[columnId(column)] = <Cell muted={stopped}>{cellValue(row, column)}</Cell>;
+        }
+        for (const [index, label] of labels.entries()) {
+          cells[label] = <Cell muted={stopped}>{stats[index]}</Cell>;
+        }
+        return cells;
+      }}
+    </Table>
   );
 }

@@ -17,13 +17,12 @@ function barColor(span: Span, muted: boolean) {
 }
 
 interface WaterfallScaleProps {
-  grow: number;
   durationMs: number;
 }
 
-export function WaterfallScale({ grow, durationMs }: WaterfallScaleProps) {
+export function WaterfallScale({ durationMs }: WaterfallScaleProps) {
   return (
-    <box flexDirection="row" justifyContent="space-between" flexGrow={grow} flexBasis={0}>
+    <box flexDirection="row" justifyContent="space-between">
       <text fg={THEME.textMuted} attributes={TextAttributes.BOLD}>
         0
       </text>
@@ -35,19 +34,18 @@ export function WaterfallScale({ grow, durationMs }: WaterfallScaleProps) {
 }
 
 interface WaterfallBarProps {
-  grow: number;
   span: Span;
   traceDurationMs: number;
   muted: boolean;
 }
 
-export function WaterfallBar({ grow, span, traceDurationMs, muted }: WaterfallBarProps) {
+export function WaterfallBar({ span, traceDurationMs, muted }: WaterfallBarProps) {
   const scale = traceDurationMs > 0 ? 1 / traceDurationMs : 0;
   const before = span.offset_ms * scale;
   const during = span.duration_ms * scale;
 
   return (
-    <box flexDirection="row" flexGrow={grow} flexBasis={0}>
+    <box flexDirection="row" flexGrow={1}>
       <box flexGrow={before} flexBasis={0} />
       <box flexGrow={during} flexBasis={0} minWidth={1} backgroundColor={barColor(span, muted)} />
       <box flexGrow={Math.max(0, 1 - before - during)} flexBasis={0} />
