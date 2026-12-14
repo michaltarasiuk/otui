@@ -23,7 +23,7 @@ import { SearchInput } from "#ui/search/SearchInput.tsx";
 import { SearchKeys } from "#ui/search/SearchKeys.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
 import { Split } from "#ui/Split.tsx";
-import { useSelection } from "#ui/table/useSelection.ts";
+import { useTable } from "#ui/table/useTable.ts";
 import { cycle } from "#utils/collection.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { formatShownCount } from "#utils/number.ts";
@@ -93,8 +93,8 @@ export function LogsPage() {
 
   const { logs, totalCount } = logList.data;
 
-  const selection = useSelection(logs, (log) => log.log_id);
-  const { selected } = selection;
+  const table = useTable({ data: logs, getRowId: (log) => log.log_id });
+  const selected = table.selected;
   const selectedTrace =
     isDefined(selected) && isDefined(selected.trace_id)
       ? { traceId: selected.trace_id, spanId: selected.span_id }
@@ -131,7 +131,7 @@ export function LogsPage() {
           <Placeholder text={isFiltered ? "No logs match" : "Waiting for logs..."} />
         ) : (
           <Split>
-            <LogTable selection={selection} />
+            <LogTable table={table} />
             <LogDetails key={selected.log_id} ref={detailsRef} log={selected} />
           </Split>
         )}
@@ -139,7 +139,7 @@ export function LogsPage() {
       <KeyHints>
         <SearchInput search={search} placeholder="body, service, trace ID or key=value" />
         <SearchKeys search={search} />
-        <ErrorKeys selection={selection} isError={(log) => isError(log)} />
+        <ErrorKeys table={table} isError={(log) => isError(log)} />
         {isDefined(selectedTrace) && (
           <>
             <Key
@@ -196,9 +196,7 @@ export function LogsPage() {
           forward="s"
           backwardDescription="lower severity"
           backward="shift+s"
-          onStep={(step) =>
-            setMinSeverity((prevMinSeverity) => cycle(MIN_SEVERITIES, prevMinSeverity, step))
-          }
+          onStep={(step) => setMinSeverity((old) => cycle(MIN_SEVERITIES, old, step))}
         >
           severity
         </StepKeys>

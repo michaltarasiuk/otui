@@ -1,42 +1,60 @@
-import { COLUMN_SERVICE_WIDTH, COLUMN_SORT_ARROW_WIDTH, COLUMN_TIME_WIDTH } from "#ui/columns.ts";
 import { ServiceName } from "#ui/ServiceName.tsx";
-import { Cell, type Column, Table } from "#ui/table/Table.tsx";
-import type { Selection } from "#ui/table/useSelection.ts";
+import { Cell, createColumnHelper, Table } from "#ui/table/Table.tsx";
+import type { Table as TableInstance } from "#ui/table/useTable.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { formatInteger } from "#utils/number.ts";
 import { formatTime } from "#utils/time.ts";
 
 import { type Metric, type MetricSort, typeLabel } from "./metric.ts";
 
-const COLUMNS = {
-  last_time: { title: "Time", width: COLUMN_TIME_WIDTH },
-  service: { title: "Service", width: COLUMN_SERVICE_WIDTH, hideOrder: 3 },
-  name: { title: "Name", grow: 1, minWidth: 12 },
-  type: { title: "Type", width: 13, hideOrder: 2 },
-  unit: { title: "Unit", width: 10, hideOrder: 1 },
-  series_count: { title: "Series", width: 6 + COLUMN_SORT_ARROW_WIDTH, align: "right" },
-} satisfies Record<string, Column>;
+const columnHelper = createColumnHelper<Metric>();
+
+const columns = [
+  columnHelper.accessor("last_time", {
+    header: "Time",
+    size: 12,
+    cell: (info) => <Cell muted>{formatTime(info.getValue())}</Cell>,
+  }),
+  columnHelper.accessor("service_name", {
+    header: "Service",
+    size: 18,
+    hideOrder: 3,
+    cell: (info) => {
+      const serviceName = info.getValue();
+      return <Cell muted>{isDefined(serviceName) && <ServiceName name={serviceName} />}</Cell>;
+    },
+  }),
+  columnHelper.accessor("name", {
+    header: "Name",
+    minSize: 12,
+    grow: 1,
+    cell: (info) => <Cell>{info.getValue()}</Cell>,
+  }),
+  columnHelper.accessor("type", {
+    header: "Type",
+    size: 13,
+    hideOrder: 2,
+    cell: (info) => <Cell muted>{typeLabel(info.getValue())}</Cell>,
+  }),
+  columnHelper.accessor("unit", {
+    header: "Unit",
+    size: 10,
+    hideOrder: 1,
+    cell: (info) => <Cell muted>{info.getValue()}</Cell>,
+  }),
+  columnHelper.accessor("series_count", {
+    header: "Series",
+    size: 8,
+    align: "right",
+    cell: (info) => <Cell>{formatInteger(info.getValue())}</Cell>,
+  }),
+];
 
 interface MetricTableProps {
-  selection: Selection<Metric>;
+  table: TableInstance<Metric>;
   sort: MetricSort;
 }
 
-export function MetricTable({ selection, sort }: MetricTableProps) {
-  return (
-    <Table selection={selection} columns={COLUMNS} sort={sort}>
-      {(metric) => ({
-        last_time: <Cell muted>{formatTime(metric.last_time)}</Cell>,
-        service: (
-          <Cell muted>
-            {isDefined(metric.service_name) && <ServiceName name={metric.service_name} />}
-          </Cell>
-        ),
-        name: <Cell>{metric.name}</Cell>,
-        type: <Cell muted>{typeLabel(metric.type)}</Cell>,
-        unit: <Cell muted>{metric.unit}</Cell>,
-        series_count: <Cell>{formatInteger(metric.series_count)}</Cell>,
-      })}
-    </Table>
-  );
+export function MetricTable({ table, sort }: MetricTableProps) {
+  return <Table table={table} columns={columns} sort={sort} />;
 }

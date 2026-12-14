@@ -39,7 +39,7 @@ export function Shell() {
     }
     router.reset();
     unmark();
-    setClears((prevClears) => prevClears + 1);
+    setClears((old) => old + 1);
     await queryClient.resetQueries();
   }
 

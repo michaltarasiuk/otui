@@ -2,48 +2,42 @@ import { around, clampIndex, findIndex, type Step } from "#utils/collection.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
 export interface Cursor {
-  key: string | undefined;
+  id: string | undefined;
   index: number;
 }
 
-export interface KeyedList<T> {
-  items: readonly T[];
-  keyOf: (item: T) => string;
+export interface CursorOptions<T> {
+  data: readonly T[];
+  getRowId: (item: T) => string;
 }
 
-export function indexOfKey<T>({ items, keyOf }: KeyedList<T>, key: string | undefined) {
-  return findIndex(items, (item) => keyOf(item) === key);
+export function getCursorIndex<T>({ data, getRowId }: CursorOptions<T>, cursor: Cursor) {
+  return findIndex(data, (item) => getRowId(item) === cursor.id) ?? clampIndex(data, cursor.index);
 }
 
-export function cursorIndex<T>(list: KeyedList<T>, cursor: Cursor) {
-  return indexOfKey(list, cursor.key) ?? clampIndex(list.items, cursor.index);
+function getCursorAt<T>(options: CursorOptions<T>, index: number | undefined, old: Cursor) {
+  const item = isDefined(index) ? options.data[index] : undefined;
+  return isDefined(index) && isDefined(item) ? { id: options.getRowId(item), index } : old;
 }
 
-export function moveCursor<T>(list: KeyedList<T>, cursor: Cursor, offset: number) {
-  const index = cursorIndex(list, cursor);
-  if (!isDefined(index)) {
-    return cursor;
-  }
-  const next = clampIndex(list.items, index + offset);
-  const item = isDefined(next) ? list.items[next] : undefined;
-  return isDefined(next) && isDefined(item) ? { key: list.keyOf(item), index: next } : cursor;
+export function getRelativeCursor<T>(options: CursorOptions<T>, old: Cursor, offset: number) {
+  const index = getCursorIndex(options, old);
+  return isDefined(index)
+    ? getCursorAt(options, clampIndex(options.data, index + offset), old)
+    : old;
 }
 
-export function jumpCursor<T>(
-  list: KeyedList<T>,
-  cursor: Cursor,
+export function getMatchingCursor<T>(
+  options: CursorOptions<T>,
+  old: Cursor,
   step: Step,
   match: (item: T) => boolean,
 ) {
-  const index = cursorIndex(list, cursor);
-  const item = isDefined(index) ? list.items[index] : undefined;
+  const index = getCursorIndex(options, old);
+  const item = isDefined(index) ? options.data[index] : undefined;
   if (!isDefined(item)) {
-    return cursor;
+    return old;
   }
-  const next = around(list.items, item, step).find((other) => match(other));
-  return isDefined(next) ? { key: list.keyOf(next), index: list.items.indexOf(next) } : cursor;
-}
-
-export function cursorAtKey<T>(list: KeyedList<T>, cursor: Cursor, key: string) {
-  return { key, index: indexOfKey(list, key) ?? cursor.index };
+  const next = around(options.data, item, step).find((other) => match(other));
+  return isDefined(next) ? getCursorAt(options, options.data.indexOf(next), old) : old;
 }

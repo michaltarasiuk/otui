@@ -1,4 +1,4 @@
-import { type ColorInput, TextAttributes } from "@opentui/core";
+import { type ColorInput, MouseButton, TextAttributes } from "@opentui/core";
 import { createContext, use } from "react";
 
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
@@ -8,14 +8,162 @@ import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import type { Sort } from "#utils/sort.ts";
 
-import { Rows, useIsSelected } from "./Rows.tsx";
-import type { Selection } from "./useSelection.ts";
-
-type Align = "left" | "right";
+import { Rows } from "./Rows.tsx";
+import type { Row, Table as TableInstance } from "./useTable.ts";
 
 const ROW_PADDING_X = 1;
 
-const AlignContext = createContext<Align>("left");
+interface CellContext<T, V> {
+  getValue: () => V;
+  row: Row<T>;
+}
+
+interface ColumnOptions<T, V> {
+  header: string | (() => React.ReactNode);
+  size?: number;
+  minSize?: number;
+  grow?: number;
+  align?: "left" | "right";
+  hideOrder?: number;
+  cell: (info: CellContext<T, V>) => React.ReactNode;
+}
+
+export interface ColumnDef<T> extends Omit<ColumnOptions<T, unknown>, "cell"> {
+  id: string;
+  cell: (row: Row<T>) => React.ReactNode;
+}
+
+export function createColumnHelper<T>() {
+  return {
+    accessor<K extends keyof T & string>(
+      key: K,
+      { cell, ...options }: ColumnOptions<T, T[K]>,
+    ): ColumnDef<T> {
+      return { ...options, id: key, cell: (row) => cell({ getValue: () => row.item[key], row }) };
+    },
+    display({ id, cell, ...options }: ColumnOptions<T, undefined> & { id: string }): ColumnDef<T> {
+      return { ...options, id, cell: (row) => cell({ getValue: () => undefined, row }) };
+    },
+  };
+}
+
+function fits<T>(columns: ColumnDef<T>[], width: number) {
+  const gaps = (columns.length - 1) * 2;
+  const columnsWidth = columns.reduce(
+    (sum, column) => sum + (column.size ?? column.minSize ?? 0),
+    0,
+  );
+  return 2 * ROW_PADDING_X + gaps + columnsWidth <= width;
+}
+
+function getVisibleColumns<T>(columns: ColumnDef<T>[], width: number) {
+  const hideOrders = columns
+    .map((column) => column.hideOrder)
+    .filter((hideOrder) => isDefined(hideOrder))
+    .toSorted((a, b) => a - b);
+  let visibleColumns = columns;
+  for (const hideOrder of hideOrders) {
+    if (fits(visibleColumns, width)) {
+      break;
+    }
+    visibleColumns = visibleColumns.filter((column) => column.hideOrder !== hideOrder);
+  }
+  return visibleColumns;
+}
+
+interface TableProps<T> {
+  table: TableInstance<T>;
+  columns: ColumnDef<T>[];
+  sort?: Sort<string>;
+  halfPageKeys?: boolean;
+}
+
+export function Table<T>({ table, columns, sort, halfPageKeys }: TableProps<T>) {
+  const { width } = useAvailableSize();
+  const visibleColumns = getVisibleColumns(columns, width);
+
+  return (
+    <>
+      <RowBox>
+        {visibleColumns.map((column) => (
+          <ColumnBox key={column.id} column={column}>
+            <ColumnHeader column={column} sort={sort?.column === column.id ? sort : undefined} />
+          </ColumnBox>
+        ))}
+      </RowBox>
+      <Rows table={table} halfPageKeys={halfPageKeys}>
+        {(row) => <TableRow columns={visibleColumns} row={row} />}
+      </Rows>
+    </>
+  );
+}
+
+interface ColumnHeaderProps<T> {
+  column: ColumnDef<T>;
+  sort: Sort<string> | undefined;
+}
+
+function ColumnHeader<T>({ column, sort }: ColumnHeaderProps<T>) {
+  if (typeof column.header !== "string") {
+    return column.header();
+  }
+  let header = column.header;
+  if (isDefined(sort)) {
+    const arrow = sort.descending ? "▾" : "▴";
+    header = column.align === "right" ? `${arrow} ${header}` : `${header} ${arrow}`;
+  }
+
+  return (
+    <text wrapMode="none" truncate fg={THEME.textMuted} attributes={TextAttributes.BOLD}>
+      {header}
+    </text>
+  );
+}
+
+interface RowBoxProps {
+  backgroundColor?: ColorInput;
+  onLeftClick?: () => void;
+  children: React.ReactNode;
+}
+
+function RowBox({ backgroundColor = THEME.background, onLeftClick, children }: RowBoxProps) {
+  return (
+    <box
+      onMouseDown={(event) => {
+        if (event.button === MouseButton.LEFT) {
+          onLeftClick?.();
+        }
+      }}
+      flexDirection="row"
+      gap={2}
+      paddingX={ROW_PADDING_X}
+      backgroundColor={backgroundColor}
+    >
+      {children}
+    </box>
+  );
+}
+
+interface ColumnBoxProps<T> {
+  column: ColumnDef<T>;
+  children: React.ReactNode;
+}
+
+function ColumnBox<T>({ column, children }: ColumnBoxProps<T>) {
+  const { grow, align } = column;
+
+  return (
+    <box
+      width={column.size}
+      flexGrow={grow}
+      flexBasis={isDefined(grow) ? 0 : undefined}
+      alignItems={align === "right" ? "flex-end" : "stretch"}
+    >
+      {children}
+    </box>
+  );
+}
+
 interface RowColors {
   text: ColorInput;
   muted: ColorInput;
@@ -23,138 +171,34 @@ interface RowColors {
 
 const RowColorsContext = createContext<RowColors>({ text: THEME.text, muted: THEME.textMuted });
 
-export interface Column {
-  title: React.ReactNode;
-  width?: number;
-  grow?: number;
-  minWidth?: number;
-  align?: Align;
-  hideOrder?: number;
+interface TableRowProps<T> {
+  columns: ColumnDef<T>[];
+  row: Row<T>;
 }
 
-function fits(columns: Column[], width: number) {
-  const gaps = (columns.length - 1) * 2;
-  const columnsWidth = columns.reduce(
-    (sum, column) => sum + (column.width ?? column.minWidth ?? 0),
-    0,
-  );
-  return 2 * ROW_PADDING_X + gaps + columnsWidth <= width;
-}
-
-function shownColumns(columns: Record<string, Column>, width: number) {
-  let shown = Object.entries(columns);
-  const hideOrders = shown
-    .map(([, column]) => column.hideOrder)
-    .filter((hideOrder) => isDefined(hideOrder))
-    .sort((a, b) => a - b);
-  for (const hideOrder of hideOrders) {
-    if (
-      fits(
-        shown.map(([, column]) => column),
-        width,
-      )
-    ) {
-      break;
-    }
-    shown = shown.filter(([, column]) => column.hideOrder !== hideOrder);
-  }
-  return Object.fromEntries(shown);
-}
-
-interface TableProps<T, K extends string> {
-  selection: Selection<T>;
-  columns: Record<K, Column>;
-  sort?: Sort<NoInfer<K>>;
-  halfPageKeys?: boolean;
-  children: (item: T) => Record<NoInfer<K>, React.ReactNode>;
-}
-
-export function Table<T, K extends string>({
-  selection,
-  columns,
-  sort,
-  halfPageKeys,
-  children,
-}: TableProps<T, K>) {
-  const { width } = useAvailableSize();
-  const shown = shownColumns(columns, width);
-
-  const titles: Record<string, React.ReactNode> = {};
-  for (const [key, { title }] of Object.entries(shown)) {
-    titles[key] =
-      typeof title === "string" ? (
-        <ColumnTitle descending={sort?.column === key ? sort.descending : undefined}>
-          {title}
-        </ColumnTitle>
-      ) : (
-        title
-      );
-  }
-
-  return (
-    <>
-      <Row columns={shown}>{titles}</Row>
-      <Rows selection={selection} halfPageKeys={halfPageKeys}>
-        {(item) => <Row columns={shown}>{children(item)}</Row>}
-      </Rows>
-    </>
-  );
-}
-
-interface ColumnTitleProps {
-  descending: boolean | undefined;
-  children: string;
-}
-
-function ColumnTitle({ descending, children }: ColumnTitleProps) {
-  const align = use(AlignContext);
-  const arrow = isDefined(descending) ? [descending ? "▾" : "▴"] : [];
-  const parts = align === "right" ? [...arrow, children] : [children, ...arrow];
-
-  return (
-    <text
-      textAlign={align}
-      wrapMode="none"
-      truncate
-      fg={THEME.textMuted}
-      attributes={TextAttributes.BOLD}
-    >
-      {parts.join(" ")}
-    </text>
-  );
-}
-
-interface RowProps {
-  columns: Record<string, Column>;
-  children: Record<string, React.ReactNode>;
-}
-
-export function Row({ columns, children }: RowProps) {
-  const { focused } = useFocus();
+export function TableRow<T>({ columns, row }: TableRowProps<T>) {
+  const { focused, requestFocus } = useFocus();
   const isEditing = useIsEditing();
-  const isSelected = useIsSelected();
+  const isSelected = row.isSelected;
   const isHighlighted = isSelected && focused && !isEditing;
   const text = isHighlighted ? THEME.textSelected : THEME.text;
 
   return (
-    <box
-      flexDirection="row"
-      gap={2}
-      paddingX={ROW_PADDING_X}
+    <RowBox
       backgroundColor={isHighlighted ? THEME.backgroundSelected : THEME.background}
+      onLeftClick={() => {
+        requestFocus();
+        row.select();
+      }}
     >
       <RowColorsContext value={{ text, muted: isSelected ? text : THEME.textMuted }}>
-        {Object.entries(columns).map(([key, { width, grow, align = "left" }]) => (
-          <box
-            key={key}
-            {...(isDefined(width) && { width })}
-            {...(isDefined(grow) && { flexGrow: grow, flexBasis: 0 })}
-          >
-            <AlignContext value={align}>{children[key]}</AlignContext>
-          </box>
+        {columns.map((column) => (
+          <ColumnBox key={column.id} column={column}>
+            {column.cell(row)}
+          </ColumnBox>
         ))}
       </RowColorsContext>
-    </box>
+    </RowBox>
   );
 }
 
@@ -165,16 +209,10 @@ interface CellProps {
 }
 
 export function Cell({ muted = false, color, children }: CellProps) {
-  const align = use(AlignContext);
   const colors = use(RowColorsContext);
 
   return (
-    <text
-      textAlign={align}
-      wrapMode="none"
-      truncate
-      fg={color ?? (muted ? colors.muted : colors.text)}
-    >
+    <text wrapMode="none" truncate fg={color ?? (muted ? colors.muted : colors.text)}>
       {children}
     </text>
   );

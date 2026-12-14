@@ -7,21 +7,23 @@ import { render } from "#testing/render.tsx";
 import { FocusScope } from "#ui/keys/Focus.tsx";
 import { Key } from "#ui/keys/KeyHints.tsx";
 
-import { Rows, useIsSelected } from "./Rows.tsx";
-import { useSelection } from "./useSelection.ts";
+import { Rows } from "./Rows.tsx";
+import { type Row, useTable } from "./useTable.ts";
 
 const SCREEN_SIZE = { width: 20, height: 5 };
 
 const SCROLL_INDICATOR = "█";
 
 interface NumberedRowProps {
-  name: string;
+  row: Row<string>;
 }
 
-function NumberedRow({ name }: NumberedRowProps) {
-  const selected = useIsSelected();
-
-  return <text>{`${selected ? ">" : " "} ${name}`}</text>;
+function NumberedRow({ row }: NumberedRowProps) {
+  return (
+    <box onMouseDown={() => row.select()}>
+      <text>{`${row.isSelected ? ">" : " "} ${row.item}`}</text>
+    </box>
+  );
 }
 
 interface NumberedRowsProps {
@@ -32,13 +34,13 @@ interface NumberedRowsProps {
 
 function NumberedRows({ count, halfPageKeys = false, rendered }: NumberedRowsProps) {
   const rows = Array.from({ length: count }, (_, index) => `row ${index + 1}`);
-  const selection = useSelection(rows, (row) => row);
+  const table = useTable({ data: rows, getRowId: (row) => row });
 
   return (
-    <Rows selection={selection} halfPageKeys={halfPageKeys}>
+    <Rows table={table} halfPageKeys={halfPageKeys}>
       {(row) => {
-        rendered?.add(row);
-        return <NumberedRow name={row} />;
+        rendered?.add(row.item);
+        return <NumberedRow row={row} />;
       }}
     </Rows>
   );

@@ -1,50 +1,56 @@
-import { Cell, type Column, Table } from "#ui/table/Table.tsx";
-import type { Selection } from "#ui/table/useSelection.ts";
+import { Cell, createColumnHelper, Table } from "#ui/table/Table.tsx";
+import type { Table as TableInstance } from "#ui/table/useTable.ts";
 
 import type { Metric } from "./metric.ts";
 import type { Series } from "./series.ts";
 import { type AttributeColumn, cellValue } from "./seriesColumns.ts";
 import { hasStopped, seriesStats, statLabels } from "./seriesStats.ts";
 
-const COLUMN_STAT_WIDTH = 10;
-
-function columnId({ source, key }: AttributeColumn) {
-  return `${source}.${key}`;
-}
+const columnHelper = createColumnHelper<Series>();
 
 interface SeriesTableProps {
-  selection: Selection<Series>;
+  table: TableInstance<Series>;
   metric: Metric;
   columns: AttributeColumn[];
   now: number;
 }
 
-export function SeriesTable({ selection, metric, columns, now }: SeriesTableProps) {
-  const labels = statLabels(metric.type);
-  const tableColumns: Record<string, Column> = {
-    ...(columns.length === 0 && { none: { title: "Attributes", grow: 1 } }),
-    ...Object.fromEntries(
-      columns.map((column) => [columnId(column), { title: column.key, grow: column.weight }]),
-    ),
-    ...Object.fromEntries(
-      labels.map((label) => [label, { title: label, width: COLUMN_STAT_WIDTH, align: "right" }]),
-    ),
-  };
+export function SeriesTable({ table, metric, columns, now }: SeriesTableProps) {
+  const attributeColumns = columns.map((column) =>
+    columnHelper.display({
+      id: `${column.source}.${column.key}`,
+      header: column.key,
+      grow: column.weight,
+      cell: ({ row }) => (
+        <Cell muted={hasStopped(row.item, now)}>{cellValue(row.item, column)}</Cell>
+      ),
+    }),
+  );
+  const noAttributesColumn = columnHelper.display({
+    id: "none",
+    header: "Attributes",
+    grow: 1,
+    cell: () => <Cell muted>none</Cell>,
+  });
+  const statColumns = statLabels(metric.type).map((label, index) =>
+    columnHelper.display({
+      id: label,
+      header: label,
+      size: 10,
+      align: "right",
+      cell: ({ row }) => (
+        <Cell muted={hasStopped(row.item, now)}>{seriesStats(metric, row.item)[index]}</Cell>
+      ),
+    }),
+  );
 
   return (
-    <Table selection={selection} columns={tableColumns}>
-      {(row) => {
-        const stats = seriesStats(metric, row);
-        const stopped = hasStopped(row, now);
-        const cells: Record<string, React.ReactNode> = { none: <Cell muted>none</Cell> };
-        for (const column of columns) {
-          cells[columnId(column)] = <Cell muted={stopped}>{cellValue(row, column)}</Cell>;
-        }
-        for (const [index, label] of labels.entries()) {
-          cells[label] = <Cell muted={stopped}>{stats[index]}</Cell>;
-        }
-        return cells;
-      }}
-    </Table>
+    <Table
+      table={table}
+      columns={[
+        ...(attributeColumns.length === 0 ? [noAttributesColumn] : attributeColumns),
+        ...statColumns,
+      ]}
+    />
   );
 }

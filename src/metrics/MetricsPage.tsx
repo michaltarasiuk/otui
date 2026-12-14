@@ -15,7 +15,7 @@ import { SearchInput } from "#ui/search/SearchInput.tsx";
 import { SearchKeys } from "#ui/search/SearchKeys.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
 import { Split } from "#ui/Split.tsx";
-import { useSelection } from "#ui/table/useSelection.ts";
+import { useTable } from "#ui/table/useTable.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { formatShownCount } from "#utils/number.ts";
 
@@ -37,8 +37,8 @@ export function MetricsPage() {
   const metricList = useSuspenseQuery(metricListQuery(connection, query));
   const { metrics, totalCount } = metricList.data;
 
-  const selection = useSelection(metrics, (metric) => metric.metric_id);
-  const { selected } = selection;
+  const table = useTable({ data: metrics, getRowId: (metric) => metric.metric_id });
+  const selected = table.selected;
   const deferredSelected = useDeferredValue(selected);
 
   return (
@@ -57,7 +57,7 @@ export function MetricsPage() {
           />
         ) : (
           <Split>
-            <MetricTable selection={selection} sort={deferredSort} />
+            <MetricTable table={table} sort={deferredSort} />
             <MetricDetails
               key={deferredSelected.metric_id}
               ref={detailsRef}

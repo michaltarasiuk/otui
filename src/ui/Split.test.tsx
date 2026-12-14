@@ -5,7 +5,7 @@ import { render } from "#testing/render.tsx";
 import { useAvailableSize } from "./AvailableSizeContext.tsx";
 import { Split } from "./Split.tsx";
 import { Rows } from "./table/Rows.tsx";
-import { useSelection } from "./table/useSelection.ts";
+import { useTable } from "./table/useTable.ts";
 
 interface NumberedRowsProps {
   count: number;
@@ -13,9 +13,9 @@ interface NumberedRowsProps {
 
 function NumberedRows({ count }: NumberedRowsProps) {
   const rows = Array.from({ length: count }, (_, index) => `row ${index + 1}`);
-  const selection = useSelection(rows, (row) => row);
+  const table = useTable({ data: rows, getRowId: (row) => row });
 
-  return <Rows selection={selection}>{(row) => <text>{row}</text>}</Rows>;
+  return <Rows table={table}>{(row) => <text>{row.item}</text>}</Rows>;
 }
 
 function Details() {
