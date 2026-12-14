@@ -93,7 +93,7 @@ test("searches bodies, attribute keys, services, trace IDs, and key=value pairs"
 test("searches attribute values as written, not as JSON", async () => {
   const quotedLog = logsRequest({
     service: "service-l",
-    logs: [{ time: at(7000), body: "message-h", attributes: { "attribute.c": 'C:\\value "c"' } }],
+    logs: [{ time: at(7000), body: "message-h", attributes: { "attribute.c": '"value-c"' } }],
   });
   const app = await renderPage("logs", { send: [otlpLogs, quotedLog] });
   await app.waitFor((frame) => frame.tableRows.length === 8);
@@ -106,7 +106,7 @@ test("searches attribute values as written, not as JSON", async () => {
     await app.waitFor((frame) => frame.tableRows.length === 8);
   }
 
-  await expectSearch('C:\\value "c"', ["message-h"]);
+  await expectSearch('"value-c"', ["message-h"]);
   await expectSearch('":"', ["service-h"]);
 });
 

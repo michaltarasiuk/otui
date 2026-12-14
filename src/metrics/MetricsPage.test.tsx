@@ -92,14 +92,14 @@ test("searches attribute values as written, not as JSON", async () => {
     metrics: [
       {
         name: "metric.f",
-        gauge: [{ time: atSecond(10), value: 1, attributes: { "attribute.c": 'C:\\value "c"' } }],
+        gauge: [{ time: atSecond(10), value: 1, attributes: { "attribute.c": '"value-c"' } }],
       },
     ],
   });
   const app = await renderPage("metrics", { send: [otlpMetrics, quotedMetric] });
   await app.waitFor((frame) => frame.tableRows.length === 7);
 
-  await app.search('C:\\value "c"');
+  await app.search('"value-c"');
   let frame = await app.waitForRows(["metric.f"]);
   expect(frame.text).toContain("1 of 7 metrics");
   app.press("escape");

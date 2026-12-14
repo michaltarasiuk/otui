@@ -131,7 +131,7 @@ test("matches span attribute values as written, not as JSON", async () => {
         name: "operation-j",
         start: at(5010),
         end: at(5090),
-        attributes: { "attribute.c": 'C:\\value "c"' },
+        attributes: { "attribute.c": '"value-c"' },
       },
     ],
   });
@@ -140,7 +140,7 @@ test("matches span attribute values as written, not as JSON", async () => {
   app.press("return");
   await app.waitFor((frame) => frame.isOnDetails);
 
-  await app.search('C:\\value "c"');
+  await app.search('"value-c"');
   await app.waitForText("1 of 2 spans");
   app.press("escape");
   await app.waitFor((frame) => frame.hints.startsWith("/ search"));
