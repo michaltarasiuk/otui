@@ -2,7 +2,7 @@ import { TextAttributes } from "@opentui/core";
 
 import type { TimeBucket, TimeRange } from "#telemetry/timeBuckets.ts";
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
-import { KEY_HINTS_HEIGHT } from "#ui/keys/Footer.tsx";
+import { KEY_HINTS_HEIGHT } from "#ui/keys/KeyHints.tsx";
 import { PAGE_HEADER_HEIGHT } from "#ui/PageHeader.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";

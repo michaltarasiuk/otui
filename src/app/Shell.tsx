@@ -1,11 +1,9 @@
-import type { BoxRenderable } from "@opentui/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { useTraceMark } from "#traces/TraceMarkContext.tsx";
 import { KeysScope } from "#ui/keys/Focus.tsx";
-import { Footer, FooterContext } from "#ui/keys/Footer.tsx";
-import { Key } from "#ui/keys/KeyHints.tsx";
+import { AppKeysContext, Key } from "#ui/keys/KeyHints.tsx";
 import { PauseKey } from "#ui/keys/PauseContext.tsx";
 import { Region, RegionKeys } from "#ui/keys/Region.tsx";
 import { isDefined } from "#utils/isDefined.ts";
@@ -28,7 +26,6 @@ export function Shell() {
   const router = useRouterStore();
   const { tab } = router.state;
   const [clears, setClears] = useState(0);
-  const [footer, setFooter] = useState<BoxRenderable | null>(null);
 
   async function handleClear() {
     try {
@@ -67,12 +64,11 @@ export function Shell() {
           <ReceiverStatus />
         </Header>
         <Region key={clears} regions={regions} name="content">
-          <FooterContext value={{ target: footer, appKeys, shown: true }}>
+          <AppKeysContext value={appKeys}>
             <PageOutlet />
-          </FooterContext>
+          </AppKeysContext>
         </Region>
       </KeysScope>
-      <Footer ref={setFooter} />
       <HelpOverlay />
       <Console />
     </Window>
