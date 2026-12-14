@@ -18,7 +18,7 @@ import { Chip, Count, PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
 import { SearchInput } from "#ui/search/SearchInput.tsx";
 import { SearchKeys } from "#ui/search/SearchKeys.tsx";
-import { useSearch } from "#ui/search/useSearch.ts";
+import { useSearchField } from "#ui/search/useSearchField.ts";
 import { useSelection } from "#ui/table/useSelection.ts";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -71,7 +71,7 @@ export function TracesPage({ onOpen, onCompare, onBack }: TracesPageProps) {
   const connection = useConnection();
   const { marked, mark, unmark } = useTraceMark();
   const { height = 0 } = useAvailableSize();
-  const search = useSearch();
+  const search = useSearchField();
   const [showErrorsOnly, setShowErrorsOnly] = useState(false);
   const deferredShowErrorsOnly = useDeferredValue(showErrorsOnly);
   const timeRange = useTimeRange();

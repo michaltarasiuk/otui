@@ -1,6 +1,6 @@
 import { useDeferredValue, useState } from "react";
 
-export function useSearch() {
+export function useSearchField() {
   const [text, setText] = useState("");
   const deferredText = useDeferredValue(text);
   const [isEditing, setIsEditing] = useState(false);
@@ -23,4 +23,4 @@ export function useSearch() {
   };
 }
 
-export type Search = ReturnType<typeof useSearch>;
+export type Search = ReturnType<typeof useSearchField>;

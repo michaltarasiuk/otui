@@ -20,7 +20,7 @@ import { Placeholder } from "#ui/Placeholder.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
 import { SearchInput } from "#ui/search/SearchInput.tsx";
 import { SearchKeys } from "#ui/search/SearchKeys.tsx";
-import { useSearch } from "#ui/search/useSearch.ts";
+import { useSearchField } from "#ui/search/useSearchField.ts";
 import { Split } from "#ui/Split.tsx";
 import { useSelection } from "#ui/table/useSelection.ts";
 import { cycle } from "#utils/cycle.ts";
@@ -86,7 +86,7 @@ export function LogsPage({
 }: LogsPageProps) {
   const connection = useConnection();
   const { height = 0 } = useAvailableSize();
-  const search = useSearch();
+  const search = useSearchField();
   const [minSeverity, setMinSeverity] = useState<MinSeverity>(undefined);
   const deferredMinSeverity = useDeferredValue(minSeverity);
   const timeRange = useTimeRange();
