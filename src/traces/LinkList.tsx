@@ -1,10 +1,12 @@
 import { KeyValueList } from "#ui/KeyValueList.tsx";
 import { Section } from "#ui/Section.tsx";
 import { Selectable } from "#ui/table/Rows.tsx";
-import { Cell, Row } from "#ui/table/Table.tsx";
+import { Cell, type Column, Row } from "#ui/table/Table.tsx";
 import type { Selection } from "#ui/table/useSelection.ts";
 
 import type { Span, SpanLink } from "./span.ts";
+
+const COLUMNS = { link: { title: "Link", grow: 1 } } satisfies Record<string, Column>;
 
 function linkLabel(link: SpanLink, traceId: string) {
   const ids = `${link.trace_id} ${link.span_id}`;
@@ -39,15 +41,19 @@ export function LinkList({ traceId, selection }: LinkListProps) {
     <Section title="Links">
       {selection.items.map((link) => (
         <Selectable key={linkKey(link)} selection={selection} item={link}>
-          <Row>
-            <box flexGrow={1}>
-              <Cell muted={!link.has_trace}>{linkLabel(link, traceId)}</Cell>
-              {link.attributes.length > 0 && (
-                <box paddingLeft={2}>
-                  <KeyValueList entries={link.attributes} />
-                </box>
-              )}
-            </box>
+          <Row columns={COLUMNS}>
+            {{
+              link: (
+                <>
+                  <Cell muted={!link.has_trace}>{linkLabel(link, traceId)}</Cell>
+                  {link.attributes.length > 0 && (
+                    <box paddingLeft={2}>
+                      <KeyValueList entries={link.attributes} />
+                    </box>
+                  )}
+                </>
+              ),
+            }}
           </Row>
         </Selectable>
       ))}

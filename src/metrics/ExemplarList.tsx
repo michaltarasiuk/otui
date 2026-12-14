@@ -5,7 +5,7 @@ import { COLUMN_TIME_WIDTH } from "#ui/columns.ts";
 import { Description } from "#ui/Details.tsx";
 import { Section } from "#ui/Section.tsx";
 import { Selectable } from "#ui/table/Rows.tsx";
-import { Cell, Row } from "#ui/table/Table.tsx";
+import { Cell, type Column, Row } from "#ui/table/Table.tsx";
 import type { Selection } from "#ui/table/useSelection.ts";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -16,7 +16,11 @@ import { seriesExemplarsQuery } from "./metricQueries.ts";
 import { formatMetricValue } from "./metricValue.ts";
 import type { Exemplar } from "./series.ts";
 
-const COLUMN_VALUE_WIDTH = 10;
+const COLUMNS = {
+  time: { title: "Time", width: COLUMN_TIME_WIDTH },
+  value: { title: "Value", width: 10, align: "right" },
+  trace: { title: "Trace", grow: 1 },
+} satisfies Record<string, Column>;
 
 function traceLabel({ trace_id, span_id, has_trace }: Exemplar) {
   if (!isDefined(trace_id)) {
@@ -50,16 +54,12 @@ export function ExemplarList({ metric, seriesId, windowMs, selection }: Exemplar
     <Section title="Exemplars">
       {exemplars.map((exemplar) => (
         <Selectable key={exemplar.exemplar_id} selection={selection} item={exemplar}>
-          <Row>
-            <Cell width={COLUMN_TIME_WIDTH} muted>
-              {formatTime(exemplar.time)}
-            </Cell>
-            <Cell width={COLUMN_VALUE_WIDTH} align="right">
-              {formatMetricValue(exemplar.value, metric.unit)}
-            </Cell>
-            <Cell grow={1} muted={!exemplar.has_trace}>
-              {traceLabel(exemplar)}
-            </Cell>
+          <Row columns={COLUMNS}>
+            {{
+              time: <Cell muted>{formatTime(exemplar.time)}</Cell>,
+              value: <Cell>{formatMetricValue(exemplar.value, metric.unit)}</Cell>,
+              trace: <Cell muted={!exemplar.has_trace}>{traceLabel(exemplar)}</Cell>,
+            }}
           </Row>
         </Selectable>
       ))}
