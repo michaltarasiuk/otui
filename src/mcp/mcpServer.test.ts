@@ -22,7 +22,7 @@ import {
   singleTraceId,
 } from "#testing/fixtures/traces.ts";
 import { startTestMcp } from "#testing/mcp.ts";
-import { StartupError } from "#utils/startupError.ts";
+import { StartupError } from "#utils/error.ts";
 
 import { startMcpServer } from "./mcpServer.ts";
 

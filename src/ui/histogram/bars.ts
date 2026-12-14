@@ -1,5 +1,5 @@
 import type { TimeBucket, TimeRange } from "#telemetry/timeBuckets.ts";
-import type { Step } from "#utils/cycle.ts";
+import type { Step } from "#utils/collection.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { clamp } from "#utils/number.ts";
 

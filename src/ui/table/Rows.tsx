@@ -6,7 +6,7 @@ import { useTerminalSize } from "#ui/AvailableSizeContext.tsx";
 import { useFocus } from "#ui/keys/Focus.tsx";
 import { useIsEditing } from "#ui/keys/useIsEditing.ts";
 import { THEME } from "#ui/theme.ts";
-import type { Step } from "#utils/cycle.ts";
+import type { Step } from "#utils/collection.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { clamp } from "#utils/number.ts";
 

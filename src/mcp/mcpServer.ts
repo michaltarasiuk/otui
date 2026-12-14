@@ -10,9 +10,8 @@ import {
 } from "@modelcontextprotocol/server";
 import dedent from "dedent";
 
-import { errorMessage } from "#utils/errorMessage.ts";
+import { errorMessage, StartupError } from "#utils/error.ts";
 import { LOOPBACK_HOST } from "#utils/loopback.ts";
-import { StartupError } from "#utils/startupError.ts";
 
 import { registerTools } from "./tools.ts";
 

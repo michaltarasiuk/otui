@@ -11,7 +11,7 @@ import numberPoints from "#metrics/sql/numberPoints.sql" with { type: "text" };
 import numberSeries from "#metrics/sql/numberSeries.sql" with { type: "text" };
 import seriesExemplars from "#metrics/sql/seriesExemplars.sql" with { type: "text" };
 import { searchParams } from "#telemetry/search.ts";
-import { assertNever } from "#utils/assertNever.ts";
+import { assertNever } from "#utils/error.ts";
 import { sortParams } from "#utils/sort.ts";
 
 import { BY_NAME, Metric, type MetricSort } from "./metric.ts";

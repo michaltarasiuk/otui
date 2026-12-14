@@ -4,7 +4,7 @@ import { type SetStateAction, use, useEffectEvent, useId } from "react";
 
 import type { Selection } from "#ui/table/useSelection.ts";
 import { THEME } from "#ui/theme.ts";
-import { cycle, type Step } from "#utils/cycle.ts";
+import { cycle, type Step } from "#utils/collection.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import type { Sort } from "#utils/sort.ts";
 

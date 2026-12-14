@@ -17,9 +17,8 @@ import { SearchKeys } from "#ui/search/SearchKeys.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
 import { Split } from "#ui/Split.tsx";
 import { useSelection } from "#ui/table/useSelection.ts";
-import { around } from "#utils/cycle.ts";
+import { around, toggle } from "#utils/collection.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import { toggle } from "#utils/set.ts";
 
 import { canOpenLink, LinkList, linkKey } from "./LinkList.tsx";
 import { MarkKeys } from "./MarkKeys.tsx";

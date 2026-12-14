@@ -1,6 +1,6 @@
 import { createContext, use, useState } from "react";
 
-import { cycle, type Step } from "#utils/cycle.ts";
+import { cycle, type Step } from "#utils/collection.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
 import { FocusScope } from "./Focus.tsx";

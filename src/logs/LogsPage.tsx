@@ -24,7 +24,7 @@ import { SearchKeys } from "#ui/search/SearchKeys.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
 import { Split } from "#ui/Split.tsx";
 import { useSelection } from "#ui/table/useSelection.ts";
-import { cycle } from "#utils/cycle.ts";
+import { cycle } from "#utils/collection.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { formatShownCount } from "#utils/number.ts";
 import { shortId } from "#utils/text.ts";
