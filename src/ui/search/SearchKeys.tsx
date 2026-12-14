@@ -1,4 +1,3 @@
-import { FocusScope } from "#ui/keys/Focus.tsx";
 import { Key } from "#ui/keys/KeyHints.tsx";
 
 import type { Search } from "./useSearchField.ts";
@@ -11,14 +10,13 @@ interface SearchKeysProps {
 export function SearchKeys({ search, onApply }: SearchKeysProps) {
   return (
     <>
-      <FocusScope focused={!search.isEditing}>
-        <Key name="/" onPress={() => search.edit()}>
-          search
-        </Key>
-      </FocusScope>
+      <Key name="/" onPress={() => search.edit()}>
+        search
+      </Key>
       {search.isEditing && (
         <Key
           name="return"
+          whileEditing
           onPress={() => {
             search.apply();
             onApply?.();
@@ -28,7 +26,7 @@ export function SearchKeys({ search, onApply }: SearchKeysProps) {
         </Key>
       )}
       {(search.isEditing || search.text !== "") && (
-        <Key name="escape" onPress={() => search.clear()}>
+        <Key name="escape" whileEditing onPress={() => search.clear()}>
           clear
         </Key>
       )}

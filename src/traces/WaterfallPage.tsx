@@ -5,7 +5,6 @@ import { useDeferredValue, useRef, useState } from "react";
 import { useConnection } from "#query/ConnectionContext.ts";
 import { BackKey } from "#ui/keys/BackKey.tsx";
 import { CopyKey } from "#ui/keys/Clipboard.tsx";
-import { FocusScope } from "#ui/keys/Focus.tsx";
 import { ErrorKeys, Key, KeyHints, ListKeys, StepKeys } from "#ui/keys/KeyHints.tsx";
 import { Region, RegionKeys, useRegions } from "#ui/keys/Region.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
@@ -111,8 +110,6 @@ export function WaterfallPage() {
     }
   }
 
-  const isBrowsing = !search.isEditing;
-
   return (
     <box flexGrow={1}>
       <PageBody>
@@ -131,114 +128,106 @@ export function WaterfallPage() {
                 durationMs={durationMs}
               />
             </PageHeader>
-            <FocusScope focused={isBrowsing}>
-              <Split>
-                <Region regions={regions} name="spans">
-                  <SpanWaterfall
-                    selection={selection}
-                    traceDurationMs={durationMs}
-                    hiddenCounts={hiddenCounts(spans, folded)}
-                    highlighted={highlighted}
-                  />
+            <Split>
+              <Region regions={regions} name="spans">
+                <SpanWaterfall
+                  selection={selection}
+                  traceDurationMs={durationMs}
+                  hiddenCounts={hiddenCounts(spans, folded)}
+                  highlighted={highlighted}
+                />
+              </Region>
+              <SpanDetails
+                key={deferredSelected.span_id}
+                ref={detailsRef}
+                traceId={traceId}
+                span={deferredSelected}
+              >
+                <Region regions={regions} name="links">
+                  <LinkList traceId={traceId} selection={linkSelection} />
                 </Region>
-                <SpanDetails
-                  key={deferredSelected.span_id}
-                  ref={detailsRef}
-                  traceId={traceId}
-                  span={deferredSelected}
-                >
-                  <Region regions={regions} name="links">
-                    <LinkList traceId={traceId} selection={linkSelection} />
-                  </Region>
-                </SpanDetails>
-              </Split>
-            </FocusScope>
+              </SpanDetails>
+            </Split>
           </>
         )}
       </PageBody>
       <KeyHints>
         <SearchInput search={search} placeholder="span name, service, attribute or key=value" />
         <SearchKeys search={search} onApply={() => setIsJumping(true)} />
-        <FocusScope focused={isBrowsing}>
-          {search.text === "" && <BackKey />}
-          <Key name="l" onPress={() => navigate({ to: "/logs", search: { traceId } })}>
-            logs
-          </Key>
-          {isDefined(root) && (
-            <MarkKeys
-              trace={{ traceId, root: { service_name: root.service_name, name: root.name } }}
-              marked={marked}
-              onMark={mark}
-              onUnmark={unmark}
-            />
-          )}
-          {isDefined(selected) && (
-            <>
-              <Region regions={regions} name="spans">
-                <Key
-                  name="shift+l"
-                  description="logs of the selected span"
-                  onPress={() =>
-                    navigate({ to: "/logs", search: { traceId, spanId: selected.span_id } })
-                  }
-                />
-                {isDefined(matches) && matches.size > 0 && (
-                  <StepKeys
-                    forward="n"
-                    backward="shift+n"
-                    backwardDescription="previous match"
-                    onStep={(step) => selectFirstMatch(around(spans, selected, step))}
-                  >
-                    next match
-                  </StepKeys>
-                )}
-                <ErrorKeys selection={selection} isError={(span) => span.is_error} />
-                {descendantCount(spans, selected) > 0 && (
-                  <Key
-                    name="space"
-                    description={
-                      folded.has(selected.span_id)
-                        ? "unfold the span's children"
-                        : "fold the span's children"
-                    }
-                    onPress={() => setFolded((prevFolded) => toggle(prevFolded, selected.span_id))}
-                  >
-                    {folded.has(selected.span_id) ? "unfold" : "fold"}
-                  </Key>
-                )}
-                <Key
-                  name="c"
-                  description={showCriticalPath ? "show every span" : "highlight the critical path"}
-                  onPress={() =>
-                    setShowCriticalPath((prevShowCriticalPath) => !prevShowCriticalPath)
-                  }
+        {search.text === "" && <BackKey />}
+        <Key name="l" onPress={() => navigate({ to: "/logs", search: { traceId } })}>
+          logs
+        </Key>
+        {isDefined(root) && (
+          <MarkKeys
+            trace={{ traceId, root: { service_name: root.service_name, name: root.name } }}
+            marked={marked}
+            onMark={mark}
+            onUnmark={unmark}
+          />
+        )}
+        {isDefined(selected) && (
+          <>
+            <Region regions={regions} name="spans">
+              <Key
+                name="shift+l"
+                description="logs of the selected span"
+                onPress={() =>
+                  navigate({ to: "/logs", search: { traceId, spanId: selected.span_id } })
+                }
+              />
+              {isDefined(matches) && matches.size > 0 && (
+                <StepKeys
+                  forward="n"
+                  backward="shift+n"
+                  backwardDescription="previous match"
+                  onStep={(step) => selectFirstMatch(around(spans, selected, step))}
                 >
-                  {showCriticalPath ? "all spans" : "critical"}
+                  next match
+                </StepKeys>
+              )}
+              <ErrorKeys selection={selection} isError={(span) => span.is_error} />
+              {descendantCount(spans, selected) > 0 && (
+                <Key
+                  name="space"
+                  description={
+                    folded.has(selected.span_id)
+                      ? "unfold the span's children"
+                      : "fold the span's children"
+                  }
+                  onPress={() => setFolded((prevFolded) => toggle(prevFolded, selected.span_id))}
+                >
+                  {folded.has(selected.span_id) ? "unfold" : "fold"}
                 </Key>
-                <CopyKey name="y" text={selected.span_id} description="copy the span's ID">
-                  copy id
-                </CopyKey>
-                <CopyKey name="shift+y" text={traceId} description="copy the trace's ID" />
-              </Region>
-              <ScrollKeys target={detailsRef} />
-            </>
-          )}
-          <Region regions={regions} name="links">
-            <ListKeys
-              selection={linkSelection}
-              forwardDescription="next link"
-              backwardDescription="previous link"
-            />
-            {isDefined(link) && canOpenLink(link, traceId, spans) && (
-              <Key name="return" onPress={() => handleOpenLink(link)}>
-                open link
+              )}
+              <Key
+                name="c"
+                description={showCriticalPath ? "show every span" : "highlight the critical path"}
+                onPress={() => setShowCriticalPath((prevShowCriticalPath) => !prevShowCriticalPath)}
+              >
+                {showCriticalPath ? "all spans" : "critical"}
               </Key>
-            )}
-          </Region>
-        </FocusScope>
-        <FocusScope focused={isBrowsing}>
-          <RegionKeys regions={regions} />
-        </FocusScope>
+              <CopyKey name="y" text={selected.span_id} description="copy the span's ID">
+                copy id
+              </CopyKey>
+              <CopyKey name="shift+y" text={traceId} description="copy the trace's ID" />
+            </Region>
+            <ScrollKeys target={detailsRef} />
+          </>
+        )}
+        <Region regions={regions} name="links">
+          <ListKeys
+            selection={linkSelection}
+            forwardDescription="next link"
+            backwardDescription="previous link"
+          />
+          {isDefined(link) && canOpenLink(link, traceId, spans) && (
+            <Key name="return" onPress={() => handleOpenLink(link)}>
+              open link
+            </Key>
+          )}
+        </Region>
+        <RegionKeys regions={regions} />
       </KeyHints>
     </box>
   );

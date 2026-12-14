@@ -8,7 +8,6 @@ import { Footer, FooterContext } from "#ui/keys/Footer.tsx";
 import { Key } from "#ui/keys/KeyHints.tsx";
 import { PauseKey } from "#ui/keys/PauseContext.tsx";
 import { Region, RegionKeys } from "#ui/keys/Region.tsx";
-import { useEditing } from "#ui/keys/useEditing.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
 import { useAppKeymap } from "./AppKeymapContext.tsx";
@@ -26,7 +25,6 @@ export function Shell() {
   const receiver = useReceiver();
   const { regions, help, openHelp } = useAppKeymap();
   const { unmark } = useTraceMark();
-  const editing = useEditing();
   const router = useRouterStore();
   const { tab } = router.state;
   const [clears, setClears] = useState(0);
@@ -47,19 +45,15 @@ export function Shell() {
 
   const appKeys = (
     <>
-      {!editing && (
-        <>
-          <Region regions={regions} name="tabs">
-            <TabKeys active={tab} onSelect={(nextTab) => router.selectTab(nextTab)} />
-          </Region>
-          <PauseKey />
-          <RegionKeys regions={regions}>next region</RegionKeys>
-          <Key name="?" onPress={() => openHelp()}>
-            help
-          </Key>
-        </>
-      )}
-      <Key name="ctrl+l" description="clear telemetry" onPress={() => handleClear()} />
+      <Region regions={regions} name="tabs">
+        <TabKeys active={tab} onSelect={(nextTab) => router.selectTab(nextTab)} />
+      </Region>
+      <PauseKey />
+      <RegionKeys regions={regions}>next region</RegionKeys>
+      <Key name="?" onPress={() => openHelp()}>
+        help
+      </Key>
+      <Key name="ctrl+l" whileEditing description="clear telemetry" onPress={() => handleClear()} />
     </>
   );
 

@@ -5,7 +5,6 @@ import { useDeferredValue, useRef, useState } from "react";
 import { useConnection } from "#query/ConnectionContext.ts";
 import { Meta } from "#ui/Details.tsx";
 import { CopyKey } from "#ui/keys/Clipboard.tsx";
-import { FocusScope } from "#ui/keys/Focus.tsx";
 import { Key, KeyHints, SortKeys } from "#ui/keys/KeyHints.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { Count, PageHeader } from "#ui/PageHeader.tsx";
@@ -42,8 +41,6 @@ export function MetricsPage() {
   const { selected } = selection;
   const deferredSelected = useDeferredValue(selected);
 
-  const isBrowsing = !search.isEditing;
-
   return (
     <box flexGrow={1}>
       <PageBody>
@@ -59,44 +56,38 @@ export function MetricsPage() {
             text={search.deferredText !== "" ? "No metrics match" : "Waiting for metrics..."}
           />
         ) : (
-          <FocusScope focused={isBrowsing}>
-            <Split>
-              <MetricTable selection={selection} sort={deferredSort} />
-              <MetricDetails
-                key={deferredSelected.metric_id}
-                ref={detailsRef}
-                metric={deferredSelected}
-              />
-            </Split>
-          </FocusScope>
+          <Split>
+            <MetricTable selection={selection} sort={deferredSort} />
+            <MetricDetails
+              key={deferredSelected.metric_id}
+              ref={detailsRef}
+              metric={deferredSelected}
+            />
+          </Split>
         )}
       </PageBody>
       <KeyHints>
         <SearchInput search={search} placeholder="name, description, service or key=value" />
         <SearchKeys search={search} />
-        <FocusScope focused={isBrowsing}>
-          {isDefined(selected) && (
-            <>
-              <Key
-                name="return"
-                onPress={() => navigate({ to: "/metrics/series", search: { metric: selected } })}
-              >
-                open
-              </Key>
-              <CopyKey name="y" text={selected.name}>
-                copy name
-              </CopyKey>
-            </>
-          )}
-        </FocusScope>
-        <FocusScope focused={isBrowsing}>
-          <SortKeys
-            columns={METRIC_SORT_COLUMNS}
-            ascending={["name"]}
-            onChange={(action) => setSort(action)}
-          />
-          {isDefined(selected) && <ScrollKeys target={detailsRef} />}
-        </FocusScope>
+        {isDefined(selected) && (
+          <>
+            <Key
+              name="return"
+              onPress={() => navigate({ to: "/metrics/series", search: { metric: selected } })}
+            >
+              open
+            </Key>
+            <CopyKey name="y" text={selected.name}>
+              copy name
+            </CopyKey>
+          </>
+        )}
+        <SortKeys
+          columns={METRIC_SORT_COLUMNS}
+          ascending={["name"]}
+          onChange={(action) => setSort(action)}
+        />
+        {isDefined(selected) && <ScrollKeys target={detailsRef} />}
       </KeyHints>
     </box>
   );

@@ -4,6 +4,7 @@ import { createContext, use, useEffectEvent, useRef, useState } from "react";
 
 import { useTerminalSize } from "#ui/AvailableSizeContext.tsx";
 import { useFocus } from "#ui/keys/Focus.tsx";
+import { useEditing } from "#ui/keys/useEditing.ts";
 import { THEME } from "#ui/theme.ts";
 import type { Step } from "#utils/cycle.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -21,6 +22,7 @@ interface RowsProps<T> {
 
 export function Rows<T>({ selection, halfPageKeys = false, children }: RowsProps<T>) {
   const { focused, keysEnabled } = useFocus();
+  const editing = useEditing();
   const [measured, setMeasured] = useState({
     height: selection.items.length,
     itemCount: selection.items.length,
@@ -42,6 +44,8 @@ export function Rows<T>({ selection, halfPageKeys = false, children }: RowsProps
   const visibleItems = items.slice(firstVisibleIndex, firstVisibleIndex + visibleRowCount);
   const scrollThumbTop = Math.round((firstVisibleIndex / hiddenRowCount) * (visibleRowCount - 1));
 
+  const enabled = focused && keysEnabled && !editing;
+
   const onMove = useEffectEvent((offset: number) => selection.move(offset));
   const onMovePage = useEffectEvent((direction: Step) => onMove(direction * visibleRowCount));
   const onMoveHalfPage = useEffectEvent((direction: Step) => onMove(direction * halfPage));
@@ -50,7 +54,7 @@ export function Rows<T>({ selection, halfPageKeys = false, children }: RowsProps
 
   useBindings(
     () => ({
-      enabled: focused && keysEnabled,
+      enabled,
       commands: [
         { name: "rows.next", desc: "next row", run: () => onMove(1) },
         { name: "rows.previous", desc: "previous row", run: () => onMove(-1) },
@@ -70,12 +74,12 @@ export function Rows<T>({ selection, halfPageKeys = false, children }: RowsProps
         { key: "end", cmd: "rows.last" },
       ],
     }),
-    [focused, keysEnabled],
+    [enabled],
   );
 
   useBindings(
     () => ({
-      enabled: focused && keysEnabled && halfPageKeys,
+      enabled: enabled && halfPageKeys,
       commands: [
         { name: "rows.next-half-page", desc: "half page down", run: () => onMoveHalfPage(1) },
         { name: "rows.previous-half-page", desc: "half page up", run: () => onMoveHalfPage(-1) },
@@ -85,7 +89,7 @@ export function Rows<T>({ selection, halfPageKeys = false, children }: RowsProps
         { key: "ctrl+u", cmd: "rows.previous-half-page" },
       ],
     }),
-    [focused, keysEnabled, halfPageKeys],
+    [enabled, halfPageKeys],
   );
 
   function handleSizeChange() {
