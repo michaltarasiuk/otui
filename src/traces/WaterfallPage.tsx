@@ -3,6 +3,7 @@ import { useQuery, useSuspenseQueries } from "@tanstack/react-query";
 import { useDeferredValue, useRef, useState } from "react";
 
 import { useConnection } from "#query/ConnectionContext.ts";
+import { BackKey } from "#ui/keys/BackKey.tsx";
 import { CopyKey } from "#ui/keys/Clipboard.tsx";
 import { FocusScope } from "#ui/keys/Focus.tsx";
 import { ErrorKeys, Key, KeyHints, ListKeys, StepKeys } from "#ui/keys/KeyHints.tsx";
@@ -10,6 +11,7 @@ import { Region, RegionKeys, useRegions } from "#ui/keys/Region.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
+import { useNavigate, useParams, useSearch } from "#ui/router.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
 import { SearchInput } from "#ui/search/SearchInput.tsx";
 import { SearchKeys } from "#ui/search/SearchKeys.tsx";
@@ -37,23 +39,10 @@ import { TraceHeader } from "./TraceHeader.tsx";
 import { useTraceMark } from "./TraceMarkContext.tsx";
 import { spanContentQuery, spanMatchesQuery, traceSpansQuery } from "./traceQueries.ts";
 
-interface WaterfallPageProps {
-  traceId: string;
-  spanId: string | null;
-  onBack: () => void;
-  onCompare: (before: string, after: string) => void;
-  onOpenLogs: (spanId?: string) => void;
-  onOpenTrace: (traceId: string, spanId: string) => void;
-}
-
-export function WaterfallPage({
-  traceId,
-  spanId,
-  onBack,
-  onCompare,
-  onOpenLogs,
-  onOpenTrace,
-}: WaterfallPageProps) {
+export function WaterfallPage() {
+  const { traceId } = useParams({ from: "/traces/$traceId" });
+  const { spanId } = useSearch({ from: "/traces/$traceId" });
+  const navigate = useNavigate();
   const connection = useConnection();
   const { marked, mark, unmark } = useTraceMark();
   const search = useSearchField();
@@ -79,7 +68,7 @@ export function WaterfallPage({
       : (criticalPathSpans ?? matches);
 
   const shown = shownSpans(spans, folded);
-  const selection = useSelection(shown, (span) => span.span_id, spanId ?? undefined);
+  const selection = useSelection(shown, (span) => span.span_id, spanId);
   const { selected } = selection;
   const deferredSelected = useDeferredValue(selected);
 
@@ -114,7 +103,11 @@ export function WaterfallPage({
       selectSpan(link.span_id);
       regions.focus("spans");
     } else {
-      onOpenTrace(link.trace_id, link.span_id);
+      navigate({
+        to: "/traces/$traceId",
+        params: { traceId: link.trace_id },
+        search: { spanId: link.span_id },
+      });
     }
   }
 
@@ -167,12 +160,8 @@ export function WaterfallPage({
         <SearchInput search={search} placeholder="span name, service, attribute or key=value" />
         <SearchKeys search={search} onApply={() => setIsJumping(true)} />
         <FocusScope focused={isBrowsing}>
-          {search.text === "" && (
-            <Key name="escape" onPress={() => onBack()}>
-              back
-            </Key>
-          )}
-          <Key name="l" onPress={() => onOpenLogs()}>
+          {search.text === "" && <BackKey />}
+          <Key name="l" onPress={() => navigate({ to: "/logs", search: { traceId } })}>
             logs
           </Key>
           {isDefined(root) && (
@@ -181,7 +170,6 @@ export function WaterfallPage({
               marked={marked}
               onMark={mark}
               onUnmark={unmark}
-              onCompare={onCompare}
             />
           )}
           {isDefined(selected) && (
@@ -190,7 +178,9 @@ export function WaterfallPage({
                 <Key
                   name="shift+l"
                   description="logs of the selected span"
-                  onPress={() => onOpenLogs(selected.span_id)}
+                  onPress={() =>
+                    navigate({ to: "/logs", search: { traceId, spanId: selected.span_id } })
+                  }
                 />
                 {isDefined(matches) && matches.size > 0 && (
                   <StepKeys

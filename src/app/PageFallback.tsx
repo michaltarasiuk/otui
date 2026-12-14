@@ -1,8 +1,8 @@
 import { useRetry } from "#ui/ErrorBoundary.tsx";
+import { BackKey } from "#ui/keys/BackKey.tsx";
 import { Key, KeyHints } from "#ui/keys/KeyHints.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
-import { isDefined } from "#utils/isDefined.ts";
 
 export function PageLoading() {
   return <Fallback text="Loading..." />;
@@ -10,10 +10,9 @@ export function PageLoading() {
 
 interface PageErrorProps {
   text: string;
-  onBack?: () => void;
 }
 
-export function PageError({ text, onBack }: PageErrorProps) {
+export function PageError({ text }: PageErrorProps) {
   const retry = useRetry();
 
   return (
@@ -21,11 +20,7 @@ export function PageError({ text, onBack }: PageErrorProps) {
       <Key name="r" onPress={() => retry()}>
         retry
       </Key>
-      {isDefined(onBack) && (
-        <Key name="escape" onPress={() => onBack()}>
-          back
-        </Key>
-      )}
+      <BackKey />
     </Fallback>
   );
 }

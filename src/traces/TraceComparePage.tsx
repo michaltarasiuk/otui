@@ -2,12 +2,14 @@ import { useSuspenseQueries } from "@tanstack/react-query";
 import { useDeferredValue, useState } from "react";
 
 import { useConnection } from "#query/ConnectionContext.ts";
+import { BackKey } from "#ui/keys/BackKey.tsx";
 import { CopyKey } from "#ui/keys/Clipboard.tsx";
 import { Key, KeyHints, StepKeys } from "#ui/keys/KeyHints.tsx";
 import { Region, RegionKeys, useRegions } from "#ui/keys/Region.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
+import { useNavigate, useParams } from "#ui/router.tsx";
 import { Split } from "#ui/Split.tsx";
 import { useSelection } from "#ui/table/useSelection.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -26,14 +28,9 @@ import { SpanDiffTable } from "./SpanDiffTable.tsx";
 import { TraceCompareHeader } from "./TraceCompareHeader.tsx";
 import { traceSpansQuery } from "./traceQueries.ts";
 
-interface TraceComparePageProps {
-  before: string;
-  after: string;
-  onBack: () => void;
-  onOpenTrace: (traceId: string, spanId: string) => void;
-}
-
-export function TraceComparePage({ before, after, onBack, onOpenTrace }: TraceComparePageProps) {
+export function TraceComparePage() {
+  const { before, after } = useParams({ from: "/traces/$before/vs/$after" });
+  const navigate = useNavigate();
   const connection = useConnection();
   const [isSwapped, setIsSwapped] = useState(false);
   const deferredIsSwapped = useDeferredValue(isSwapped);
@@ -62,11 +59,15 @@ export function TraceComparePage({ before, after, onBack, onOpenTrace }: TraceCo
 
   const regions = useRegions(["spans", "operations"]);
 
+  function openTrace(traceId: string, spanId: string) {
+    navigate({ to: "/traces/$traceId", params: { traceId }, search: { spanId } });
+  }
+
   function handleOpenSlower({ before, after }: SpanDiff) {
     if (isDefined(after) && (!isDefined(before) || after.duration_ms >= before.duration_ms)) {
-      onOpenTrace(afterId, after.span_id);
+      openTrace(afterId, after.span_id);
     } else if (isDefined(before)) {
-      onOpenTrace(beforeId, before.span_id);
+      openTrace(beforeId, before.span_id);
     }
   }
 
@@ -104,9 +105,7 @@ export function TraceComparePage({ before, after, onBack, onOpenTrace }: TraceCo
         )}
       </PageBody>
       <KeyHints>
-        <Key name="escape" onPress={() => onBack()}>
-          back
-        </Key>
+        <BackKey />
         <Region regions={regions} name="spans">
           {!isGone && (
             <>

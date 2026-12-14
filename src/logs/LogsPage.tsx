@@ -11,12 +11,14 @@ import { RangeKeys } from "#ui/histogram/RangeKeys.tsx";
 import { timeRangeLabel } from "#ui/histogram/timeColumns.ts";
 import { fitsHistogram, TimeHistogram } from "#ui/histogram/TimeHistogram.tsx";
 import { useTimeRange } from "#ui/histogram/useTimeRange.ts";
+import { BackKey } from "#ui/keys/BackKey.tsx";
 import { CopyKey } from "#ui/keys/Clipboard.tsx";
 import { FocusScope } from "#ui/keys/Focus.tsx";
 import { ErrorKeys, Key, KeyHints, StepKeys } from "#ui/keys/KeyHints.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { Chip, Count, PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
+import { useCanGoBack, useNavigate, useSearch } from "#ui/router.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
 import { SearchInput } from "#ui/search/SearchInput.tsx";
 import { SearchKeys } from "#ui/search/SearchKeys.tsx";
@@ -67,23 +69,10 @@ function LogsHistogram({ filter, selected }: LogsHistogramProps) {
   );
 }
 
-interface LogsPageProps {
-  traceId?: string;
-  spanId?: string;
-  onTraceChange: (traceId: string) => void;
-  onTraceClear: () => void;
-  onOpenTrace: (traceId: string, spanId: string | null) => void;
-  onBack?: () => void;
-}
-
-export function LogsPage({
-  traceId,
-  spanId,
-  onTraceChange,
-  onTraceClear,
-  onOpenTrace,
-  onBack,
-}: LogsPageProps) {
+export function LogsPage() {
+  const { traceId, spanId } = useSearch({ from: "/logs" });
+  const navigate = useNavigate();
+  const canGoBack = useCanGoBack();
   const connection = useConnection();
   const { height = 0 } = useAvailableSize();
   const search = useSearchField();
@@ -162,7 +151,13 @@ export function LogsPage({
             <>
               <Key
                 name="return"
-                onPress={() => onOpenTrace(selectedTrace.traceId, selectedTrace.spanId)}
+                onPress={() =>
+                  navigate({
+                    to: "/traces/$traceId",
+                    params: { traceId: selectedTrace.traceId },
+                    search: { spanId: selectedTrace.spanId ?? undefined },
+                  })
+                }
               >
                 open trace
               </Key>
@@ -170,8 +165,12 @@ export function LogsPage({
                 name="t"
                 onPress={() =>
                   traceId === selectedTrace.traceId
-                    ? onTraceClear()
-                    : onTraceChange(selectedTrace.traceId)
+                    ? navigate({ to: "/logs", replace: true })
+                    : navigate({
+                        to: "/logs",
+                        search: { traceId: selectedTrace.traceId },
+                        replace: true,
+                      })
                 }
               >
                 trace
@@ -190,13 +189,11 @@ export function LogsPage({
               <Key name="escape" onPress={() => timeRange.clear()}>
                 any time
               </Key>
-            ) : isDefined(onBack) ? (
-              <Key name="escape" onPress={() => onBack()}>
-                back
-              </Key>
+            ) : canGoBack ? (
+              <BackKey />
             ) : (
               isDefined(traceId) && (
-                <Key name="escape" onPress={() => onTraceClear()}>
+                <Key name="escape" onPress={() => navigate({ to: "/logs", replace: true })}>
                   all logs
                 </Key>
               )

@@ -1,6 +1,6 @@
 import type { BoxRenderable } from "@opentui/core";
 import { useQueryClient } from "@tanstack/react-query";
-import { useDeferredValue, useReducer, useState } from "react";
+import { useState } from "react";
 
 import { useTraceMark } from "#traces/TraceMarkContext.tsx";
 import { KeysScope } from "#ui/keys/Focus.tsx";
@@ -13,10 +13,10 @@ import { isDefined } from "#utils/isDefined.ts";
 import { useAppKeymap } from "./AppKeymapContext.tsx";
 import { Console } from "./Console.tsx";
 import { HelpOverlay } from "./HelpOverlay.tsx";
-import { INITIAL_NAVIGATION_STATE, reduceNavigationState } from "./navigation.ts";
 import { PageOutlet } from "./PageOutlet.tsx";
 import { useReceiver } from "./ReceiverContext.tsx";
 import { ReceiverStatus } from "./ReceiverStatus.tsx";
+import { useRouterStore } from "./router.tsx";
 import { TabBar, TabKeys } from "./TabBar.tsx";
 import { useEditing } from "./useEditing.ts";
 import { Header, Window } from "./Window.tsx";
@@ -27,8 +27,8 @@ export function Shell() {
   const { regions, help, openHelp } = useAppKeymap();
   const { unmark } = useTraceMark();
   const editing = useEditing();
-  const [navigation, dispatch] = useReducer(reduceNavigationState, INITIAL_NAVIGATION_STATE);
-  const deferredNavigation = useDeferredValue(navigation);
+  const router = useRouterStore();
+  const { tab } = router.state;
   const [clears, setClears] = useState(0);
   const [footer, setFooter] = useState<BoxRenderable | null>(null);
 
@@ -39,7 +39,7 @@ export function Shell() {
       console.error("Clearing telemetry failed", error);
       return;
     }
-    dispatch({ type: "RESET" });
+    router.reset();
     unmark();
     setClears((prevClears) => prevClears + 1);
     await queryClient.resetQueries();
@@ -50,10 +50,7 @@ export function Shell() {
       {!editing && (
         <>
           <Region regions={regions} name="tabs">
-            <TabKeys
-              active={navigation.tab}
-              onSelect={(tab) => dispatch({ type: "SELECT_TAB", payload: tab })}
-            />
+            <TabKeys active={tab} onSelect={(nextTab) => router.selectTab(nextTab)} />
           </Region>
           <PauseKey />
           <RegionKeys regions={regions}>next region</RegionKeys>
@@ -71,16 +68,13 @@ export function Shell() {
       <KeysScope enabled={!isDefined(help)}>
         <Header>
           <Region regions={regions} name="tabs">
-            <TabBar
-              active={navigation.tab}
-              onSelect={(tab) => dispatch({ type: "SELECT_TAB", payload: tab })}
-            />
+            <TabBar active={tab} onSelect={(nextTab) => router.selectTab(nextTab)} />
           </Region>
           <ReceiverStatus />
         </Header>
         <Region key={clears} regions={regions} name="content">
           <FooterContext value={{ target: footer, appKeys, shown: true }}>
-            <PageOutlet navigation={deferredNavigation} dispatch={dispatch} />
+            <PageOutlet />
           </FooterContext>
         </Region>
       </KeysScope>

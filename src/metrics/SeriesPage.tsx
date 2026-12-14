@@ -5,11 +5,13 @@ import { useDeferredValue, useRef, useState } from "react";
 import { useConnection } from "#query/ConnectionContext.ts";
 import { Description } from "#ui/Details.tsx";
 import { ErrorBoundary } from "#ui/ErrorBoundary.tsx";
+import { BackKey } from "#ui/keys/BackKey.tsx";
 import { Key, KeyHints, ListKeys, StepKeys } from "#ui/keys/KeyHints.tsx";
 import { Region, RegionKeys, useRegions } from "#ui/keys/Region.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
+import { useNavigate, useSearch } from "#ui/router.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
 import { Split } from "#ui/Split.tsx";
 import { useSelection } from "#ui/table/useSelection.ts";
@@ -19,7 +21,6 @@ import { isDefined } from "#utils/isDefined.ts";
 import { MINUTE_MS } from "#utils/time.ts";
 
 import { ExemplarList } from "./ExemplarList.tsx";
-import type { Metric } from "./metric.ts";
 import { MetricHeader } from "./MetricHeader.tsx";
 import { metricSeriesQuery, seriesExemplarsQuery } from "./metricQueries.ts";
 import { attributeColumns, seriesLabel, sortByColumns } from "./seriesColumns.ts";
@@ -28,13 +29,9 @@ import { SeriesTable } from "./SeriesTable.tsx";
 
 const CHART_WINDOWS = [undefined, 15 * MINUTE_MS, 5 * MINUTE_MS, MINUTE_MS] as const;
 
-interface SeriesPageProps {
-  metric: Metric;
-  onBack: () => void;
-  onOpenTrace: (traceId: string, spanId: string | null) => void;
-}
-
-export function SeriesPage({ metric, onBack, onOpenTrace }: SeriesPageProps) {
+export function SeriesPage() {
+  const { metric } = useSearch({ from: "/metrics/series" });
+  const navigate = useNavigate();
   const connection = useConnection();
   const [chartWindow, setChartWindow] = useState<(typeof CHART_WINDOWS)[number]>();
   const deferredChartWindow = useDeferredValue(chartWindow);
@@ -113,9 +110,7 @@ export function SeriesPage({ metric, onBack, onOpenTrace }: SeriesPageProps) {
         )}
       </PageBody>
       <KeyHints>
-        <Key name="escape" onPress={() => onBack()}>
-          back
-        </Key>
+        <BackKey />
         <Region regions={regions} name="exemplars">
           <ListKeys
             selection={exemplarSelection}
@@ -125,7 +120,13 @@ export function SeriesPage({ metric, onBack, onOpenTrace }: SeriesPageProps) {
           {isDefined(exemplarTrace) && (
             <Key
               name="return"
-              onPress={() => onOpenTrace(exemplarTrace.traceId, exemplarTrace.spanId)}
+              onPress={() =>
+                navigate({
+                  to: "/traces/$traceId",
+                  params: { traceId: exemplarTrace.traceId },
+                  search: { spanId: exemplarTrace.spanId ?? undefined },
+                })
+              }
             >
               open trace
             </Key>
