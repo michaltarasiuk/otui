@@ -8,6 +8,7 @@ import { Footer, FooterContext } from "#ui/keys/Footer.tsx";
 import { Key } from "#ui/keys/KeyHints.tsx";
 import { PauseKey } from "#ui/keys/PauseContext.tsx";
 import { Region, RegionKeys } from "#ui/keys/Region.tsx";
+import { useEditing } from "#ui/keys/useEditing.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
 import { useAppKeymap } from "./AppKeymapContext.tsx";
@@ -18,7 +19,6 @@ import { useReceiver } from "./ReceiverContext.tsx";
 import { ReceiverStatus } from "./ReceiverStatus.tsx";
 import { useRouterStore } from "./router.tsx";
 import { TabBar, TabKeys } from "./TabBar.tsx";
-import { useEditing } from "./useEditing.ts";
 import { Header, Window } from "./Window.tsx";
 
 export function Shell() {

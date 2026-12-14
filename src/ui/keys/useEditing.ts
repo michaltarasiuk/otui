@@ -12,11 +12,25 @@ interface EditingStore {
 const stores = new WeakMap<CliRenderer, EditingStore>();
 
 function createEditingStore(renderer: CliRenderer): EditingStore {
+  const callbacks = new Set<() => void>();
+
+  function notify() {
+    for (const callback of callbacks) {
+      callback();
+    }
+  }
+
   return {
     subscribe(callback) {
-      renderer.on(CliRenderEvents.FOCUSED_EDITOR, callback);
+      if (callbacks.size === 0) {
+        renderer.on(CliRenderEvents.FOCUSED_EDITOR, notify);
+      }
+      callbacks.add(callback);
       return () => {
-        renderer.off(CliRenderEvents.FOCUSED_EDITOR, callback);
+        callbacks.delete(callback);
+        if (callbacks.size === 0) {
+          renderer.off(CliRenderEvents.FOCUSED_EDITOR, notify);
+        }
       };
     },
     getSnapshot() {
