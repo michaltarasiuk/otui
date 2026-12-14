@@ -6,11 +6,11 @@ import type { Frame } from "#testing/frame.ts";
 import { render } from "#testing/render.tsx";
 import { Key } from "#ui/keys/KeyHints.tsx";
 
-import { type Selection, useSelection } from "./useSelection.ts";
+import { type Table, useTable } from "./useTable.ts";
 
 const SCREEN_SIZE = { width: 30, height: 3 };
 
-type Action = (selection: Selection<string>, setItems: (items: string[]) => void) => void;
+type Action = (table: Table<string>, setItems: (items: string[]) => void) => void;
 
 interface SelectionProbeProps {
   items: string[];
@@ -20,13 +20,14 @@ interface SelectionProbeProps {
 
 function SelectionProbe({ items: initialItems, initialKey, keys }: SelectionProbeProps) {
   const [items, setItems] = useState(initialItems);
-  const selection = useSelection(items, (item) => item, initialKey);
+  const table = useTable({ data: items, getRowId: (item) => item, initialSelectedId: initialKey });
+  const selected = table.rows.find((row) => row.isSelected);
 
   return (
     <>
-      <text>{`selected: ${selection.selected ?? "none"} (${selection.index})`}</text>
+      <text>{`selected: ${selected?.item ?? "none"} (${selected?.index ?? -1})`}</text>
       {Object.entries(keys).map(([name, action]) => (
-        <Key key={name} name={name} onPress={() => action(selection, setItems)} />
+        <Key key={name} name={name} onPress={() => action(table, setItems)} />
       ))}
     </>
   );
@@ -54,7 +55,7 @@ test("follows the selected item when the list is reordered", async () => {
     <SelectionProbe
       items={["alpha", "beta", "gamma"]}
       keys={{
-        j: (selection) => selection.move(1),
+        j: (table) => table.selectRelativeRow(1),
         r: (_, setItems) => setItems(["gamma", "alpha", "beta"]),
       }}
     />,
@@ -74,9 +75,9 @@ test("selects a key that joins the list in the same update", async () => {
     <SelectionProbe
       items={["alpha", "beta"]}
       keys={{
-        d: (selection, setItems) => {
-          setItems([...selection.items, "delta"]);
-          selection.select("delta");
+        d: (table, setItems) => {
+          setItems([...table.rows.map((row) => row.item), "delta"]);
+          table.selectRow("delta");
         },
       }}
     />,
@@ -94,7 +95,7 @@ test("falls back to the item in its place while the selected one is gone and ret
     <SelectionProbe
       items={["alpha", "beta", "gamma"]}
       keys={{
-        j: (selection) => selection.move(1),
+        j: (table) => table.selectRelativeRow(1),
         x: (_, setItems) => setItems(["alpha", "gamma"]),
         y: (_, setItems) => setItems(["alpha", "beta", "gamma"]),
       }}
@@ -117,7 +118,7 @@ test("falls back to where the selected item last was after items arrive above it
     <SelectionProbe
       items={["alpha", "beta", "gamma"]}
       keys={{
-        j: (selection) => selection.move(1),
+        j: (table) => table.selectRelativeRow(1),
         a: (_, setItems) => setItems(["delta", "epsilon", "alpha", "beta", "gamma"]),
         x: (_, setItems) => setItems(["delta", "epsilon", "alpha", "gamma"]),
       }}
@@ -139,7 +140,7 @@ test("falls back to the last item when the list gets shorter than the selected p
   const screen = await render(
     <SelectionProbe
       items={["alpha", "beta", "gamma"]}
-      keys={{ end: (selection) => selection.move(2), x: (_, setItems) => setItems(["alpha"]) }}
+      keys={{ end: (table) => table.selectRelativeRow(2), x: (_, setItems) => setItems(["alpha"]) }}
     />,
     SCREEN_SIZE,
   );
@@ -157,8 +158,8 @@ test("selects nothing in an empty list and the first item once items arrive", as
     <SelectionProbe
       items={[]}
       keys={{
-        j: (selection) => selection.move(1),
-        e: (selection) => selection.jump(1, () => true),
+        j: (table) => table.selectRelativeRow(1),
+        e: (table) => table.selectMatchingRow(1, () => true),
         a: (_, setItems) => setItems(["alpha", "beta"]),
       }}
     />,
@@ -178,13 +179,13 @@ test("counts every move and jump made in one update", async () => {
     <SelectionProbe
       items={["alpha", "error 1", "beta", "error 2", "gamma"]}
       keys={{
-        j: (selection) => {
-          selection.move(1);
-          selection.move(1);
+        j: (table) => {
+          table.selectRelativeRow(1);
+          table.selectRelativeRow(1);
         },
-        e: (selection) => {
-          selection.jump(1, isError);
-          selection.jump(1, isError);
+        e: (table) => {
+          table.selectMatchingRow(1, isError);
+          table.selectMatchingRow(1, isError);
         },
       }}
     />,
@@ -204,8 +205,8 @@ test("jumps to the next match in either direction, continuing from the other end
     <SelectionProbe
       items={["alpha", "error 1", "beta", "error 2"]}
       keys={{
-        e: (selection) => selection.jump(1, isError),
-        "shift+e": (selection) => selection.jump(-1, isError),
+        e: (table) => table.selectMatchingRow(1, isError),
+        "shift+e": (table) => table.selectMatchingRow(-1, isError),
       }}
     />,
     SCREEN_SIZE,
@@ -228,9 +229,9 @@ test("stays put when jumping finds no other match", async () => {
     <SelectionProbe
       items={["alpha", "beta", "gamma"]}
       keys={{
-        e: (selection) => {
-          selection.jump(1, () => false);
-          selection.move(1);
+        e: (table) => {
+          table.selectMatchingRow(1, () => false);
+          table.selectRelativeRow(1);
         },
       }}
     />,

@@ -14,7 +14,7 @@ import { Placeholder } from "#ui/Placeholder.tsx";
 import { useNavigate, useSearch } from "#ui/router.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
 import { Split } from "#ui/Split.tsx";
-import { useSelection } from "#ui/table/useSelection.ts";
+import { useTable } from "#ui/table/useTable.ts";
 import { THEME } from "#ui/theme.ts";
 import { cycle } from "#utils/collection.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -43,15 +43,15 @@ export function SeriesPage() {
   const rows = sortByColumns(series, columns);
   const windowStart = Math.min(...series.map((row) => row.first_time));
 
-  const selection = useSelection(rows, (row) => row.series_id);
-  const { selected } = selection;
+  const table = useTable({ data: rows, getRowId: (row) => row.series_id });
+  const selected = table.selected;
   const deferredSelected = useDeferredValue(selected);
 
   const seriesId = deferredSelected?.series_id;
   const exemplarsOptions = seriesExemplarsQuery(connection, metric, seriesId, deferredChartWindow);
   const { data: exemplars = [] } = useQuery({ ...exemplarsOptions, enabled: isDefined(seriesId) });
-  const exemplarSelection = useSelection(exemplars, (exemplar) => exemplar.exemplar_id);
-  const exemplar = exemplarSelection.selected;
+  const exemplarTable = useTable({ data: exemplars, getRowId: (exemplar) => exemplar.exemplar_id });
+  const exemplar = exemplarTable.selected;
   const exemplarTrace =
     isDefined(exemplar) && exemplar.has_trace && isDefined(exemplar.trace_id)
       ? { traceId: exemplar.trace_id, spanId: exemplar.span_id }
@@ -74,7 +74,7 @@ export function SeriesPage() {
             <Split>
               <Region regions={regions} name="series">
                 <SeriesTable
-                  selection={selection}
+                  table={table}
                   metric={metric}
                   columns={columns}
                   now={metricSeries.dataUpdatedAt}
@@ -100,7 +100,7 @@ export function SeriesPage() {
                       metric={metric}
                       seriesId={deferredSelected.series_id}
                       windowMs={deferredChartWindow}
-                      selection={exemplarSelection}
+                      table={exemplarTable}
                     />
                   </ErrorBoundary>
                 </Region>
@@ -113,7 +113,7 @@ export function SeriesPage() {
         <BackKey />
         <Region regions={regions} name="exemplars">
           <ListKeys
-            selection={exemplarSelection}
+            table={exemplarTable}
             forwardDescription="next exemplar"
             backwardDescription="previous exemplar"
           />
@@ -139,9 +139,7 @@ export function SeriesPage() {
               backward="shift+w"
               forwardDescription="narrow the chart to a shorter window"
               backwardDescription="widen the chart window"
-              onStep={(step) =>
-                setChartWindow((prevChartWindow) => cycle(CHART_WINDOWS, prevChartWindow, step))
-              }
+              onStep={(step) => setChartWindow((old) => cycle(CHART_WINDOWS, old, step))}
             >
               window
             </StepKeys>

@@ -20,7 +20,7 @@ import { useNavigate } from "#ui/router.tsx";
 import { SearchInput } from "#ui/search/SearchInput.tsx";
 import { SearchKeys } from "#ui/search/SearchKeys.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
-import { useSelection } from "#ui/table/useSelection.ts";
+import { useTable } from "#ui/table/useTable.ts";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { formatShownCount } from "#utils/number.ts";
@@ -86,8 +86,8 @@ export function TracesPage() {
 
   const { traces, totalCount } = traceList.data;
 
-  const selection = useSelection(traces, (trace) => trace.trace_id);
-  const { selected } = selection;
+  const table = useTable({ data: traces, getRowId: (trace) => trace.trace_id });
+  const selected = table.selected;
   const markedTraceId = marked?.traceId;
   const markedSpansOptions = traceSpansQuery(connection, markedTraceId);
   const { data: markedSpans = [] } = useQuery({
@@ -125,7 +125,7 @@ export function TracesPage() {
         ) : !isDefined(selected) ? (
           <Placeholder text={isFiltered ? "No traces match" : "Waiting for traces..."} />
         ) : (
-          <TraceTable selection={selection} sort={deferredSort} />
+          <TraceTable table={table} sort={deferredSort} />
         )}
       </PageBody>
       <KeyHints>
@@ -159,7 +159,7 @@ export function TracesPage() {
             </CopyKey>
           </>
         )}
-        <ErrorKeys selection={selection} isError={(trace) => hasErrors(trace)} />
+        <ErrorKeys table={table} isError={(trace) => hasErrors(trace)} />
         {search.text === "" &&
           (isDefined(timeRange.selected) ? (
             <Key name="escape" onPress={() => timeRange.clear()}>
@@ -171,10 +171,7 @@ export function TracesPage() {
         {isDefined(timeline) && timeline.occupied.length > 0 && (
           <RangeKeys timeRange={timeRange} occupied={timeline.occupied} />
         )}
-        <Key
-          name="s"
-          onPress={() => setShowErrorsOnly((prevShowErrorsOnly) => !prevShowErrorsOnly)}
-        >
+        <Key name="s" onPress={() => setShowErrorsOnly((old) => !old)}>
           status
         </Key>
         <SortKeys columns={TRACE_SORT_COLUMNS} onChange={(action) => setSort(action)} />

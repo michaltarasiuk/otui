@@ -1,49 +1,66 @@
-import { COLUMN_SERVICE_WIDTH, COLUMN_SORT_ARROW_WIDTH, COLUMN_TIME_WIDTH } from "#ui/columns.ts";
 import { ServiceName } from "#ui/ServiceName.tsx";
-import { Cell, type Column, Table } from "#ui/table/Table.tsx";
-import type { Selection } from "#ui/table/useSelection.ts";
+import { Cell, createColumnHelper, Table } from "#ui/table/Table.tsx";
+import type { Table as TableInstance } from "#ui/table/useTable.ts";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { formatDuration, formatTime } from "#utils/time.ts";
 
 import type { Trace, TraceSort } from "./trace.ts";
 
-const COLUMNS = {
-  start_time: { title: "Time", width: COLUMN_TIME_WIDTH },
-  service: { title: "Service", width: COLUMN_SERVICE_WIDTH, hideOrder: 4 },
-  name: { title: "Name", grow: 1, minWidth: 12, hideOrder: 1 },
-  span_count: { title: "Spans", width: 5 + COLUMN_SORT_ARROW_WIDTH, align: "right", hideOrder: 2 },
-  error_count: {
-    title: "Errors",
-    width: 6 + COLUMN_SORT_ARROW_WIDTH,
+const columnHelper = createColumnHelper<Trace>();
+
+const columns = [
+  columnHelper.accessor("start_time", {
+    header: "Time",
+    size: 12,
+    cell: (info) => <Cell muted>{formatTime(info.getValue())}</Cell>,
+  }),
+  columnHelper.accessor("service_name", {
+    header: "Service",
+    size: 18,
+    hideOrder: 4,
+    cell: (info) => {
+      const serviceName = info.getValue();
+      return <Cell muted>{isDefined(serviceName) && <ServiceName name={serviceName} />}</Cell>;
+    },
+  }),
+  columnHelper.accessor("name", {
+    header: "Name",
+    minSize: 12,
+    grow: 1,
+    hideOrder: 1,
+    cell: (info) => <Cell>{info.getValue()}</Cell>,
+  }),
+  columnHelper.accessor("span_count", {
+    header: "Spans",
+    size: 7,
+    align: "right",
+    hideOrder: 2,
+    cell: (info) => <Cell muted>{info.getValue()}</Cell>,
+  }),
+  columnHelper.accessor("error_count", {
+    header: "Errors",
+    size: 8,
     align: "right",
     hideOrder: 3,
-  },
-  duration_ms: { title: "Duration", width: 8 + COLUMN_SORT_ARROW_WIDTH, align: "right" },
-} satisfies Record<string, Column>;
+    cell: (info) => {
+      const errorCount = info.getValue();
+      return <Cell color={THEME.textError}>{errorCount > 0 && errorCount}</Cell>;
+    },
+  }),
+  columnHelper.accessor("duration_ms", {
+    header: "Duration",
+    size: 10,
+    align: "right",
+    cell: (info) => <Cell>{formatDuration(info.getValue())}</Cell>,
+  }),
+];
 
 interface TraceTableProps {
-  selection: Selection<Trace>;
+  table: TableInstance<Trace>;
   sort: TraceSort;
 }
 
-export function TraceTable({ selection, sort }: TraceTableProps) {
-  return (
-    <Table selection={selection} columns={COLUMNS} sort={sort} halfPageKeys>
-      {(trace) => ({
-        start_time: <Cell muted>{formatTime(trace.start_time)}</Cell>,
-        service: (
-          <Cell muted>
-            {isDefined(trace.service_name) && <ServiceName name={trace.service_name} />}
-          </Cell>
-        ),
-        name: <Cell>{trace.name}</Cell>,
-        span_count: <Cell muted>{trace.span_count}</Cell>,
-        error_count: (
-          <Cell color={THEME.textError}>{trace.error_count > 0 && trace.error_count}</Cell>
-        ),
-        duration_ms: <Cell>{formatDuration(trace.duration_ms)}</Cell>,
-      })}
-    </Table>
-  );
+export function TraceTable({ table, sort }: TraceTableProps) {
+  return <Table table={table} columns={columns} sort={sort} halfPageKeys />;
 }

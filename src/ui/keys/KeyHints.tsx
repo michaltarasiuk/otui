@@ -2,7 +2,7 @@ import { useBindings } from "@opentui/keymap/react";
 import { createPortal } from "@opentui/react";
 import { type SetStateAction, use, useEffectEvent, useId } from "react";
 
-import type { Selection } from "#ui/table/useSelection.ts";
+import type { Table } from "#ui/table/useTable.ts";
 import { THEME } from "#ui/theme.ts";
 import { cycle, type Step } from "#utils/collection.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -120,16 +120,12 @@ export function StepKeys({
 }
 
 interface ListKeysProps<T> {
-  selection: Selection<T>;
+  table: Table<T>;
   forwardDescription: string;
   backwardDescription: string;
 }
 
-export function ListKeys<T>({
-  selection,
-  forwardDescription,
-  backwardDescription,
-}: ListKeysProps<T>) {
+export function ListKeys<T>({ table, forwardDescription, backwardDescription }: ListKeysProps<T>) {
   return (
     <>
       <StepKeys
@@ -137,14 +133,14 @@ export function ListKeys<T>({
         backward="up"
         forwardDescription={forwardDescription}
         backwardDescription={backwardDescription}
-        onStep={(step) => selection.move(step)}
+        onStep={(step) => table.selectRelativeRow(step)}
       />
       <StepKeys
         forward="j"
         backward="k"
         forwardDescription={forwardDescription}
         backwardDescription={backwardDescription}
-        onStep={(step) => selection.move(step)}
+        onStep={(step) => table.selectRelativeRow(step)}
       />
     </>
   );
@@ -171,7 +167,7 @@ export function SortKeys<C>({ columns, ascending = [], onChange }: SortKeysProps
       </Key>
       <Key
         name="shift+o"
-        onPress={() => onChange((prevSort) => ({ ...prevSort, descending: !prevSort.descending }))}
+        onPress={() => onChange((old) => ({ ...old, descending: !old.descending }))}
       >
         reverse
       </Key>
@@ -180,12 +176,12 @@ export function SortKeys<C>({ columns, ascending = [], onChange }: SortKeysProps
 }
 
 interface ErrorKeysProps<T> {
-  selection: Selection<T>;
+  table: Table<T>;
   isError: (item: T) => boolean;
 }
 
-export function ErrorKeys<T>({ selection, isError }: ErrorKeysProps<T>) {
-  if (!selection.items.some((item) => isError(item))) {
+export function ErrorKeys<T>({ table, isError }: ErrorKeysProps<T>) {
+  if (!table.rows.some((row) => isError(row.item))) {
     return null;
   }
 
@@ -194,7 +190,7 @@ export function ErrorKeys<T>({ selection, isError }: ErrorKeysProps<T>) {
       forward="e"
       backward="shift+e"
       backwardDescription="previous error"
-      onStep={(step) => selection.jump(step, (item) => isError(item))}
+      onStep={(step) => table.selectMatchingRow(step, (item) => isError(item))}
     >
       next error
     </StepKeys>

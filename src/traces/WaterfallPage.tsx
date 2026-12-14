@@ -16,7 +16,7 @@ import { SearchInput } from "#ui/search/SearchInput.tsx";
 import { SearchKeys } from "#ui/search/SearchKeys.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
 import { Split } from "#ui/Split.tsx";
-import { useSelection } from "#ui/table/useSelection.ts";
+import { useTable } from "#ui/table/useTable.ts";
 import { around, toggle } from "#utils/collection.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
@@ -66,13 +66,17 @@ export function WaterfallPage() {
       : (criticalPathSpans ?? matches);
 
   const shown = shownSpans(spans, folded);
-  const selection = useSelection(shown, (span) => span.span_id, spanId);
-  const { selected } = selection;
+  const table = useTable({
+    data: shown,
+    getRowId: (span) => span.span_id,
+    initialSelectedId: spanId,
+  });
+  const selected = table.selected;
   const deferredSelected = useDeferredValue(selected);
 
   function selectSpan(spanId: string) {
-    setFolded((prevFolded) => unfoldTo(spans, prevFolded, spanId));
-    selection.select(spanId);
+    setFolded((old) => unfoldTo(spans, old, spanId));
+    table.selectRow(spanId);
   }
 
   function selectFirstMatch(candidates: Span[]) {
@@ -91,8 +95,8 @@ export function WaterfallPage() {
   const spanContentOptions = spanContentQuery(connection, traceId, selectedSpanId);
   const spanContent = useQuery({ ...spanContentOptions, enabled: isDefined(selectedSpanId) });
   const links = spanContent.data?.links ?? [];
-  const linkSelection = useSelection(links, linkKey);
-  const link = linkSelection.selected;
+  const linkTable = useTable({ data: links, getRowId: linkKey });
+  const link = linkTable.selected;
 
   const regions = useRegions(links.length > 0 ? ["spans", "links"] : ["spans"]);
 
@@ -130,7 +134,7 @@ export function WaterfallPage() {
             <Split>
               <Region regions={regions} name="spans">
                 <SpanWaterfall
-                  selection={selection}
+                  table={table}
                   traceDurationMs={durationMs}
                   hiddenCounts={hiddenCounts(spans, folded)}
                   highlighted={highlighted}
@@ -143,7 +147,7 @@ export function WaterfallPage() {
                 span={deferredSelected}
               >
                 <Region regions={regions} name="links">
-                  <LinkList traceId={traceId} selection={linkSelection} />
+                  <LinkList traceId={traceId} table={linkTable} />
                 </Region>
               </SpanDetails>
             </Split>
@@ -185,7 +189,7 @@ export function WaterfallPage() {
                   next match
                 </StepKeys>
               )}
-              <ErrorKeys selection={selection} isError={(span) => span.is_error} />
+              <ErrorKeys table={table} isError={(span) => span.is_error} />
               {descendantCount(spans, selected) > 0 && (
                 <Key
                   name="space"
@@ -194,7 +198,7 @@ export function WaterfallPage() {
                       ? "unfold the span's children"
                       : "fold the span's children"
                   }
-                  onPress={() => setFolded((prevFolded) => toggle(prevFolded, selected.span_id))}
+                  onPress={() => setFolded((old) => toggle(old, selected.span_id))}
                 >
                   {folded.has(selected.span_id) ? "unfold" : "fold"}
                 </Key>
@@ -202,7 +206,7 @@ export function WaterfallPage() {
               <Key
                 name="c"
                 description={showCriticalPath ? "show every span" : "highlight the critical path"}
-                onPress={() => setShowCriticalPath((prevShowCriticalPath) => !prevShowCriticalPath)}
+                onPress={() => setShowCriticalPath((old) => !old)}
               >
                 {showCriticalPath ? "all spans" : "critical"}
               </Key>
@@ -216,7 +220,7 @@ export function WaterfallPage() {
         )}
         <Region regions={regions} name="links">
           <ListKeys
-            selection={linkSelection}
+            table={linkTable}
             forwardDescription="next link"
             backwardDescription="previous link"
           />

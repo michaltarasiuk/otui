@@ -1,55 +1,78 @@
-import { COLUMN_SERVICE_WIDTH } from "#ui/columns.ts";
 import { DeltaBar, DeltaScale } from "#ui/DeltaBar.tsx";
 import { ServiceName } from "#ui/ServiceName.tsx";
-import { Cell, type Column, Table } from "#ui/table/Table.tsx";
-import type { Selection } from "#ui/table/useSelection.ts";
+import { Cell, createColumnHelper, Table } from "#ui/table/Table.tsx";
+import type { Table as TableInstance } from "#ui/table/useTable.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { formatDuration, formatOffset } from "#utils/time.ts";
 
 import { operationDelta, type OperationDiff } from "./spanDiff.ts";
 
-const COLUMN_DURATION_WIDTH = 11;
+const columnHelper = createColumnHelper<OperationDiff>();
 
 interface OperationDiffTableProps {
-  selection: Selection<OperationDiff>;
+  table: TableInstance<OperationDiff>;
   maxDeltaMs: number;
 }
 
-export function OperationDiffTable({ selection, maxDeltaMs }: OperationDiffTableProps) {
-  const columns = {
-    service: { title: "Service", width: COLUMN_SERVICE_WIDTH, hideOrder: 4 },
-    name: { title: "Operation", grow: 3, minWidth: 12 },
-    spans: { title: "Spans", width: 11, align: "right", hideOrder: 3 },
-    selfBefore: {
-      title: "Self before",
-      width: COLUMN_DURATION_WIDTH,
+export function OperationDiffTable({ table, maxDeltaMs }: OperationDiffTableProps) {
+  const columns = [
+    columnHelper.accessor("serviceName", {
+      header: "Service",
+      size: 18,
+      hideOrder: 4,
+      cell: (info) => {
+        const serviceName = info.getValue();
+        return <Cell muted>{isDefined(serviceName) && <ServiceName name={serviceName} />}</Cell>;
+      },
+    }),
+    columnHelper.accessor("name", {
+      header: "Operation",
+      minSize: 12,
+      grow: 3,
+      cell: (info) => <Cell>{info.getValue()}</Cell>,
+    }),
+    columnHelper.display({
+      id: "spans",
+      header: "Spans",
+      size: 11,
+      align: "right",
+      hideOrder: 3,
+      cell: ({ row }) => (
+        <Cell muted>
+          {row.item.beforeCount} → {row.item.afterCount}
+        </Cell>
+      ),
+    }),
+    columnHelper.accessor("beforeMs", {
+      header: "Self before",
+      size: 11,
       align: "right",
       hideOrder: 2,
-    },
-    selfAfter: { title: "Self after", width: COLUMN_DURATION_WIDTH, align: "right", hideOrder: 2 },
-    change: { title: "Change", width: 9, align: "right" },
-    bar: { title: <DeltaScale maxDeltaMs={maxDeltaMs} />, grow: 2, minWidth: 8, hideOrder: 1 },
-  } satisfies Record<string, Column>;
+      cell: (info) => <Cell>{formatDuration(info.getValue())}</Cell>,
+    }),
+    columnHelper.accessor("afterMs", {
+      header: "Self after",
+      size: 11,
+      align: "right",
+      hideOrder: 2,
+      cell: (info) => <Cell>{formatDuration(info.getValue())}</Cell>,
+    }),
+    columnHelper.display({
+      id: "change",
+      header: "Change",
+      size: 9,
+      align: "right",
+      cell: ({ row }) => <Cell>{formatOffset(operationDelta(row.item))}</Cell>,
+    }),
+    columnHelper.display({
+      id: "bar",
+      header: () => <DeltaScale maxDeltaMs={maxDeltaMs} />,
+      minSize: 8,
+      grow: 2,
+      hideOrder: 1,
+      cell: ({ row }) => <DeltaBar deltaMs={operationDelta(row.item)} maxDeltaMs={maxDeltaMs} />,
+    }),
+  ];
 
-  return (
-    <Table selection={selection} columns={columns}>
-      {(operation) => ({
-        service: (
-          <Cell muted>
-            {isDefined(operation.serviceName) && <ServiceName name={operation.serviceName} />}
-          </Cell>
-        ),
-        name: <Cell>{operation.name}</Cell>,
-        spans: (
-          <Cell muted>
-            {operation.beforeCount} → {operation.afterCount}
-          </Cell>
-        ),
-        selfBefore: <Cell>{formatDuration(operation.beforeMs)}</Cell>,
-        selfAfter: <Cell>{formatDuration(operation.afterMs)}</Cell>,
-        change: <Cell>{formatOffset(operationDelta(operation))}</Cell>,
-        bar: <DeltaBar deltaMs={operationDelta(operation)} maxDeltaMs={maxDeltaMs} />,
-      })}
-    </Table>
-  );
+  return <Table table={table} columns={columns} />;
 }

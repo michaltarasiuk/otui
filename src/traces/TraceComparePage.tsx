@@ -11,7 +11,7 @@ import { PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
 import { useNavigate, useParams } from "#ui/router.tsx";
 import { Split } from "#ui/Split.tsx";
-import { useSelection } from "#ui/table/useSelection.ts";
+import { useTable } from "#ui/table/useTable.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
 import { OperationDiffTable } from "./OperationDiffTable.tsx";
@@ -46,11 +46,11 @@ export function TraceComparePage() {
 
   const allRows = diffSpans(beforeSpans.data, afterSpans.data);
   const rows = showChangedOnly ? allRows.filter((row) => hasChanged(row)) : allRows;
-  const selection = useSelection(rows, (row) => row.id);
-  const { selected } = selection;
+  const table = useTable({ data: rows, getRowId: (row) => row.id });
+  const selected = table.selected;
 
   const operations = diffOperations(beforeSpans.data, afterSpans.data);
-  const operationSelection = useSelection(operations, (operation) => operation.id);
+  const operationTable = useTable({ data: operations, getRowId: (operation) => operation.id });
 
   const maxDeltaMs = Math.max(
     allRows.reduce((max, row) => Math.max(max, Math.abs(selfDelta(row))), 0),
@@ -94,11 +94,11 @@ export function TraceComparePage() {
                 {rows.length === 0 ? (
                   <Placeholder text="No span changed" />
                 ) : (
-                  <SpanDiffTable selection={selection} maxDeltaMs={maxDeltaMs} />
+                  <SpanDiffTable table={table} maxDeltaMs={maxDeltaMs} />
                 )}
               </Region>
               <Region regions={regions} name="operations">
-                <OperationDiffTable selection={operationSelection} maxDeltaMs={maxDeltaMs} />
+                <OperationDiffTable table={operationTable} maxDeltaMs={maxDeltaMs} />
               </Region>
             </Split>
           </>
@@ -118,13 +118,13 @@ export function TraceComparePage() {
                   open
                 </Key>
               )}
-              {selection.items.some((row) => isAddedOrRemoved(row)) && (
+              {table.rows.some((row) => isAddedOrRemoved(row.item)) && (
                 <StepKeys
                   forward="e"
                   backward="shift+e"
                   forwardDescription="next added or removed span"
                   backwardDescription="previous added or removed span"
-                  onStep={(step) => selection.jump(step, (row) => isAddedOrRemoved(row))}
+                  onStep={(step) => table.selectMatchingRow(step, (row) => isAddedOrRemoved(row))}
                 >
                   added/removed
                 </StepKeys>
@@ -134,18 +134,14 @@ export function TraceComparePage() {
                 description={
                   showChangedOnly ? "show every span" : "show only the spans that changed"
                 }
-                onPress={() => setShowChangedOnly((prevShowChangedOnly) => !prevShowChangedOnly)}
+                onPress={() => setShowChangedOnly((old) => !old)}
               >
                 {showChangedOnly ? "all spans" : "changed"}
               </Key>
             </>
           )}
         </Region>
-        <Key
-          name="x"
-          description="swap the traces"
-          onPress={() => setIsSwapped((prevIsSwapped) => !prevIsSwapped)}
-        >
+        <Key name="x" description="swap the traces" onPress={() => setIsSwapped((old) => !old)}>
           swap
         </Key>
         <CopyKey name="y" text={afterId}>
