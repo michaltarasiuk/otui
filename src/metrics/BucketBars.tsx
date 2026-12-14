@@ -1,7 +1,6 @@
 import type { ColorInput } from "@opentui/core";
 
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
-import { COLUMN_GAP } from "#ui/columns.ts";
 import { THEME } from "#ui/theme.ts";
 import { formatInteger } from "#utils/number.ts";
 
@@ -38,12 +37,12 @@ export function BucketBars({ distribution, unit, color }: BucketBarsProps) {
 
   const buckets = nonEmptyRange(bucketsOf(limitBuckets(distribution, 16)));
   const maxCount = Math.max(...buckets.map((bucket) => bucket.count));
-  const barColumns = Math.max(0, width - COLUMN_LABEL_WIDTH - COLUMN_COUNT_WIDTH - 2 * COLUMN_GAP);
+  const barColumns = Math.max(0, width - COLUMN_LABEL_WIDTH - COLUMN_COUNT_WIDTH - 4);
 
   return (
     <box>
       {buckets.map((bucket) => (
-        <box key={bucket.lower} flexDirection="row" gap={COLUMN_GAP}>
+        <box key={bucket.lower} flexDirection="row" gap={2}>
           <text
             width={COLUMN_LABEL_WIDTH}
             flexShrink={0}

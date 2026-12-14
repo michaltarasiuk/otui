@@ -2,7 +2,6 @@ import { TextAttributes } from "@opentui/core";
 
 import type { TimeBucket, TimeRange } from "#telemetry/timeBuckets.ts";
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
-import { COLUMN_GAP } from "#ui/columns.ts";
 import { KEY_HINTS_HEIGHT } from "#ui/keys/Footer.tsx";
 import { PAGE_HEADER_HEIGHT } from "#ui/PageHeader.tsx";
 import { THEME } from "#ui/theme.ts";
@@ -56,7 +55,7 @@ export function TimeHistogram({ title, occupied, newestBucketMs, selected }: Tim
 
   return (
     <box paddingX={HISTOGRAM_PADDING_X}>
-      <box flexDirection="row" gap={COLUMN_GAP}>
+      <box flexDirection="row" gap={2}>
         <text fg={THEME.textMuted} attributes={TextAttributes.BOLD} flexShrink={0}>
           {title}
         </text>

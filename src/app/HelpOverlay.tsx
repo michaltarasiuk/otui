@@ -1,7 +1,6 @@
 import type { ScrollBoxRenderable } from "@opentui/core";
 import { useRef } from "react";
 
-import { COLUMN_GAP } from "#ui/columns.ts";
 import { Dialog } from "#ui/Dialog.tsx";
 import { Key } from "#ui/keys/KeyHints.tsx";
 import { SCROLLBAR_WIDTH, ScrollKeys } from "#ui/ScrollBox.tsx";
@@ -34,12 +33,12 @@ function Help({ entries, onClose }: HelpProps) {
     <Dialog title="Keys">
       <scrollbox
         ref={scroll}
-        width={keysWidth + COLUMN_GAP + descWidth + SCROLLBAR_WIDTH}
+        width={keysWidth + 2 + descWidth + SCROLLBAR_WIDTH}
         height={entries.length}
         flexShrink={1}
       >
         {entries.map(({ keys, desc }) => (
-          <box key={desc} flexDirection="row" gap={COLUMN_GAP}>
+          <box key={desc} flexDirection="row" gap={2}>
             <text width={keysWidth} fg={THEME.textOverlay} flexShrink={0}>
               {keys}
             </text>
@@ -49,7 +48,7 @@ function Help({ entries, onClose }: HelpProps) {
           </box>
         ))}
       </scrollbox>
-      <box flexDirection="row" gap={COLUMN_GAP} flexShrink={0}>
+      <box flexDirection="row" gap={2} flexShrink={0}>
         <Key name="escape" onPress={() => onClose()}>
           close
         </Key>

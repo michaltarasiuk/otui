@@ -1,8 +1,6 @@
 import type { BoxRenderable } from "@opentui/core";
 import { createContext } from "react";
 
-import { COLUMN_GAP } from "#ui/columns.ts";
-
 export const KEY_HINTS_HEIGHT = 1;
 
 interface FooterSlot {
@@ -28,7 +26,7 @@ export function Footer({ ref }: FooterProps) {
       height={KEY_HINTS_HEIGHT}
       flexShrink={0}
       flexDirection="row"
-      gap={COLUMN_GAP}
+      gap={2}
       paddingX={1}
       overflow="hidden"
     />

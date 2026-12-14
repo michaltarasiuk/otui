@@ -2,7 +2,6 @@ import { RGBA } from "@opentui/core";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
 import { useConnection } from "#query/ConnectionContext.ts";
-import { COLUMN_GAP } from "#ui/columns.ts";
 import { ErrorBoundary } from "#ui/ErrorBoundary.tsx";
 import { LineChart } from "#ui/LineChart.tsx";
 import { Section } from "#ui/Section.tsx";
@@ -111,7 +110,7 @@ interface PercentileLegendProps {
 
 function PercentileLegend({ color }: PercentileLegendProps) {
   return (
-    <box flexDirection="row" gap={COLUMN_GAP}>
+    <box flexDirection="row" gap={2}>
       {PERCENTILES.map(({ key }) => (
         <text key={key} fg={THEME.textMuted}>
           <span fg={percentileColor(color, key)}>•</span> {key}
