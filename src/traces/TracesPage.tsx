@@ -12,7 +12,6 @@ import { fitsHistogram, TimeHistogram } from "#ui/histogram/TimeHistogram.tsx";
 import { useTimeRange } from "#ui/histogram/useTimeRange.ts";
 import { BackKey } from "#ui/keys/BackKey.tsx";
 import { CopyKey } from "#ui/keys/Clipboard.tsx";
-import { FocusScope } from "#ui/keys/Focus.tsx";
 import { ErrorKeys, Key, KeyHints, SortKeys } from "#ui/keys/KeyHints.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { Chip, Count, PageHeader } from "#ui/PageHeader.tsx";
@@ -99,7 +98,6 @@ export function TracesPage() {
 
   const isFiltered =
     search.deferredText !== "" || deferredShowErrorsOnly || isDefined(timeRange.deferredSelected);
-  const isBrowsing = !search.isEditing;
 
   return (
     <box flexGrow={1}>
@@ -118,76 +116,68 @@ export function TracesPage() {
           </Meta>
         </PageHeader>
         {fitsHistogram(height, MIN_TABLE_HEIGHT) && (
-          <FocusScope focused={isBrowsing}>
-            <HistogramBoundary>
-              <TracesHistogram filter={filter} selected={timeRange.selected} />
-            </HistogramBoundary>
-          </FocusScope>
+          <HistogramBoundary>
+            <TracesHistogram filter={filter} selected={timeRange.selected} />
+          </HistogramBoundary>
         )}
         {traceList.isError ? (
           <Placeholder text="Failed to load traces" variant="error" />
         ) : !isDefined(selected) ? (
           <Placeholder text={isFiltered ? "No traces match" : "Waiting for traces..."} />
         ) : (
-          <FocusScope focused={isBrowsing}>
-            <TraceTable selection={selection} sort={deferredSort} />
-          </FocusScope>
+          <TraceTable selection={selection} sort={deferredSort} />
         )}
       </PageBody>
       <KeyHints>
         <SearchInput search={search} placeholder="trace name, service, ID or key=value" />
         <SearchKeys search={search} />
-        <FocusScope focused={isBrowsing}>
-          {isDefined(selected) && (
-            <>
-              <Key
-                name="return"
-                onPress={() =>
-                  navigate({
-                    to: "/traces/$traceId",
-                    params: { traceId: selected.trace_id },
-                    search: { spanId: selected.operation_span_id ?? undefined },
-                  })
-                }
-              >
-                open
-              </Key>
-              <MarkKeys
-                trace={{
-                  traceId: selected.trace_id,
-                  root: { service_name: selected.service_name, name: selected.name },
-                }}
-                marked={isMarkedStored ? marked : undefined}
-                onMark={mark}
-                onUnmark={unmark}
-              />
-              <CopyKey name="y" text={selected.trace_id}>
-                copy id
-              </CopyKey>
-            </>
-          )}
-          <ErrorKeys selection={selection} isError={(trace) => hasErrors(trace)} />
-        </FocusScope>
-        <FocusScope focused={isBrowsing}>
-          {search.text === "" &&
-            (isDefined(timeRange.selected) ? (
-              <Key name="escape" onPress={() => timeRange.clear()}>
-                any time
-              </Key>
-            ) : (
-              <BackKey />
-            ))}
-          {isDefined(timeline) && timeline.occupied.length > 0 && (
-            <RangeKeys timeRange={timeRange} occupied={timeline.occupied} />
-          )}
-          <Key
-            name="s"
-            onPress={() => setShowErrorsOnly((prevShowErrorsOnly) => !prevShowErrorsOnly)}
-          >
-            status
-          </Key>
-          <SortKeys columns={TRACE_SORT_COLUMNS} onChange={(action) => setSort(action)} />
-        </FocusScope>
+        {isDefined(selected) && (
+          <>
+            <Key
+              name="return"
+              onPress={() =>
+                navigate({
+                  to: "/traces/$traceId",
+                  params: { traceId: selected.trace_id },
+                  search: { spanId: selected.operation_span_id ?? undefined },
+                })
+              }
+            >
+              open
+            </Key>
+            <MarkKeys
+              trace={{
+                traceId: selected.trace_id,
+                root: { service_name: selected.service_name, name: selected.name },
+              }}
+              marked={isMarkedStored ? marked : undefined}
+              onMark={mark}
+              onUnmark={unmark}
+            />
+            <CopyKey name="y" text={selected.trace_id}>
+              copy id
+            </CopyKey>
+          </>
+        )}
+        <ErrorKeys selection={selection} isError={(trace) => hasErrors(trace)} />
+        {search.text === "" &&
+          (isDefined(timeRange.selected) ? (
+            <Key name="escape" onPress={() => timeRange.clear()}>
+              any time
+            </Key>
+          ) : (
+            <BackKey />
+          ))}
+        {isDefined(timeline) && timeline.occupied.length > 0 && (
+          <RangeKeys timeRange={timeRange} occupied={timeline.occupied} />
+        )}
+        <Key
+          name="s"
+          onPress={() => setShowErrorsOnly((prevShowErrorsOnly) => !prevShowErrorsOnly)}
+        >
+          status
+        </Key>
+        <SortKeys columns={TRACE_SORT_COLUMNS} onChange={(action) => setSort(action)} />
       </KeyHints>
     </box>
   );

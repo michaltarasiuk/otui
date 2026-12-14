@@ -3,6 +3,7 @@ import { type ColorInput, TextAttributes } from "@opentui/core";
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
 import { COLUMN_GAP } from "#ui/columns.ts";
 import { useFocus } from "#ui/keys/Focus.tsx";
+import { useEditing } from "#ui/keys/useEditing.ts";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import type { Sort } from "#utils/sort.ts";
@@ -86,15 +87,14 @@ interface RowProps {
 }
 
 export function Row({ children }: RowProps) {
-  const { focused } = useFocus();
-  const isSelected = useIsSelected();
+  const isHighlighted = useIsHighlighted();
 
   return (
     <box
       flexDirection="row"
       gap={COLUMN_GAP}
       paddingX={ROW_PADDING_X}
-      backgroundColor={isSelected && focused ? THEME.backgroundSelected : THEME.background}
+      backgroundColor={isHighlighted ? THEME.backgroundSelected : THEME.background}
     >
       {children}
     </box>
@@ -107,10 +107,16 @@ interface CellProps extends CellLayout, Hideable {
   children?: React.ReactNode;
 }
 
-function useTextColors() {
+function useIsHighlighted() {
   const { focused } = useFocus();
+  const editing = useEditing();
   const isSelected = useIsSelected();
-  const text = isSelected && focused ? THEME.textSelected : THEME.text;
+  return isSelected && focused && !editing;
+}
+
+function useTextColors() {
+  const isSelected = useIsSelected();
+  const text = useIsHighlighted() ? THEME.textSelected : THEME.text;
   return { text, muted: isSelected ? text : THEME.textMuted };
 }
 

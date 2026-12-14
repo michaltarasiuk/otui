@@ -13,7 +13,6 @@ import { fitsHistogram, TimeHistogram } from "#ui/histogram/TimeHistogram.tsx";
 import { useTimeRange } from "#ui/histogram/useTimeRange.ts";
 import { BackKey } from "#ui/keys/BackKey.tsx";
 import { CopyKey } from "#ui/keys/Clipboard.tsx";
-import { FocusScope } from "#ui/keys/Focus.tsx";
 import { ErrorKeys, Key, KeyHints, StepKeys } from "#ui/keys/KeyHints.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { Chip, Count, PageHeader } from "#ui/PageHeader.tsx";
@@ -106,7 +105,6 @@ export function LogsPage() {
     isDefined(deferredMinSeverity) ||
     isDefined(traceId) ||
     isDefined(timeRange.deferredSelected);
-  const isBrowsing = !search.isEditing;
 
   return (
     <box flexGrow={1}>
@@ -123,96 +121,88 @@ export function LogsPage() {
           </Meta>
         </PageHeader>
         {fitsHistogram(height, MIN_TABLE_AND_DETAILS_HEIGHT) && (
-          <FocusScope focused={isBrowsing}>
-            <HistogramBoundary>
-              <LogsHistogram filter={filter} selected={timeRange.selected} />
-            </HistogramBoundary>
-          </FocusScope>
+          <HistogramBoundary>
+            <LogsHistogram filter={filter} selected={timeRange.selected} />
+          </HistogramBoundary>
         )}
         {logList.isError ? (
           <Placeholder text="Failed to load logs" variant="error" />
         ) : !isDefined(selected) ? (
           <Placeholder text={isFiltered ? "No logs match" : "Waiting for logs..."} />
         ) : (
-          <FocusScope focused={isBrowsing}>
-            <Split>
-              <LogTable selection={selection} />
-              <LogDetails key={selected.log_id} ref={detailsRef} log={selected} />
-            </Split>
-          </FocusScope>
+          <Split>
+            <LogTable selection={selection} />
+            <LogDetails key={selected.log_id} ref={detailsRef} log={selected} />
+          </Split>
         )}
       </PageBody>
       <KeyHints>
         <SearchInput search={search} placeholder="body, service, trace ID or key=value" />
         <SearchKeys search={search} />
-        <FocusScope focused={isBrowsing}>
-          <ErrorKeys selection={selection} isError={(log) => isError(log)} />
-          {isDefined(selectedTrace) && (
-            <>
-              <Key
-                name="return"
-                onPress={() =>
-                  navigate({
-                    to: "/traces/$traceId",
-                    params: { traceId: selectedTrace.traceId },
-                    search: { spanId: selectedTrace.spanId ?? undefined },
-                  })
-                }
-              >
-                open trace
+        <ErrorKeys selection={selection} isError={(log) => isError(log)} />
+        {isDefined(selectedTrace) && (
+          <>
+            <Key
+              name="return"
+              onPress={() =>
+                navigate({
+                  to: "/traces/$traceId",
+                  params: { traceId: selectedTrace.traceId },
+                  search: { spanId: selectedTrace.spanId ?? undefined },
+                })
+              }
+            >
+              open trace
+            </Key>
+            <Key
+              name="t"
+              onPress={() =>
+                traceId === selectedTrace.traceId
+                  ? navigate({ to: "/logs", replace: true })
+                  : navigate({
+                      to: "/logs",
+                      search: { traceId: selectedTrace.traceId },
+                      replace: true,
+                    })
+              }
+            >
+              trace
+            </Key>
+          </>
+        )}
+        {isDefined(selected) && isDefined(selected.body) && (
+          <CopyKey name="y" text={selected.body}>
+            copy body
+          </CopyKey>
+        )}
+        {search.text === "" &&
+          (isDefined(timeRange.selected) ? (
+            <Key name="escape" onPress={() => timeRange.clear()}>
+              any time
+            </Key>
+          ) : canGoBack ? (
+            <BackKey />
+          ) : (
+            isDefined(traceId) && (
+              <Key name="escape" onPress={() => navigate({ to: "/logs", replace: true })}>
+                all logs
               </Key>
-              <Key
-                name="t"
-                onPress={() =>
-                  traceId === selectedTrace.traceId
-                    ? navigate({ to: "/logs", replace: true })
-                    : navigate({
-                        to: "/logs",
-                        search: { traceId: selectedTrace.traceId },
-                        replace: true,
-                      })
-                }
-              >
-                trace
-              </Key>
-            </>
-          )}
-          {isDefined(selected) && isDefined(selected.body) && (
-            <CopyKey name="y" text={selected.body}>
-              copy body
-            </CopyKey>
-          )}
-        </FocusScope>
-        <FocusScope focused={isBrowsing}>
-          {search.text === "" &&
-            (isDefined(timeRange.selected) ? (
-              <Key name="escape" onPress={() => timeRange.clear()}>
-                any time
-              </Key>
-            ) : canGoBack ? (
-              <BackKey />
-            ) : (
-              isDefined(traceId) && (
-                <Key name="escape" onPress={() => navigate({ to: "/logs", replace: true })}>
-                  all logs
-                </Key>
-              )
-            ))}
-          {isDefined(timeline) && timeline.occupied.length > 0 && (
-            <RangeKeys timeRange={timeRange} occupied={timeline.occupied} />
-          )}
-          <StepKeys
-            forward="s"
-            backwardDescription="lower severity"
-            backward="shift+s"
-            onStep={(step) =>
-              setMinSeverity((prevMinSeverity) => cycle(MIN_SEVERITIES, prevMinSeverity, step))
-            }
-          >
-            severity
-          </StepKeys>
-          {isDefined(selected) && <ScrollKeys target={detailsRef} />}
-        </FocusScope>
+            )
+          ))}
+        {isDefined(timeline) && timeline.occupied.length > 0 && (
+          <RangeKeys timeRange={timeRange} occupied={timeline.occupied} />
+        )}
+        <StepKeys
+          forward="s"
+          backwardDescription="lower severity"
+          backward="shift+s"
+          onStep={(step) =>
+            setMinSeverity((prevMinSeverity) => cycle(MIN_SEVERITIES, prevMinSeverity, step))
+          }
+        >
+          severity
+        </StepKeys>
+        {isDefined(selected) && <ScrollKeys target={detailsRef} />}
       </KeyHints>
     </box>
   );

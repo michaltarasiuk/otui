@@ -10,6 +10,7 @@ import type { Sort } from "#utils/sort.ts";
 
 import { FocusRoot, useFocus } from "./Focus.tsx";
 import { FooterContext } from "./Footer.tsx";
+import { useEditing } from "./useEditing.ts";
 
 interface KeyHintsProps {
   children?: React.ReactNode;
@@ -36,28 +37,39 @@ interface KeyProps {
   name: string;
   priority?: number;
   description?: string;
+  whileEditing?: boolean;
   onPress: () => void | Promise<void>;
   children?: string;
 }
 
-export function Key({ name, priority = 0, description, onPress, children }: KeyProps) {
+export function Key({
+  name,
+  priority = 0,
+  description,
+  whileEditing = false,
+  onPress,
+  children,
+}: KeyProps) {
   const { focused, keysEnabled } = useFocus();
+  const editing = useEditing();
   const command = useId();
   const onRun = useEffectEvent(() => onPress());
 
+  const isShown = focused && (whileEditing || !editing);
+  const enabled = isShown && keysEnabled;
   const desc = description ?? children;
 
   useBindings(
     () => ({
-      enabled: focused && keysEnabled,
+      enabled,
       priority,
       commands: [{ name: command, ...(isDefined(desc) ? { desc } : {}), run: () => onRun() }],
       bindings: [{ key: name, cmd: command }],
     }),
-    [focused, keysEnabled, priority, command, desc, name],
+    [enabled, priority, command, desc, name],
   );
 
-  if (!focused || !isDefined(children)) {
+  if (!isShown || !isDefined(children)) {
     return null;
   }
 
