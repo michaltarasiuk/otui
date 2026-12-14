@@ -221,12 +221,12 @@ export async function startReceiver({
     }
   }
 
-  const pruneIntervalID = setInterval(() => {
+  const pruneIntervalId = setInterval(() => {
     if (!isDefined(deleting)) {
       void startDeleting(() => pruneTelemetry(receiverConnection, retentionMs, memoryLimitBytes));
     }
   }, PRUNE_INTERVAL_MS);
-  pruneIntervalID.unref();
+  pruneIntervalId.unref();
 
   async function clear() {
     await finishDeleting();
@@ -234,7 +234,7 @@ export async function startReceiver({
   }
 
   async function close() {
-    clearInterval(pruneIntervalID);
+    clearInterval(pruneIntervalId);
     await finishDeleting();
 
     await receiverConnection.run("SELECT * FROM otlp_stop()");

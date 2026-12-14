@@ -28,8 +28,8 @@ function useCopy() {
     if (!isDefined(notice)) {
       return;
     }
-    const timeoutID = setTimeout(() => setNotice(undefined), 1500);
-    return () => clearTimeout(timeoutID);
+    const timeoutId = setTimeout(() => setNotice(undefined), 1500);
+    return () => clearTimeout(timeoutId);
   }, [notice]);
 
   async function copy(text: string) {
