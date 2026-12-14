@@ -1,4 +1,3 @@
-import { COLUMN_GAP } from "#ui/columns.ts";
 import { ErrorBoundary, useRetry } from "#ui/ErrorBoundary.tsx";
 import { Key } from "#ui/keys/KeyHints.tsx";
 import { THEME } from "#ui/theme.ts";
@@ -22,7 +21,7 @@ function HistogramError() {
       flexDirection="row"
       justifyContent="center"
       alignItems="center"
-      gap={COLUMN_GAP}
+      gap={2}
     >
       <text fg={THEME.textError}>Failed to load the timeline</text>
       <Key name="r" onPress={() => retry()}>

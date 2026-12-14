@@ -1,6 +1,5 @@
 import { type ColorInput, TextAttributes } from "@opentui/core";
 
-import { COLUMN_GAP } from "./columns.ts";
 import { THEME } from "./theme.ts";
 
 interface DetailsHeaderProps {
@@ -9,7 +8,7 @@ interface DetailsHeaderProps {
 
 export function DetailsHeader({ children }: DetailsHeaderProps) {
   return (
-    <box flexDirection="row" justifyContent="space-between" gap={COLUMN_GAP}>
+    <box flexDirection="row" justifyContent="space-between" gap={2}>
       {children}
     </box>
   );
@@ -53,7 +52,7 @@ interface MetaProps {
 
 export function Meta({ children }: MetaProps) {
   return (
-    <box flexDirection="row" gap={COLUMN_GAP} overflow="hidden">
+    <box flexDirection="row" gap={2} overflow="hidden">
       {children}
     </box>
   );

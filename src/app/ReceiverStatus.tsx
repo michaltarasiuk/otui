@@ -4,7 +4,6 @@ import { queryOptions, useQuery } from "@tanstack/react-query";
 import { useConnection } from "#query/ConnectionContext.ts";
 import { type ReceiverCounters, readReceiverCounters } from "#receiver/receiverCounters.ts";
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
-import { COLUMN_GAP } from "#ui/columns.ts";
 import { usePause } from "#ui/keys/PauseContext.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -61,7 +60,7 @@ export function ReceiverStatus() {
     isDefined(mcpUrl) ? formatEndpoint("MCP", mcpUrl) : undefined,
   ].filter((detail) => isDefined(detail));
   const statusWidth =
-    width - TABS_WIDTH - COLUMN_GAP - HEADER_PADDING_RIGHT - (isPaused ? PAUSED.length : 0);
+    width - TABS_WIDTH - 2 - HEADER_PADDING_RIGHT - (isPaused ? PAUSED.length : 0);
 
   return (
     <text fg={THEME.textMuted} wrapMode="none" truncate>

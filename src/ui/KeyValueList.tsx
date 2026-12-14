@@ -1,7 +1,6 @@
 import type { Attributes } from "#telemetry/attributes.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
-import { COLUMN_GAP } from "./columns.ts";
 import { ScopeName } from "./Details.tsx";
 import { Section } from "./Section.tsx";
 import { THEME } from "./theme.ts";
@@ -15,7 +14,7 @@ export function KeyValueList({ entries }: KeyValueListProps) {
   const keyWidth = Math.min(32, longestKey);
 
   return entries.map(({ key, value }) => (
-    <box key={key} flexDirection="row" gap={COLUMN_GAP}>
+    <box key={key} flexDirection="row" gap={2}>
       <text width={keyWidth} fg={THEME.textMuted} wrapMode="none" truncate>
         {key}
       </text>

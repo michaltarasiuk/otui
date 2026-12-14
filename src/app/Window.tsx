@@ -1,5 +1,4 @@
 import { AvailableSizeContext, useAvailableSize } from "#ui/AvailableSizeContext.tsx";
-import { COLUMN_GAP } from "#ui/columns.ts";
 
 const HEADER_HEIGHT = 1;
 export const HEADER_PADDING_RIGHT = 1;
@@ -22,7 +21,7 @@ export function Header({ children }: HeaderProps) {
       height={HEADER_HEIGHT}
       flexDirection="row"
       justifyContent="space-between"
-      gap={COLUMN_GAP}
+      gap={2}
       paddingRight={HEADER_PADDING_RIGHT}
     >
       {children}

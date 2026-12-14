@@ -2,7 +2,6 @@ import { type ColorInput, TextAttributes } from "@opentui/core";
 import { createContext, use } from "react";
 
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
-import { COLUMN_GAP } from "#ui/columns.ts";
 import { useFocus } from "#ui/keys/Focus.tsx";
 import { useIsEditing } from "#ui/keys/useIsEditing.ts";
 import { THEME } from "#ui/theme.ts";
@@ -34,7 +33,7 @@ export interface Column {
 }
 
 function fits(columns: Column[], width: number) {
-  const gaps = (columns.length - 1) * COLUMN_GAP;
+  const gaps = (columns.length - 1) * 2;
   const columnsWidth = columns.reduce(
     (sum, column) => sum + (column.width ?? column.minWidth ?? 0),
     0,
@@ -140,7 +139,7 @@ export function Row({ columns, children }: RowProps) {
   return (
     <box
       flexDirection="row"
-      gap={COLUMN_GAP}
+      gap={2}
       paddingX={ROW_PADDING_X}
       backgroundColor={isHighlighted ? THEME.backgroundSelected : THEME.background}
     >
