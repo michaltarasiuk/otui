@@ -10,6 +10,7 @@ import { Key, KeyHints, SortKeys } from "#ui/keys/KeyHints.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { Count, PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
+import { useNavigate } from "#ui/router.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
 import { SearchInput } from "#ui/search/SearchInput.tsx";
 import { SearchKeys } from "#ui/search/SearchKeys.tsx";
@@ -19,17 +20,14 @@ import { useSelection } from "#ui/table/useSelection.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { formatShownCount } from "#utils/number.ts";
 
-import { BY_NAME, METRIC_SORT_COLUMNS, type Metric } from "./metric.ts";
+import { BY_NAME, METRIC_SORT_COLUMNS } from "./metric.ts";
 import { MetricDetails } from "./MetricDetails.tsx";
 import { metricListQuery } from "./metricQueries.ts";
 import { MetricTable } from "./MetricTable.tsx";
 import type { MetricQuery } from "./readMetrics.ts";
 
-interface MetricsPageProps {
-  onOpen: (metric: Metric) => void;
-}
-
-export function MetricsPage({ onOpen }: MetricsPageProps) {
+export function MetricsPage() {
+  const navigate = useNavigate();
   const connection = useConnection();
   const search = useSearchField();
   const [sort, setSort] = useState(BY_NAME);
@@ -79,7 +77,10 @@ export function MetricsPage({ onOpen }: MetricsPageProps) {
         <FocusScope focused={isBrowsing}>
           {isDefined(selected) && (
             <>
-              <Key name="return" onPress={() => onOpen(selected)}>
+              <Key
+                name="return"
+                onPress={() => navigate({ to: "/metrics/series", search: { metric: selected } })}
+              >
                 open
               </Key>
               <CopyKey name="y" text={selected.name}>

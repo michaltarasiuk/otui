@@ -10,12 +10,14 @@ import { RangeKeys } from "#ui/histogram/RangeKeys.tsx";
 import { timeRangeLabel } from "#ui/histogram/timeColumns.ts";
 import { fitsHistogram, TimeHistogram } from "#ui/histogram/TimeHistogram.tsx";
 import { useTimeRange } from "#ui/histogram/useTimeRange.ts";
+import { BackKey } from "#ui/keys/BackKey.tsx";
 import { CopyKey } from "#ui/keys/Clipboard.tsx";
 import { FocusScope } from "#ui/keys/Focus.tsx";
 import { ErrorKeys, Key, KeyHints, SortKeys } from "#ui/keys/KeyHints.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { Chip, Count, PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
+import { useNavigate } from "#ui/router.tsx";
 import { SearchInput } from "#ui/search/SearchInput.tsx";
 import { SearchKeys } from "#ui/search/SearchKeys.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
@@ -61,13 +63,8 @@ function TracesHistogram({ filter, selected }: TracesHistogramProps) {
   );
 }
 
-interface TracesPageProps {
-  onOpen: (traceId: string, spanId: string | null) => void;
-  onCompare: (before: string, after: string) => void;
-  onBack?: () => void;
-}
-
-export function TracesPage({ onOpen, onCompare, onBack }: TracesPageProps) {
+export function TracesPage() {
+  const navigate = useNavigate();
   const connection = useConnection();
   const { marked, mark, unmark } = useTraceMark();
   const { height = 0 } = useAvailableSize();
@@ -145,7 +142,13 @@ export function TracesPage({ onOpen, onCompare, onBack }: TracesPageProps) {
             <>
               <Key
                 name="return"
-                onPress={() => onOpen(selected.trace_id, selected.operation_span_id)}
+                onPress={() =>
+                  navigate({
+                    to: "/traces/$traceId",
+                    params: { traceId: selected.trace_id },
+                    search: { spanId: selected.operation_span_id ?? undefined },
+                  })
+                }
               >
                 open
               </Key>
@@ -157,7 +160,6 @@ export function TracesPage({ onOpen, onCompare, onBack }: TracesPageProps) {
                 marked={isMarkedStored ? marked : undefined}
                 onMark={mark}
                 onUnmark={unmark}
-                onCompare={onCompare}
               />
               <CopyKey name="y" text={selected.trace_id}>
                 copy id
@@ -173,11 +175,7 @@ export function TracesPage({ onOpen, onCompare, onBack }: TracesPageProps) {
                 any time
               </Key>
             ) : (
-              isDefined(onBack) && (
-                <Key name="escape" onPress={() => onBack()}>
-                  back
-                </Key>
-              )
+              <BackKey />
             ))}
           {isDefined(timeline) && timeline.occupied.length > 0 && (
             <RangeKeys timeRange={timeRange} occupied={timeline.occupied} />
