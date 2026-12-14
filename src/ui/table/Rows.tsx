@@ -4,7 +4,7 @@ import { createContext, use, useEffectEvent, useRef, useState } from "react";
 
 import { useTerminalSize } from "#ui/AvailableSizeContext.tsx";
 import { useFocus } from "#ui/keys/Focus.tsx";
-import { useEditing } from "#ui/keys/useEditing.ts";
+import { useIsEditing } from "#ui/keys/useIsEditing.ts";
 import { THEME } from "#ui/theme.ts";
 import type { Step } from "#utils/cycle.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -22,7 +22,7 @@ interface RowsProps<T> {
 
 export function Rows<T>({ selection, halfPageKeys = false, children }: RowsProps<T>) {
   const { focused, keysEnabled } = useFocus();
-  const editing = useEditing();
+  const isEditing = useIsEditing();
   const [measured, setMeasured] = useState({
     height: selection.items.length,
     itemCount: selection.items.length,
@@ -44,7 +44,7 @@ export function Rows<T>({ selection, halfPageKeys = false, children }: RowsProps
   const visibleItems = items.slice(firstVisibleIndex, firstVisibleIndex + visibleRowCount);
   const scrollThumbTop = Math.round((firstVisibleIndex / hiddenRowCount) * (visibleRowCount - 1));
 
-  const enabled = focused && keysEnabled && !editing;
+  const enabled = focused && keysEnabled && !isEditing;
 
   const onMove = useEffectEvent((offset: number) => selection.move(offset));
   const onMovePage = useEffectEvent((direction: Step) => onMove(direction * visibleRowCount));

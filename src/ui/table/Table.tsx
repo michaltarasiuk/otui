@@ -3,7 +3,7 @@ import { type ColorInput, TextAttributes } from "@opentui/core";
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
 import { COLUMN_GAP } from "#ui/columns.ts";
 import { useFocus } from "#ui/keys/Focus.tsx";
-import { useEditing } from "#ui/keys/useEditing.ts";
+import { useIsEditing } from "#ui/keys/useIsEditing.ts";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import type { Sort } from "#utils/sort.ts";
@@ -109,9 +109,9 @@ interface CellProps extends CellLayout, Hideable {
 
 function useIsHighlighted() {
   const { focused } = useFocus();
-  const editing = useEditing();
+  const isEditing = useIsEditing();
   const isSelected = useIsSelected();
-  return isSelected && focused && !editing;
+  return isSelected && focused && !isEditing;
 }
 
 function useTextColors() {

@@ -10,7 +10,7 @@ import type { Sort } from "#utils/sort.ts";
 
 import { FocusRoot, useFocus } from "./Focus.tsx";
 import { FooterContext } from "./Footer.tsx";
-import { useEditing } from "./useEditing.ts";
+import { useIsEditing } from "./useIsEditing.ts";
 
 interface KeyHintsProps {
   children?: React.ReactNode;
@@ -51,11 +51,11 @@ export function Key({
   children,
 }: KeyProps) {
   const { focused, keysEnabled } = useFocus();
-  const editing = useEditing();
+  const isEditing = useIsEditing();
   const command = useId();
   const onRun = useEffectEvent(() => onPress());
 
-  const isShown = focused && (whileEditing || !editing);
+  const isShown = focused && (whileEditing || !isEditing);
   const enabled = isShown && keysEnabled;
   const desc = description ?? children;
 
