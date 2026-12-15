@@ -125,14 +125,14 @@ export function ListKeys<T>({ table, forwardDescription, backwardDescription }: 
         backward="up"
         forwardDescription={forwardDescription}
         backwardDescription={backwardDescription}
-        onStep={(step) => table.selectRelativeRow(step)}
+        onStep={(step) => table.move(step)}
       />
       <StepKeys
         forward="j"
         backward="k"
         forwardDescription={forwardDescription}
         backwardDescription={backwardDescription}
-        onStep={(step) => table.selectRelativeRow(step)}
+        onStep={(step) => table.move(step)}
       />
     </>
   );
@@ -182,7 +182,7 @@ export function ErrorKeys<T>({ table, isError }: ErrorKeysProps<T>) {
       forward="e"
       backward="shift+e"
       backwardDescription="previous error"
-      onStep={(step) => table.selectMatchingRow(step, (item) => isError(item))}
+      onStep={(step) => table.moveToMatch(step, (item) => isError(item))}
     >
       next error
     </StepKeys>

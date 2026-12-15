@@ -8,7 +8,6 @@ import { failedChildSpanId, failedTraceId, otlpTraces } from "#testing/fixtures/
 import { chartDotsRe } from "#testing/frame.ts";
 import { DEFAULT_COLOR } from "#testing/styledFrame.ts";
 import { THEME } from "#ui/theme.ts";
-import { SECOND_MS } from "#utils/time.ts";
 
 beforeEach(() => {
   fakeClock(atSecond(60));
@@ -332,7 +331,7 @@ test("narrows the stats, buckets, and exemplars to the chart window", async () =
   const app = await openMetric("metric.c.b");
   await app.waitFor((frame) => frame.text.includes("Exemplars"));
 
-  clock.advance(15 * SECOND_MS);
+  clock.set(atSecond(75));
   app.press("w");
   app.press("w");
   app.press("w");

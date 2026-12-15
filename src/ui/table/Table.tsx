@@ -54,7 +54,7 @@ function fits<T>(columns: ColumnDef<T>[], width: number) {
   return columnsWidth + gaps + 2 <= width;
 }
 
-function getVisibleColumns<T>(columns: ColumnDef<T>[], width: number) {
+function fitColumns<T>(columns: ColumnDef<T>[], width: number) {
   const hideOrders = columns
     .map((column) => column.hideOrder)
     .filter((hideOrder) => isDefined(hideOrder))
@@ -78,7 +78,7 @@ interface TableProps<T> {
 
 export function Table<T>({ table, columns, sort, halfPageKeys }: TableProps<T>) {
   const { width } = useAvailableSize();
-  const visibleColumns = getVisibleColumns(columns, width);
+  const visibleColumns = fitColumns(columns, width);
 
   return (
     <>

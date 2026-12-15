@@ -1,6 +1,6 @@
 import type { KeyEvent, Renderable } from "@opentui/core";
 import type { Keymap } from "@opentui/keymap";
-import { useKeymap as useBindingRegistry } from "@opentui/keymap/react";
+import { useKeymap } from "@opentui/keymap/react";
 import { createContext, use, useState } from "react";
 
 import { type Regions, useRegions } from "#ui/keys/Region.tsx";
@@ -47,7 +47,7 @@ interface AppKeymapProviderProps {
 }
 
 export function AppKeymapProvider({ children }: AppKeymapProviderProps) {
-  const bindings = useBindingRegistry();
+  const keymap = useKeymap();
   const regions = useRegions<AppRegion>(["tabs", "content"]);
   const [help, setHelp] = useState<HelpEntry[]>();
 
@@ -56,7 +56,7 @@ export function AppKeymapProvider({ children }: AppKeymapProviderProps) {
       value={{
         regions,
         help,
-        openHelp: () => setHelp(activeHelp(bindings)),
+        openHelp: () => setHelp(activeHelp(keymap)),
         closeHelp: () => setHelp(undefined),
       }}
     >

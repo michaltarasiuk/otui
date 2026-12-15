@@ -92,7 +92,7 @@ async function startOtlp(connection: DuckDBConnection, options: ServeOptions) {
   return serveOtlp(connection, options);
 }
 
-async function releaseDeletedRows(connection: DuckDBConnection) {
+async function freeMemory(connection: DuckDBConnection) {
   await connection.run("CHECKPOINT");
 }
 
@@ -100,14 +100,14 @@ async function deleteOldTelemetry(connection: DuckDBConnection, cutoff: DuckDBVa
   for (const [table, time] of Object.entries(TABLE_TIME_COLUMNS)) {
     await connection.run(`DELETE FROM ${table} WHERE ${time} <= $cutoff`, { cutoff });
   }
-  await releaseDeletedRows(connection);
+  await freeMemory(connection);
 }
 
 async function deleteAllTelemetry(connection: DuckDBConnection) {
   for (const table of Object.keys(TABLE_TIME_COLUMNS)) {
     await connection.run(`DELETE FROM ${table}`);
   }
-  await releaseDeletedRows(connection);
+  await freeMemory(connection);
 }
 
 async function retentionCutoff(connection: DuckDBConnection, retentionMs: number) {

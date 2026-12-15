@@ -20,14 +20,14 @@ function getCursorAt<T>(options: CursorOptions<T>, index: number | undefined, ol
   return isDefined(index) && isDefined(item) ? { id: options.getRowId(item), index } : old;
 }
 
-export function getRelativeCursor<T>(options: CursorOptions<T>, old: Cursor, offset: number) {
+export function moveCursor<T>(options: CursorOptions<T>, old: Cursor, offset: number) {
   const index = getCursorIndex(options, old);
   return isDefined(index)
     ? getCursorAt(options, clampIndex(options.data, index + offset), old)
     : old;
 }
 
-export function getMatchingCursor<T>(
+export function moveCursorToMatch<T>(
   options: CursorOptions<T>,
   old: Cursor,
   step: Step,

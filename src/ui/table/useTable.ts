@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { Step } from "#utils/collection.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
-import { type Cursor, getCursorIndex, getMatchingCursor, getRelativeCursor } from "./cursor.ts";
+import { type Cursor, getCursorIndex, moveCursorToMatch, moveCursor } from "./cursor.ts";
 
 export interface Row<T> {
   id: string;
@@ -23,8 +23,8 @@ export interface Table<T> {
   rows: Row<T>[];
   selected: T | undefined;
   selectRow: (id: string) => void;
-  selectRelativeRow: (offset: number) => void;
-  selectMatchingRow: (step: Step, match: (item: T) => boolean) => void;
+  move: (offset: number) => void;
+  moveToMatch: (step: Step, match: (item: T) => boolean) => void;
 }
 
 export function useTable<T>({ data, getRowId, initialSelectedId }: TableOptions<T>): Table<T> {
@@ -54,11 +54,11 @@ export function useTable<T>({ data, getRowId, initialSelectedId }: TableOptions<
     selectRow: (id) => {
       setCursor((old) => ({ ...old, id }));
     },
-    selectRelativeRow: (offset) => {
-      setCursor((old) => getRelativeCursor(options, old, offset));
+    move: (offset) => {
+      setCursor((old) => moveCursor(options, old, offset));
     },
-    selectMatchingRow: (step, match) => {
-      setCursor((old) => getMatchingCursor(options, old, step, match));
+    moveToMatch: (step, match) => {
+      setCursor((old) => moveCursorToMatch(options, old, step, match));
     },
   };
 }

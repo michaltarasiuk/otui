@@ -13,7 +13,7 @@ const DUCKDB_LIBRARIES: Record<string, string> = {
 
 const duckdbBindingsRe = /^@duckdb\/node-bindings$/;
 
-function extractedDuckdbBinding(platformArch: string, library: string) {
+function bindingCode(platformArch: string, library: string) {
   const bindings = `@duckdb/node-bindings-${platformArch}`;
   return dedent`
     const { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } = require("node:fs");
@@ -54,7 +54,7 @@ function duckdbBinding(platform: string, arch: string): BunPlugin {
         namespace: "duckdb-binding",
       }));
       build.onLoad({ filter: /.*/, namespace: "duckdb-binding" }, ({ path }) => ({
-        contents: extractedDuckdbBinding(path, library),
+        contents: bindingCode(path, library),
         loader: "js",
         resolveDir: process.cwd(),
       }));

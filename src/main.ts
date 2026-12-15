@@ -17,7 +17,7 @@ function prefixLines(message: string) {
     .join("\n");
 }
 
-function command() {
+function readCommand() {
   try {
     return parseOptions(Bun.argv.slice(2), process.env);
   } catch (error) {
@@ -99,9 +99,9 @@ async function run(options: Options) {
   }
 }
 
-const parsed = command();
+const command = readCommand();
 
-switch (parsed.kind) {
+switch (command.kind) {
   case "help":
     console.log(HELP);
     break;
@@ -109,6 +109,6 @@ switch (parsed.kind) {
     console.log(VERSION);
     break;
   case "run":
-    await run(parsed.options);
+    await run(command.options);
     break;
 }

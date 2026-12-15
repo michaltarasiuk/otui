@@ -124,7 +124,7 @@ export function TraceComparePage() {
                   backward="shift+e"
                   forwardDescription="next added or removed span"
                   backwardDescription="previous added or removed span"
-                  onStep={(step) => table.selectMatchingRow(step, (row) => isAddedOrRemoved(row))}
+                  onStep={(step) => table.moveToMatch(step, (row) => isAddedOrRemoved(row))}
                 >
                   added/removed
                 </StepKeys>

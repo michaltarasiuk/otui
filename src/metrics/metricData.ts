@@ -28,7 +28,7 @@ import {
 
 const EXEMPLAR_LIMIT = 10;
 
-function metricIdentity(metric: Metric) {
+function metricParams(metric: Metric) {
   return {
     name: metric.name,
     unit: metric.unit,
@@ -81,7 +81,7 @@ export async function readSeries(
   metric: Metric,
   windowStartMs?: number,
 ) {
-  const params = { ...metricIdentity(metric), windowStartMs: windowStartMs ?? null };
+  const params = { ...metricParams(metric), windowStartMs: windowStartMs ?? null };
   switch (metric.type) {
     case "gauge":
     case "counter":
@@ -101,7 +101,7 @@ export async function readSeriesPoints(
   metric: Metric,
   seriesId: string,
 ): Promise<SeriesPoints> {
-  const params = { ...metricIdentity(metric), seriesId };
+  const params = { ...metricParams(metric), seriesId };
   switch (metric.type) {
     case "gauge":
     case "counter":
@@ -135,7 +135,7 @@ export function readExemplars(
   windowStartMs?: number,
 ) {
   const params = {
-    ...metricIdentity(metric),
+    ...metricParams(metric),
     type: metric.type,
     seriesId,
     windowStartMs: windowStartMs ?? null,

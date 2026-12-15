@@ -27,7 +27,7 @@ function enableRefetchWithoutWindow() {
 
 enableRefetchWithoutWindow();
 
-export async function waitForInFlightQueries(queryClient: QueryClient) {
+export async function waitForQueries(queryClient: QueryClient) {
   const promises = queryClient
     .getQueryCache()
     .findAll({ fetchStatus: "fetching" })

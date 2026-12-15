@@ -13,14 +13,12 @@ export function atSecond(seconds: number) {
 }
 
 export function fakeClock(start: Date) {
-  let now = start;
-  setSystemTime(now);
+  setSystemTime(start);
   onTestFinished(() => setSystemTime());
 
   return {
-    advance(ms: number) {
-      now = new Date(now.getTime() + ms);
-      setSystemTime(now);
+    set(time: Date) {
+      setSystemTime(time);
     },
   };
 }
