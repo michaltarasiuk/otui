@@ -90,7 +90,7 @@ export type SeriesPoints =
   | { kind: "number"; points: NumberPoint[] }
   | { kind: "distribution"; points: DistributionPoint[] };
 
-const SeriesIdentity = z.object({
+const BaseSeries = z.object({
   series_id: z.string(),
   scope_id: z.string(),
   scope_name: z.string().nullable(),
@@ -103,7 +103,7 @@ const SeriesIdentity = z.object({
   spacing_ms: z.number().nullable(),
 });
 
-export const NumberSeries = SeriesIdentity.extend({
+export const NumberSeries = BaseSeries.extend({
   stats: z
     .object({
       value: z.number(),
@@ -118,14 +118,14 @@ export const NumberSeries = SeriesIdentity.extend({
     })),
 });
 
-export const HistogramSeries = SeriesIdentity.extend({
+export const HistogramSeries = BaseSeries.extend({
   stats: ExplicitDistribution.transform((distribution) => ({
     kind: "distribution" as const,
     distribution,
   })),
 });
 
-export const ExponentialHistogramSeries = SeriesIdentity.extend({
+export const ExponentialHistogramSeries = BaseSeries.extend({
   stats: ExponentialDistribution.transform((distribution) => ({
     kind: "distribution" as const,
     distribution,

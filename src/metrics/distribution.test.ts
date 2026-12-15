@@ -198,20 +198,20 @@ describe("hasNegativeCounts", () => {
 });
 
 describe("limitBuckets", () => {
-  function contiguous(first: number, last: number, count: number) {
+  function sameCounts(first: number, last: number, count: number) {
     return Object.fromEntries(
       Array.from({ length: last - first + 1 }, (_, offset) => [first + offset, count]),
     );
   }
 
   test("halves exponential resolution until the buckets fit", () => {
-    const limited = limitBuckets(exponential(3, contiguous(0, 19, 1)), 16);
+    const limited = limitBuckets(exponential(3, sameCounts(0, 19, 1)), 16);
 
-    expect(limited.buckets).toEqual(exponential(2, contiguous(0, 9, 2)).buckets);
+    expect(limited.buckets).toEqual(exponential(2, sameCounts(0, 9, 2)).buckets);
   });
 
   test("counts negative and positive buckets together", () => {
-    const distribution = exponential(0, contiguous(0, 9, 1), { negative: contiguous(0, 9, 1) });
+    const distribution = exponential(0, sameCounts(0, 9, 1), { negative: sameCounts(0, 9, 1) });
     const limited = limitBuckets(distribution, 16);
 
     expect(limited.buckets).toMatchObject({ scale: -1 });
@@ -219,7 +219,7 @@ describe("limitBuckets", () => {
   });
 
   test("keeps bucket boundaries aligned for values below one", () => {
-    const limited = limitBuckets(exponential(0, contiguous(-4, 15, 1)), 16);
+    const limited = limitBuckets(exponential(0, sameCounts(-4, 15, 1)), 16);
 
     expect(bucketsOf(limited).slice(1, 3)).toEqual([
       { lower: 1 / 16, upper: 1 / 4, count: 2 },

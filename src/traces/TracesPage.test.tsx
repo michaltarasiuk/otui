@@ -6,7 +6,6 @@ import { tracesRequest } from "#testing/fixtures/otlp.ts";
 import { otlpTraces, renderTraceList, singleTraceId } from "#testing/fixtures/traces.ts";
 import traceList from "#traces/sql/traceList.sql" with { type: "text" };
 import { serviceColor, THEME } from "#ui/theme.ts";
-import { MINUTE_MS } from "#utils/time.ts";
 
 test("lists traces whose root span arrived, newest first, with span and error counts", async () => {
   const app = await renderPage("traces", { send: [otlpTraces] });
@@ -222,7 +221,7 @@ test("keeps the paused rows after a search is cleared", async () => {
   const app = await renderTraceList();
   app.press("p");
   await app.waitFor((frame) => frame.hints.includes("p resume"));
-  clock.advance(MINUTE_MS);
+  clock.set(atSecond(70));
 
   await app.receiver.send(
     tracesRequest({
@@ -247,7 +246,7 @@ test("shows the paused rows after switching tabs and back", async () => {
   const app = await renderTraceList();
   app.press("p");
   await app.waitFor((frame) => frame.hints.includes("p resume"));
-  clock.advance(MINUTE_MS);
+  clock.set(atSecond(70));
 
   await app.receiver.send(
     tracesRequest({

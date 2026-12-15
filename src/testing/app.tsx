@@ -11,7 +11,7 @@ import {
 import { App } from "#app/App.tsx";
 import type { Tab } from "#app/router.tsx";
 import { TABS } from "#app/TabBar.tsx";
-import { QUERY_CLIENT_CONFIG, waitForInFlightQueries } from "#query/queryClient.ts";
+import { QUERY_CLIENT_CONFIG, waitForQueries } from "#query/queryClient.ts";
 import { ClipboardContext } from "#ui/keys/Clipboard.tsx";
 import { isDefined } from "#utils/isDefined.ts";
 
@@ -160,7 +160,7 @@ function failEveryRun(connection: DuckDBConnection, sql: string) {
 
 async function settleQueries(queryClient: QueryClient) {
   while (queryClient.isFetching() > 0) {
-    await waitForInFlightQueries(queryClient);
+    await waitForQueries(queryClient);
     await new Promise((resolve) => setImmediate(resolve));
   }
   await new Promise<void>((resolve) => notifyManager.schedule(() => resolve()));

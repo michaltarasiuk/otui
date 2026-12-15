@@ -60,7 +60,7 @@ export async function mount(node: React.ReactNode, size: Size) {
       await setup.renderOnce();
       const captured = await capture();
       if (isDefined(captured) && matches(captured)) {
-        await runPendingEffects();
+        await nextTick();
         return captured;
       }
       await Bun.sleep(10);
@@ -81,7 +81,7 @@ export async function mount(node: React.ReactNode, size: Size) {
 
   async function captureFrame() {
     await setup.renderOnce();
-    await runPendingEffects();
+    await nextTick();
     return new Frame(setup.captureCharFrame());
   }
 
@@ -162,7 +162,7 @@ function predicateName(predicate: (frame: Frame) => boolean) {
   return predicate.name === "" ? predicate.toString() : predicate.name;
 }
 
-function runPendingEffects() {
+function nextTick() {
   return new Promise((resolve) => setImmediate(resolve));
 }
 

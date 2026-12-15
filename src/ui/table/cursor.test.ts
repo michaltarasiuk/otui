@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { getCursorIndex, getMatchingCursor, getRelativeCursor } from "./cursor.ts";
+import { getCursorIndex, moveCursorToMatch, moveCursor } from "./cursor.ts";
 
 const OPTIONS = { data: ["a", "b", "c", "d"], getRowId: (item: string) => item };
 const EMPTY = { data: [], getRowId: (item: string) => item };
@@ -19,31 +19,31 @@ test("getCursorIndex gives undefined when there are no rows", () => {
   expect(getCursorIndex(EMPTY, { id: "a", index: 0 })).toBeUndefined();
 });
 
-test("getRelativeCursor moves by the offset and stops at the ends", () => {
-  expect(getRelativeCursor(OPTIONS, { id: "b", index: 1 }, 1)).toEqual({ id: "c", index: 2 });
-  expect(getRelativeCursor(OPTIONS, { id: "b", index: 1 }, -5)).toEqual({ id: "a", index: 0 });
-  expect(getRelativeCursor(OPTIONS, { id: "b", index: 1 }, 5)).toEqual({ id: "d", index: 3 });
+test("moveCursor moves by the offset and stops at the ends", () => {
+  expect(moveCursor(OPTIONS, { id: "b", index: 1 }, 1)).toEqual({ id: "c", index: 2 });
+  expect(moveCursor(OPTIONS, { id: "b", index: 1 }, -5)).toEqual({ id: "a", index: 0 });
+  expect(moveCursor(OPTIONS, { id: "b", index: 1 }, 5)).toEqual({ id: "d", index: 3 });
 });
 
-test("getRelativeCursor keeps the cursor when there are no rows", () => {
+test("moveCursor keeps the cursor when there are no rows", () => {
   const cursor = { id: "a", index: 0 };
 
-  expect(getRelativeCursor(EMPTY, cursor, 1)).toBe(cursor);
+  expect(moveCursor(EMPTY, cursor, 1)).toBe(cursor);
 });
 
-test("getMatchingCursor goes to the next match in the step's direction, wrapping around", () => {
-  expect(getMatchingCursor(OPTIONS, { id: "b", index: 1 }, 1, (item) => item === "a")).toEqual({
+test("moveCursorToMatch goes to the next match in the step's direction, wrapping around", () => {
+  expect(moveCursorToMatch(OPTIONS, { id: "b", index: 1 }, 1, (item) => item === "a")).toEqual({
     id: "a",
     index: 0,
   });
-  expect(getMatchingCursor(OPTIONS, { id: "b", index: 1 }, -1, (item) => item === "d")).toEqual({
+  expect(moveCursorToMatch(OPTIONS, { id: "b", index: 1 }, -1, (item) => item === "d")).toEqual({
     id: "d",
     index: 3,
   });
 });
 
-test("getMatchingCursor keeps the cursor when nothing matches", () => {
+test("moveCursorToMatch keeps the cursor when nothing matches", () => {
   const cursor = { id: "b", index: 1 };
 
-  expect(getMatchingCursor(OPTIONS, cursor, 1, () => false)).toBe(cursor);
+  expect(moveCursorToMatch(OPTIONS, cursor, 1, () => false)).toBe(cursor);
 });

@@ -6,7 +6,7 @@ import { Key } from "#ui/keys/KeyHints.tsx";
 import { THEME } from "#ui/theme.ts";
 import { clamp } from "#utils/number.ts";
 
-import { getScrollIndicatorIndex } from "./scroll.ts";
+import { scrollIndicatorRow } from "./scroll.ts";
 import type { Row, Table } from "./useTable.ts";
 
 interface RowsProps<T> {
@@ -35,34 +35,22 @@ export function Rows<T>({ table, halfPageKeys = false, children }: RowsProps<T>)
 
   return (
     <>
-      <Key name="down" description="next row" onPress={() => table.selectRelativeRow(1)} />
-      <Key name="j" description="next row" onPress={() => table.selectRelativeRow(1)} />
-      <Key name="up" description="previous row" onPress={() => table.selectRelativeRow(-1)} />
-      <Key name="k" description="previous row" onPress={() => table.selectRelativeRow(-1)} />
-      <Key
-        name="pagedown"
-        description="next page"
-        onPress={() => table.selectRelativeRow(pageSize)}
-      />
-      <Key
-        name="pageup"
-        description="previous page"
-        onPress={() => table.selectRelativeRow(-pageSize)}
-      />
-      <Key name="home" description="first row" onPress={() => table.selectRelativeRow(-Infinity)} />
-      <Key name="end" description="last row" onPress={() => table.selectRelativeRow(Infinity)} />
+      <Key name="down" description="next row" onPress={() => table.move(1)} />
+      <Key name="j" description="next row" onPress={() => table.move(1)} />
+      <Key name="up" description="previous row" onPress={() => table.move(-1)} />
+      <Key name="k" description="previous row" onPress={() => table.move(-1)} />
+      <Key name="pagedown" description="next page" onPress={() => table.move(pageSize)} />
+      <Key name="pageup" description="previous page" onPress={() => table.move(-pageSize)} />
+      <Key name="home" description="first row" onPress={() => table.move(-Infinity)} />
+      <Key name="end" description="last row" onPress={() => table.move(Infinity)} />
       {halfPageKeys && (
         <>
           <Key
             name="ctrl+d"
             description="half page down"
-            onPress={() => table.selectRelativeRow(halfPageSize)}
+            onPress={() => table.move(halfPageSize)}
           />
-          <Key
-            name="ctrl+u"
-            description="half page up"
-            onPress={() => table.selectRelativeRow(-halfPageSize)}
-          />
+          <Key name="ctrl+u" description="half page up" onPress={() => table.move(-halfPageSize)} />
         </>
       )}
       <box
@@ -74,9 +62,9 @@ export function Rows<T>({ table, halfPageKeys = false, children }: RowsProps<T>)
         onSizeChange={() => measure()}
         onMouseScroll={({ scroll }) => {
           if (scroll?.direction === "down") {
-            table.selectRelativeRow(scroll.delta);
+            table.move(scroll.delta);
           } else if (scroll?.direction === "up") {
-            table.selectRelativeRow(-scroll.delta);
+            table.move(-scroll.delta);
           }
         }}
       >
@@ -89,7 +77,7 @@ export function Rows<T>({ table, halfPageKeys = false, children }: RowsProps<T>)
           <text
             position="absolute"
             right={0}
-            top={getScrollIndicatorIndex(startIndex, pageSize, count)}
+            top={scrollIndicatorRow(startIndex, pageSize, count)}
             fg={THEME.textMuted}
           >
             █

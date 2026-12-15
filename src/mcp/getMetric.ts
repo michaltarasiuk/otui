@@ -69,12 +69,12 @@ async function readMetricDetails(connection: DuckDBConnection, metric: Metric, l
     type: metric.type,
     unit: metric.unit,
     service: metric.service_name,
-    series: shown.map((one) => ({
-      attributes: attributeObject(one.attributes),
-      service: one.resource_attributes.find(({ key }) => key === "service.name")?.value ?? null,
-      first_time: new Date(one.first_time).toISOString(),
-      last_time: new Date(one.last_time).toISOString(),
-      ...seriesSummary(metric, one),
+    series: shown.map((row) => ({
+      attributes: attributeObject(row.attributes),
+      service: row.resource_attributes.find(({ key }) => key === "service.name")?.value ?? null,
+      first_time: new Date(row.first_time).toISOString(),
+      last_time: new Date(row.last_time).toISOString(),
+      ...seriesSummary(metric, row),
     })),
     series_hidden: series.length - shown.length,
   };

@@ -18,15 +18,13 @@ import { createRoot } from "@opentui/react";
 import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 
-import { QUERY_CLIENT_CONFIG, waitForInFlightQueries } from "#query/queryClient.ts";
+import { QUERY_CLIENT_CONFIG, waitForQueries } from "#query/queryClient.ts";
 import { TerminalSizeProvider } from "#ui/AvailableSizeContext.tsx";
 import { ClipboardContext } from "#ui/keys/Clipboard.tsx";
 
 import { App } from "./App.tsx";
 
-const FOCUS_CONTROLLED_BY_APP = true;
-
-export const RENDERER_CONFIG = { autoFocus: !FOCUS_CONTROLLED_BY_APP } satisfies CliRendererConfig;
+export const RENDERER_CONFIG = { autoFocus: false } satisfies CliRendererConfig;
 
 function createKeymap(renderer: CliRenderer) {
   const keymap = createDefaultOpenTuiKeymap(renderer);
@@ -95,7 +93,7 @@ export async function startTui({ connection, httpUrl, grpcUrl, mcpUrl, onClear }
   return {
     closed: renderer.closed
       .then(() => clipboard.dispose())
-      .then(() => waitForInFlightQueries(queryClient))
+      .then(() => waitForQueries(queryClient))
       .then(() => queryClient.clear()),
   };
 }
