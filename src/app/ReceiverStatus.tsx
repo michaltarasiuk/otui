@@ -43,10 +43,14 @@ export function ReceiverStatus() {
   const { isPaused } = usePause();
   const { width } = useAvailableSize();
   const connection = useConnection();
-  const { data: counters } = useQuery(receiverQuery(connection, httpUrl));
+  const { data: counters, isError } = useQuery(receiverQuery(connection, httpUrl));
 
   const details = [
-    isDefined(counters) ? formatReceived(counters) : undefined,
+    isError
+      ? "failed to load received items"
+      : isDefined(counters)
+        ? formatReceived(counters)
+        : undefined,
     formatEndpoint("OTLP/HTTP", httpUrl),
     formatEndpoint("OTLP/gRPC", grpcUrl),
     isDefined(mcpUrl) ? formatEndpoint("MCP", mcpUrl) : undefined,

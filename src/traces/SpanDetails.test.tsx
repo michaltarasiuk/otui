@@ -290,3 +290,14 @@ test("selects each link to the same span ID in different traces in turn", async 
 
   await app.waitForSelection(`${fakeTraceId("e")} ${spanId}`);
 });
+
+test("shows when a span's details fail to refresh, until they load again", async () => {
+  const app = await openTrace("operation-a");
+  await app.waitFor((frame) => frame.details.includes("attribute.a value-a"));
+
+  const failure = app.failRuns(spanContent);
+  await app.waitFor((frame) => frame.details.includes("Failed to load span details"));
+
+  failure.mockRestore();
+  await app.waitFor((frame) => frame.details.includes("attribute.a value-a"));
+});

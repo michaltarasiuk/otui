@@ -44,13 +44,22 @@ function distinctScopes(series: Series[]) {
   return [...scopes.values()];
 }
 
+function SeriesError() {
+  return <Description color={THEME.textError}>Failed to load series</Description>;
+}
+
 interface SeriesSummaryProps {
   metric: Metric;
 }
 
 function SeriesSummary({ metric }: SeriesSummaryProps) {
   const connection = useConnection();
-  const { data: series } = useSuspenseQuery(seriesQuery(connection, metric));
+  const { data: series, isError } = useSuspenseQuery(seriesQuery(connection, metric));
+
+  if (isError) {
+    return <SeriesError />;
+  }
+
   const attributes = summarize(series.map(({ attributes }) => attributes));
   const resourceAttributes = summarize(
     series.map(({ resource_attributes }) => resource_attributes),
@@ -82,9 +91,7 @@ export function MetricDetails({ ref, metric }: MetricDetailsProps) {
     <>
       <MetricHeader metric={metric} seriesCount={metric.series_count} />
       <ScrollBox ref={ref}>
-        <ErrorBoundary
-          fallback={<Description color={THEME.textError}>Failed to load series</Description>}
-        >
+        <ErrorBoundary fallback={<SeriesError />}>
           <SeriesSummary metric={metric} />
         </ErrorBoundary>
       </ScrollBox>

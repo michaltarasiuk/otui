@@ -3,6 +3,7 @@ import { usePrefetchQuery, useQuery, useSuspenseQuery } from "@tanstack/react-qu
 import { useDeferredValue, useRef, useState } from "react";
 
 import { useConnection } from "#query/ConnectionContext.ts";
+import { useLiveQuery } from "#query/useLiveQuery.ts";
 import type { TimeRange } from "#telemetry/timeBuckets.ts";
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
 import { Meta } from "#ui/Details.tsx";
@@ -51,16 +52,13 @@ interface LogsHistogramProps {
 
 function LogsHistogram({ filters, selected }: LogsHistogramProps) {
   const connection = useConnection();
-  const { data: histogram } = useSuspenseQuery({
-    ...logHistogramQuery(connection, filters),
-    refetchOnMount: false,
-  });
+  const { buckets, newestBucketMs } = useLiveQuery(logHistogramQuery(connection, filters));
 
   return (
     <TimeHistogram
       title="Logs over time"
-      occupied={histogram.buckets}
-      newestBucketMs={histogram.newestBucketMs}
+      occupied={buckets}
+      newestBucketMs={newestBucketMs}
       selected={selected}
     />
   );

@@ -93,12 +93,27 @@ export async function renderApp({
     await screen.type(text);
   }
 
+  function failRuns(sql: string) {
+    silenceConsoleError();
+    return failEveryRun(connection, sql);
+  }
+
   async function settle() {
     await settleQueries(queryClient);
     return screen.captureFrame();
   }
 
-  return { ...screen, receiver, copied, waitForRows, waitForPage, openTab, search, settle };
+  return {
+    ...screen,
+    receiver,
+    copied,
+    waitForRows,
+    waitForPage,
+    openTab,
+    search,
+    failRuns,
+    settle,
+  };
 }
 
 export async function renderPage(tab: Tab, options?: AppOptions) {
@@ -134,6 +149,13 @@ function failFirstRun(connection: DuckDBConnection, sql: string) {
     failed = true;
     return Promise.reject(new Error("The query failed"));
   });
+}
+
+function failEveryRun(connection: DuckDBConnection, sql: string) {
+  const runAndReadAll = connection.runAndReadAll.bind(connection);
+  return spyOn(connection, "runAndReadAll").mockImplementation((...args) =>
+    args[0] === sql ? Promise.reject(new Error("The query failed")) : runAndReadAll(...args),
+  );
 }
 
 async function settleQueries(queryClient: QueryClient) {

@@ -228,6 +228,22 @@ test("lists traces when only the histogram fails, and retries it", async () => {
   expect(frame.text).not.toContain("Failed to load the timeline");
 });
 
+test("retries a histogram that failed to refresh, even while paused", async () => {
+  const app = await renderHistogram();
+  const failure = app.failRuns(traceTimeline);
+
+  let frame = await app.waitForText("Failed to load the timeline");
+  expect(frame.tableRows).toHaveLength(3);
+
+  app.press("p");
+  await app.waitFor((frame) => frame.hints.includes("p resume"));
+  failure.mockRestore();
+  app.press("r");
+
+  frame = await app.waitFor((frame) => frame.chart.length > 0);
+  expect(frame.text).not.toContain("Failed to load the timeline");
+});
+
 test("types r into the search instead of retrying the histogram", async () => {
   const app = await renderHistogram({ failOnce: traceTimeline });
   await app.waitForText("Failed to load the timeline");
