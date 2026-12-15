@@ -29,7 +29,7 @@ async function loadTimeline(agesMs: number[]) {
   const connection = await receiver.connect();
   const reader = await connection.runAndReadAll(traceTimeline, {
     pattern: "%",
-    attributes: "[]",
+    filters: "[]",
     serviceName: null,
     operationName: null,
     errorsOnly: false,

@@ -46,21 +46,21 @@ function parseFilter(term: string): Filter | undefined {
 
 export function parseSearch(search: string) {
   const words: string[] = [];
-  const attributes: Filter[] = [];
+  const filters: Filter[] = [];
 
   for (const term of search.split(/\s+/)) {
     const filter = parseFilter(term);
     if (isDefined(filter)) {
-      attributes.push(filter);
+      filters.push(filter);
     } else if (term !== "") {
       words.push(term);
     }
   }
 
-  return { text: words.join(" "), attributes };
+  return { text: words.join(" "), filters };
 }
 
 export function searchParams(search: string) {
-  const { text, attributes } = parseSearch(search);
-  return { pattern: substringPattern(text), attributes: JSON.stringify(attributes) };
+  const { text, filters } = parseSearch(search);
+  return { pattern: substringPattern(text), filters: JSON.stringify(filters) };
 }
