@@ -34,8 +34,6 @@ import { useTraceMark } from "./TraceMarkContext.tsx";
 import { traceListQuery, traceSpansQuery, traceTimelineQuery } from "./traceQueries.ts";
 import { TraceTable } from "./TraceTable.tsx";
 
-const MIN_TABLE_HEIGHT = 6;
-
 function hasErrors(trace: Trace) {
   return trace.error_count > 0;
 }
@@ -115,7 +113,7 @@ export function TracesPage() {
             <Count>{formatShownCount(traces.length, totalCount, "trace")}</Count>
           </Meta>
         </PageHeader>
-        {fitsHistogram(height, MIN_TABLE_HEIGHT) && (
+        {fitsHistogram(height, 6) && (
           <HistogramBoundary>
             <TracesHistogram filter={filter} selected={timeRange.selected} />
           </HistogramBoundary>

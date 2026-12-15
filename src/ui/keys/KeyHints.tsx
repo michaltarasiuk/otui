@@ -10,8 +10,6 @@ import type { Sort } from "#utils/sort.ts";
 import { FocusRoot, useFocus } from "./Focus.tsx";
 import { useIsEditing } from "./useIsEditing.ts";
 
-export const KEY_HINTS_HEIGHT = 1;
-
 export const AppKeysContext = createContext<React.ReactNode>(undefined);
 
 interface KeyHintsProps {
@@ -20,14 +18,7 @@ interface KeyHintsProps {
 
 export function KeyHints({ children }: KeyHintsProps) {
   return (
-    <box
-      height={KEY_HINTS_HEIGHT}
-      flexShrink={0}
-      flexDirection="row"
-      gap={2}
-      paddingX={1}
-      overflow="hidden"
-    >
+    <box height={1} flexShrink={0} flexDirection="row" gap={2} paddingX={1} overflow="hidden">
       {children}
       <FocusRoot>{use(AppKeysContext)}</FocusRoot>
     </box>
