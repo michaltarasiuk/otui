@@ -35,7 +35,7 @@ import {
 import { SpanWaterfall } from "./SpanWaterfall.tsx";
 import { TraceHeader } from "./TraceHeader.tsx";
 import { useTraceMark } from "./TraceMarkContext.tsx";
-import { spanContentQuery, spanMatchesQuery, traceSpansQuery } from "./traceQueries.ts";
+import { spanContentQuery, spanMatchesQuery, spansQuery } from "./traceQueries.ts";
 
 export function WaterfallPage() {
   const { traceId } = useParams({ from: "/traces/$traceId" });
@@ -51,7 +51,7 @@ export function WaterfallPage() {
 
   const [traceSpans, spanMatches] = useSuspenseQueries({
     queries: [
-      traceSpansQuery(connection, traceId),
+      spansQuery(connection, traceId),
       spanMatchesQuery(connection, traceId, search.deferredText),
     ],
   });
@@ -92,7 +92,7 @@ export function WaterfallPage() {
   }
 
   const selectedSpanId = deferredSelected?.span_id;
-  const spanContentOptions = spanContentQuery(connection, traceId, selectedSpanId);
+  const spanContentOptions = spanContentQuery(connection, traceId, selectedSpanId ?? "");
   const spanContent = useQuery({ ...spanContentOptions, enabled: isDefined(selectedSpanId) });
   const links = spanContent.data?.links ?? [];
   const linkTable = useTable({ data: links, getRowId: linkKey });

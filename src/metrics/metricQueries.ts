@@ -5,22 +5,22 @@ import { isDefined } from "#utils/isDefined.ts";
 
 import type { Metric } from "./metric.ts";
 import {
-  type MetricQuery,
+  type MetricListView,
   readMetricCount,
-  readMetricList,
-  readMetricSeries,
-  readSeriesExemplars,
+  readMetrics,
+  readSeries,
+  readExemplars,
   readSeriesPoints,
-} from "./readMetrics.ts";
+} from "./metricData.ts";
 
 const METRIC_LIMIT = 500;
 
-export function metricListQuery(connection: DuckDBConnection, query: MetricQuery) {
+export function metricListQuery(connection: DuckDBConnection, view: MetricListView) {
   return queryOptions({
-    queryKey: ["metrics", query],
+    queryKey: ["metrics", "list", view],
     queryFn: async () => {
       const [metrics, totalCount] = await Promise.all([
-        readMetricList(connection, query, METRIC_LIMIT),
+        readMetrics(connection, view, METRIC_LIMIT),
         readMetricCount(connection),
       ]);
       return { metrics, totalCount };
@@ -32,10 +32,10 @@ function windowStart(windowMs: number | undefined) {
   return isDefined(windowMs) ? Date.now() - windowMs : undefined;
 }
 
-export function metricSeriesQuery(connection: DuckDBConnection, metric: Metric, windowMs?: number) {
+export function seriesQuery(connection: DuckDBConnection, metric: Metric, windowMs?: number) {
   return queryOptions({
     queryKey: ["metrics", metric.metric_id, "series", { windowMs }],
-    queryFn: () => readMetricSeries(connection, metric, windowStart(windowMs)),
+    queryFn: () => readSeries(connection, metric, windowStart(windowMs)),
   });
 }
 
@@ -46,17 +46,14 @@ export function seriesPointsQuery(connection: DuckDBConnection, metric: Metric, 
   });
 }
 
-export function seriesExemplarsQuery(
+export function exemplarsQuery(
   connection: DuckDBConnection,
   metric: Metric,
-  seriesId: string | undefined,
+  seriesId: string,
   windowMs?: number,
 ) {
   return queryOptions({
     queryKey: ["metrics", metric.metric_id, "series", seriesId, "exemplars", { windowMs }],
-    queryFn: () =>
-      isDefined(seriesId)
-        ? readSeriesExemplars(connection, metric, seriesId, windowStart(windowMs))
-        : [],
+    queryFn: () => readExemplars(connection, metric, seriesId, windowStart(windowMs)),
   });
 }

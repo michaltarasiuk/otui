@@ -3,25 +3,27 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { isDefined } from "#utils/isDefined.ts";
 
+import type { Span } from "./span.ts";
+import { traceDuration } from "./spanTree.ts";
 import {
   readSpanContent,
   readSpanMatches,
+  readSpans,
   readTraceCount,
-  readTraceList,
-  readTraceSpans,
-  readTraceTimeline,
-  type TraceFilter,
-  type TraceQuery,
-} from "./readTraces.ts";
+  readTraceHistogram,
+  readTraces,
+  type TraceFilters,
+  type TraceListView,
+} from "./traceData.ts";
 
 const TRACE_LIMIT = 500;
 
-export function traceListQuery(connection: DuckDBConnection, query: TraceQuery) {
+export function traceListQuery(connection: DuckDBConnection, view: TraceListView) {
   return queryOptions({
-    queryKey: ["traces", query],
+    queryKey: ["traces", "list", view],
     queryFn: async () => {
       const [traces, totalCount] = await Promise.all([
-        readTraceList(connection, query, TRACE_LIMIT),
+        readTraces(connection, view, TRACE_LIMIT),
         readTraceCount(connection),
       ]);
       return { traces, totalCount };
@@ -29,35 +31,43 @@ export function traceListQuery(connection: DuckDBConnection, query: TraceQuery) 
   });
 }
 
-export function traceTimelineQuery(connection: DuckDBConnection, filter: TraceFilter) {
+export function traceHistogramQuery(connection: DuckDBConnection, filters: TraceFilters) {
   return queryOptions({
-    queryKey: ["traces", "timeline", filter],
-    queryFn: () => readTraceTimeline(connection, filter),
+    queryKey: ["traces", "histogram", filters],
+    queryFn: () => readTraceHistogram(connection, filters),
   });
 }
 
-export function traceSpansQuery(connection: DuckDBConnection, traceId: string | undefined) {
+export function spansQuery(connection: DuckDBConnection, traceId: string) {
   return queryOptions({
     queryKey: ["traces", traceId, "spans"],
-    queryFn: () => (isDefined(traceId) ? readTraceSpans(connection, traceId) : []),
+    queryFn: () => readSpans(connection, traceId),
   });
+}
+
+export function traceDurationQuery(connection: DuckDBConnection, traceId: string) {
+  return queryOptions({ ...spansQuery(connection, traceId), select: storedDuration });
 }
 
 export function spanMatchesQuery(connection: DuckDBConnection, traceId: string, search: string) {
   return queryOptions({
     queryKey: ["traces", traceId, "matches", search],
-    queryFn: () => (search === "" ? null : readSpanMatches(connection, traceId, search)),
-    select: (matches) => matches ?? undefined,
+    queryFn: () => (search.trim() === "" ? null : readSpanMatches(connection, traceId, search)),
+    select: matchedSpanIds,
   });
 }
 
-export function spanContentQuery(
-  connection: DuckDBConnection,
-  traceId: string,
-  spanId: string | undefined,
-) {
+export function spanContentQuery(connection: DuckDBConnection, traceId: string, spanId: string) {
   return queryOptions({
-    queryKey: ["traces", traceId, "spans", spanId],
-    queryFn: () => (isDefined(spanId) ? readSpanContent(connection, traceId, spanId) : null),
+    queryKey: ["traces", traceId, "content", spanId],
+    queryFn: async () => (await readSpanContent(connection, traceId, spanId)) ?? null,
   });
+}
+
+function storedDuration(spans: Span[]) {
+  return spans.length > 0 ? traceDuration(spans) : undefined;
+}
+
+function matchedSpanIds(spanIds: string[] | null) {
+  return isDefined(spanIds) ? new Set(spanIds) : undefined;
 }

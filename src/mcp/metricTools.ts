@@ -3,12 +3,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
 import { BY_NAME, temporalityLabel, type Metric } from "#metrics/metric.ts";
-import {
-  readMetricCount,
-  readMetricList,
-  readMetricSeries,
-  readNamedMetrics,
-} from "#metrics/readMetrics.ts";
+import { readMetricCount, readMetrics, readSeries, readNamedMetrics } from "#metrics/metricData.ts";
 import type { Series } from "#metrics/series.ts";
 import { seriesSummary } from "#metrics/seriesStats.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -113,7 +108,7 @@ function seriesDetails(metric: Metric, series: Series) {
 }
 
 async function metricDetails(connection: DuckDBConnection, metric: Metric, limit: number) {
-  const series: Series[] = await readMetricSeries(connection, metric);
+  const series: Series[] = await readSeries(connection, metric);
   const shown = series.toSorted((a, b) => compareAttributes(a, b)).slice(0, limit);
   return {
     name: metric.name,
@@ -131,7 +126,7 @@ async function listMetrics(
   connection: DuckDBConnection,
   { search, limit }: z.infer<typeof ListMetricsInput>,
 ) {
-  const metrics = await readMetricList(connection, { search, sort: BY_NAME }, limit + 1);
+  const metrics = await readMetrics(connection, { search, sort: BY_NAME }, limit + 1);
   if (metrics.length === 0) {
     const storedCount = await readMetricCount(connection);
     return jsonResult({ metrics: [], ...emptyPage(storedCount, "metric") });

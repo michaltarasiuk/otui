@@ -15,7 +15,7 @@ import { formatInteger } from "#utils/number.ts";
 import { attributeValues } from "./attributeValues.ts";
 import type { Metric } from "./metric.ts";
 import { MetricHeader } from "./MetricHeader.tsx";
-import { metricSeriesQuery } from "./metricQueries.ts";
+import { seriesQuery } from "./metricQueries.ts";
 import type { Series } from "./series.ts";
 
 const MAX_LISTED_VALUES = 3;
@@ -50,7 +50,7 @@ interface SeriesSummaryProps {
 
 function SeriesSummary({ metric }: SeriesSummaryProps) {
   const connection = useConnection();
-  const { data: series } = useSuspenseQuery(metricSeriesQuery(connection, metric));
+  const { data: series } = useSuspenseQuery(seriesQuery(connection, metric));
   const attributes = summarize(series.map(({ attributes }) => attributes));
   const resourceAttributes = summarize(
     series.map(({ resource_attributes }) => resource_attributes),

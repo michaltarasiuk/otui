@@ -2,21 +2,21 @@ import type { DuckDBConnection } from "@duckdb/node-api";
 import { queryOptions } from "@tanstack/react-query";
 
 import {
-  type LogFilter,
-  type LogQuery,
+  type LogFilters,
+  type LogListView,
   readLogCount,
-  readLogList,
-  readLogTimeline,
-} from "./readLogs.ts";
+  readLogHistogram,
+  readLogs,
+} from "./logData.ts";
 
 const LOG_LIMIT = 500;
 
-export function logListQuery(connection: DuckDBConnection, query: LogQuery) {
+export function logListQuery(connection: DuckDBConnection, view: LogListView) {
   return queryOptions({
-    queryKey: ["logs", query],
+    queryKey: ["logs", "list", view],
     queryFn: async () => {
       const [logs, totalCount] = await Promise.all([
-        readLogList(connection, query, LOG_LIMIT),
+        readLogs(connection, view, LOG_LIMIT),
         readLogCount(connection),
       ]);
       return { logs, totalCount };
@@ -24,9 +24,9 @@ export function logListQuery(connection: DuckDBConnection, query: LogQuery) {
   });
 }
 
-export function logTimelineQuery(connection: DuckDBConnection, filter: LogFilter) {
+export function logHistogramQuery(connection: DuckDBConnection, filters: LogFilters) {
   return queryOptions({
-    queryKey: ["logs", "timeline", filter],
-    queryFn: () => readLogTimeline(connection, filter),
+    queryKey: ["logs", "histogram", filters],
+    queryFn: () => readLogHistogram(connection, filters),
   });
 }

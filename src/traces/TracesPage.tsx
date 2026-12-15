@@ -27,11 +27,10 @@ import { formatShownCount } from "#utils/number.ts";
 import { formatDuration } from "#utils/time.ts";
 
 import { MarkKeys } from "./MarkKeys.tsx";
-import type { TraceFilter, TraceQuery } from "./readTraces.ts";
-import { traceDuration } from "./spanTree.ts";
 import { TRACE_SORT_COLUMNS, type Trace, type TraceSort } from "./trace.ts";
+import type { TraceFilters, TraceListView } from "./traceData.ts";
 import { useTraceMark } from "./TraceMarkContext.tsx";
-import { traceListQuery, traceSpansQuery, traceTimelineQuery } from "./traceQueries.ts";
+import { traceListQuery, traceDurationQuery, traceHistogramQuery } from "./traceQueries.ts";
 import { TraceTable } from "./TraceTable.tsx";
 
 function hasErrors(trace: Trace) {
@@ -39,22 +38,22 @@ function hasErrors(trace: Trace) {
 }
 
 interface TracesHistogramProps {
-  filter: TraceFilter;
+  filters: TraceFilters;
   selected?: TimeRange;
 }
 
-function TracesHistogram({ filter, selected }: TracesHistogramProps) {
+function TracesHistogram({ filters, selected }: TracesHistogramProps) {
   const connection = useConnection();
-  const { data: timeline } = useSuspenseQuery({
-    ...traceTimelineQuery(connection, filter),
+  const { data: histogram } = useSuspenseQuery({
+    ...traceHistogramQuery(connection, filters),
     refetchOnMount: false,
   });
 
   return (
     <TimeHistogram
       title="Traces over time"
-      occupied={timeline.occupied}
-      newestBucketMs={timeline.newestBucketMs}
+      occupied={histogram.buckets}
+      newestBucketMs={histogram.newestBucketMs}
       selected={selected}
     />
   );
@@ -72,27 +71,24 @@ export function TracesPage() {
   const [sort, setSort] = useState<TraceSort>({ column: "start_time", descending: true });
   const deferredSort = useDeferredValue(sort);
 
-  const filter: TraceFilter = { search: search.deferredText, errorsOnly: deferredShowErrorsOnly };
-  const query: TraceQuery = {
-    ...filter,
+  const filters: TraceFilters = { search: search.deferredText, errorsOnly: deferredShowErrorsOnly };
+  const view: TraceListView = {
+    filters,
     timeRange: timeRange.deferredSelected,
     sort: deferredSort,
   };
-  usePrefetchQuery(traceTimelineQuery(connection, filter));
-  const traceList = useSuspenseQuery(traceListQuery(connection, query));
-  const timeline = useQuery(traceTimelineQuery(connection, filter)).data;
+  usePrefetchQuery(traceHistogramQuery(connection, filters));
+  const traceList = useSuspenseQuery(traceListQuery(connection, view));
+  const histogram = useQuery(traceHistogramQuery(connection, filters)).data;
 
   const { traces, totalCount } = traceList.data;
 
   const table = useTable({ data: traces, getRowId: (trace) => trace.trace_id });
   const selected = table.selected;
   const markedTraceId = marked?.traceId;
-  const markedSpansOptions = traceSpansQuery(connection, markedTraceId);
-  const { data: markedSpans = [] } = useQuery({
-    ...markedSpansOptions,
-    enabled: isDefined(markedTraceId),
-  });
-  const isMarkedStored = markedSpans.length > 0;
+  const markedDurationOptions = traceDurationQuery(connection, markedTraceId ?? "");
+  const markedDuration = useQuery({ ...markedDurationOptions, enabled: isDefined(markedTraceId) });
+  const isMarkedStored = isDefined(markedDuration.data);
 
   const isFiltered =
     search.deferredText !== "" || deferredShowErrorsOnly || isDefined(timeRange.deferredSelected);
@@ -107,7 +103,7 @@ export function TracesPage() {
             {isDefined(marked) && (
               <Chip>
                 vs {marked.root.name}
-                {isMarkedStored && ` ${formatDuration(traceDuration(markedSpans))}`}
+                {isDefined(markedDuration.data) && ` ${formatDuration(markedDuration.data)}`}
               </Chip>
             )}
             <Count>{formatShownCount(traces.length, totalCount, "trace")}</Count>
@@ -115,7 +111,7 @@ export function TracesPage() {
         </PageHeader>
         {fitsHistogram(height, 6) && (
           <HistogramBoundary>
-            <TracesHistogram filter={filter} selected={timeRange.selected} />
+            <TracesHistogram filters={filters} selected={timeRange.selected} />
           </HistogramBoundary>
         )}
         {traceList.isError ? (
@@ -166,8 +162,8 @@ export function TracesPage() {
           ) : (
             <BackKey />
           ))}
-        {isDefined(timeline) && timeline.occupied.length > 0 && (
-          <RangeKeys timeRange={timeRange} occupied={timeline.occupied} />
+        {isDefined(histogram) && histogram.buckets.length > 0 && (
+          <RangeKeys timeRange={timeRange} occupied={histogram.buckets} />
         )}
         <Key name="s" onPress={() => setShowErrorsOnly((old) => !old)}>
           status

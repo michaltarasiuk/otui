@@ -3,7 +3,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
 import type { Log } from "#logs/log.ts";
-import { readLogCount, readLogList } from "#logs/readLogs.ts";
+import { readLogCount, readLogs } from "#logs/logData.ts";
 
 import {
   AttributeObject,
@@ -60,9 +60,9 @@ async function listLogs(
   connection: DuckDBConnection,
   { search, min_severity, trace_id, span_id, limit }: z.infer<typeof ListLogsInput>,
 ) {
-  const logs = await readLogList(
+  const logs = await readLogs(
     connection,
-    { search, minSeverity: min_severity, traceId: trace_id, spanId: span_id },
+    { filters: { search, minSeverity: min_severity, traceId: trace_id, spanId: span_id } },
     limit + 1,
   );
   if (logs.length === 0) {

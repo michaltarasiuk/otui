@@ -2,12 +2,6 @@ import type { DuckDBConnection } from "@duckdb/node-api";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import {
-  readSpanContent,
-  readTraceCount,
-  readTraceList,
-  readTraceSpans,
-} from "#traces/readTraces.ts";
 import type { Span, SpanContent } from "#traces/span.ts";
 import {
   diffOperations,
@@ -20,6 +14,7 @@ import {
 } from "#traces/spanDiff.ts";
 import { errorCount, traceDuration } from "#traces/spanTree.ts";
 import { sameRoot, type Trace } from "#traces/trace.ts";
+import { readSpanContent, readTraceCount, readTraces, readSpans } from "#traces/traceData.ts";
 import { traceOutline } from "#traces/traceOutline.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
@@ -246,13 +241,14 @@ async function listTraces(
   if (isDefined(operation) && !isDefined(service)) {
     return toolError("operation needs service: an operation is a span name within one service.");
   }
-  const traces = await readTraceList(
+  const traces = await readTraces(
     connection,
     {
-      search,
-      errorsOnly: errors_only,
-      serviceName: service,
-      operationName: operation,
+      filters: {
+        search,
+        errorsOnly: errors_only,
+        service: isDefined(service) ? { name: service, operation } : undefined,
+      },
       sort: { column: sort, descending: true },
     },
     limit + 1,
@@ -272,7 +268,7 @@ const GetTraceInput = z.strictObject({
 });
 
 async function getTrace(connection: DuckDBConnection, { trace_id }: z.infer<typeof GetTraceInput>) {
-  const spans = await readTraceSpans(connection, trace_id);
+  const spans = await readSpans(connection, trace_id);
   if (spans.length === 0) {
     return toolError(noSpansMessage([trace_id]));
   }
@@ -289,8 +285,8 @@ async function compareTraces(
   { before_trace_id, after_trace_id }: z.infer<typeof CompareTracesInput>,
 ) {
   const [before, after] = await Promise.all([
-    readTraceSpans(connection, before_trace_id),
-    readTraceSpans(connection, after_trace_id),
+    readSpans(connection, before_trace_id),
+    readSpans(connection, after_trace_id),
   ]);
   const [beforeRoot] = before;
   const [afterRoot] = after;
@@ -322,7 +318,7 @@ async function getSpan(
   { trace_id, span_id }: z.infer<typeof GetSpanInput>,
 ) {
   const [spans, content] = await Promise.all([
-    readTraceSpans(connection, trace_id),
+    readSpans(connection, trace_id),
     readSpanContent(connection, trace_id, span_id),
   ]);
   const span = spans.find((candidate) => candidate.span_id === span_id);

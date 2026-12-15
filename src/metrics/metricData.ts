@@ -1,5 +1,4 @@
 import type { DuckDBConnection } from "@duckdb/node-api";
-import { z } from "zod";
 
 import exponentialHistogramPoints from "#metrics/sql/exponentialHistogramPoints.sql" with { type: "text" };
 import exponentialHistogramSeries from "#metrics/sql/exponentialHistogramSeries.sql" with { type: "text" };
@@ -10,6 +9,7 @@ import metricList from "#metrics/sql/metricList.sql" with { type: "text" };
 import numberPoints from "#metrics/sql/numberPoints.sql" with { type: "text" };
 import numberSeries from "#metrics/sql/numberSeries.sql" with { type: "text" };
 import seriesExemplars from "#metrics/sql/seriesExemplars.sql" with { type: "text" };
+import { readRows, readTotalCount } from "#telemetry/rows.ts";
 import { searchParams } from "#telemetry/search.ts";
 import { assertNever } from "#utils/error.ts";
 import { sortParams } from "#utils/sort.ts";
@@ -23,7 +23,10 @@ import {
   HistogramSeries,
   NumberPoint,
   NumberSeries,
+  type SeriesPoints,
 } from "./series.ts";
+
+const EXEMPLAR_LIMIT = 10;
 
 function metricIdentity(metric: Metric) {
   return {
@@ -34,70 +37,60 @@ function metricIdentity(metric: Metric) {
   };
 }
 
-export interface MetricQuery {
+export interface MetricListView {
   search: string;
   sort: MetricSort;
 }
 
-export async function readMetricList(
+export function readMetrics(
   connection: DuckDBConnection,
-  { search, sort }: MetricQuery,
+  { search, sort }: MetricListView,
   limit: number,
 ) {
-  const reader = await connection.runAndReadAll(metricList, {
+  const params = {
     ...searchParams(search),
     ...sortParams(sort),
     limit,
     name: null,
     serviceName: null,
-  });
-  return Metric.array().parse(reader.getRowObjectsJS());
+  };
+  return readRows(connection, metricList, params, Metric);
 }
 
-export async function readNamedMetrics(
+export function readNamedMetrics(
   connection: DuckDBConnection,
   name: string,
   serviceName: string | undefined,
 ) {
-  const reader = await connection.runAndReadAll(metricList, {
+  const params = {
     ...searchParams(""),
     ...sortParams(BY_NAME),
     limit: null,
     name,
     serviceName: serviceName ?? null,
-  });
-  return Metric.array().parse(reader.getRowObjectsJS());
+  };
+  return readRows(connection, metricList, params, Metric);
 }
 
-export async function readMetricCount(connection: DuckDBConnection) {
-  const reader = await connection.runAndReadAll(metricCount);
-  return z.number().parse(reader.value(0, 0));
+export function readMetricCount(connection: DuckDBConnection) {
+  return readTotalCount(connection, metricCount);
 }
 
-export async function readMetricSeries(
+export async function readSeries(
   connection: DuckDBConnection,
   metric: Metric,
   windowStartMs?: number,
 ) {
-  const identity = { ...metricIdentity(metric), windowStartMs: windowStartMs ?? null };
+  const params = { ...metricIdentity(metric), windowStartMs: windowStartMs ?? null };
   switch (metric.type) {
     case "gauge":
     case "counter":
-    case "updowncounter": {
-      const reader = await connection.runAndReadAll(numberSeries, {
-        ...identity,
-        type: metric.type,
-      });
-      return NumberSeries.array().parse(reader.getRowObjectsJS());
-    }
-    case "histogram": {
-      const reader = await connection.runAndReadAll(histogramSeries, identity);
-      return HistogramSeries.array().parse(reader.getRowObjectsJS());
-    }
-    case "exponential_histogram": {
-      const reader = await connection.runAndReadAll(exponentialHistogramSeries, identity);
-      return ExponentialHistogramSeries.array().parse(reader.getRowObjectsJS());
-    }
+    case "updowncounter":
+      return readRows(connection, numberSeries, { ...params, type: metric.type }, NumberSeries);
+    case "histogram":
+      return readRows(connection, histogramSeries, params, HistogramSeries);
+    case "exponential_histogram":
+      return readRows(connection, exponentialHistogramSeries, params, ExponentialHistogramSeries);
     default:
       return assertNever(metric.type);
   }
@@ -107,52 +100,46 @@ export async function readSeriesPoints(
   connection: DuckDBConnection,
   metric: Metric,
   seriesId: string,
-) {
-  const identity = { ...metricIdentity(metric), seriesId };
+): Promise<SeriesPoints> {
+  const params = { ...metricIdentity(metric), seriesId };
   switch (metric.type) {
     case "gauge":
     case "counter":
     case "updowncounter": {
-      const reader = await connection.runAndReadAll(numberPoints, {
-        ...identity,
-        type: metric.type,
-      });
-      return {
-        kind: "number" as const,
-        points: NumberPoint.array().parse(reader.getRowObjectsJS()),
-      };
+      const numberParams = { ...params, type: metric.type };
+      const points = await readRows(connection, numberPoints, numberParams, NumberPoint);
+      return { kind: "number", points };
     }
     case "histogram": {
-      const reader = await connection.runAndReadAll(histogramPoints, identity);
-      return {
-        kind: "distribution" as const,
-        points: HistogramPoint.array().parse(reader.getRowObjectsJS()),
-      };
+      const points = await readRows(connection, histogramPoints, params, HistogramPoint);
+      return { kind: "distribution", points };
     }
     case "exponential_histogram": {
-      const reader = await connection.runAndReadAll(exponentialHistogramPoints, identity);
-      return {
-        kind: "distribution" as const,
-        points: ExponentialHistogramPoint.array().parse(reader.getRowObjectsJS()),
-      };
+      const points = await readRows(
+        connection,
+        exponentialHistogramPoints,
+        params,
+        ExponentialHistogramPoint,
+      );
+      return { kind: "distribution", points };
     }
     default:
       return assertNever(metric.type);
   }
 }
 
-export async function readSeriesExemplars(
+export function readExemplars(
   connection: DuckDBConnection,
   metric: Metric,
   seriesId: string,
   windowStartMs?: number,
 ) {
-  const reader = await connection.runAndReadAll(seriesExemplars, {
+  const params = {
     ...metricIdentity(metric),
     type: metric.type,
     seriesId,
     windowStartMs: windowStartMs ?? null,
-    limit: 10,
-  });
-  return Exemplar.array().parse(reader.getRowObjectsJS());
+    limit: EXEMPLAR_LIMIT,
+  };
+  return readRows(connection, seriesExemplars, params, Exemplar);
 }
