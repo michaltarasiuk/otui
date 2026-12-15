@@ -7,13 +7,11 @@ import {
   type DuckDBResultReader,
   type DuckDBValue,
 } from "@duckdb/node-api";
-import dedent from "dedent";
 import { z } from "zod";
 
 import { installMacros } from "#telemetry/macros.ts";
 import { errorMessage, StartupError } from "#utils/error.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import { firstLine } from "#utils/text.ts";
 import { SECOND_MS } from "#utils/time.ts";
 
 const OtlpServeRows = z.tuple([
@@ -35,7 +33,7 @@ export const PRUNE_INTERVAL_MS = 5 * SECOND_MS;
 const TRIM_WHEN_MEMORY_ABOVE = 0.8;
 const TRIM_MEMORY_DOWN_TO = 0.6;
 
-const ADDRESS_IN_USE_REGEX = /address already in use/i;
+const ADDRESS_IN_USE_REGEX = /address (already )?in use/i;
 
 async function loadOtlpExtension(connection: DuckDBConnection) {
   try {
@@ -43,10 +41,9 @@ async function loadOtlpExtension(connection: DuckDBConnection) {
     await connection.run("LOAD otlp");
   } catch (error) {
     throw new StartupError(
-      dedent`
-        couldn't install DuckDB's otlp extension; the first run downloads it, so it needs network access once
-        ${firstLine(errorMessage(error))}
-      `,
+      "couldn't install DuckDB's otlp extension; " +
+        "the first run downloads it, so it needs network access once\n" +
+        errorMessage(error),
       { cause: error },
     );
   }
@@ -78,18 +75,12 @@ async function serveOtlp(connection: DuckDBConnection, { host, httpPort, grpcPor
       },
     );
   } catch (error) {
-    const reason = firstLine(errorMessage(error));
+    const reason = errorMessage(error);
     const ports = `${host}:${httpPort} and ${host}:${grpcPort}`;
-    const advice = ADDRESS_IN_USE_REGEX.test(reason)
+    const message = ADDRESS_IN_USE_REGEX.test(reason)
       ? `couldn't listen on ${ports}; another OTLP receiver may be using them, so pick other ports with --http-port and --grpc-port`
       : `couldn't start the OTLP receiver on ${ports}`;
-    throw new StartupError(
-      dedent`
-        ${advice}
-        ${reason}
-      `,
-      { cause: error },
-    );
+    throw new StartupError(`${message}\n${reason}`, { cause: error });
   }
   const [http, grpc] = OtlpServeRows.parse(reader.getRowObjectsJS());
   return { httpUrl: http.listen_url, grpcUrl: grpc.listen_url };

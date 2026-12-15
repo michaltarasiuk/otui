@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { collapseWhitespace, compareText, firstLine, formatJson, truncate } from "./text.ts";
+import { collapseWhitespace, compareText, formatJson, truncate } from "./text.ts";
 
 test("collapseWhitespace joins lines and runs of spaces into one line", () => {
   expect(collapseWhitespace("value-a    value-b")).toBe("value-a value-b");
@@ -10,12 +10,6 @@ test("collapseWhitespace joins lines and runs of spaces into one line", () => {
 test("collapseWhitespace trims the ends", () => {
   expect(collapseWhitespace("  value-a value-b \n")).toBe("value-a value-b");
   expect(collapseWhitespace(" \n ")).toBe("");
-});
-
-test("firstLine keeps the text up to the first line break", () => {
-  expect(firstLine("line-a\nline-b")).toBe("line-a");
-  expect(firstLine("line-a")).toBe("line-a");
-  expect(firstLine("")).toBe("");
 });
 
 test("compareText orders numbers inside text by their value", () => {

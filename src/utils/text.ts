@@ -7,11 +7,6 @@ export function collapseWhitespace(text: string) {
   return text.trim().replace(/\s+/g, " ");
 }
 
-export function firstLine(text: string) {
-  const [line = ""] = text.split("\n");
-  return line;
-}
-
 export function indent(depth: number) {
   return "  ".repeat(depth);
 }
@@ -24,8 +19,8 @@ export function truncate(text: string, maxLength: number) {
   if (text.length <= maxLength) {
     return text;
   }
-  const cut = formatCount(text.length - maxLength, "more character", "more characters");
-  return `${text.slice(0, maxLength)}… (${cut})`;
+  const remaining = formatCount(text.length - maxLength, "more character", "more characters");
+  return `${text.slice(0, maxLength)}… (${remaining})`;
 }
 
 export function compareText(a: string, b: string) {
