@@ -12,16 +12,15 @@ export interface HelpEntry {
 }
 
 function activeHelp(keymap: Keymap<Renderable, KeyEvent>): HelpEntry[] {
+  const keysByDesc = new Map<string, Set<string>>();
   const active = keymap.getActiveKeys({ includeMetadata: true });
-  const described = active.flatMap(({ display, commandAttrs: { desc } = {} }) =>
-    typeof desc === "string" ? [{ display, desc }] : [],
-  );
-  const byDesc = Map.groupBy(described, ({ desc }) => desc);
+  for (const { display, commandAttrs: { desc } = {} } of active) {
+    if (typeof desc === "string") {
+      keysByDesc.getOrInsertComputed(desc, () => new Set()).add(display);
+    }
+  }
 
-  return Array.from(byDesc, ([desc, group]) => {
-    const keys = new Set(group.map(({ display }) => display));
-    return { keys: [...keys].join(", "), desc };
-  });
+  return Array.from(keysByDesc, ([desc, keys]) => ({ keys: [...keys].join(", "), desc }));
 }
 
 export type AppRegion = "tabs" | "content";
