@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { CHART_DOTS_REGEX } from "#testing/frame.ts";
+import { chartDotsRe } from "#testing/frame.ts";
 import { render } from "#testing/render.tsx";
 import { hex } from "#testing/styledFrame.ts";
 
@@ -41,7 +41,7 @@ function line(values: (number | undefined)[]) {
 
 const SLOT_COUNT = 20;
 
-const stepWithGap = [1, 1, 1, 1, ...Array<undefined>(8).fill(undefined), 3, 3, 3, 3];
+const valuesWithGap = [1, 1, 1, 1, ...Array<undefined>(8).fill(undefined), 3, 3, 3, 3];
 
 test("draws a line in braille between labels for its highest and lowest values", async () => {
   const chart = await renderChart([line(Array.from({ length: SLOT_COUNT }, (_, slot) => slot))]);
@@ -54,13 +54,13 @@ test("draws a line in braille between labels for its highest and lowest values",
 });
 
 test("breaks the line where values are missing for more than the gap slots", async () => {
-  const chart = await renderChart([line(stepWithGap)], { gapSlots: 2, includeZero: true });
+  const chart = await renderChart([line(valuesWithGap)], { gapSlots: 2, includeZero: true });
 
   expect(chart.rows.slice(0, 2)).toEqual(["      3.0       ⠉⠉", "      0.0 ⠒⠒"]);
 });
 
 test("joins the line across missing values within the gap slots", async () => {
-  const chart = await renderChart([line(stepWithGap)], { gapSlots: 10, includeZero: true });
+  const chart = await renderChart([line(valuesWithGap)], { gapSlots: 10, includeZero: true });
 
   expect(chart.rows.slice(0, 2)).toEqual(["      3.0    ⣀⡤⠖⠋⠉", "      0.0 ⠒⠒⠋⠁"]);
 });
@@ -107,7 +107,7 @@ test("colors each line's dots", async () => {
   ]);
 
   const dotColors = (await chart.captureStyles()).lines
-    .flatMap(({ spans }) => spans.filter((span) => CHART_DOTS_REGEX.test(span.text)))
+    .flatMap(({ spans }) => spans.filter((span) => chartDotsRe.test(span.text)))
     .map((span) => hex(span.fg));
 
   expect(dotColors).toEqual(["#FF0000", "#0000FF"]);

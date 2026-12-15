@@ -216,10 +216,10 @@ export function Cell({ muted = false, color, children }: CellProps) {
   );
 }
 
-interface SecondaryProps {
+interface MutedTextProps {
   children: React.ReactNode;
 }
 
-export function Secondary({ children }: SecondaryProps) {
+export function MutedText({ children }: MutedTextProps) {
   return <span fg={use(RowColorsContext).muted}>{children}</span>;
 }

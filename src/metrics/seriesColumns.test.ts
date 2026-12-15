@@ -35,13 +35,13 @@ function series(
 
 describe("attributeColumns", () => {
   test("shows every attribute of a lone series and no resource attributes", () => {
-    const lone = series(
+    const onlySeries = series(
       "1",
       { "attribute.a": "value-a", "attribute.b": "value-b" },
       { "resource.a": "value-a" },
     );
 
-    expect(attributeColumns([lone])).toEqual([
+    expect(attributeColumns([onlySeries])).toEqual([
       { key: "attribute.a", source: "attributes", weight: 8 },
       { key: "attribute.b", source: "attributes", weight: 8 },
     ]);

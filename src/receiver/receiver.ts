@@ -33,7 +33,7 @@ export const PRUNE_INTERVAL_MS = 5 * SECOND_MS;
 const TRIM_WHEN_MEMORY_ABOVE = 0.8;
 const TRIM_MEMORY_DOWN_TO = 0.6;
 
-const ADDRESS_IN_USE_REGEX = /address (already )?in use/i;
+const addressInUseRe = /address (already )?in use/i;
 
 async function loadOtlpExtension(connection: DuckDBConnection) {
   try {
@@ -77,7 +77,7 @@ async function serveOtlp(connection: DuckDBConnection, { host, httpPort, grpcPor
   } catch (error) {
     const reason = errorMessage(error);
     const ports = `${host}:${httpPort} and ${host}:${grpcPort}`;
-    const message = ADDRESS_IN_USE_REGEX.test(reason)
+    const message = addressInUseRe.test(reason)
       ? `couldn't listen on ${ports}; another OTLP receiver may be using them, so pick other ports with --http-port and --grpc-port`
       : `couldn't start the OTLP receiver on ${ports}`;
     throw new StartupError(`${message}\n${reason}`, { cause: error });
@@ -96,7 +96,7 @@ async function releaseDeletedRows(connection: DuckDBConnection) {
   await connection.run("CHECKPOINT");
 }
 
-async function deleteTelemetryUpTo(connection: DuckDBConnection, cutoff: DuckDBValue) {
+async function deleteOldTelemetry(connection: DuckDBConnection, cutoff: DuckDBValue) {
   for (const [table, time] of Object.entries(TABLE_TIME_COLUMNS)) {
     await connection.run(`DELETE FROM ${table} WHERE ${time} <= $cutoff`, { cutoff });
   }
@@ -143,7 +143,7 @@ async function trimOldestTelemetry(connection: DuckDBConnection, memoryLimitByte
   }
 
   const targetBytes = TRIM_MEMORY_DOWN_TO * memoryLimitBytes;
-  await deleteTelemetryUpTo(
+  await deleteOldTelemetry(
     connection,
     await oldestTelemetryCutoff(connection, 1 - targetBytes / bytes),
   );
@@ -155,7 +155,7 @@ async function pruneTelemetry(
   memoryLimitBytes: number,
 ) {
   try {
-    await deleteTelemetryUpTo(connection, await retentionCutoff(connection, retentionMs));
+    await deleteOldTelemetry(connection, await retentionCutoff(connection, retentionMs));
     await trimOldestTelemetry(connection, memoryLimitBytes);
   } catch (error) {
     console.error("Failed to prune telemetry", error);

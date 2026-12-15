@@ -136,7 +136,7 @@ export function hasNegativeCounts({ count, buckets }: Distribution) {
   );
 }
 
-function combineKnown(
+function combineIfDefined(
   a: number | undefined,
   b: number | undefined,
   combine: (a: number, b: number) => number,
@@ -151,9 +151,9 @@ export function addDistributions(a: Distribution, b: Distribution) {
   }
   return {
     count: a.count + b.count,
-    sum: combineKnown(a.sum, b.sum, (x, y) => x + y),
-    min: combineKnown(a.min, b.min, (x, y) => Math.min(x, y)),
-    max: combineKnown(a.max, b.max, (x, y) => Math.max(x, y)),
+    sum: combineIfDefined(a.sum, b.sum, (x, y) => x + y),
+    min: combineIfDefined(a.min, b.min, (x, y) => Math.min(x, y)),
+    max: combineIfDefined(a.max, b.max, (x, y) => Math.max(x, y)),
     buckets,
   };
 }
@@ -165,14 +165,14 @@ export function subtractDistributions(a: Distribution, b: Distribution) {
   }
   return {
     count: a.count - b.count,
-    sum: combineKnown(a.sum, b.sum, (x, y) => x - y),
+    sum: combineIfDefined(a.sum, b.sum, (x, y) => x - y),
     min: undefined,
     max: undefined,
     buckets,
   };
 }
 
-function indexRange(counts: Map<number, number>) {
+function allIndexes(counts: Map<number, number>) {
   if (counts.size === 0) {
     return [];
   }
@@ -186,7 +186,7 @@ export function limitBuckets(distribution: Distribution, maxBuckets: number) {
 
   while (
     buckets.kind === "exponential" &&
-    indexRange(buckets.positive).length + indexRange(buckets.negative).length > maxBuckets
+    allIndexes(buckets.positive).length + allIndexes(buckets.negative).length > maxBuckets
   ) {
     buckets = rescale(buckets, buckets.scale - 1);
   }
@@ -203,7 +203,7 @@ export function bucketsOf({ buckets }: Distribution) {
   }
   const base = 2 ** (2 ** -buckets.scale);
   return [
-    ...indexRange(buckets.negative)
+    ...allIndexes(buckets.negative)
       .toReversed()
       .map((index) => ({
         lower: -(base ** (index + 1)),
@@ -211,7 +211,7 @@ export function bucketsOf({ buckets }: Distribution) {
         count: buckets.negative.get(index) ?? 0,
       })),
     { lower: -buckets.zeroThreshold, upper: buckets.zeroThreshold, count: buckets.zeroCount },
-    ...indexRange(buckets.positive).map((index) => ({
+    ...allIndexes(buckets.positive).map((index) => ({
       lower: base ** index,
       upper: base ** (index + 1),
       count: buckets.positive.get(index) ?? 0,

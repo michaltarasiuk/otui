@@ -49,7 +49,7 @@ function valueRange(lines: ChartLine[], includeZero: boolean): ValueRange | unde
     : { low: low - padding, high: high + padding };
 }
 
-function toDotRow(value: number, { low, high }: ValueRange, dotRowCount: number) {
+function dotRow(value: number, { low, high }: ValueRange, dotRowCount: number) {
   return Math.round(((high - value) / (high - low)) * (dotRowCount - 1));
 }
 
@@ -73,7 +73,7 @@ function drawLine(
     if (!isDefined(value)) {
       continue;
     }
-    const y = toDotRow(value, range, dotRowCount);
+    const y = dotRow(value, range, dotRowCount);
     if (!isDefined(prevDot) || x - prevDot.x > gapSlots) {
       setDot(cells, x, y, color);
     } else {
@@ -108,7 +108,7 @@ function plotCells(
   return cells;
 }
 
-function toRuns(row: Cell[]) {
+function groupByColor(row: Cell[]) {
   const runs: { color: ColorInput | undefined; text: string }[] = [];
 
   for (const { bits, color } of row) {
@@ -174,7 +174,7 @@ function Plot({ plot, height, formatValue }: PlotProps) {
         {rowIndex === lastRow && formatValue(range.low)}
       </text>
       <text wrapMode="none">
-        {toRuns(row).map((run, runIndex) => (
+        {groupByColor(row).map((run, runIndex) => (
           <span key={runIndex} fg={run.color ?? THEME.textMuted}>
             {run.text}
           </span>

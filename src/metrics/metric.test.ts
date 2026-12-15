@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 
 import { isDelta, type Metric, temporalityLabel } from "./metric.ts";
 
-function withTemporality(temporality: number | null): Metric {
+function createMetric(temporality: number | null): Metric {
   return {
     metric_id: "1",
     type: "counter",
@@ -17,8 +17,8 @@ function withTemporality(temporality: number | null): Metric {
 }
 
 test("reads OTLP aggregation temporality", () => {
-  expect(isDelta(withTemporality(1))).toBe(true);
-  expect(isDelta(withTemporality(2))).toBe(false);
-  expect(temporalityLabel(withTemporality(1))).toBe("delta");
-  expect(temporalityLabel(withTemporality(2))).toBe("cumulative");
+  expect(isDelta(createMetric(1))).toBe(true);
+  expect(isDelta(createMetric(2))).toBe(false);
+  expect(temporalityLabel(createMetric(1))).toBe("delta");
+  expect(temporalityLabel(createMetric(2))).toBe("cumulative");
 });

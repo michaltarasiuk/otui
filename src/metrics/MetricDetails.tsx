@@ -20,7 +20,7 @@ import type { Series } from "./series.ts";
 
 const MAX_LISTED_VALUES = 3;
 
-function describeValues(values: string[]) {
+function listValues(values: string[]) {
   const listed = values.slice(0, MAX_LISTED_VALUES).join(", ");
   const unlistedCount = values.length - MAX_LISTED_VALUES;
   return unlistedCount > 0 ? `${listed} and ${formatInteger(unlistedCount)} more` : listed;
@@ -29,10 +29,10 @@ function describeValues(values: string[]) {
 function summarize(attributeSets: Attributes[]) {
   return attributeValues(attributeSets)
     .sort((a, b) => b.values.length - a.values.length || a.key.localeCompare(b.key))
-    .map(({ key, values }) => ({ key, value: describeValues(values) }));
+    .map(({ key, values }) => ({ key, value: listValues(values) }));
 }
 
-function distinctScopes(series: Series[]) {
+function uniqScopes(series: Series[]) {
   const scopes = new Map<string, { id: string; name: string; version: string | null }>();
 
   for (const { scope_id, scope_name, scope_version } of series) {
@@ -64,7 +64,7 @@ function SeriesSummary({ metric }: SeriesSummaryProps) {
   const resourceAttributes = summarize(
     series.map(({ resource_attributes }) => resource_attributes),
   );
-  const scopes = distinctScopes(series);
+  const scopes = uniqScopes(series);
 
   return (
     <>

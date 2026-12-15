@@ -9,7 +9,7 @@ import { type Distribution, explicitBuckets, exponentialBuckets } from "./distri
 const BAR_COLUMNS = 20;
 const LABEL_AND_COUNT_COLUMNS = 24;
 
-function withBuckets(buckets: Distribution["buckets"]): Distribution {
+function createDistribution(buckets: Distribution["buckets"]): Distribution {
   return { count: 0, sum: undefined, min: undefined, max: undefined, buckets };
 }
 
@@ -30,7 +30,7 @@ async function renderBars(distribution: Distribution, unit: string) {
 
 test("scales each bar to the largest bucket and drops empty buckets at the edges", async () => {
   const bars = await renderBars(
-    withBuckets(explicitBuckets([10, 50, 100, 500], [0, 1, 4, 2, 0])),
+    createDistribution(explicitBuckets([10, 50, 100, 500], [0, 1, 4, 2, 0])),
     "ms",
   );
 
@@ -42,7 +42,7 @@ test("scales each bar to the largest bucket and drops empty buckets at the edges
 });
 
 test("keeps empty buckets between others and labels the overflow bucket by its lower bound", async () => {
-  const bars = await renderBars(withBuckets(explicitBuckets([10, 50], [3, 0, 6])), "ms");
+  const bars = await renderBars(createDistribution(explicitBuckets([10, 50], [3, 0, 6])), "ms");
 
   expect(bars.rows).toEqual([
     "≤ 10.0ms     ■■■■■■■■■■                    3",
@@ -52,7 +52,7 @@ test("keeps empty buckets between others and labels the overflow bucket by its l
 });
 
 test("gives a nearly empty bucket at least one mark", async () => {
-  const bars = await renderBars(withBuckets(explicitBuckets([10], [1, 1000])), "ms");
+  const bars = await renderBars(createDistribution(explicitBuckets([10], [1, 1000])), "ms");
 
   expect(bars.rows).toEqual([
     "≤ 10.0ms     ■                             1",
@@ -62,7 +62,7 @@ test("gives a nearly empty bucket at least one mark", async () => {
 
 test("merges exponential buckets until no more than sixteen remain", async () => {
   const positive = Array.from({ length: 40 }, (_, index) => ({ index, count: 1 }));
-  const bars = await renderBars(withBuckets(exponentialBuckets(3, 0, 0, positive, [])), "");
+  const bars = await renderBars(createDistribution(exponentialBuckets(3, 0, 0, positive, [])), "");
 
   expect(bars.rows.map((row) => collapseWhitespace(row.replace(/■+/, "")))).toEqual([
     "≤ 1.41 4",

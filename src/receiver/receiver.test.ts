@@ -31,7 +31,7 @@ const MEMORY_LIMIT_BYTES = 8 * 1024 * 1024;
 const MEMORY_BATCH_COUNT = 20;
 const MEMORY_BATCH_SIZE = 5000;
 
-async function sendOneOfEach(receiver: TestReceiver, time: Date) {
+async function sendTelemetry(receiver: TestReceiver, time: Date) {
   const end = new Date(time.getTime() + 1);
   await receiver.send(
     tracesRequest({ service: "service-a", spans: [{ name: "operation-a", start: time, end }] }),
@@ -65,7 +65,7 @@ async function sendOneOfEach(receiver: TestReceiver, time: Date) {
   );
 }
 
-function uncompressibleLog() {
+function randomLog() {
   const uuids = Array.from({ length: 4 }, () => crypto.randomUUID());
   return `message-a ${uuids.join(" ")}`;
 }
@@ -80,10 +80,7 @@ async function sendLogBatches(receiver: TestReceiver) {
     await receiver.send(
       logsRequest({
         service: "service-a",
-        logs: Array.from({ length: MEMORY_BATCH_SIZE }, () => ({
-          time,
-          body: uncompressibleLog(),
-        })),
+        logs: Array.from({ length: MEMORY_BATCH_SIZE }, () => ({ time, body: randomLog() })),
       }),
     );
   }
@@ -121,7 +118,7 @@ async function spillDirectory(connection: DuckDBConnection) {
   return z.string().parse(reader.value(0, 0));
 }
 
-function eachTableWith(rows: number) {
+function rowsPerTable(rows: number) {
   return Object.fromEntries(TABLES.map((table) => [table, rows]));
 }
 
@@ -149,9 +146,9 @@ test("stores every signal where its connections can query it", async () => {
   await using receiver = await startTestReceiver();
   const connection = await receiver.connect();
 
-  await sendOneOfEach(receiver, new Date());
+  await sendTelemetry(receiver, new Date());
 
-  expect(await rowCounts(connection)).toEqual(eachTableWith(1));
+  expect(await rowCounts(connection)).toEqual(rowsPerTable(1));
 });
 
 test("drops telemetry older than the retention period", async () => {
@@ -159,12 +156,12 @@ test("drops telemetry older than the retention period", async () => {
   await using receiver = await startTestReceiver({ retentionMs: RETENTION_MS });
   const connection = await receiver.connect();
 
-  await sendOneOfEach(receiver, new Date(Date.now() - 2 * RETENTION_MS));
-  await sendOneOfEach(receiver, new Date());
+  await sendTelemetry(receiver, new Date(Date.now() - 2 * RETENTION_MS));
+  await sendTelemetry(receiver, new Date());
 
-  expect(await rowCounts(connection)).toEqual(eachTableWith(2));
+  expect(await rowCounts(connection)).toEqual(rowsPerTable(2));
 
-  expect(await pruneAndWaitFor(connection, eachTableWith(1))).toEqual(eachTableWith(1));
+  expect(await pruneAndWaitFor(connection, rowsPerTable(1))).toEqual(rowsPerTable(1));
 });
 
 test("drops logs by their observed time when they have no time", async () => {
@@ -182,7 +179,7 @@ test("drops logs by their observed time when they have no time", async () => {
     }),
   );
 
-  const expected = { ...eachTableWith(0), otlp_logs: 1 };
+  const expected = { ...rowsPerTable(0), otlp_logs: 1 };
   expect(await pruneAndWaitFor(connection, expected)).toEqual(expected);
 });
 
@@ -193,7 +190,7 @@ test("drops logs that have neither a time nor an observed time", async () => {
 
   await receiver.send(logsRequest({ service: "service-a", logs: [{ body: "message-a" }] }));
 
-  expect(await pruneAndWaitFor(connection, eachTableWith(0))).toEqual(eachTableWith(0));
+  expect(await pruneAndWaitFor(connection, rowsPerTable(0))).toEqual(rowsPerTable(0));
 });
 
 test("releases the memory of pruned telemetry", async () => {
@@ -232,7 +229,7 @@ test("accepts telemetry beyond its memory limit", async () => {
   await sendLogBatches(receiver);
 
   expect(await rowCounts(connection)).toEqual({
-    ...eachTableWith(0),
+    ...rowsPerTable(0),
     otlp_logs: MEMORY_BATCH_COUNT * MEMORY_BATCH_SIZE,
   });
 });
@@ -294,11 +291,11 @@ test("reports a failed prune and keeps running", async () => {
 test("deletes all telemetry when cleared", async () => {
   await using receiver = await startTestReceiver();
   const connection = await receiver.connect();
-  await sendOneOfEach(receiver, new Date());
+  await sendTelemetry(receiver, new Date());
 
   await receiver.clear();
 
-  expect(await rowCounts(connection)).toEqual(eachTableWith(0));
+  expect(await rowCounts(connection)).toEqual(rowsPerTable(0));
 });
 
 test("closes its connections and stops listening when disposed", async () => {

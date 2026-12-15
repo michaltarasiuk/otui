@@ -1,5 +1,5 @@
 import { ServiceName } from "#ui/ServiceName.tsx";
-import { Cell, createColumnHelper, Secondary, Table } from "#ui/table/Table.tsx";
+import { Cell, createColumnHelper, MutedText, Table } from "#ui/table/Table.tsx";
 import type { Table as TableInstance } from "#ui/table/useTable.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { collapseWhitespace } from "#utils/text.ts";
@@ -45,7 +45,7 @@ const columns = [
       const eventName = row.item.event_name;
       return (
         <Cell>
-          {isDefined(eventName) && <Secondary>{eventName} </Secondary>}
+          {isDefined(eventName) && <MutedText>{eventName} </MutedText>}
           {isDefined(body) && collapseWhitespace(body)}
         </Cell>
       );

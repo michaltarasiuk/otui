@@ -78,8 +78,8 @@ export async function renderApp({
   }
 
   function waitForPage(tab: Tab) {
-    const countRegex = new RegExp(` ${tab.slice(0, -1)}s?$`);
-    return screen.waitFor((frame) => countRegex.test(frame.header), `the ${tab} page`);
+    const countRe = new RegExp(` ${tab.slice(0, -1)}s?$`);
+    return screen.waitFor((frame) => countRe.test(frame.header), `the ${tab} page`);
   }
 
   async function openTab(tab: Tab) {

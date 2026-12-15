@@ -1,4 +1,4 @@
-import { DetailsHeader, Id, Meta, Fact, Title } from "#ui/Details.tsx";
+import { DetailsHeader, Id, Meta, Info, Title } from "#ui/Details.tsx";
 import { ServiceName } from "#ui/ServiceName.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -31,14 +31,14 @@ export function TraceHeader({ traceId, root, spans, matchCount, durationMs }: Tr
       </DetailsHeader>
       <Meta>
         {isDefined(root.service_name) && (
-          <Fact>
+          <Info>
             <ServiceName name={root.service_name} />
-          </Fact>
+          </Info>
         )}
-        <Fact>{formatTime(startTime)}</Fact>
-        <Fact>{formatShownCount(matchCount ?? spans.length, spans.length, "span")}</Fact>
-        {errors > 0 && <Fact color={THEME.textError}>{formatCount(errors, "error")}</Fact>}
-        <Fact>{formatDuration(durationMs)}</Fact>
+        <Info>{formatTime(startTime)}</Info>
+        <Info>{formatShownCount(matchCount ?? spans.length, spans.length, "span")}</Info>
+        {errors > 0 && <Info color={THEME.textError}>{formatCount(errors, "error")}</Info>}
+        <Info>{formatDuration(durationMs)}</Info>
       </Meta>
     </>
   );

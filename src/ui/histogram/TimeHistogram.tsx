@@ -25,20 +25,20 @@ function columnBackground(column: TimeBucket, selected: TimeRange | undefined) {
 
 interface TimeHistogramProps {
   title: string;
-  occupied: TimeBucket[];
+  filled: TimeBucket[];
   newestBucketMs: number;
   selected?: TimeRange;
 }
 
-export function TimeHistogram({ title, occupied, newestBucketMs, selected }: TimeHistogramProps) {
+export function TimeHistogram({ title, filled, newestBucketMs, selected }: TimeHistogramProps) {
   const { width } = useAvailableSize();
 
   const columnCount = Math.max(0, Math.floor((width - 2) / HISTOGRAM_COLUMN_WIDTH));
-  const columns = timeColumns(occupied, newestBucketMs, columnCount, selected);
-  const hidden = hiddenColumns(occupied, columns);
+  const columns = timeColumns(filled, newestBucketMs, columnCount, selected);
+  const hidden = hiddenColumns(filled, columns);
   const hasErrors = columns.some((column) => column.errorCount > 0);
 
-  if (occupied.length === 0 || columns.length === 0) {
+  if (filled.length === 0 || columns.length === 0) {
     return <box paddingX={1} />;
   }
 

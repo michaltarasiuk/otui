@@ -23,7 +23,7 @@ export function fakeSpanId(seed: string) {
   return fakeId(seed, SPAN_ID_LENGTH);
 }
 
-function derivedId(span: object, length: number) {
+function idFromSpan(span: object, length: number) {
   const hash = BigInt(Bun.hash(JSON.stringify(span)))
     .toString(16)
     .padStart(16, "0");
@@ -222,8 +222,8 @@ function span(service: string, fixture: SpanFixture) {
   const identity = { service, name: fixture.name, start, end };
   return {
     ...fields,
-    traceId: traceId ?? derivedId({ ...identity, id: "trace" }, TRACE_ID_LENGTH),
-    spanId: spanId ?? derivedId(identity, SPAN_ID_LENGTH),
+    traceId: traceId ?? idFromSpan({ ...identity, id: "trace" }, TRACE_ID_LENGTH),
+    spanId: spanId ?? idFromSpan(identity, SPAN_ID_LENGTH),
     startTimeUnixNano: unixNano(start),
     endTimeUnixNano: unixNano(end),
     attributes: keyValues(attributes),

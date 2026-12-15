@@ -14,13 +14,13 @@ import {
 
 type Extremes = Partial<Pick<Distribution, "sum" | "min" | "max">>;
 
-function sumOf(counts: number[]) {
+function sumCounts(counts: number[]) {
   return counts.reduce((total, count) => total + count, 0);
 }
 
 function explicit(bounds: number[], counts: number[], extremes: Extremes = {}): Distribution {
   return {
-    count: sumOf(counts),
+    count: sumCounts(counts),
     sum: undefined,
     min: undefined,
     max: undefined,
@@ -48,7 +48,7 @@ function exponential(
   }
 
   return {
-    count: zeroCount + sumOf(Object.values(positive)) + sumOf(Object.values(negative)),
+    count: zeroCount + sumCounts(Object.values(positive)) + sumCounts(Object.values(negative)),
     sum: undefined,
     min: undefined,
     max: undefined,

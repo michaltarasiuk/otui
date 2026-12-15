@@ -3,7 +3,12 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
 import { BY_NAME, temporalityLabel, type Metric } from "#metrics/metric.ts";
-import { readMetricCount, readMetrics, readSeries, readNamedMetrics } from "#metrics/metricData.ts";
+import {
+  readMetricCount,
+  readMetrics,
+  readSeries,
+  readMetricsByName,
+} from "#metrics/metricData.ts";
 import type { Series } from "#metrics/series.ts";
 import { seriesSummary } from "#metrics/seriesStats.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -150,7 +155,7 @@ async function getMetric(
   connection: DuckDBConnection,
   { name, service, limit }: z.infer<typeof GetMetricInput>,
 ) {
-  const metrics = await readNamedMetrics(connection, name, service);
+  const metrics = await readMetricsByName(connection, name, service);
   if (metrics.length === 0) {
     return toolError(noMetricMessage(name, service));
   }
