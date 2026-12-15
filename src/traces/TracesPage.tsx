@@ -2,6 +2,7 @@ import { usePrefetchQuery, useQuery, useSuspenseQuery } from "@tanstack/react-qu
 import { useDeferredValue, useState } from "react";
 
 import { useConnection } from "#query/ConnectionContext.ts";
+import { useLiveQuery } from "#query/useLiveQuery.ts";
 import type { TimeRange } from "#telemetry/timeBuckets.ts";
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
 import { Meta } from "#ui/Details.tsx";
@@ -44,16 +45,13 @@ interface TracesHistogramProps {
 
 function TracesHistogram({ filters, selected }: TracesHistogramProps) {
   const connection = useConnection();
-  const { data: histogram } = useSuspenseQuery({
-    ...traceHistogramQuery(connection, filters),
-    refetchOnMount: false,
-  });
+  const { buckets, newestBucketMs } = useLiveQuery(traceHistogramQuery(connection, filters));
 
   return (
     <TimeHistogram
       title="Traces over time"
-      occupied={histogram.buckets}
-      newestBucketMs={histogram.newestBucketMs}
+      occupied={buckets}
+      newestBucketMs={newestBucketMs}
       selected={selected}
     />
   );
@@ -103,7 +101,9 @@ export function TracesPage() {
             {isDefined(marked) && (
               <Chip>
                 vs {marked.root.name}
-                {isDefined(markedDuration.data) && ` ${formatDuration(markedDuration.data)}`}
+                {markedDuration.isError
+                  ? " (failed to load)"
+                  : isDefined(markedDuration.data) && ` ${formatDuration(markedDuration.data)}`}
               </Chip>
             )}
             <Count>{formatShownCount(traces.length, totalCount, "trace")}</Count>

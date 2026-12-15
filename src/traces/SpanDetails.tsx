@@ -89,6 +89,10 @@ function EventList({ events }: EventListProps) {
   );
 }
 
+function SpanError() {
+  return <Description color={THEME.textError}>Failed to load span details</Description>;
+}
+
 interface SpanSectionsProps {
   traceId: string;
   spanId: string;
@@ -97,8 +101,13 @@ interface SpanSectionsProps {
 
 function SpanSections({ traceId, spanId, children }: SpanSectionsProps) {
   const connection = useConnection();
-  const { data: content } = useSuspenseQuery(spanContentQuery(connection, traceId, spanId));
+  const { data: content, isError } = useSuspenseQuery(
+    spanContentQuery(connection, traceId, spanId),
+  );
 
+  if (isError) {
+    return <SpanError />;
+  }
   if (!isDefined(content)) {
     return <Description>Span is no longer stored</Description>;
   }
@@ -131,9 +140,7 @@ export function SpanDetails({ ref, traceId, span, children }: SpanDetailsProps) 
       <SpanHeading span={span} />
       <SpanStatus span={span} />
       <ScrollBox ref={ref}>
-        <ErrorBoundary
-          fallback={<Description color={THEME.textError}>Failed to load span details</Description>}
-        >
+        <ErrorBoundary fallback={<SpanError />}>
           <SpanSections traceId={traceId} spanId={span.span_id}>
             {children}
           </SpanSections>

@@ -16,7 +16,7 @@ export const QUERY_CLIENT_CONFIG = {
       networkMode: "always",
       retry: false,
       refetchInterval: POLL_INTERVAL_MS,
-      staleTime: () => (focusManager.isFocused() ? POLL_INTERVAL_MS : "static"),
+      staleTime: () => (focusManager.isFocused() ? POLL_INTERVAL_MS : Infinity),
     },
   },
 } satisfies QueryClientConfig;

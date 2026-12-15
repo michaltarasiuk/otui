@@ -120,6 +120,10 @@ function PercentileLegend({ color }: PercentileLegendProps) {
   );
 }
 
+function PointsError() {
+  return <text fg={THEME.textError}>Failed to load data points</text>;
+}
+
 interface SeriesPlotProps {
   metric: Metric;
   series: Series;
@@ -130,9 +134,13 @@ interface SeriesPlotProps {
 
 function SeriesPlot({ metric, series, color, windowStart, windowMs }: SeriesPlotProps) {
   const connection = useConnection();
-  const { data, dataUpdatedAt } = useSuspenseQuery(
+  const { data, dataUpdatedAt, isError } = useSuspenseQuery(
     seriesPointsQuery(connection, metric, series.series_id),
   );
+
+  if (isError) {
+    return <PointsError />;
+  }
 
   const end = dataUpdatedAt;
   const start = isDefined(windowMs) ? end - windowMs : Math.min(windowStart, end - MIN_WINDOW_MS);
@@ -169,7 +177,7 @@ export function SeriesChart({ metric, series, color, windowStart, windowMs }: Se
   return (
     <Section title={title}>
       {series.stats.kind === "distribution" && <PercentileLegend color={color} />}
-      <ErrorBoundary fallback={<text fg={THEME.textError}>Failed to load data points</text>}>
+      <ErrorBoundary fallback={<PointsError />}>
         <SeriesPlot
           metric={metric}
           series={series}

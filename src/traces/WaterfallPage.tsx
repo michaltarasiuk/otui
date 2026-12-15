@@ -116,7 +116,7 @@ export function WaterfallPage() {
   return (
     <box flexGrow={1}>
       <PageBody>
-        {traceSpans.isError ? (
+        {traceSpans.isError || spanMatches.isError ? (
           <Placeholder text="Failed to load trace" variant="error" />
         ) : !isDefined(root) || !isDefined(deferredSelected) ? (
           <Placeholder text="This trace is no longer available" />
