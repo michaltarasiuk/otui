@@ -12,7 +12,6 @@ import { formatAgo } from "#utils/time.ts";
 
 import { useReceiver } from "./ReceiverContext.tsx";
 import { TABS_WIDTH } from "./TabBar.tsx";
-import { HEADER_PADDING_RIGHT } from "./Window.tsx";
 
 const SEPARATOR = " · ";
 const PAUSED = `paused${SEPARATOR}`;
@@ -59,8 +58,7 @@ export function ReceiverStatus() {
     formatEndpoint("OTLP/gRPC", grpcUrl),
     isDefined(mcpUrl) ? formatEndpoint("MCP", mcpUrl) : undefined,
   ].filter((detail) => isDefined(detail));
-  const statusWidth =
-    width - TABS_WIDTH - 2 - HEADER_PADDING_RIGHT - (isPaused ? PAUSED.length : 0);
+  const statusWidth = width - TABS_WIDTH - 3 - (isPaused ? PAUSED.length : 0);
 
   return (
     <text fg={THEME.textMuted} wrapMode="none" truncate>

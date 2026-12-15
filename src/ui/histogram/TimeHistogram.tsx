@@ -2,25 +2,17 @@ import { TextAttributes } from "@opentui/core";
 
 import type { TimeBucket, TimeRange } from "#telemetry/timeBuckets.ts";
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
-import { KEY_HINTS_HEIGHT } from "#ui/keys/KeyHints.tsx";
-import { PAGE_HEADER_HEIGHT } from "#ui/PageHeader.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
 import { barRows, overlaps } from "./bars.ts";
 import { hiddenColumns, TIME_SCALE_LABEL, timeAxis, timeColumns } from "./timeColumns.ts";
 
-const HISTOGRAM_PADDING_X = 1;
 export const HISTOGRAM_COLUMN_WIDTH = 2;
-
-const HISTOGRAM_BAR_HEIGHT = 4;
-const HISTOGRAM_TITLE_HEIGHT = 1;
-const HISTOGRAM_AXIS_HEIGHT = 1;
-export const HISTOGRAM_HEIGHT =
-  HISTOGRAM_TITLE_HEIGHT + HISTOGRAM_BAR_HEIGHT + HISTOGRAM_AXIS_HEIGHT;
+export const HISTOGRAM_HEIGHT = 6;
 
 export function fitsHistogram(height: number, minHeightBelow: number) {
-  return height >= PAGE_HEADER_HEIGHT + HISTOGRAM_HEIGHT + minHeightBelow + KEY_HINTS_HEIGHT;
+  return height >= HISTOGRAM_HEIGHT + minHeightBelow + 2;
 }
 
 const SEGMENT_COLORS = { ok: THEME.bar, error: THEME.textError };
@@ -41,20 +33,17 @@ interface TimeHistogramProps {
 export function TimeHistogram({ title, occupied, newestBucketMs, selected }: TimeHistogramProps) {
   const { width } = useAvailableSize();
 
-  const columnCount = Math.max(
-    0,
-    Math.floor((width - 2 * HISTOGRAM_PADDING_X) / HISTOGRAM_COLUMN_WIDTH),
-  );
+  const columnCount = Math.max(0, Math.floor((width - 2) / HISTOGRAM_COLUMN_WIDTH));
   const columns = timeColumns(occupied, newestBucketMs, columnCount, selected);
   const hidden = hiddenColumns(occupied, columns);
   const hasErrors = columns.some((column) => column.errorCount > 0);
 
   if (occupied.length === 0 || columns.length === 0) {
-    return <box paddingX={HISTOGRAM_PADDING_X} />;
+    return <box paddingX={1} />;
   }
 
   return (
-    <box paddingX={HISTOGRAM_PADDING_X}>
+    <box paddingX={1}>
       <box flexDirection="row" gap={2}>
         <text fg={THEME.textMuted} attributes={TextAttributes.BOLD} flexShrink={0}>
           {title}
@@ -78,7 +67,7 @@ export function TimeHistogram({ title, occupied, newestBucketMs, selected }: Tim
           </text>
         )}
       </box>
-      {barRows(columns, HISTOGRAM_BAR_HEIGHT).map((row, rowIndex) => (
+      {barRows(columns, 4).map((row, rowIndex) => (
         <text key={rowIndex} wrapMode="none">
           {row.map(({ column, cell }) => (
             <span

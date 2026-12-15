@@ -1,8 +1,5 @@
 import { AvailableSizeContext, useAvailableSize } from "#ui/AvailableSizeContext.tsx";
 
-const HEADER_HEIGHT = 1;
-export const HEADER_PADDING_RIGHT = 1;
-
 interface WindowProps {
   children: React.ReactNode;
 }
@@ -17,13 +14,7 @@ interface HeaderProps {
 
 export function Header({ children }: HeaderProps) {
   return (
-    <box
-      height={HEADER_HEIGHT}
-      flexDirection="row"
-      justifyContent="space-between"
-      gap={2}
-      paddingRight={HEADER_PADDING_RIGHT}
-    >
+    <box height={1} flexDirection="row" justifyContent="space-between" gap={2} paddingRight={1}>
       {children}
     </box>
   );
@@ -38,9 +29,7 @@ export function Content({ children }: ContentProps) {
 
   return (
     <box flexGrow={1}>
-      <AvailableSizeContext value={{ width, height: height - HEADER_HEIGHT }}>
-        {children}
-      </AvailableSizeContext>
+      <AvailableSizeContext value={{ width, height: height - 1 }}>{children}</AvailableSizeContext>
     </box>
   );
 }

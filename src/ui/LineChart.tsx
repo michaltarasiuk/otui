@@ -15,7 +15,6 @@ const BRAILLE_DOT_BITS = [
 ];
 
 const LABEL_WIDTH = 9;
-const LABEL_GAP = 1;
 
 interface ChartLine {
   color: ColorInput;
@@ -128,7 +127,7 @@ function toRuns(row: Cell[]) {
 type GetLines = (slotCount: number) => { lines: ChartLine[]; gapSlots: number };
 
 function plotLines(width: number, labelWidth: number, includeZero: boolean, getLines: GetLines) {
-  const columns = Math.max(0, width - labelWidth - LABEL_GAP);
+  const columns = Math.max(0, width - labelWidth - 1);
   const { lines, gapSlots } = getLines(columns * BRAILLE_DOT_COLUMNS);
   return { labelWidth, columns, lines, gapSlots, range: valueRange(lines, includeZero) };
 }
@@ -162,7 +161,7 @@ function Plot({ plot, height, formatValue }: PlotProps) {
 
   const lastRow = height - 1;
   return plotCells(lines, columns, height, gapSlots, range).map((row, rowIndex) => (
-    <box key={rowIndex} flexDirection="row" gap={LABEL_GAP}>
+    <box key={rowIndex} flexDirection="row" gap={1}>
       <text
         width={labelWidth}
         flexShrink={0}
@@ -214,7 +213,7 @@ export function LineChart({
       <box height={height}>
         <Plot plot={plot} height={height} formatValue={formatValue} />
       </box>
-      <box flexDirection="row" justifyContent="space-between" paddingLeft={labelWidth + LABEL_GAP}>
+      <box flexDirection="row" justifyContent="space-between" paddingLeft={labelWidth + 1}>
         <text fg={THEME.textMuted}>{startLabel}</text>
         <text fg={THEME.textMuted}>{endLabel}</text>
       </box>

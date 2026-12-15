@@ -11,8 +11,6 @@ import type { Sort } from "#utils/sort.ts";
 import { Rows } from "./Rows.tsx";
 import type { Row, Table as TableInstance } from "./useTable.ts";
 
-const ROW_PADDING_X = 1;
-
 interface CellContext<T, V> {
   getValue: () => V;
   row: Row<T>;
@@ -53,7 +51,7 @@ function fits<T>(columns: ColumnDef<T>[], width: number) {
     (sum, column) => sum + (column.size ?? column.minSize ?? 0),
     0,
   );
-  return 2 * ROW_PADDING_X + gaps + columnsWidth <= width;
+  return columnsWidth + gaps + 2 <= width;
 }
 
 function getVisibleColumns<T>(columns: ColumnDef<T>[], width: number) {
@@ -136,7 +134,7 @@ function RowBox({ backgroundColor = THEME.background, onLeftClick, children }: R
       }}
       flexDirection="row"
       gap={2}
-      paddingX={ROW_PADDING_X}
+      paddingX={1}
       backgroundColor={backgroundColor}
     >
       {children}

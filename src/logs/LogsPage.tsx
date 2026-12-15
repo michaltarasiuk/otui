@@ -40,8 +40,6 @@ import { severityColor } from "./severityColor.ts";
 const MIN_SEVERITIES = [undefined, "DEBUG", "INFO", "WARN", "ERROR", "FATAL"] as const;
 type MinSeverity = (typeof MIN_SEVERITIES)[number];
 
-const MIN_TABLE_AND_DETAILS_HEIGHT = 12;
-
 function isError(log: Log) {
   return isErrorLevel(log.severity);
 }
@@ -120,7 +118,7 @@ export function LogsPage() {
             <Count>{formatShownCount(logs.length, totalCount, "log")}</Count>
           </Meta>
         </PageHeader>
-        {fitsHistogram(height, MIN_TABLE_AND_DETAILS_HEIGHT) && (
+        {fitsHistogram(height, 12) && (
           <HistogramBoundary>
             <LogsHistogram filter={filter} selected={timeRange.selected} />
           </HistogramBoundary>

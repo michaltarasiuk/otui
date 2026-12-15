@@ -3,7 +3,7 @@ import { useRef } from "react";
 
 import { Dialog } from "#ui/Dialog.tsx";
 import { Key } from "#ui/keys/KeyHints.tsx";
-import { SCROLLBAR_WIDTH, ScrollKeys } from "#ui/ScrollBox.tsx";
+import { ScrollKeys } from "#ui/ScrollBox.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
@@ -33,7 +33,7 @@ function Help({ entries, onClose }: HelpProps) {
     <Dialog title="Keys">
       <scrollbox
         ref={scroll}
-        width={keysWidth + 2 + descWidth + SCROLLBAR_WIDTH}
+        width={keysWidth + descWidth + 3}
         height={entries.length}
         flexShrink={1}
       >
