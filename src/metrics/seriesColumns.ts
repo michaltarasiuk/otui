@@ -16,17 +16,19 @@ export function attributeColumns(series: Series[]) {
 
   return ATTRIBUTE_SOURCES.flatMap((source) => {
     const attributes = attributeValues(series.map((row) => row[source]));
-    const distinguishing = attributes.filter((attribute) => tellsApart(attribute, series.length));
-    return toColumns(source, distinguishing);
+    const differentAttributes = attributes.filter((attribute) =>
+      hasDifferentValues(attribute, series.length),
+    );
+    return toColumns(source, differentAttributes);
   });
 }
 
 export type AttributeColumn = ReturnType<typeof attributeColumns>[number];
 
-function tellsApart({ values, count }: AttributeValues, seriesCount: number) {
+function hasDifferentValues({ values, count }: AttributeValues, seriesCount: number) {
   const hasManyValues = values.length > 1;
-  const isMissingFromSome = count < seriesCount;
-  return hasManyValues || isMissingFromSome;
+  const isSometimesMissing = count < seriesCount;
+  return hasManyValues || isSometimesMissing;
 }
 
 function toColumns(source: AttributeSource, attributes: AttributeValues[]) {

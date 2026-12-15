@@ -42,7 +42,7 @@ async function renderHistogram({ send = [], ...options }: AppOptions = {}) {
   return app;
 }
 
-async function showsOnly(app: TestApp, row: string, range: string, totalCount = 3) {
+async function expectOneTrace(app: TestApp, row: string, range: string, totalCount = 3) {
   const frame = await app.waitForRows([row]);
   expect(frame.header).toBe(`${range} 1 of ${totalCount} traces`);
   return frame;
@@ -103,16 +103,16 @@ test("moves the marker over the timeline, latest bucket first", async () => {
   const app = await renderHistogram();
 
   app.press("right");
-  await showsOnly(app, "operation-c", "12:00:40–12:00:50");
+  await expectOneTrace(app, "operation-c", "12:00:40–12:00:50");
 
   app.press("left");
-  await showsOnly(app, "operation-b", "12:00:20–12:00:30");
+  await expectOneTrace(app, "operation-b", "12:00:20–12:00:30");
 
   app.press("left");
-  await showsOnly(app, "operation-a", "12:00:00–12:00:10");
+  await expectOneTrace(app, "operation-a", "12:00:00–12:00:10");
 
   app.press("right");
-  await showsOnly(app, "operation-b", "12:00:20–12:00:30");
+  await expectOneTrace(app, "operation-b", "12:00:20–12:00:30");
 });
 
 test("scrolls the timeline to keep the marker in view", async () => {
@@ -129,7 +129,7 @@ test("scrolls the timeline to keep the marker in view", async () => {
     ["left", "operation-d", "11:20:00–11:20:10"],
   ] as const) {
     app.press(arrow);
-    frame = await showsOnly(app, row, range, 4);
+    frame = await expectOneTrace(app, row, range, 4);
   }
 
   expect(frame.text).toContain("later ›");

@@ -57,7 +57,7 @@ export function readMetrics(
   return readRows(connection, metricList, params, Metric);
 }
 
-export function readNamedMetrics(
+export function readMetricsByName(
   connection: DuckDBConnection,
   name: string,
   serviceName: string | undefined,

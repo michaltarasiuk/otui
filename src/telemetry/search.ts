@@ -6,7 +6,7 @@ import { substringPattern } from "./substringPattern.ts";
 const OPERATORS = ["=", "!=", ">", ">=", "<", "<="] as const;
 type Operator = (typeof OPERATORS)[number];
 
-const FILTER_TERM_REGEX = /^([^\s=!<>]+)(!=|>=|<=|=|>|<)(\S*)$/;
+const filterTermRe = /^([^\s=!<>]+)(!=|>=|<=|=|>|<)(\S*)$/;
 
 interface Filter {
   key: string;
@@ -32,7 +32,7 @@ function parseNumber(key: string, value: string) {
 }
 
 function parseFilter(term: string): Filter | undefined {
-  const match = FILTER_TERM_REGEX.exec(term);
+  const match = filterTermRe.exec(term);
   const [, key, operator, value] = match ?? [];
   if (!isDefined(key) || !isDefined(operator) || !isOperator(operator) || !isDefined(value)) {
     return undefined;

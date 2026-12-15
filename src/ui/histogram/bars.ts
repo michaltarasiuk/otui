@@ -18,19 +18,19 @@ export function overlaps(a: TimeRange, b: TimeRange) {
   return a.from < b.to && b.from < a.to;
 }
 
-export function stepSelection(occupied: TimeRange[], selected: TimeRange | undefined, step: Step) {
+export function stepSelection(filled: TimeRange[], selected: TimeRange | undefined, step: Step) {
   let next: TimeRange | undefined;
   if (!isDefined(selected)) {
-    next = occupied.at(-1);
+    next = filled.at(-1);
   } else if (step === 1) {
-    next = occupied.find((range) => range.from >= selected.to);
+    next = filled.find((range) => range.from >= selected.to);
   } else {
-    next = occupied.findLast((range) => range.to <= selected.from);
+    next = filled.findLast((range) => range.to <= selected.from);
   }
   return isDefined(next) ? { from: next.from, to: next.to } : selected;
 }
 
-function eighthsOf(count: number, maxCount: number, capacity: number) {
+function barHeight(count: number, maxCount: number, capacity: number) {
   return count === 0 ? 0 : Math.max(1, Math.round((count / maxCount) * capacity));
 }
 
@@ -60,8 +60,8 @@ export function barRows(columns: TimeBucket[], height: number) {
   const maxCount = Math.max(...columns.map(({ count }) => count));
   const capacity = height * EIGHTHS_PER_CELL;
   const bars = columns.map((column) => {
-    const totalEighths = eighthsOf(column.count, maxCount, capacity);
-    const errorEighths = Math.min(totalEighths, eighthsOf(column.errorCount, maxCount, capacity));
+    const totalEighths = barHeight(column.count, maxCount, capacity);
+    const errorEighths = Math.min(totalEighths, barHeight(column.errorCount, maxCount, capacity));
     return { column, totalEighths, errorEighths };
   });
 

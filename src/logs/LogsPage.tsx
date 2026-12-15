@@ -57,7 +57,7 @@ function LogsHistogram({ filters, selected }: LogsHistogramProps) {
   return (
     <TimeHistogram
       title="Logs over time"
-      occupied={buckets}
+      filled={buckets}
       newestBucketMs={newestBucketMs}
       selected={selected}
     />
@@ -186,7 +186,7 @@ export function LogsPage() {
             )
           ))}
         {isDefined(histogram) && histogram.buckets.length > 0 && (
-          <RangeKeys timeRange={timeRange} occupied={histogram.buckets} />
+          <RangeKeys timeRange={timeRange} filled={histogram.buckets} />
         )}
         <StepKeys
           forward="s"

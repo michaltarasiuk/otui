@@ -11,7 +11,7 @@ const DUCKDB_LIBRARIES: Record<string, string> = {
   win32: "duckdb.dll",
 };
 
-const DUCKDB_BINDINGS = /^@duckdb\/node-bindings$/;
+const duckdbBindingsRe = /^@duckdb\/node-bindings$/;
 
 function extractedDuckdbBinding(platformArch: string, library: string) {
   const bindings = `@duckdb/node-bindings-${platformArch}`;
@@ -49,7 +49,7 @@ function duckdbBinding(platform: string, arch: string): BunPlugin {
   return {
     name: "duckdb-binding",
     setup(build) {
-      build.onResolve({ filter: DUCKDB_BINDINGS }, () => ({
+      build.onResolve({ filter: duckdbBindingsRe }, () => ({
         path: `${platform}-${arch}`,
         namespace: "duckdb-binding",
       }));

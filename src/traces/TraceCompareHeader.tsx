@@ -1,4 +1,4 @@
-import { DetailsHeader, Fact, Id, Meta, Title } from "#ui/Details.tsx";
+import { DetailsHeader, Info, Id, Meta, Title } from "#ui/Details.tsx";
 import { ServiceName } from "#ui/ServiceName.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -39,21 +39,21 @@ export function TraceCompareHeader({
       </DetailsHeader>
       <Meta>
         {isDefined(root.service_name) && (
-          <Fact>
+          <Info>
             <ServiceName name={root.service_name} />
-          </Fact>
+          </Info>
         )}
-        <Fact color={THEME.text}>
+        <Info color={THEME.text}>
           {formatDuration(beforeMs)} → {formatDuration(afterMs)}
-        </Fact>
-        <Fact>{formatOffset(afterMs - beforeMs)}</Fact>
-        <Fact>
+        </Info>
+        <Info>{formatOffset(afterMs - beforeMs)}</Info>
+        <Info>
           {formatInteger(before.length)} → {formatInteger(after.length)} spans
-        </Fact>
+        </Info>
         {beforeErrors + afterErrors > 0 && (
-          <Fact color={THEME.textError}>
+          <Info color={THEME.textError}>
             {formatInteger(beforeErrors)} → {formatInteger(afterErrors)} errors
-          </Fact>
+          </Info>
         )}
       </Meta>
     </>

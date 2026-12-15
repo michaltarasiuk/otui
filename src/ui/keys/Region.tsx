@@ -6,12 +6,12 @@ import { isDefined } from "#utils/isDefined.ts";
 import { FocusScope } from "./Focus.tsx";
 import { StepKeys } from "./KeyHints.tsx";
 
-interface Enclosing {
+interface ParentRegion {
   depth: number;
   stepOut?: (step: Step) => void;
 }
 
-const EnclosingContext = createContext<Enclosing>({ depth: 0 });
+const ParentRegionContext = createContext<ParentRegion>({ depth: 0 });
 
 export interface Regions<T> {
   active: T;
@@ -21,7 +21,7 @@ export interface Regions<T> {
 }
 
 export function useRegions<const T>(names: readonly [T, ...T[]]): Regions<T> {
-  const { depth, stepOut } = use(EnclosingContext);
+  const { depth, stepOut } = use(ParentRegionContext);
   const [active, setActive] = useState(names[0]);
 
   if (!names.includes(active)) {
@@ -53,11 +53,11 @@ interface RegionProps<T> {
 
 export function Region<T>({ regions, name, children }: RegionProps<T>) {
   return (
-    <EnclosingContext value={{ depth: regions.depth + 1, stepOut: regions.step }}>
+    <ParentRegionContext value={{ depth: regions.depth + 1, stepOut: regions.step }}>
       <FocusScope focused={regions.active === name} onFocusRequest={() => regions.focus(name)}>
         {children}
       </FocusScope>
-    </EnclosingContext>
+    </ParentRegionContext>
   );
 }
 

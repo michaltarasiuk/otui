@@ -10,7 +10,7 @@ import { formatMetricValue } from "./metricValue.ts";
 const COLUMN_LABEL_WIDTH = 11;
 const COLUMN_COUNT_WIDTH = 9;
 
-function nonEmptyRange(buckets: Bucket[]) {
+function trimEmptyBuckets(buckets: Bucket[]) {
   const first = buckets.findIndex((bucket) => bucket.count > 0);
   const last = buckets.findLastIndex((bucket) => bucket.count > 0);
   return first === -1 ? [] : buckets.slice(first, last + 1);
@@ -35,7 +35,7 @@ interface BucketBarsProps {
 export function BucketBars({ distribution, unit, color }: BucketBarsProps) {
   const { width } = useAvailableSize();
 
-  const buckets = nonEmptyRange(bucketsOf(limitBuckets(distribution, 16)));
+  const buckets = trimEmptyBuckets(bucketsOf(limitBuckets(distribution, 16)));
   const maxCount = Math.max(...buckets.map((bucket) => bucket.count));
   const barColumns = Math.max(0, width - COLUMN_LABEL_WIDTH - COLUMN_COUNT_WIDTH - 4);
 

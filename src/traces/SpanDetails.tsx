@@ -2,7 +2,7 @@ import type { ScrollBoxRenderable } from "@opentui/core";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
 import { useConnection } from "#query/ConnectionContext.ts";
-import { Description, DetailsHeader, Id, Meta, Fact, Title } from "#ui/Details.tsx";
+import { Description, DetailsHeader, Id, Meta, Info, Title } from "#ui/Details.tsx";
 import { ErrorBoundary } from "#ui/ErrorBoundary.tsx";
 import { AttributesSection, KeyValueList, ScopeSection } from "#ui/KeyValueList.tsx";
 import { ScrollBox } from "#ui/ScrollBox.tsx";
@@ -30,16 +30,16 @@ function SpanHeading({ span }: SpanHeadingProps) {
       </DetailsHeader>
       <Meta>
         {isDefined(span.service_name) && (
-          <Fact>
+          <Info>
             <ServiceName name={span.service_name} />
-          </Fact>
+          </Info>
         )}
-        <Fact>{span.kind}</Fact>
-        <Fact>
+        <Info>{span.kind}</Info>
+        <Info>
           {formatTime(span.start_time)} {formatOffset(span.offset_ms)}
-        </Fact>
-        <Fact>{formatDuration(span.duration_ms)}</Fact>
-        {isDetached && <Fact>parent {span.parent_span_id} not received</Fact>}
+        </Info>
+        <Info>{formatDuration(span.duration_ms)}</Info>
+        {isDetached && <Info>parent {span.parent_span_id} not received</Info>}
       </Meta>
     </>
   );

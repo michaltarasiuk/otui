@@ -15,9 +15,9 @@ function emptyColumns(startMs: number, count: number) {
 }
 
 test("ends the columns at the newest bucket and fills the gaps", () => {
-  const occupied = [column(NOON_MS, 2, 1), column(NOON_MS + 20 * SECOND_MS, 3)];
+  const filled = [column(NOON_MS, 2, 1), column(NOON_MS + 20 * SECOND_MS, 3)];
 
-  const columns = timeColumns(occupied, NOON_MS + 30 * SECOND_MS, 5, undefined);
+  const columns = timeColumns(filled, NOON_MS + 30 * SECOND_MS, 5, undefined);
 
   expect(columns).toEqual([
     column(NOON_MS - 10 * SECOND_MS),
@@ -29,20 +29,20 @@ test("ends the columns at the newest bucket and fills the gaps", () => {
 });
 
 test("leaves out buckets before the first column", () => {
-  const occupied = [column(NOON_MS - 60 * SECOND_MS, 4), column(NOON_MS + 30 * SECOND_MS, 1)];
+  const filled = [column(NOON_MS - 60 * SECOND_MS, 4), column(NOON_MS + 30 * SECOND_MS, 1)];
 
-  const columns = timeColumns(occupied, NOON_MS + 30 * SECOND_MS, 3, undefined);
+  const columns = timeColumns(filled, NOON_MS + 30 * SECOND_MS, 3, undefined);
 
   expect(columns.map(({ count }) => count)).toEqual([0, 0, 1]);
 });
 
 test("centers the columns on the selected bucket, up to the newest bucket", () => {
-  const occupied = [column(NOON_MS - 600 * SECOND_MS, 1), column(NOON_MS, 1)];
+  const filled = [column(NOON_MS - 600 * SECOND_MS, 1), column(NOON_MS, 1)];
   const newestBucketMs = NOON_MS + 30 * SECOND_MS;
   const select = (from: number) => ({ from, to: from + TIME_BUCKET_MS });
 
-  const older = timeColumns(occupied, newestBucketMs, 5, select(NOON_MS - 600 * SECOND_MS));
-  const newest = timeColumns(occupied, newestBucketMs, 5, select(newestBucketMs));
+  const older = timeColumns(filled, newestBucketMs, 5, select(NOON_MS - 600 * SECOND_MS));
+  const newest = timeColumns(filled, newestBucketMs, 5, select(newestBucketMs));
 
   expect(older.map(({ from }) => from)).toEqual(
     [-620, -610, -600, -590, -580].map((seconds) => NOON_MS + seconds * SECOND_MS),

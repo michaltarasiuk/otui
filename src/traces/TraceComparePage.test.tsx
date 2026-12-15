@@ -11,10 +11,10 @@ import {
 import { hex, type StyledLine } from "#testing/styledFrame.ts";
 import { THEME } from "#ui/theme.ts";
 
-const WIDE = { size: { width: 140, height: 30 } };
+const WIDE_SCREEN = { size: { width: 140, height: 30 } };
 
 test("compares the marked trace with the selected one span by span", async () => {
-  const app = await renderComparison(WIDE);
+  const app = await renderComparison(WIDE_SCREEN);
 
   const frame = await app.waitFor((frame) => frame.spanDiffRows.length === 4);
 
@@ -29,7 +29,7 @@ test("compares the marked trace with the selected one span by span", async () =>
 });
 
 test("sums each operation's self time in both traces, biggest change first", async () => {
-  const app = await renderComparison(WIDE);
+  const app = await renderComparison(WIDE_SCREEN);
 
   const frame = await app.waitFor((frame) => frame.details.length > 0);
 
@@ -42,7 +42,7 @@ test("sums each operation's self time in both traces, biggest change first", asy
 });
 
 test("shows only the spans that changed", async () => {
-  const app = await renderComparison(WIDE);
+  const app = await renderComparison(WIDE_SCREEN);
 
   app.press("d");
   const frame = await app.waitFor((frame) => frame.spanDiffRows.length === 3);
@@ -56,7 +56,7 @@ test("shows only the spans that changed", async () => {
 });
 
 test("swaps the traces and keeps the selected span", async () => {
-  const app = await renderComparison(WIDE);
+  const app = await renderComparison(WIDE_SCREEN);
   app.press("e");
   await app.waitForSelection("added");
 
@@ -70,7 +70,7 @@ test("swaps the traces and keeps the selected span", async () => {
 });
 
 test("opens a span in the trace where it took longer, then comes back", async () => {
-  const app = await renderComparison(WIDE);
+  const app = await renderComparison(WIDE_SCREEN);
   app.press("x");
   await app.waitFor((frame) => frame.lines.includes("operation-a 66666666 → 11111111"));
   app.press("down");
@@ -94,7 +94,7 @@ test("opens a span in the trace where it took longer, then comes back", async ()
 });
 
 test("keeps the change scale on one line in a narrow terminal", async () => {
-  const app = await renderComparison(WIDE);
+  const app = await renderComparison(WIDE_SCREEN);
 
   app.resize(70, 18);
   const frame = await app.waitFor((frame) => frame.text.split("\n")[0]!.length === 70);
@@ -108,7 +108,7 @@ function barColors(line: StyledLine) {
 }
 
 test("grows the bar in red when a span got slower and in blue when it got faster", async () => {
-  const app = await renderComparison(WIDE);
+  const app = await renderComparison(WIDE_SCREEN);
   await app.waitFor((frame) => frame.spanDiffRows.length === 4);
 
   let frame = await app.captureStyles();
@@ -123,7 +123,7 @@ test("grows the bar in red when a span got slower and in blue when it got faster
 });
 
 test("offers to compare only traces with the same root span", async () => {
-  const app = await renderPage("traces", { ...WIDE, send: [otlpTraces, slowNestedTraces] });
+  const app = await renderPage("traces", { ...WIDE_SCREEN, send: [otlpTraces, slowNestedTraces] });
   await app.waitForRows([
     "operation-a 4 300.0ms",
     "operation-g",
@@ -144,7 +144,7 @@ test("offers to compare only traces with the same root span", async () => {
 });
 
 test("drops the compare key when the marked trace is gone", async () => {
-  const app = await renderComparison(WIDE);
+  const app = await renderComparison(WIDE_SCREEN);
   app.press("escape");
   await app.waitFor((frame) => frame.hints.includes("v compare"));
 
@@ -157,7 +157,7 @@ test("drops the compare key when the marked trace is gone", async () => {
 });
 
 test("leaves out the span keys once a compared trace is gone", async () => {
-  const app = await renderComparison(WIDE);
+  const app = await renderComparison(WIDE_SCREEN);
   await app.waitFor((frame) => frame.hints.includes("return open"));
 
   await app.receiver.run("DELETE FROM otlp_traces WHERE trace_id = $traceId", {
@@ -169,7 +169,7 @@ test("leaves out the span keys once a compared trace is gone", async () => {
 });
 
 test("offers to compare when a search hides the marked trace", async () => {
-  const app = await renderComparison(WIDE);
+  const app = await renderComparison(WIDE_SCREEN);
   app.press("escape");
   await app.waitFor((frame) => frame.hints.includes("v compare"));
 
@@ -183,7 +183,7 @@ test("offers to compare when a search hides the marked trace", async () => {
 });
 
 test("marks a trace on its waterfall and compares another one from there", async () => {
-  const app = await renderPage("traces", { ...WIDE, send: [otlpTraces, slowNestedTraces] });
+  const app = await renderPage("traces", { ...WIDE_SCREEN, send: [otlpTraces, slowNestedTraces] });
   await app.waitForRows([
     "operation-a 4 300.0ms",
     "operation-g",

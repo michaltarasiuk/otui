@@ -40,7 +40,7 @@ function clockPrecision(intervalMs: number) {
 }
 
 export function timeColumns(
-  occupied: TimeBucket[],
+  filled: TimeBucket[],
   newestBucketMs: number,
   columnCount: number,
   selected: TimeRange | undefined,
@@ -49,18 +49,18 @@ export function timeColumns(
     (selected?.from ?? newestBucketMs) + Math.floor(columnCount / 2) * TIME_BUCKET_MS;
   const end = Math.min(newestBucketMs, centered);
   const start = end - (columnCount - 1) * TIME_BUCKET_MS;
-  const occupiedByStart = new Map(occupied.map((column) => [column.from, column]));
+  const columnsByStart = new Map(filled.map((column) => [column.from, column]));
 
   return Array.from({ length: columnCount }, (_, offset) => {
     const from = start + offset * TIME_BUCKET_MS;
     return (
-      occupiedByStart.get(from) ??
+      columnsByStart.get(from) ??
       ({ from, to: from + TIME_BUCKET_MS, count: 0, errorCount: 0 } satisfies TimeBucket)
     );
   });
 }
 
-export function hiddenColumns(occupied: TimeBucket[], columns: TimeBucket[]) {
+export function hiddenColumns(filled: TimeBucket[], columns: TimeBucket[]) {
   const first = columns.at(0);
   const last = columns.at(-1);
   if (!isDefined(first) || !isDefined(last)) {
@@ -68,8 +68,8 @@ export function hiddenColumns(occupied: TimeBucket[], columns: TimeBucket[]) {
   }
 
   return {
-    earlier: occupied.some((column) => column.to <= first.from),
-    later: occupied.some((column) => column.from >= last.to),
+    earlier: filled.some((column) => column.to <= first.from),
+    later: filled.some((column) => column.from >= last.to),
   };
 }
 

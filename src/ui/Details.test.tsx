@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 
 import { render } from "#testing/render.tsx";
 
-import { DetailsHeader, Fact, Id, Meta, Title } from "./Details.tsx";
+import { DetailsHeader, Info, Id, Meta, Title } from "./Details.tsx";
 
 test("keeps a long title on one line above the meta line", async () => {
   const screen = await render(
@@ -12,15 +12,15 @@ test("keeps a long title on one line above the meta line", async () => {
         <Id>id-a</Id>
       </DetailsHeader>
       <Meta>
-        <Fact>fact-a</Fact>
+        <Info>info-a</Info>
       </Meta>
     </box>,
     { width: 30, height: 4 },
   );
 
-  const frame = await screen.waitForText("fact-a");
+  const frame = await screen.waitForText("info-a");
 
   expect(frame.lines[0]).toEndWith("id-a");
   expect(frame.lines[0]).toContain("...");
-  expect(frame.lines[1]).toBe("fact-a");
+  expect(frame.lines[1]).toBe("info-a");
 });

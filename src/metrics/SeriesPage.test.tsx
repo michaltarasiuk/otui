@@ -5,7 +5,7 @@ import { atSecond, fakeClock } from "#testing/clock.ts";
 import { DETAILS_SIZE, openMetric, renderMetricList } from "#testing/fixtures/metrics.ts";
 import { metricsRequest, TEMPORALITY } from "#testing/fixtures/otlp.ts";
 import { failedChildSpanId, failedTraceId, otlpTraces } from "#testing/fixtures/traces.ts";
-import { CHART_DOTS_REGEX } from "#testing/frame.ts";
+import { chartDotsRe } from "#testing/frame.ts";
 import { DEFAULT_COLOR } from "#testing/styledFrame.ts";
 import { THEME } from "#ui/theme.ts";
 import { SECOND_MS } from "#utils/time.ts";
@@ -21,7 +21,7 @@ test("draws the chart on the frame the metric first shows", async () => {
   app.press("return");
   const frame = await app.waitFor((frame) => frame.isOnDetails);
 
-  expect(frame.text).toMatch(CHART_DOTS_REGEX);
+  expect(frame.text).toMatch(chartDotsRe);
 });
 
 test("opens a counter's series with their rates and totals", async () => {

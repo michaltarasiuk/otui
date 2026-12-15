@@ -40,7 +40,7 @@ export async function render(node: React.ReactNode, size: Size) {
 
 export async function mount(node: React.ReactNode, size: Size) {
   const setup = await createTestRenderer({ ...RENDERER_CONFIG, ...size, kittyKeyboard: true });
-  const { keymap, diagnostics } = createDiagnosedKeymap(setup.renderer);
+  const { keymap, diagnostics } = createTestKeymap(setup.renderer);
   const root = createRoot(setup.renderer);
   root.render(
     <StrictMode>
@@ -92,7 +92,7 @@ export async function mount(node: React.ReactNode, size: Size) {
 
   function waitFor(
     predicate: (frame: Frame) => boolean,
-    expected = `a frame matching ${describePredicate(predicate)}`,
+    expected = `a frame matching ${predicateName(predicate)}`,
   ) {
     return waitUntil(() => new Frame(setup.captureCharFrame()), predicate, expected);
   }
@@ -158,7 +158,7 @@ export async function mount(node: React.ReactNode, size: Size) {
   return { screen, unmount };
 }
 
-function describePredicate(predicate: (frame: Frame) => boolean) {
+function predicateName(predicate: (frame: Frame) => boolean) {
   return predicate.name === "" ? predicate.toString() : predicate.name;
 }
 
@@ -166,7 +166,7 @@ function runPendingEffects() {
   return new Promise((resolve) => setImmediate(resolve));
 }
 
-function createDiagnosedKeymap(renderer: CliRenderer) {
+function createTestKeymap(renderer: CliRenderer) {
   const keymap = createDefaultOpenTuiKeymap(renderer);
   registerUnresolvedCommandWarnings(keymap);
   registerDeadBindingWarnings(keymap);

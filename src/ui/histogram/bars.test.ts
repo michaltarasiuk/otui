@@ -30,32 +30,32 @@ test("overlaps ranges that share more than an edge", () => {
   expect(overlaps({ from: 1, to: 5 }, { from: 0, to: 1 })).toBe(false);
 });
 
-test("selects the last occupied range first, then steps to the nearest one", () => {
-  const occupied = [range(0, 1), range(2, 3), range(3, 4)];
+test("selects the last filled range first, then steps to the nearest one", () => {
+  const filled = [range(0, 1), range(2, 3), range(3, 4)];
 
-  expect(stepSelection(occupied, undefined, 1)).toEqual({ from: 3, to: 4 });
-  expect(stepSelection(occupied, undefined, -1)).toEqual({ from: 3, to: 4 });
-  expect(stepSelection(occupied, { from: 3, to: 4 }, -1)).toEqual({ from: 2, to: 3 });
-  expect(stepSelection(occupied, { from: 2, to: 3 }, -1)).toEqual({ from: 0, to: 1 });
-  expect(stepSelection(occupied, { from: 0, to: 1 }, 1)).toEqual({ from: 2, to: 3 });
+  expect(stepSelection(filled, undefined, 1)).toEqual({ from: 3, to: 4 });
+  expect(stepSelection(filled, undefined, -1)).toEqual({ from: 3, to: 4 });
+  expect(stepSelection(filled, { from: 3, to: 4 }, -1)).toEqual({ from: 2, to: 3 });
+  expect(stepSelection(filled, { from: 2, to: 3 }, -1)).toEqual({ from: 0, to: 1 });
+  expect(stepSelection(filled, { from: 0, to: 1 }, 1)).toEqual({ from: 2, to: 3 });
 });
 
-test("stays on the first or last occupied range at either end", () => {
-  const occupied = [range(0, 1), range(1, 2)];
+test("stays on the first or last filled range at either end", () => {
+  const filled = [range(0, 1), range(1, 2)];
 
-  expect(stepSelection(occupied, { from: 0, to: 1 }, -1)).toEqual({ from: 0, to: 1 });
-  expect(stepSelection(occupied, { from: 1, to: 2 }, 1)).toEqual({ from: 1, to: 2 });
+  expect(stepSelection(filled, { from: 0, to: 1 }, -1)).toEqual({ from: 0, to: 1 });
+  expect(stepSelection(filled, { from: 1, to: 2 }, 1)).toEqual({ from: 1, to: 2 });
 });
 
-test("steps from an unoccupied selection to the nearest range on either side", () => {
-  const occupied = [range(0, 1), range(5, 6)];
-  const unoccupied = range(2, 3);
+test("steps from an empty selection to the nearest range on either side", () => {
+  const filled = [range(0, 1), range(5, 6)];
+  const emptyRange = range(2, 3);
 
-  expect(stepSelection(occupied, unoccupied, 1)).toEqual({ from: 5, to: 6 });
-  expect(stepSelection(occupied, unoccupied, -1)).toEqual({ from: 0, to: 1 });
+  expect(stepSelection(filled, emptyRange, 1)).toEqual({ from: 5, to: 6 });
+  expect(stepSelection(filled, emptyRange, -1)).toEqual({ from: 0, to: 1 });
 });
 
-test("selects nothing when no range is occupied", () => {
+test("selects nothing when no range is filled", () => {
   expect(stepSelection([], undefined, 1)).toBeUndefined();
   expect(stepSelection([], { from: 4, to: 5 }, 1)).toEqual({ from: 4, to: 5 });
 });

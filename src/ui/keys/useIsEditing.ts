@@ -9,7 +9,7 @@ interface EditingStore {
   getSnapshot: () => boolean;
 }
 
-const stores = new WeakMap<CliRenderer, EditingStore>();
+const editingStores = new WeakMap<CliRenderer, EditingStore>();
 
 function createEditingStore(renderer: CliRenderer): EditingStore {
   const callbacks = new Set<() => void>();
@@ -40,12 +40,12 @@ function createEditingStore(renderer: CliRenderer): EditingStore {
 }
 
 function editingStore(renderer: CliRenderer) {
-  const existing = stores.get(renderer);
+  const existing = editingStores.get(renderer);
   if (isDefined(existing)) {
     return existing;
   }
   const store = createEditingStore(renderer);
-  stores.set(renderer, store);
+  editingStores.set(renderer, store);
   return store;
 }
 

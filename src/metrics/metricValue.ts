@@ -24,12 +24,12 @@ const BYTES_PER_UNIT: Record<string, number> = {
   TiBy: 1024 ** 4,
 };
 
-const dimensionlessUnits = new Set(["", "1"]);
-const ANNOTATION_UNIT_REGEX = /^\{[^}]*\}$/;
+const emptyUnits = new Set(["", "1"]);
+const annotationUnitRe = /^\{[^}]*\}$/;
 const PER_SECOND = "/s";
 
-const COMPACT_FROM = 1e6;
-const ROUND_FROM = 1000;
+const MIN_COMPACT_VALUE = 1e6;
+const MIN_ROUNDED_VALUE = 1000;
 
 const compactFormatter = new Intl.NumberFormat(undefined, {
   notation: "compact",
@@ -40,10 +40,10 @@ const fractionFormatter = new Intl.NumberFormat(undefined, { maximumSignificantD
 
 function formatNumber(value: number) {
   const absoluteValue = Math.abs(value);
-  if (absoluteValue >= COMPACT_FROM) {
+  if (absoluteValue >= MIN_COMPACT_VALUE) {
     return compactFormatter.format(value);
   }
-  if (absoluteValue >= ROUND_FROM || Number.isInteger(value)) {
+  if (absoluteValue >= MIN_ROUNDED_VALUE || Number.isInteger(value)) {
     return integerFormatter.format(value);
   }
   return fractionFormatter.format(value);
@@ -64,7 +64,7 @@ export function formatMetricValue(value: number, unit: string): string {
   if (isDefined(bytes)) {
     return formatBytes(value * bytes);
   }
-  if (dimensionlessUnits.has(unit) || ANNOTATION_UNIT_REGEX.test(unit)) {
+  if (emptyUnits.has(unit) || annotationUnitRe.test(unit)) {
     return formatNumber(value);
   }
   if (unit === "%") {

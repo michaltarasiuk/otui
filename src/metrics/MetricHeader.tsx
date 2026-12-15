@@ -1,4 +1,4 @@
-import { Description, DetailsHeader, Id, Meta, Fact, Title } from "#ui/Details.tsx";
+import { Description, DetailsHeader, Id, Meta, Info, Title } from "#ui/Details.tsx";
 import { ServiceName } from "#ui/ServiceName.tsx";
 import { isDefined } from "#utils/isDefined.ts";
 import { formatCount } from "#utils/number.ts";
@@ -21,13 +21,13 @@ export function MetricHeader({ metric, seriesCount }: MetricHeaderProps) {
       </DetailsHeader>
       <Meta>
         {isDefined(metric.service_name) && (
-          <Fact>
+          <Info>
             <ServiceName name={metric.service_name} />
-          </Fact>
+          </Info>
         )}
-        {metric.unit !== "" && <Fact>unit {metric.unit}</Fact>}
-        {isDefined(temporality) && <Fact>{temporality}</Fact>}
-        <Fact>{formatCount(seriesCount, "series", "series")}</Fact>
+        {metric.unit !== "" && <Info>unit {metric.unit}</Info>}
+        {isDefined(temporality) && <Info>{temporality}</Info>}
+        <Info>{formatCount(seriesCount, "series", "series")}</Info>
       </Meta>
       {metric.description !== "" && <Description>{metric.description}</Description>}
     </>

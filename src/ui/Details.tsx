@@ -58,12 +58,12 @@ export function Meta({ children }: MetaProps) {
   );
 }
 
-interface FactProps {
+interface InfoProps {
   color?: ColorInput;
   children: React.ReactNode;
 }
 
-export function Fact({ color = THEME.textMuted, children }: FactProps) {
+export function Info({ color = THEME.textMuted, children }: InfoProps) {
   return (
     <text fg={color} wrapMode="none" flexShrink={0}>
       {children}

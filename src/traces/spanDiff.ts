@@ -45,7 +45,7 @@ function childrenOf(children: Map<string | null, Span[]>, parent: Span | undefin
   return isDefined(parent) ? (children.get(parent.span_id) ?? []) : [];
 }
 
-function byDiffId(siblings: Span[], parentId: string) {
+function spansByDiffId(siblings: Span[], parentId: string) {
   const seen = new Map<string, number>();
   return new Map(
     siblings.map((span) => {
@@ -70,7 +70,7 @@ function diffSide(spans: Span[]): DiffSide {
   return { self: selfTimes(spans), children: childrenById(spans) };
 }
 
-function siblingDiffs(
+function diffSiblings(
   before: DiffSide,
   after: DiffSide,
   beforeSpans: Span[],
@@ -78,8 +78,8 @@ function siblingDiffs(
   parentId: string,
   depth: number,
 ): SpanDiff[] {
-  const beforeById = byDiffId(beforeSpans, parentId);
-  const afterById = byDiffId(afterSpans, parentId);
+  const beforeById = spansByDiffId(beforeSpans, parentId);
+  const afterById = spansByDiffId(afterSpans, parentId);
   const siblings = [...new Set([...afterById.keys(), ...beforeById.keys()])].map((id) => {
     const beforeSpan = beforeById.get(id);
     const afterSpan = afterById.get(id);
@@ -100,7 +100,7 @@ function siblingDiffs(
     .toSorted((a, b) => a.offsetMs - b.offsetMs)
     .flatMap(({ row }) => [
       row,
-      ...siblingDiffs(
+      ...diffSiblings(
         before,
         after,
         childrenOf(before.children, row.before),
@@ -112,7 +112,7 @@ function siblingDiffs(
 }
 
 export function diffSpans(before: Span[], after: Span[]) {
-  return siblingDiffs(
+  return diffSiblings(
     diffSide(before),
     diffSide(after),
     before.filter((span) => isRoot(span)),

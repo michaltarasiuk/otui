@@ -50,7 +50,7 @@ function TracesHistogram({ filters, selected }: TracesHistogramProps) {
   return (
     <TimeHistogram
       title="Traces over time"
-      occupied={buckets}
+      filled={buckets}
       newestBucketMs={newestBucketMs}
       selected={selected}
     />
@@ -163,7 +163,7 @@ export function TracesPage() {
             <BackKey />
           ))}
         {isDefined(histogram) && histogram.buckets.length > 0 && (
-          <RangeKeys timeRange={timeRange} occupied={histogram.buckets} />
+          <RangeKeys timeRange={timeRange} filled={histogram.buckets} />
         )}
         <Key name="s" onPress={() => setShowErrorsOnly((old) => !old)}>
           status

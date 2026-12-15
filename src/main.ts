@@ -1,5 +1,3 @@
-import dedent from "dedent";
-
 import { startTui } from "#app/tui.tsx";
 import { startMcpServer } from "#mcp/mcpServer.ts";
 import { type Receiver, startReceiver } from "#receiver/receiver.ts";
@@ -71,11 +69,11 @@ function stopSignal() {
 }
 
 async function runHeadless(receiver: Receiver, mcpUrl: string | undefined) {
-  console.log(dedent`
-    otui ${VERSION} is receiving OTLP/HTTP on ${receiver.httpUrl} and OTLP/gRPC on ${receiver.grpcUrl}
-    ${isDefined(mcpUrl) ? `MCP: ${mcpUrl}` : "MCP is off; --mcp serves it"}
-    Press ctrl+c to stop.
-  `);
+  console.log(
+    `otui ${VERSION} is receiving OTLP/HTTP on ${receiver.httpUrl} and OTLP/gRPC on ${receiver.grpcUrl}\n` +
+      `${isDefined(mcpUrl) ? `MCP: ${mcpUrl}` : "MCP is off; --mcp serves it"}\n` +
+      "Press ctrl+c to stop.",
+  );
   await stopSignal();
 }
 

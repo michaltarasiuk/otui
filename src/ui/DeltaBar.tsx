@@ -4,7 +4,7 @@ import { formatDuration, formatOffset } from "#utils/time.ts";
 
 import { THEME } from "./theme.ts";
 
-const HALF_GROW_TOTAL = 1000;
+const MAX_GROW = 1000;
 
 interface DeltaBarProps {
   deltaMs: number;
@@ -12,20 +12,20 @@ interface DeltaBarProps {
 }
 
 export function DeltaBar({ deltaMs, maxDeltaMs }: DeltaBarProps) {
-  const size = maxDeltaMs > 0 ? (Math.abs(deltaMs) / maxDeltaMs) * HALF_GROW_TOTAL : 0;
+  const size = maxDeltaMs > 0 ? (Math.abs(deltaMs) / maxDeltaMs) * MAX_GROW : 0;
   const faster = deltaMs < 0 ? size : 0;
   const slower = deltaMs > 0 ? size : 0;
 
   return (
     <box flexDirection="row" flexGrow={1}>
-      <box flexGrow={HALF_GROW_TOTAL - faster} flexBasis={0} />
+      <box flexGrow={MAX_GROW - faster} flexBasis={0} />
       {faster > 0 && (
         <box flexGrow={faster} flexBasis={0} minWidth={1} backgroundColor={THEME.bar} />
       )}
       {slower > 0 && (
         <box flexGrow={slower} flexBasis={0} minWidth={1} backgroundColor={THEME.textError} />
       )}
-      <box flexGrow={HALF_GROW_TOTAL - slower} flexBasis={0} />
+      <box flexGrow={MAX_GROW - slower} flexBasis={0} />
     </box>
   );
 }

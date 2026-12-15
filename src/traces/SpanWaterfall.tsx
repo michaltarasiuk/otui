@@ -1,5 +1,5 @@
 import { ServiceName } from "#ui/ServiceName.tsx";
-import { Cell, createColumnHelper, Secondary, Table } from "#ui/table/Table.tsx";
+import { Cell, createColumnHelper, MutedText, Table } from "#ui/table/Table.tsx";
 import type { Table as TableInstance } from "#ui/table/useTable.ts";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -56,7 +56,7 @@ export function SpanWaterfall({
           <Cell color={nameColor(span, highlighted)}>
             {indent(span.depth)}
             {getValue()}
-            {isDefined(hidden) && <Secondary> +{hidden}</Secondary>}
+            {isDefined(hidden) && <MutedText> +{hidden}</MutedText>}
           </Cell>
         );
       },
