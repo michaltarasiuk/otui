@@ -334,6 +334,26 @@ test("names the ports when it can't listen on them", async () => {
   );
 });
 
+test("suggests other ports when only the HTTP port is taken", async () => {
+  const [httpPort, grpcPort] = freePortPair();
+  using _server = Bun.serve({
+    hostname: LOOPBACK_HOST,
+    port: httpPort,
+    fetch: () => new Response(),
+  });
+
+  const error = await startReceiver({
+    host: LOOPBACK_HOST,
+    httpPort,
+    grpcPort,
+    retentionMs: RETENTION_MS,
+    memoryLimitBytes: MEMORY_LIMIT_BYTES,
+  }).catch((error: unknown) => error);
+
+  expect(error).toBeInstanceOf(StartupError);
+  expect(error).toHaveProperty("message", expect.stringContaining("--http-port"));
+});
+
 test("reports the ports only when another receiver is using them", async () => {
   const [httpPort, grpcPort] = freePortPair();
 
