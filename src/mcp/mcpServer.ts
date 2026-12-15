@@ -8,31 +8,65 @@ import {
   McpServer,
   originValidationResponse,
 } from "@modelcontextprotocol/server";
-import dedent from "dedent";
 
 import { errorMessage, StartupError } from "#utils/error.ts";
 import { LOOPBACK_HOST } from "#utils/loopback.ts";
 
-import { registerTools } from "./tools.ts";
+import { registerCompareTracesTool } from "./compareTraces.ts";
+import { registerGetMetricTool } from "./getMetric.ts";
+import { registerGetSpanTool } from "./getSpan.ts";
+import { registerGetTraceTool } from "./getTrace.ts";
+import { registerListLogsTool } from "./listLogs.ts";
+import { registerListMetricsTool } from "./listMetrics.ts";
+import { registerListTracesTool } from "./listTraces.ts";
 
-const INSTRUCTIONS = dedent`
-  otui keeps the OpenTelemetry traces, metrics, and logs it receives in memory for a limited time.
-  Start with a list tool, then use the IDs and names it returns.
-  list_traces gives trace IDs for get_trace, compare_traces, and list_logs.
-  get_trace gives span IDs for get_span. list_metrics gives names for get_metric.
-`;
+const MCP_PATH = "/mcp";
+
+const INSTRUCTIONS =
+  "otui keeps the OpenTelemetry traces, metrics, and logs it receives in memory for a limited time. " +
+  "Start with a list tool, then use the IDs and names it returns. " +
+  "list_traces gives trace IDs for get_trace, compare_traces, and list_logs. " +
+  "get_trace gives span IDs for get_span. " +
+  "list_metrics gives names for get_metric.";
 
 function createServer(connection: DuckDBConnection, version: string) {
   const server = new McpServer({ name: "otui", version }, { instructions: INSTRUCTIONS });
-  registerTools(server, connection);
+
+  registerListTracesTool(server, connection);
+  registerGetTraceTool(server, connection);
+  registerCompareTracesTool(server, connection);
+  registerGetSpanTool(server, connection);
+  registerListMetricsTool(server, connection);
+  registerGetMetricTool(server, connection);
+  registerListLogsTool(server, connection);
+
   return server;
 }
 
 function respond(handler: McpHttpHandler, request: Request) {
-  const rejected =
+  const rejection =
     hostHeaderValidationResponse(request, localhostAllowedHostnames()) ??
     originValidationResponse(request, localhostAllowedOrigins());
-  return rejected ?? handler.fetch(request);
+
+  return rejection ?? handler.fetch(request);
+}
+
+function serve(handler: McpHttpHandler, port: number) {
+  try {
+    return Bun.serve({
+      hostname: LOOPBACK_HOST,
+      port,
+      idleTimeout: 0,
+      routes: { [MCP_PATH]: (request) => respond(handler, request) },
+      fetch: () => new Response("Not found", { status: 404 }),
+    });
+  } catch (error) {
+    throw new StartupError(
+      `couldn't serve MCP on ${LOOPBACK_HOST}:${port}; pick another port with --mcp-port\n` +
+        errorMessage(error),
+      { cause: error },
+    );
+  }
 }
 
 interface McpServerOptions {
@@ -43,28 +77,13 @@ interface McpServerOptions {
 
 export function startMcpServer({ connection, port, version }: McpServerOptions) {
   const handler = createMcpHandler(() => createServer(connection, version));
+  const httpServer = serve(handler, port);
 
-  try {
-    const httpServer = Bun.serve({
-      hostname: LOOPBACK_HOST,
-      port,
-      routes: { "/mcp": (request) => respond(handler, request) },
-      fetch: () => new Response("Not found", { status: 404 }),
-    });
-    return {
-      url: `http://${LOOPBACK_HOST}:${port}/mcp`,
-      async [Symbol.asyncDispose]() {
-        await handler.close();
-        await httpServer.stop(true);
-      },
-    };
-  } catch (error) {
-    throw new StartupError(
-      dedent`
-        couldn't serve MCP on ${LOOPBACK_HOST}:${port}; pick another port with --mcp-port
-        ${errorMessage(error)}
-      `,
-      { cause: error },
-    );
-  }
+  return {
+    url: `http://${LOOPBACK_HOST}:${port}${MCP_PATH}`,
+    async [Symbol.asyncDispose]() {
+      await handler.close();
+      await httpServer.stop(true);
+    },
+  };
 }

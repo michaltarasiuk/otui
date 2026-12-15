@@ -26,7 +26,7 @@ import { StartupError } from "#utils/error.ts";
 
 import { startMcpServer } from "./mcpServer.ts";
 
-function gaugeWithSeries(count: number) {
+function metricWithSeries(count: number) {
   const gauge = Array.from({ length: count }, (_, index) => ({
     time: new Date(),
     value: index,
@@ -81,27 +81,21 @@ test("lists traces with the same search as the app", async () => {
       expect.objectContaining({ trace_id: failedTraceId }),
       expect.objectContaining({ trace_id: nestedTraceId }),
     ],
-    more: false,
   });
   expect(await mcp.callJson("list_traces", { search: "duration>200ms" })).toEqual({
     traces: [expect.objectContaining({ trace_id: failedTraceId, error_count: 2 })],
-    more: false,
   });
 });
 
-test("says when more traces match than the limit", async () => {
+test("lists no more traces than the limit", async () => {
   const mcp = await startTestMcp({ send: [otlpTraces] });
 
   const list = await mcp.callJson("list_traces", { limit: 2 });
 
-  expect(list).toEqual({
-    traces: [expect.anything(), expect.anything()],
-    more: true,
-    hint: "More traces match than the 2 shown. Narrow the search, or raise limit up to 200.",
-  });
+  expect(list).toEqual({ traces: [expect.anything(), expect.anything()] });
 });
 
-test("only asks to narrow the search at the largest limit", async () => {
+test("lists up to 200 traces", async () => {
   const time = new Date();
   const spans = Array.from({ length: 201 }, (_, index) => ({
     traceId: fakeTraceId((index + 1).toString(16).padStart(4, "0")),
@@ -113,30 +107,23 @@ test("only asks to narrow the search at the largest limit", async () => {
 
   const list = await mcp.callJson("list_traces", { limit: 200 });
 
-  expect(list).toMatchObject({
-    more: true,
-    hint: "More traces match than the 200 shown. Narrow the search.",
-  });
+  expect(list).toHaveProperty("traces.length", 200);
 });
 
-test("says when otui has received nothing to list", async () => {
+test("lists nothing when otui has received nothing", async () => {
   const mcp = await startTestMcp();
 
   const list = await mcp.callJson("list_traces");
 
-  expect(list).toEqual({ traces: [], more: false, hint: "otui has received no traces yet." });
+  expect(list).toEqual({ traces: [] });
 });
 
-test("says how many are stored when none match", async () => {
+test("lists nothing when none match", async () => {
   const mcp = await startTestMcp({ send: [otlpTraces] });
 
   const list = await mcp.callJson("list_traces", { search: "operation-z" });
 
-  expect(list).toEqual({
-    traces: [],
-    more: false,
-    hint: "None match, of the 3 traces otui stores. Loosen the search or filters.",
-  });
+  expect(list).toEqual({ traces: [] });
 });
 
 test("refuses an operation without its service", async () => {
@@ -297,11 +284,10 @@ test("lists logs at or above a severity", async () => {
 
   expect(logs).toEqual({
     logs: [expect.objectContaining({ severity: "ERROR", service: "service-a", body: "message-b" })],
-    more: false,
   });
 });
 
-test("cuts a long log body and says how much it left out", async () => {
+test("returns a long log body in full", async () => {
   const mcp = await startTestMcp({
     send: [
       logsRequest({ service: "service-a", logs: [{ time: new Date(), body: "a".repeat(5000) }] }),
@@ -310,12 +296,10 @@ test("cuts a long log body and says how much it left out", async () => {
 
   const logs = await mcp.callJson("list_logs");
 
-  expect(logs).toMatchObject({
-    logs: [expect.objectContaining({ body: `${"a".repeat(1000)}… (4,000 more characters)` })],
-  });
+  expect(logs).toMatchObject({ logs: [expect.objectContaining({ body: "a".repeat(5000) })] });
 });
 
-test("cuts a long attribute value on a span", async () => {
+test("returns a long attribute value on a span in full", async () => {
   const time = new Date();
   const mcp = await startTestMcp({
     send: [
@@ -340,9 +324,7 @@ test("cuts a long attribute value on a span", async () => {
     span_id: nestedRootSpanId,
   });
 
-  expect(span).toMatchObject({
-    attributes: { "attribute.a": `${"a".repeat(1000)}… (500 more characters)` },
-  });
+  expect(span).toMatchObject({ attributes: { "attribute.a": "a".repeat(1500) } });
 });
 
 test("reads a metric's series", async () => {
@@ -453,7 +435,7 @@ test("finds a metric by its exact name among many that contain it", async () => 
 });
 
 test("shows a metric's first series by attributes and counts the rest", async () => {
-  const mcp = await startTestMcp({ send: [gaugeWithSeries(500)] });
+  const mcp = await startTestMcp({ send: [metricWithSeries(500)] });
 
   const text = await mcp.callText("get_metric", { name: "metric.a", limit: 3 });
 
@@ -472,7 +454,7 @@ test("shows a metric's first series by attributes and counts the rest", async ()
 });
 
 test("keeps a metric with many series to a readable size", async () => {
-  const mcp = await startTestMcp({ send: [gaugeWithSeries(500)] });
+  const mcp = await startTestMcp({ send: [metricWithSeries(500)] });
 
   const text = await mcp.callText("get_metric", { name: "metric.a" });
 
@@ -512,7 +494,6 @@ test("lists metrics without internal IDs, with temporality as a word", async () 
         series_count: 1,
       },
     ],
-    more: false,
   });
 });
 
@@ -573,7 +554,7 @@ test("rounds a histogram's percentiles", async () => {
 });
 
 test("returns each result as structured content that matches its text and schema", async () => {
-  const mcp = await startTestMcp({ send: [otlpTraces, slowNestedTraces, gaugeWithSeries(2)] });
+  const mcp = await startTestMcp({ send: [otlpTraces, slowNestedTraces, metricWithSeries(2)] });
   const calls = [
     { name: "list_traces", arguments: {} },
     {
