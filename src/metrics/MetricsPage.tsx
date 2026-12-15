@@ -20,10 +20,10 @@ import { isDefined } from "#utils/isDefined.ts";
 import { formatShownCount } from "#utils/number.ts";
 
 import { BY_NAME, METRIC_SORT_COLUMNS } from "./metric.ts";
+import type { MetricListView } from "./metricData.ts";
 import { MetricDetails } from "./MetricDetails.tsx";
 import { metricListQuery } from "./metricQueries.ts";
 import { MetricTable } from "./MetricTable.tsx";
-import type { MetricQuery } from "./readMetrics.ts";
 
 export function MetricsPage() {
   const navigate = useNavigate();
@@ -33,8 +33,8 @@ export function MetricsPage() {
   const deferredSort = useDeferredValue(sort);
   const detailsRef = useRef<ScrollBoxRenderable>(null);
 
-  const query: MetricQuery = { search: search.deferredText, sort: deferredSort };
-  const metricList = useSuspenseQuery(metricListQuery(connection, query));
+  const view: MetricListView = { search: search.deferredText, sort: deferredSort };
+  const metricList = useSuspenseQuery(metricListQuery(connection, view));
   const { metrics, totalCount } = metricList.data;
 
   const table = useTable({ data: metrics, getRowId: (metric) => metric.metric_id });

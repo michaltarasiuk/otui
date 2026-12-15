@@ -1,9 +1,9 @@
 import type { DuckDBConnection } from "@duckdb/node-api";
-import { z } from "zod";
 
 import logCount from "#logs/sql/logCount.sql" with { type: "text" };
 import logList from "#logs/sql/logList.sql" with { type: "text" };
 import logTimeline from "#logs/sql/logTimeline.sql" with { type: "text" };
+import { readRows, readTotalCount } from "#telemetry/rows.ts";
 import { searchParams } from "#telemetry/search.ts";
 import {
   bucketParams,
@@ -19,18 +19,19 @@ import { lowestSeverityNumber, type SeverityLevel } from "./severity.ts";
 
 const ANY_SEVERITY_NUMBER = 0;
 
-export interface LogFilter {
+export interface LogFilters {
   search: string;
   minSeverity?: SeverityLevel;
   traceId?: string;
   spanId?: string;
 }
 
-export interface LogQuery extends LogFilter {
+export interface LogListView {
+  filters: LogFilters;
   timeRange?: TimeRange;
 }
 
-function filterParams({ search, minSeverity, traceId, spanId }: LogFilter) {
+function filterParams({ search, minSeverity, traceId, spanId }: LogFilters) {
   return {
     ...searchParams(search),
     minSeverityNumber: isDefined(minSeverity)
@@ -41,30 +42,26 @@ function filterParams({ search, minSeverity, traceId, spanId }: LogFilter) {
   };
 }
 
-export async function readLogList(
+export function readLogs(
   connection: DuckDBConnection,
-  { timeRange, ...filter }: LogQuery,
+  { filters, timeRange }: LogListView,
   limit: number,
 ) {
-  const reader = await connection.runAndReadAll(logList, {
-    ...filterParams(filter),
-    ...timeRangeParams(timeRange),
-    limit,
-  });
-  return Log.array().parse(reader.getRowObjectsJS());
+  const params = { ...filterParams(filters), ...timeRangeParams(timeRange), limit };
+  return readRows(connection, logList, params, Log);
 }
 
-export async function readLogTimeline(connection: DuckDBConnection, filter: LogFilter) {
+export function readLogCount(connection: DuckDBConnection) {
+  return readTotalCount(connection, logCount);
+}
+
+export async function readLogHistogram(connection: DuckDBConnection, filters: LogFilters) {
   const newestBucketMs = bucketStart(Date.now());
-  const reader = await connection.runAndReadAll(logTimeline, {
-    ...filterParams(filter),
+  const params = {
+    ...filterParams(filters),
     ...bucketParams(newestBucketMs),
     errorSeverityNumber: lowestSeverityNumber("ERROR"),
-  });
-  return { newestBucketMs, occupied: TimeBucket.array().parse(reader.getRowObjectsJS()) };
-}
-
-export async function readLogCount(connection: DuckDBConnection) {
-  const reader = await connection.runAndReadAll(logCount);
-  return z.number().parse(reader.value(0, 0));
+  };
+  const buckets = await readRows(connection, logTimeline, params, TimeBucket);
+  return { buckets, newestBucketMs };
 }

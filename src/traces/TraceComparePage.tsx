@@ -26,7 +26,7 @@ import {
 } from "./spanDiff.ts";
 import { SpanDiffTable } from "./SpanDiffTable.tsx";
 import { TraceCompareHeader } from "./TraceCompareHeader.tsx";
-import { traceSpansQuery } from "./traceQueries.ts";
+import { spansQuery } from "./traceQueries.ts";
 
 export function TraceComparePage() {
   const { before, after } = useParams({ from: "/traces/$before/vs/$after" });
@@ -39,7 +39,7 @@ export function TraceComparePage() {
   const [beforeId, afterId] = deferredIsSwapped ? [after, before] : [before, after];
 
   const [beforeSpans, afterSpans] = useSuspenseQueries({
-    queries: [traceSpansQuery(connection, beforeId), traceSpansQuery(connection, afterId)],
+    queries: [spansQuery(connection, beforeId), spansQuery(connection, afterId)],
   });
   const [root] = afterSpans.data;
   const isGone = !isDefined(root) || beforeSpans.data.length === 0;

@@ -4,7 +4,7 @@ import { metricsRequest, TEMPORALITY } from "#testing/fixtures/otlp.ts";
 import { startTestReceiver, type TestReceiver } from "#testing/receiver.ts";
 import { SECOND_MS } from "#utils/time.ts";
 
-import { readMetricSeries, readNamedMetrics, readSeriesExemplars } from "./readMetrics.ts";
+import { readSeries, readNamedMetrics, readExemplars } from "./metricData.ts";
 
 const START_MS = Date.now() - 60 * SECOND_MS;
 
@@ -15,7 +15,7 @@ function at(seconds: number) {
 async function readStats(receiver: TestReceiver, name: string, windowStartMs?: number) {
   const connection = await receiver.connect();
   const [metric] = await readNamedMetrics(connection, name, undefined);
-  const [series] = await readMetricSeries(connection, metric!, windowStartMs);
+  const [series] = await readSeries(connection, metric!, windowStartMs);
   return series?.stats;
 }
 
@@ -426,14 +426,9 @@ test("lists only the exemplars recorded within the window", async () => {
   );
   const connection = await receiver.connect();
   const [metric] = await readNamedMetrics(connection, "metric.a", undefined);
-  const [series] = await readMetricSeries(connection, metric!);
+  const [series] = await readSeries(connection, metric!);
 
-  const exemplars = await readSeriesExemplars(
-    connection,
-    metric!,
-    series!.series_id,
-    at(15).getTime(),
-  );
+  const exemplars = await readExemplars(connection, metric!, series!.series_id, at(15).getTime());
 
   expect(exemplars.map((exemplar) => exemplar.value)).toEqual([2]);
 });
@@ -481,7 +476,7 @@ test("gives each series the median time between its points", async () => {
 
   async function spacing(name: string) {
     const [metric] = await readNamedMetrics(connection, name, undefined);
-    const [series] = await readMetricSeries(connection, metric!);
+    const [series] = await readSeries(connection, metric!);
     return series?.spacing_ms;
   }
 

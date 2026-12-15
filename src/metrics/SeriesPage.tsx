@@ -22,7 +22,7 @@ import { MINUTE_MS } from "#utils/time.ts";
 
 import { ExemplarList } from "./ExemplarList.tsx";
 import { MetricHeader } from "./MetricHeader.tsx";
-import { metricSeriesQuery, seriesExemplarsQuery } from "./metricQueries.ts";
+import { seriesQuery, exemplarsQuery } from "./metricQueries.ts";
 import { attributeColumns, seriesLabel, sortByColumns } from "./seriesColumns.ts";
 import { SeriesDetails } from "./SeriesDetails.tsx";
 import { SeriesTable } from "./SeriesTable.tsx";
@@ -37,7 +37,7 @@ export function SeriesPage() {
   const deferredChartWindow = useDeferredValue(chartWindow);
   const detailsRef = useRef<ScrollBoxRenderable>(null);
 
-  const metricSeries = useSuspenseQuery(metricSeriesQuery(connection, metric, deferredChartWindow));
+  const metricSeries = useSuspenseQuery(seriesQuery(connection, metric, deferredChartWindow));
   const { data: series } = metricSeries;
   const columns = attributeColumns(series);
   const rows = sortByColumns(series, columns);
@@ -48,7 +48,7 @@ export function SeriesPage() {
   const deferredSelected = useDeferredValue(selected);
 
   const seriesId = deferredSelected?.series_id;
-  const exemplarsOptions = seriesExemplarsQuery(connection, metric, seriesId, deferredChartWindow);
+  const exemplarsOptions = exemplarsQuery(connection, metric, seriesId ?? "", deferredChartWindow);
   const { data: exemplars = [] } = useQuery({ ...exemplarsOptions, enabled: isDefined(seriesId) });
   const exemplarTable = useTable({ data: exemplars, getRowId: (exemplar) => exemplar.exemplar_id });
   const exemplar = exemplarTable.selected;

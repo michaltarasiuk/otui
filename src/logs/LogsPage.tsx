@@ -30,10 +30,10 @@ import { formatShownCount } from "#utils/number.ts";
 import { shortId } from "#utils/text.ts";
 
 import type { Log } from "./log.ts";
+import type { LogFilters, LogListView } from "./logData.ts";
 import { LogDetails } from "./LogDetails.tsx";
-import { logListQuery, logTimelineQuery } from "./logQueries.ts";
+import { logListQuery, logHistogramQuery } from "./logQueries.ts";
 import { LogTable } from "./LogTable.tsx";
-import type { LogFilter, LogQuery } from "./readLogs.ts";
 import { isErrorLevel } from "./severity.ts";
 import { severityColor } from "./severityColor.ts";
 
@@ -45,22 +45,22 @@ function isError(log: Log) {
 }
 
 interface LogsHistogramProps {
-  filter: LogFilter;
+  filters: LogFilters;
   selected?: TimeRange;
 }
 
-function LogsHistogram({ filter, selected }: LogsHistogramProps) {
+function LogsHistogram({ filters, selected }: LogsHistogramProps) {
   const connection = useConnection();
-  const { data: timeline } = useSuspenseQuery({
-    ...logTimelineQuery(connection, filter),
+  const { data: histogram } = useSuspenseQuery({
+    ...logHistogramQuery(connection, filters),
     refetchOnMount: false,
   });
 
   return (
     <TimeHistogram
       title="Logs over time"
-      occupied={timeline.occupied}
-      newestBucketMs={timeline.newestBucketMs}
+      occupied={histogram.buckets}
+      newestBucketMs={histogram.newestBucketMs}
       selected={selected}
     />
   );
@@ -78,16 +78,16 @@ export function LogsPage() {
   const timeRange = useTimeRange();
   const detailsRef = useRef<ScrollBoxRenderable>(null);
 
-  const filter: LogFilter = {
+  const filters: LogFilters = {
     search: search.deferredText,
     minSeverity: deferredMinSeverity,
     traceId,
     spanId,
   };
-  const query: LogQuery = { ...filter, timeRange: timeRange.deferredSelected };
-  usePrefetchQuery(logTimelineQuery(connection, filter));
-  const logList = useSuspenseQuery(logListQuery(connection, query));
-  const timeline = useQuery(logTimelineQuery(connection, filter)).data;
+  const view: LogListView = { filters, timeRange: timeRange.deferredSelected };
+  usePrefetchQuery(logHistogramQuery(connection, filters));
+  const logList = useSuspenseQuery(logListQuery(connection, view));
+  const histogram = useQuery(logHistogramQuery(connection, filters)).data;
 
   const { logs, totalCount } = logList.data;
 
@@ -120,7 +120,7 @@ export function LogsPage() {
         </PageHeader>
         {fitsHistogram(height, 12) && (
           <HistogramBoundary>
-            <LogsHistogram filter={filter} selected={timeRange.selected} />
+            <LogsHistogram filters={filters} selected={timeRange.selected} />
           </HistogramBoundary>
         )}
         {logList.isError ? (
@@ -187,8 +187,8 @@ export function LogsPage() {
               </Key>
             )
           ))}
-        {isDefined(timeline) && timeline.occupied.length > 0 && (
-          <RangeKeys timeRange={timeRange} occupied={timeline.occupied} />
+        {isDefined(histogram) && histogram.buckets.length > 0 && (
+          <RangeKeys timeRange={timeRange} occupied={histogram.buckets} />
         )}
         <StepKeys
           forward="s"

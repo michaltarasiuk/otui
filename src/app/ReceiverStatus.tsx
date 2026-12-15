@@ -1,8 +1,8 @@
-import type { DuckDBConnection } from "@duckdb/node-api";
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 
 import { useConnection } from "#query/ConnectionContext.ts";
-import { type ReceiverCounters, readReceiverCounters } from "#receiver/receiverCounters.ts";
+import type { ReceiverCounters } from "#receiver/receiverData.ts";
+import { receiverQuery } from "#receiver/receiverQueries.ts";
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
 import { usePause } from "#ui/keys/PauseContext.tsx";
 import { THEME } from "#ui/theme.ts";
@@ -15,13 +15,6 @@ import { TABS_WIDTH } from "./TabBar.tsx";
 
 const SEPARATOR = " · ";
 const PAUSED = `paused${SEPARATOR}`;
-
-function receiverCountersQuery(connection: DuckDBConnection, listenUrl: string) {
-  return queryOptions({
-    queryKey: ["receiver-counters", listenUrl],
-    queryFn: () => readReceiverCounters(connection, listenUrl),
-  });
-}
 
 function formatReceived({ total_rows, last_received_age_ms }: ReceiverCounters) {
   if (total_rows === 0) {
@@ -50,7 +43,7 @@ export function ReceiverStatus() {
   const { isPaused } = usePause();
   const { width } = useAvailableSize();
   const connection = useConnection();
-  const { data: counters } = useQuery(receiverCountersQuery(connection, httpUrl));
+  const { data: counters } = useQuery(receiverQuery(connection, httpUrl));
 
   const details = [
     isDefined(counters) ? formatReceived(counters) : undefined,
