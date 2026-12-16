@@ -1,6 +1,6 @@
 import { isDefined } from "#utils/isDefined.ts";
 
-const SEVERITY_LEVELS = ["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL"] as const;
+export const SEVERITY_LEVELS = ["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL"] as const;
 export type SeverityLevel = (typeof SEVERITY_LEVELS)[number];
 
 const SEVERITY_NUMBERS_PER_LEVEL = 4;

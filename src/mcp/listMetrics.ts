@@ -2,7 +2,7 @@ import type { DuckDBConnection } from "@duckdb/node-api";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { BY_NAME, temporalityLabel } from "#metrics/metric.ts";
+import { BY_NAME, METRIC_TYPES, temporalityLabel } from "#metrics/metric.ts";
 import { readMetrics } from "#metrics/metricData.ts";
 
 import { Limit, Search } from "./list.ts";
@@ -14,7 +14,7 @@ const Output = z.object({
   metrics: z.array(
     z.object({
       name: z.string(),
-      type: z.string(),
+      type: z.enum(METRIC_TYPES),
       temporality: z.enum(["delta", "cumulative"]).nullable(),
       unit: z.string(),
       service_name: z.string().nullable(),

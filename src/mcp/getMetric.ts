@@ -2,7 +2,7 @@ import type { DuckDBConnection } from "@duckdb/node-api";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import type { Metric } from "#metrics/metric.ts";
+import { type Metric, METRIC_TYPES } from "#metrics/metric.ts";
 import { readMetricsByName, readSeries } from "#metrics/metricData.ts";
 import type { Series } from "#metrics/series.ts";
 import { seriesSummary } from "#metrics/seriesStats.ts";
@@ -27,7 +27,7 @@ const Output = z.object({
   metrics: z.array(
     z.object({
       name: z.string(),
-      type: z.string(),
+      type: z.enum(METRIC_TYPES),
       unit: z.string(),
       service: z.string().nullable(),
       series: z.array(
