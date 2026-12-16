@@ -34,9 +34,9 @@ function SeriesHeader({ metric, series, label, now }: SeriesHeaderProps) {
         </Subtitle>
       </DetailsHeader>
       <Meta>
-        {statLabels(metric.type).map((statLabel, index) => (
+        {statLabels(metric.type).map((statLabel) => (
           <Stat key={statLabel} label={statLabel.toLowerCase()}>
-            {stats[index]}
+            {stats[statLabel]}
           </Stat>
         ))}
       </Meta>

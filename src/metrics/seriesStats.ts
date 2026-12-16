@@ -10,13 +10,14 @@ import { MISSED_EXPORTS_BEFORE_GAP } from "./seriesLines.ts";
 
 type NumberStats = Extract<Series["stats"], { kind: "number" }>;
 
-export const PERCENTILES = [
-  { key: "p50", quantile: 0.5 },
-  { key: "p95", quantile: 0.95 },
-  { key: "p99", quantile: 0.99 },
-] as const;
+export const PERCENTILES = ["p50", "p95", "p99"] as const;
+export type Percentile = (typeof PERCENTILES)[number];
 
-export function statLabels(type: MetricType) {
+export const QUANTILES = { p50: 0.5, p95: 0.95, p99: 0.99 } satisfies Record<Percentile, number>;
+
+type StatLabel = "Last" | "Min" | "Max" | "Rate" | "Total" | "Count" | Percentile;
+
+export function statLabels(type: MetricType): StatLabel[] {
   switch (type) {
     case "gauge":
     case "updowncounter":
@@ -25,7 +26,7 @@ export function statLabels(type: MetricType) {
       return ["Rate", "Total"];
     case "histogram":
     case "exponential_histogram":
-      return ["Count", ...PERCENTILES.map(({ key }) => key), "Max"];
+      return ["Count", ...PERCENTILES, "Max"];
   }
 }
 
@@ -42,9 +43,9 @@ function distributionSummary(distribution: Distribution) {
     sum: distribution.sum,
     min: distribution.min,
     max: distribution.max,
-    p50: percentile(distribution, 0.5),
-    p95: percentile(distribution, 0.95),
-    p99: percentile(distribution, 0.99),
+    p50: percentile(distribution, QUANTILES.p50),
+    p95: percentile(distribution, QUANTILES.p95),
+    p99: percentile(distribution, QUANTILES.p99),
   };
 }
 
@@ -67,28 +68,33 @@ function formatStat(value: number | undefined, unit: string) {
   return isDefined(value) ? formatMetricValue(value, unit) : "";
 }
 
-export function formatSeriesStats(metric: Metric, { stats }: Series) {
+export function formatSeriesStats(
+  metric: Metric,
+  { stats }: Series,
+): Partial<Record<StatLabel, string>> {
   if (stats.kind === "distribution") {
     const summary = distributionSummary(stats.distribution);
-    return [
-      formatInteger(summary.count),
-      ...PERCENTILES.map(({ key }) => formatStat(summary[key], metric.unit)),
-      formatStat(summary.max, metric.unit),
-    ];
+    return {
+      Count: formatInteger(summary.count),
+      p50: formatStat(summary.p50, metric.unit),
+      p95: formatStat(summary.p95, metric.unit),
+      p99: formatStat(summary.p99, metric.unit),
+      Max: formatStat(summary.max, metric.unit),
+    };
   }
   if (metric.type === "counter") {
     const { rate_per_second: rate, total } = counterSummary(metric, stats);
-    return [
-      isDefined(rate) ? formatMetricRate(rate, metric.unit) : "",
-      formatStat(total, metric.unit),
-    ];
+    return {
+      Rate: isDefined(rate) ? formatMetricRate(rate, metric.unit) : "",
+      Total: formatStat(total, metric.unit),
+    };
   }
   const { last, min, max } = valueSummary(stats);
-  return [
-    formatStat(last, metric.unit),
-    formatStat(min, metric.unit),
-    formatStat(max, metric.unit),
-  ];
+  return {
+    Last: formatStat(last, metric.unit),
+    Min: formatStat(min, metric.unit),
+    Max: formatStat(max, metric.unit),
+  };
 }
 
 export function hasStopped({ last_time, spacing_ms }: Series, now: number) {
