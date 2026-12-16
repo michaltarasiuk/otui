@@ -8,13 +8,12 @@ import { indent } from "#utils/text.ts";
 import { formatDuration, formatOffset } from "#utils/time.ts";
 
 import type { Span } from "./span.ts";
-import { selfDelta, spanChange, type SpanDiff } from "./spanDiff.ts";
+import { selfDelta, type SpanDiff } from "./spanDiff.ts";
 
 const columnHelper = createColumnHelper<SpanDiff>();
 
 function changeText(row: SpanDiff) {
-  const change = spanChange(row);
-  return change === "changed" ? formatOffset(selfDelta(row)) : change;
+  return row.change === "changed" ? formatOffset(selfDelta(row)) : row.change;
 }
 
 function isError({ before, after }: SpanDiff) {
