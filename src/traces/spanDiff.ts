@@ -5,16 +5,19 @@ import { selfTimes } from "./spanTree.ts";
 
 const CHANGE_RATIO = 0.1;
 
-export interface SpanDiff {
+type SpanPair =
+  | { change: "added"; before: undefined; after: Span }
+  | { change: "removed"; before: Span; after: undefined }
+  | { change: "changed"; before: Span; after: Span };
+
+export type SpanDiff = SpanPair & {
   id: string;
   depth: number;
   serviceName: string | null;
   name: string;
-  before?: Span;
-  after?: Span;
   beforeSelfMs: number;
   afterSelfMs: number;
-}
+};
 
 export interface OperationDiff {
   id: string;
@@ -70,74 +73,89 @@ function diffSide(spans: Span[]): DiffSide {
   return { selfTimes: selfTimes(spans), children: childrenById(spans) };
 }
 
-function diffSiblings(
-  before: DiffSide,
-  after: DiffSide,
-  beforeSpans: Span[],
-  afterSpans: Span[],
-  parentId: string,
-  depth: number,
-): SpanDiff[] {
-  const beforeById = spansByDiffId(beforeSpans, parentId);
-  const afterById = spansByDiffId(afterSpans, parentId);
-  const siblings = [...new Set([...afterById.keys(), ...beforeById.keys()])].map((id) => {
-    const beforeSpan = beforeById.get(id);
-    const afterSpan = afterById.get(id);
-    const { service_name: serviceName, name, offset_ms: offsetMs } = (afterSpan ?? beforeSpan)!;
+function pairSpans(beforeById: Map<string, Span>, afterById: Map<string, Span>) {
+  const pairs = new Map<string, SpanPair>();
+  for (const [id, after] of afterById) {
+    const before = beforeById.get(id);
+    pairs.set(
+      id,
+      isDefined(before) ? { change: "changed", before, after } : { change: "added", before, after },
+    );
+  }
+  for (const [id, before] of beforeById) {
+    if (!afterById.has(id)) {
+      pairs.set(id, { change: "removed", before, after: undefined });
+    }
+  }
+  return pairs;
+}
+
+interface Siblings {
+  before: DiffSide;
+  after: DiffSide;
+  beforeSpans: Span[];
+  afterSpans: Span[];
+  parentId: string;
+  depth: number;
+}
+
+function diffSiblings({
+  before,
+  after,
+  beforeSpans,
+  afterSpans,
+  parentId,
+  depth,
+}: Siblings): SpanDiff[] {
+  const pairs = pairSpans(
+    spansByDiffId(beforeSpans, parentId),
+    spansByDiffId(afterSpans, parentId),
+  );
+  const siblings = [...pairs].map(([id, pair]) => {
+    const span = pair.change === "removed" ? pair.before : pair.after;
     const row: SpanDiff = {
+      ...pair,
       id,
       depth,
-      serviceName,
-      name,
-      before: beforeSpan,
-      after: afterSpan,
-      beforeSelfMs: selfTime(before.selfTimes, beforeSpan),
-      afterSelfMs: selfTime(after.selfTimes, afterSpan),
+      serviceName: span.service_name,
+      name: span.name,
+      beforeSelfMs: selfTime(before.selfTimes, pair.before),
+      afterSelfMs: selfTime(after.selfTimes, pair.after),
     };
-    return { row, offsetMs };
+    return { row, offsetMs: span.offset_ms };
   });
   return siblings
     .toSorted((a, b) => a.offsetMs - b.offsetMs)
     .flatMap(({ row }) => [
       row,
-      ...diffSiblings(
+      ...diffSiblings({
         before,
         after,
-        childrenOf(before.children, row.before),
-        childrenOf(after.children, row.after),
-        row.id,
-        depth + 1,
-      ),
+        beforeSpans: childrenOf(before.children, row.before),
+        afterSpans: childrenOf(after.children, row.after),
+        parentId: row.id,
+        depth: depth + 1,
+      }),
     ]);
 }
 
 export function diffSpans(before: Span[], after: Span[]) {
-  return diffSiblings(
-    diffSide(before),
-    diffSide(after),
-    before.filter((span) => isRoot(span)),
-    after.filter((span) => isRoot(span)),
-    "",
-    0,
-  );
+  return diffSiblings({
+    before: diffSide(before),
+    after: diffSide(after),
+    beforeSpans: before.filter((span) => isRoot(span)),
+    afterSpans: after.filter((span) => isRoot(span)),
+    parentId: "",
+    depth: 0,
+  });
 }
 
 export function selfDelta({ beforeSelfMs, afterSelfMs }: SpanDiff | OperationDiff) {
   return afterSelfMs - beforeSelfMs;
 }
 
-export function spanChange({ before, after }: SpanDiff) {
-  if (!isDefined(before)) {
-    return "added";
-  }
-  if (!isDefined(after)) {
-    return "removed";
-  }
-  return "changed";
-}
-
-export function isAddedOrRemoved({ before, after }: SpanDiff) {
-  return !isDefined(before) || !isDefined(after);
+export function isAddedOrRemoved({ change }: SpanDiff) {
+  return change !== "changed";
 }
 
 export function hasChanged(row: SpanDiff) {

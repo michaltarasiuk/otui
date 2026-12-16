@@ -2,7 +2,7 @@ import type { DuckDBConnection } from "@duckdb/node-api";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { diffOperations, diffSpans, hasChanged, selfDelta, spanChange } from "#traces/spanDiff.ts";
+import { diffOperations, diffSpans, hasChanged, selfDelta } from "#traces/spanDiff.ts";
 import { errorCount, traceDuration } from "#traces/spanTree.ts";
 import { sameRoot } from "#traces/trace.ts";
 
@@ -103,7 +103,7 @@ export function registerCompareTracesTool(server: McpServer, connection: DuckDBC
             name: diff.name,
             service: diff.serviceName,
             depth: diff.depth,
-            change: spanChange(diff),
+            change: diff.change,
             before_span_id: diff.before?.span_id ?? null,
             after_span_id: diff.after?.span_id ?? null,
             before_self_ms: diff.beforeSelfMs,
