@@ -1,12 +1,20 @@
 {
-  "version": 1,
   "skills": {
     "opentui": {
+      "computedHash": "71b17c92fbfec12c806f4c49e6529c5906c23bcf295bb5f64d195425253dbe56",
       "source": "opentui.com",
-      "sourceUrl": "https://opentui.com",
       "sourceType": "well-known",
-      "computedHash": "765b95709332a00581a8f3c3237d88f59d960ce6dfe229f5a929d4a1fd10bbcc",
+      "sourceUrl": "https://opentui.com",
       "wellKnownDigest": "sha256:d72ca082e14fe016815cbe20d4143a0dfb574f70452f696aeffda4e7c3150cac"
+    },
+    "unslop": {
+      "commit": "ddb8f8d2a0ba1b73f23431b5f03c80a3dfc6a108",
+      "computedHash": "4bbcb6719a8f0f6f7fb46752e1c360791d7758a837708e300a06fc7d6907938c",
+      "ref": "main",
+      "skillPath": "pstack/skills/unslop/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
