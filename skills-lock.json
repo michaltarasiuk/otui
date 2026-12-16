@@ -7,6 +7,14 @@
       "sourceUrl": "https://opentui.com",
       "wellKnownDigest": "sha256:d72ca082e14fe016815cbe20d4143a0dfb574f70452f696aeffda4e7c3150cac"
     },
+    "typescript-best-practices": {
+      "commit": "ddb8f8d2a0ba1b73f23431b5f03c80a3dfc6a108",
+      "computedHash": "fb35e49d1b6a48fa42d81fff0e4e9834b8f98e0ebcf188203680f1f4265df690",
+      "ref": "main",
+      "skillPath": "pstack/skills/typescript-best-practices/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
+    },
     "unslop": {
       "commit": "ddb8f8d2a0ba1b73f23431b5f03c80a3dfc6a108",
       "computedHash": "4bbcb6719a8f0f6f7fb46752e1c360791d7758a837708e300a06fc7d6907938c",
