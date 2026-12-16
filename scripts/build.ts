@@ -1,11 +1,22 @@
 import bindingsPackage from "@duckdb/node-bindings/package.json" with { type: "json" };
 import type { BunPlugin } from "bun";
 import dedent from "dedent";
+import { z } from "zod";
 
-const [platform = process.platform, arch = process.arch, outfileArg] = process.argv.slice(2);
+const Platform = z.enum(["darwin", "linux", "win32"], {
+  error: "platform must be darwin, linux, or win32",
+});
+type Platform = z.infer<typeof Platform>;
+
+const Arch = z.enum(["arm64", "x64"], { error: "arch must be arm64 or x64" });
+type Arch = z.infer<typeof Arch>;
+
+const [platformArg = process.platform, archArg = process.arch, outfileArg] = process.argv.slice(2);
+const platform = Platform.parse(platformArg);
+const arch = Arch.parse(archArg);
 const outfile = outfileArg ?? `dist/otui-${platform}-${arch}`;
 
-const DUCKDB_LIBRARIES: Record<string, string> = {
+const DUCKDB_LIBRARIES: Record<Platform, string> = {
   darwin: "libduckdb.dylib",
   linux: "libduckdb.so",
   win32: "duckdb.dll",
@@ -41,11 +52,8 @@ function bindingCode(platformArch: string, library: string) {
   `;
 }
 
-function duckdbBinding(platform: string, arch: string): BunPlugin {
+function duckdbBinding(platform: Platform, arch: Arch): BunPlugin {
   const library = DUCKDB_LIBRARIES[platform];
-  if (library === undefined) {
-    throw new Error(`No DuckDB library name for platform ${platform}`);
-  }
   return {
     name: "duckdb-binding",
     setup(build) {
@@ -62,9 +70,11 @@ function duckdbBinding(platform: string, arch: string): BunPlugin {
   };
 }
 
+const targetPlatform = platform === "win32" ? "windows" : platform;
+
 const result = await Bun.build({
   entrypoints: ["src/main.ts"],
-  compile: { target: `bun-${platform}-${arch}` as Bun.Build.CompileTarget, outfile },
+  compile: { target: `bun-${targetPlatform}-${arch}`, outfile },
   minify: true,
   loader: { ".node": "file", ".dylib": "file", ".so": "file", ".dll": "file" },
   plugins: [duckdbBinding(platform, arch)],
