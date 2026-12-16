@@ -1,4 +1,4 @@
-# Layered last onto the OpenTelemetry Demo's collector config. Pipelines
+# Applied after the OpenTelemetry Demo's collector config. Pipelines
 # replace their exporter lists, so the demo's own debug exporter is dropped.
 exporters:
   otlp_http/otui:
