@@ -1,4 +1,4 @@
-import { DetailsHeader, Info, Id, Meta, Title } from "#ui/Details.tsx";
+import { DetailsHeader, Info, Subtitle, Meta, Title } from "#ui/Details.tsx";
 import { ServiceName } from "#ui/ServiceName.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -13,29 +13,29 @@ interface TraceCompareHeaderProps {
   beforeId: string;
   afterId: string;
   root: Span;
-  before: Span[];
-  after: Span[];
+  beforeSpans: Span[];
+  afterSpans: Span[];
 }
 
 export function TraceCompareHeader({
   beforeId,
   afterId,
   root,
-  before,
-  after,
+  beforeSpans,
+  afterSpans,
 }: TraceCompareHeaderProps) {
-  const beforeMs = traceDuration(before);
-  const afterMs = traceDuration(after);
-  const beforeErrors = errorCount(before);
-  const afterErrors = errorCount(after);
+  const beforeMs = traceDuration(beforeSpans);
+  const afterMs = traceDuration(afterSpans);
+  const beforeErrorCount = errorCount(beforeSpans);
+  const afterErrorCount = errorCount(afterSpans);
 
   return (
     <>
       <DetailsHeader>
         <Title>{root.name}</Title>
-        <Id>
+        <Subtitle>
           {shortId(beforeId)} → {shortId(afterId)}
-        </Id>
+        </Subtitle>
       </DetailsHeader>
       <Meta>
         {isDefined(root.service_name) && (
@@ -48,11 +48,11 @@ export function TraceCompareHeader({
         </Info>
         <Info>{formatOffset(afterMs - beforeMs)}</Info>
         <Info>
-          {formatInteger(before.length)} → {formatInteger(after.length)} spans
+          {formatInteger(beforeSpans.length)} → {formatInteger(afterSpans.length)} spans
         </Info>
-        {beforeErrors + afterErrors > 0 && (
+        {beforeErrorCount + afterErrorCount > 0 && (
           <Info color={THEME.textError}>
-            {formatInteger(beforeErrors)} → {formatInteger(afterErrors)} errors
+            {formatInteger(beforeErrorCount)} → {formatInteger(afterErrorCount)} errors
           </Info>
         )}
       </Meta>

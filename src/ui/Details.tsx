@@ -34,11 +34,11 @@ export function Title({ color = THEME.text, children }: TitleProps) {
   );
 }
 
-interface IdProps {
+interface SubtitleProps {
   children: React.ReactNode;
 }
 
-export function Id({ children }: IdProps) {
+export function Subtitle({ children }: SubtitleProps) {
   return (
     <text fg={THEME.textMuted} flexShrink={0} wrapMode="none">
       {children}

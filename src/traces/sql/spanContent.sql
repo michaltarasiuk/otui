@@ -30,7 +30,7 @@ SELECT
       trace_id: link.trace_id,
       span_id: link.span_id,
       attributes: attribute_entries(link.attributes),
-      has_trace: list_contains(stored_traces.trace_ids, link.trace_id)
+      is_trace_stored: list_contains(stored_traces.trace_ids, link.trace_id)
     }
   ) AS links
 FROM span, stored_traces

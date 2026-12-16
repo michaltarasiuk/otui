@@ -61,7 +61,7 @@ async function serveMcp(receiver: Receiver, port: number) {
   }
 }
 
-function stopSignal() {
+function waitForStopSignal() {
   return new Promise<void>((resolve) => {
     process.once("SIGINT", () => resolve());
     process.once("SIGTERM", () => resolve());
@@ -71,10 +71,10 @@ function stopSignal() {
 async function runHeadless(receiver: Receiver, mcpUrl: string | undefined) {
   console.log(
     `otui ${VERSION} is receiving OTLP/HTTP on ${receiver.httpUrl} and OTLP/gRPC on ${receiver.grpcUrl}\n` +
-      `${isDefined(mcpUrl) ? `MCP: ${mcpUrl}` : "MCP is off; --mcp serves it"}\n` +
+      `${isDefined(mcpUrl) ? `MCP: ${mcpUrl}` : "MCP is off; turn it on with --mcp"}\n` +
       "Press ctrl+c to stop.",
   );
-  await stopSignal();
+  await waitForStopSignal();
 }
 
 async function runTui(receiver: Receiver, mcpUrl: string | undefined) {

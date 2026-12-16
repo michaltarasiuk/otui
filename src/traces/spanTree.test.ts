@@ -52,9 +52,9 @@ test("counts every span nested under a span", () => {
 });
 
 test("counts the spans hidden under each folded span", () => {
-  const folded = new Set(["a", "b"]);
+  const foldedSpanIds = new Set(["a", "b"]);
 
-  expect(hiddenCounts(SPANS, folded)).toEqual(
+  expect(hiddenCounts(SPANS, foldedSpanIds)).toEqual(
     new Map([
       ["a", 1],
       ["b", 0],

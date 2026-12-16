@@ -4,7 +4,7 @@ import type { Table as TableInstance } from "#ui/table/useTable.ts";
 import type { Metric } from "./metric.ts";
 import type { Series } from "./series.ts";
 import { type AttributeColumn, cellValue } from "./seriesColumns.ts";
-import { hasStopped, seriesStats, statLabels } from "./seriesStats.ts";
+import { hasStopped, formatSeriesStats, statLabels } from "./seriesStats.ts";
 
 const columnHelper = createColumnHelper<Series>();
 
@@ -39,7 +39,7 @@ export function SeriesTable({ table, metric, columns, now }: SeriesTableProps) {
       size: 10,
       align: "right",
       cell: ({ row }) => (
-        <Cell muted={hasStopped(row.item, now)}>{seriesStats(metric, row.item)[index]}</Cell>
+        <Cell muted={hasStopped(row.item, now)}>{formatSeriesStats(metric, row.item)[index]}</Cell>
       ),
     }),
   );

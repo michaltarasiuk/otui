@@ -138,22 +138,24 @@ export function ListKeys<T>({ table, forwardDescription, backwardDescription }: 
   );
 }
 
-function sortBy<C>(column: C, ascending: readonly C[]) {
-  return { column, descending: !ascending.includes(column) };
+function defaultSort<C>(column: C, ascendingColumns: readonly C[]) {
+  return { column, descending: !ascendingColumns.includes(column) };
 }
 
 interface SortKeysProps<C> {
   columns: readonly [C, ...C[]];
-  ascending?: readonly NoInfer<C>[];
+  ascendingColumns?: readonly NoInfer<C>[];
   onChange: (action: SetStateAction<Sort<C>>) => void;
 }
 
-export function SortKeys<C>({ columns, ascending = [], onChange }: SortKeysProps<C>) {
+export function SortKeys<C>({ columns, ascendingColumns = [], onChange }: SortKeysProps<C>) {
   return (
     <>
       <Key
         name="o"
-        onPress={() => onChange(({ column }) => sortBy(cycle(columns, column, 1), ascending))}
+        onPress={() =>
+          onChange(({ column }) => defaultSort(cycle(columns, column, 1), ascendingColumns))
+        }
       >
         sort
       </Key>

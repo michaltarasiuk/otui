@@ -29,17 +29,17 @@ function NumberedRow({ row }: NumberedRowProps) {
 interface NumberedRowsProps {
   count: number;
   halfPageKeys?: boolean;
-  rendered?: Set<string>;
+  renderedRows?: Set<string>;
 }
 
-function NumberedRows({ count, halfPageKeys = false, rendered }: NumberedRowsProps) {
+function NumberedRows({ count, halfPageKeys = false, renderedRows }: NumberedRowsProps) {
   const rows = Array.from({ length: count }, (_, index) => `row ${index + 1}`);
   const table = useTable({ data: rows, getRowId: (row) => row });
 
   return (
     <Rows table={table} halfPageKeys={halfPageKeys}>
       {(row) => {
-        rendered?.add(row.item);
+        renderedRows?.add(row.item);
         return <NumberedRow row={row} />;
       }}
     </Rows>
@@ -49,15 +49,15 @@ function NumberedRows({ count, halfPageKeys = false, rendered }: NumberedRowsPro
 interface GrowingRowsProps {
   from: number;
   to: number;
-  rendered?: Set<string>;
+  renderedRows?: Set<string>;
 }
 
-function GrowingRows({ from, to, rendered }: GrowingRowsProps) {
+function GrowingRows({ from, to, renderedRows }: GrowingRowsProps) {
   const [count, setCount] = useState(from);
 
   return (
     <>
-      <NumberedRows count={count} rendered={rendered} />
+      <NumberedRows count={count} renderedRows={renderedRows} />
       <Key name="g" onPress={() => setCount(to)} />
     </>
   );
@@ -71,132 +71,138 @@ function indicatorLine(frame: Frame) {
   return frame.text.split("\n").findIndex((line) => line.includes(SCROLL_INDICATOR));
 }
 
-function selected(row: number) {
+function hasSelected(row: number) {
   return (frame: Frame) => visibleRows(frame).includes(`> row ${row}`);
 }
 
 test("renders only the rows that fit", async () => {
   const screen = await render(<NumberedRows count={20} />, SCREEN_SIZE);
 
-  const frame = await screen.waitFor(selected(1));
+  const frame = await screen.waitFor(hasSelected(1));
 
   expect(visibleRows(frame)).toEqual(["> row 1", "row 2", "row 3", "row 4", "row 5"]);
 });
 
 test("renders no more rows than the terminal holds", async () => {
-  const rendered = new Set<string>();
-  const screen = await render(<NumberedRows count={1000} rendered={rendered} />, SCREEN_SIZE);
+  const renderedRows = new Set<string>();
+  const screen = await render(
+    <NumberedRows count={1000} renderedRows={renderedRows} />,
+    SCREEN_SIZE,
+  );
 
-  await screen.waitFor(selected(1));
+  await screen.waitFor(hasSelected(1));
 
-  expect(rendered.size).toBeLessThanOrEqual(SCREEN_SIZE.height);
+  expect(renderedRows.size).toBeLessThanOrEqual(SCREEN_SIZE.height);
 });
 
 test("renders no more rows than the terminal holds after many rows arrive", async () => {
-  const rendered = new Set<string>();
-  const screen = await render(<GrowingRows from={3} to={1000} rendered={rendered} />, SCREEN_SIZE);
-  await screen.waitFor(selected(1));
+  const renderedRows = new Set<string>();
+  const screen = await render(
+    <GrowingRows from={3} to={1000} renderedRows={renderedRows} />,
+    SCREEN_SIZE,
+  );
+  await screen.waitFor(hasSelected(1));
 
   screen.press("g");
 
   await screen.waitFor((frame) => visibleRows(frame).includes("row 5"));
-  expect(rendered.size).toBeLessThanOrEqual(SCREEN_SIZE.height);
+  expect(renderedRows.size).toBeLessThanOrEqual(SCREEN_SIZE.height);
 });
 
 test("keeps the selection in the middle as it moves down", async () => {
   const screen = await render(<NumberedRows count={20} />, SCREEN_SIZE);
-  await screen.waitFor(selected(1));
+  await screen.waitFor(hasSelected(1));
 
   for (const row of [2, 3, 4]) {
     screen.press("down");
-    await screen.waitFor(selected(row));
+    await screen.waitFor(hasSelected(row));
   }
 
-  const frame = await screen.waitFor(selected(4));
+  const frame = await screen.waitFor(hasSelected(4));
   expect(visibleRows(frame)).toEqual(["row 2", "row 3", "> row 4", "row 5", "row 6"]);
 });
 
 test("moves with j and k", async () => {
   const screen = await render(<NumberedRows count={20} />, SCREEN_SIZE);
-  await screen.waitFor(selected(1));
+  await screen.waitFor(hasSelected(1));
 
   screen.press("j");
-  await screen.waitFor(selected(2));
+  await screen.waitFor(hasSelected(2));
   screen.press("k");
 
-  await screen.waitFor(selected(1));
+  await screen.waitFor(hasSelected(1));
 });
 
 test("stops at the first and last rows", async () => {
   const screen = await render(<NumberedRows count={20} />, SCREEN_SIZE);
-  await screen.waitFor(selected(1));
+  await screen.waitFor(hasSelected(1));
 
   screen.press("up");
   await screen.captureFrame();
   screen.press("down");
-  await screen.waitFor(selected(2));
+  await screen.waitFor(hasSelected(2));
 
   screen.press("end");
-  let frame = await screen.waitFor(selected(20));
+  let frame = await screen.waitFor(hasSelected(20));
   expect(visibleRows(frame)).toEqual(["row 16", "row 17", "row 18", "row 19", "> row 20"]);
 
   screen.press("down");
   await screen.captureFrame();
   screen.press("up");
-  frame = await screen.waitFor(selected(19));
+  frame = await screen.waitFor(hasSelected(19));
   expect(visibleRows(frame)).toContain("row 20");
 });
 
 test("pages by the number of visible rows", async () => {
   const screen = await render(<NumberedRows count={20} />, SCREEN_SIZE);
-  await screen.waitFor(selected(1));
+  await screen.waitFor(hasSelected(1));
 
   screen.press("pagedown");
-  await screen.waitFor(selected(6));
+  await screen.waitFor(hasSelected(6));
   screen.press("pagedown");
-  await screen.waitFor(selected(11));
+  await screen.waitFor(hasSelected(11));
   screen.press("pageup");
-  await screen.waitFor(selected(6));
+  await screen.waitFor(hasSelected(6));
   screen.press("home");
 
-  await screen.waitFor(selected(1));
+  await screen.waitFor(hasSelected(1));
 });
 
 test("moves half a page with ctrl+d and ctrl+u when asked", async () => {
   const screen = await render(<NumberedRows count={20} halfPageKeys />, SCREEN_SIZE);
-  await screen.waitFor(selected(1));
+  await screen.waitFor(hasSelected(1));
 
   screen.press("ctrl+d");
-  await screen.waitFor(selected(3));
+  await screen.waitFor(hasSelected(3));
   screen.press("ctrl+d");
-  await screen.waitFor(selected(5));
+  await screen.waitFor(hasSelected(5));
   screen.press("ctrl+u");
 
-  await screen.waitFor(selected(3));
+  await screen.waitFor(hasSelected(3));
 });
 
 test("selects the clicked row", async () => {
   const screen = await render(<NumberedRows count={20} />, SCREEN_SIZE);
-  await screen.waitFor(selected(1));
+  await screen.waitFor(hasSelected(1));
 
   await screen.mockMouse.click(2, 3);
 
-  await screen.waitFor(selected(4));
+  await screen.waitFor(hasSelected(4));
 });
 
 test("moves the selection once for every scroll event, however fast they come", async () => {
   const screen = await render(<NumberedRows count={20} />, SCREEN_SIZE);
-  await screen.waitFor(selected(1));
+  await screen.waitFor(hasSelected(1));
 
   await Promise.all([
     screen.mockMouse.scroll(2, 1, "down"),
     screen.mockMouse.scroll(2, 1, "down"),
     screen.mockMouse.scroll(2, 1, "down"),
   ]);
-  await screen.waitFor(selected(4));
+  await screen.waitFor(hasSelected(4));
 
   await Promise.all([screen.mockMouse.scroll(2, 1, "up"), screen.mockMouse.scroll(2, 1, "up")]);
-  await screen.waitFor(selected(2));
+  await screen.waitFor(hasSelected(2));
 });
 
 test("places the scroll indicator by how far the list has scrolled", async () => {
@@ -206,7 +212,7 @@ test("places the scroll indicator by how far the list has scrolled", async () =>
 
   screen.press("end");
 
-  expect(indicatorLine(await screen.waitFor(selected(20)))).toBe(SCREEN_SIZE.height - 1);
+  expect(indicatorLine(await screen.waitFor(hasSelected(20)))).toBe(SCREEN_SIZE.height - 1);
 });
 
 test("draws the scroll indicator only beside rows", async () => {
@@ -217,7 +223,7 @@ test("draws the scroll indicator only beside rows", async () => {
     if (frame.text.includes(SCROLL_INDICATOR) && visibleRows(frame).length === 0) {
       framesWithoutRows.push(frame.text);
     }
-    return selected(1)(frame);
+    return hasSelected(1)(frame);
   });
 
   expect(framesWithoutRows).toEqual([]);
@@ -226,7 +232,7 @@ test("draws the scroll indicator only beside rows", async () => {
 test("leaves out the scroll indicator when every row fits", async () => {
   const screen = await render(<NumberedRows count={3} />, SCREEN_SIZE);
 
-  const frame = await screen.waitFor(selected(1));
+  const frame = await screen.waitFor(hasSelected(1));
 
   expect(visibleRows(frame)).toEqual(["> row 1", "row 2", "row 3"]);
   expect(frame.text).not.toContain(SCROLL_INDICATOR);
@@ -256,7 +262,7 @@ test("ignores keys while its scope is not focused", async () => {
 
 test("shows more rows after the terminal grows", async () => {
   const screen = await render(<NumberedRows count={20} />, SCREEN_SIZE);
-  await screen.waitFor(selected(1));
+  await screen.waitFor(hasSelected(1));
 
   screen.resize(SCREEN_SIZE.width, 8);
 
@@ -266,11 +272,11 @@ test("shows more rows after the terminal grows", async () => {
 
 test("keeps the rows in place on the frame more rows arrive", async () => {
   const screen = await render(<GrowingRows from={3} to={20} />, SCREEN_SIZE);
-  await screen.waitFor(selected(1));
+  await screen.waitFor(hasSelected(1));
   screen.press("down");
-  await screen.waitFor(selected(2));
+  await screen.waitFor(hasSelected(2));
   screen.press("down");
-  await screen.waitFor(selected(3));
+  await screen.waitFor(hasSelected(3));
 
   screen.press("g");
 

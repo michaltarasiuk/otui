@@ -23,7 +23,7 @@ export function TerminalSizeProvider({ children }: TerminalSizeProviderProps) {
 export function useTerminalSize() {
   const size = use(TerminalSizeContext);
   if (!isDefined(size)) {
-    throw new Error("useTerminalSize must be used inside a TerminalSizeProvider");
+    throw new Error("useTerminalSize must be used within a TerminalSizeProvider");
   }
   return size;
 }

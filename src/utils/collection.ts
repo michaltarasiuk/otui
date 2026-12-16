@@ -2,8 +2,8 @@ import { clamp } from "./number.ts";
 
 export type Step = 1 | -1;
 
-export function findIndex<T>(items: readonly T[], match: (item: T) => boolean) {
-  const index = items.findIndex((item) => match(item));
+export function findIndex<T>(items: readonly T[], isMatch: (item: T) => boolean) {
+  const index = items.findIndex((item) => isMatch(item));
   return index === -1 ? undefined : index;
 }
 

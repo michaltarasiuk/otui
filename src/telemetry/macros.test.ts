@@ -61,11 +61,11 @@ test("attribute_entries keeps numbers as written", async () => {
 });
 
 test("attribute_entries keeps a long string whole", async () => {
-  const long = "a".repeat(10 * 1024);
+  const longValue = "a".repeat(10 * 1024);
 
-  const entries = await attributeEntries(JSON.stringify({ "attribute.a": long }));
+  const entries = await attributeEntries(JSON.stringify({ "attribute.a": longValue }));
 
-  expect(entries).toEqual([{ key: "attribute.a", value: long }]);
+  expect(entries).toEqual([{ key: "attribute.a", value: longValue }]);
 });
 
 test("attribute_entries sorts the keys", async () => {

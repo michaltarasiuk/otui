@@ -67,7 +67,7 @@ export function MetricsPage() {
         )}
       </PageBody>
       <KeyHints>
-        <SearchInput search={search} placeholder="name, description, service or key=value" />
+        <SearchInput search={search} placeholder="name, description, service, or key=value" />
         <SearchKeys search={search} />
         {isDefined(selected) && (
           <>
@@ -84,7 +84,7 @@ export function MetricsPage() {
         )}
         <SortKeys
           columns={METRIC_SORT_COLUMNS}
-          ascending={["name"]}
+          ascendingColumns={["name"]}
           onChange={(action) => setSort(action)}
         />
         {isDefined(selected) && <ScrollKeys target={detailsRef} />}

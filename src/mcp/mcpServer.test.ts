@@ -416,13 +416,13 @@ test("leaves out a counter's rate until it has one", async () => {
 });
 
 test("finds a metric by its exact name among many that contain it", async () => {
-  const containing = Array.from({ length: 600 }, (_, index) => ({
+  const otherMetrics = Array.from({ length: 600 }, (_, index) => ({
     name: `metric.a.${index}`,
     gauge: [{ time: new Date(), value: index }],
   }));
-  const exact = { name: "metric.a", gauge: [{ time: new Date(), value: 7 }] };
+  const exactMetric = { name: "metric.a", gauge: [{ time: new Date(), value: 7 }] };
   const mcp = await startTestMcp({
-    send: [metricsRequest({ service: "service-a", metrics: [...containing, exact] })],
+    send: [metricsRequest({ service: "service-a", metrics: [...otherMetrics, exactMetric] })],
   });
 
   const metrics = await mcp.callJson("get_metric", { name: "metric.a" });

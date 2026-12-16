@@ -26,7 +26,7 @@ function listValues(values: string[]) {
   return unlistedCount > 0 ? `${listed} and ${formatInteger(unlistedCount)} more` : listed;
 }
 
-function summarize(attributeSets: Attributes[]) {
+function summarizeAttributes(attributeSets: Attributes[]) {
   return attributeValues(attributeSets)
     .sort((a, b) => b.values.length - a.values.length || a.key.localeCompare(b.key))
     .map(({ key, values }) => ({ key, value: listValues(values) }));
@@ -48,11 +48,11 @@ function SeriesError() {
   return <Description color={THEME.textError}>Failed to load series</Description>;
 }
 
-interface SeriesSummaryProps {
+interface SeriesAttributesProps {
   metric: Metric;
 }
 
-function SeriesSummary({ metric }: SeriesSummaryProps) {
+function SeriesAttributes({ metric }: SeriesAttributesProps) {
   const connection = useConnection();
   const { data: series, isError } = useSuspenseQuery(seriesQuery(connection, metric));
 
@@ -60,8 +60,8 @@ function SeriesSummary({ metric }: SeriesSummaryProps) {
     return <SeriesError />;
   }
 
-  const attributes = summarize(series.map(({ attributes }) => attributes));
-  const resourceAttributes = summarize(
+  const attributes = summarizeAttributes(series.map(({ attributes }) => attributes));
+  const resourceAttributes = summarizeAttributes(
     series.map(({ resource_attributes }) => resource_attributes),
   );
   const scopes = uniqScopes(series);
@@ -92,7 +92,7 @@ export function MetricDetails({ ref, metric }: MetricDetailsProps) {
       <MetricHeader metric={metric} seriesCount={metric.series_count} />
       <ScrollBox ref={ref}>
         <ErrorBoundary fallback={<SeriesError />}>
-          <SeriesSummary metric={metric} />
+          <SeriesAttributes metric={metric} />
         </ErrorBoundary>
       </ScrollBox>
     </>

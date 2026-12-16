@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import { bucketStart, TIME_BUCKET_MS, TimeBucket } from "#telemetry/timeBuckets.ts";
 import { tracesRequest } from "#testing/fixtures/otlp.ts";
 import { startTestReceiver } from "#testing/receiver.ts";
-import traceTimeline from "#traces/sql/traceTimeline.sql" with { type: "text" };
+import traceHistogram from "#traces/sql/traceHistogram.sql" with { type: "text" };
 
 const newestBucketMs = bucketStart(Date.now());
 const now = newestBucketMs + TIME_BUCKET_MS / 2;
@@ -18,7 +18,7 @@ function traceAt(index: number, startMs: number) {
   };
 }
 
-async function loadTimeline(agesMs: number[]) {
+async function loadHistogram(agesMs: number[]) {
   await using receiver = await startTestReceiver();
   await receiver.send(
     tracesRequest({
@@ -27,7 +27,7 @@ async function loadTimeline(agesMs: number[]) {
     }),
   );
   const connection = await receiver.connect();
-  const reader = await connection.runAndReadAll(traceTimeline, {
+  const reader = await connection.runAndReadAll(traceHistogram, {
     pattern: "%",
     filters: "[]",
     serviceName: null,
@@ -39,35 +39,35 @@ async function loadTimeline(agesMs: number[]) {
   return TimeBucket.array().parse(reader.getRowObjectsJS());
 }
 
-function totalCount(columns: TimeBucket[]) {
-  return columns.reduce((total, column) => total + column.count, 0);
+function totalCount(buckets: TimeBucket[]) {
+  return buckets.reduce((total, bucket) => total + bucket.count, 0);
 }
 
 test("keeps every trace, however far back it goes", async () => {
-  const ages = Array.from({ length: 300 }, (_, index) => index * 60 * 1000);
+  const agesMs = Array.from({ length: 300 }, (_, index) => index * 60 * 1000);
 
-  const columns = await loadTimeline(ages);
+  const buckets = await loadHistogram(agesMs);
 
-  expect(totalCount(columns)).toBe(300);
+  expect(totalCount(buckets)).toBe(300);
 });
 
 test("groups traces into buckets of a fixed width, oldest first", async () => {
-  const ages = [1000, 2000, 16_000, 17_000, 18_000];
+  const agesMs = [1000, 2000, 16_000, 17_000, 18_000];
 
-  const columns = await loadTimeline(ages);
+  const buckets = await loadHistogram(agesMs);
 
-  expect(columns.map((column) => column.count)).toEqual([3, 2]);
-  expect(columns.every((column) => column.from % TIME_BUCKET_MS === 0)).toBe(true);
-  expect(columns.map((column) => column.from)).toEqual(
-    columns.map((column) => column.from).sort((a, b) => a - b),
+  expect(buckets.map((bucket) => bucket.count)).toEqual([3, 2]);
+  expect(buckets.every((bucket) => bucket.from % TIME_BUCKET_MS === 0)).toBe(true);
+  expect(buckets.map((bucket) => bucket.from)).toEqual(
+    buckets.map((bucket) => bucket.from).sort((a, b) => a - b),
   );
 });
 
 test("leaves out traces dated after now", async () => {
-  const ages = [300_000, 200_000, 100_000, 10_000, -25_000, -60 * 60 * 1000];
+  const agesMs = [300_000, 200_000, 100_000, 10_000, -25_000, -60 * 60 * 1000];
 
-  const columns = await loadTimeline(ages);
+  const buckets = await loadHistogram(agesMs);
 
-  expect(totalCount(columns)).toBe(4);
-  expect(Math.max(...columns.map((column) => column.from))).toBeLessThanOrEqual(newestBucketMs);
+  expect(totalCount(buckets)).toBe(4);
+  expect(Math.max(...buckets.map((bucket) => bucket.from))).toBeLessThanOrEqual(newestBucketMs);
 });

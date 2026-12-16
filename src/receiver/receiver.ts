@@ -97,8 +97,8 @@ async function freeMemory(connection: DuckDBConnection) {
 }
 
 async function deleteOldTelemetry(connection: DuckDBConnection, cutoff: DuckDBValue) {
-  for (const [table, time] of Object.entries(TABLE_TIME_COLUMNS)) {
-    await connection.run(`DELETE FROM ${table} WHERE ${time} <= $cutoff`, { cutoff });
+  for (const [table, timeColumn] of Object.entries(TABLE_TIME_COLUMNS)) {
+    await connection.run(`DELETE FROM ${table} WHERE ${timeColumn} <= $cutoff`, { cutoff });
   }
   await freeMemory(connection);
 }
@@ -127,7 +127,7 @@ async function storedBytes(connection: DuckDBConnection) {
 
 async function oldestTelemetryCutoff(connection: DuckDBConnection, share: number) {
   const times = Object.entries(TABLE_TIME_COLUMNS)
-    .map(([table, time]) => `SELECT ${time} AS time FROM ${table}`)
+    .map(([table, timeColumn]) => `SELECT ${timeColumn} AS time FROM ${table}`)
     .join(" UNION ALL ");
   const reader = await connection.runAndReadAll(
     `SELECT approx_quantile(time, $share::FLOAT) FROM (${times})`,

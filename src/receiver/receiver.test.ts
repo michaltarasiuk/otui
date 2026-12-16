@@ -28,8 +28,8 @@ const TABLES = [
 const RETENTION_MS = 60 * 1000;
 
 const MEMORY_LIMIT_BYTES = 8 * 1024 * 1024;
-const MEMORY_BATCH_COUNT = 20;
-const MEMORY_BATCH_SIZE = 5000;
+const LOG_BATCH_COUNT = 20;
+const LOG_BATCH_SIZE = 5000;
 
 async function sendTelemetry(receiver: TestReceiver, time: Date) {
   const end = new Date(time.getTime() + 1);
@@ -71,16 +71,16 @@ function randomLog() {
 }
 
 async function sendLogBatches(receiver: TestReceiver) {
-  const start = Date.now() - MEMORY_BATCH_COUNT * 1000;
+  const start = Date.now() - LOG_BATCH_COUNT * 1000;
   const times = Array.from(
-    { length: MEMORY_BATCH_COUNT },
+    { length: LOG_BATCH_COUNT },
     (_, batch) => new Date(start + batch * 1000),
   );
   for (const time of times) {
     await receiver.send(
       logsRequest({
         service: "service-a",
-        logs: Array.from({ length: MEMORY_BATCH_SIZE }, () => ({ time, body: randomLog() })),
+        logs: Array.from({ length: LOG_BATCH_SIZE }, () => ({ time, body: randomLog() })),
       }),
     );
   }
@@ -197,13 +197,13 @@ test("releases the memory of pruned telemetry", async () => {
   fakeTimers();
   await using receiver = await startTestReceiver({ retentionMs: RETENTION_MS });
   const connection = await receiver.connect();
-  const expired = new Date(Date.now() - 2 * RETENTION_MS);
+  const expiredTime = new Date(Date.now() - 2 * RETENTION_MS);
 
   await receiver.send(
     logsRequest({
       service: "service-a",
       logs: Array.from({ length: 10_000 }, (_, index) => ({
-        time: expired,
+        time: expiredTime,
         body: `message-${index}`,
       })),
     }),
@@ -230,7 +230,7 @@ test("accepts telemetry beyond its memory limit", async () => {
 
   expect(await rowCounts(connection)).toEqual({
     ...rowsPerTable(0),
-    otlp_logs: MEMORY_BATCH_COUNT * MEMORY_BATCH_SIZE,
+    otlp_logs: LOG_BATCH_COUNT * LOG_BATCH_SIZE,
   });
 });
 
@@ -251,7 +251,7 @@ test("drops the oldest telemetry when it gets close to the memory limit", async 
       (count) => count === 0,
     ),
   ).toBe(0);
-  expect(await logCountAt(connection, newest)).toBe(MEMORY_BATCH_SIZE);
+  expect(await logCountAt(connection, newest)).toBe(LOG_BATCH_SIZE);
 });
 
 test("spills to a temporary directory only while it needs one", async () => {
@@ -283,7 +283,7 @@ test("reports a failed prune and keeps running", async () => {
 
   await pollUntil(
     () => consoleError.mock.calls.length,
-    (calls) => calls > 0,
+    (callCount) => callCount > 0,
   );
   expect(consoleError).toHaveBeenCalledWith("Failed to prune telemetry", expect.any(Error));
 });

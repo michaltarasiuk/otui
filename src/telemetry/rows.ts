@@ -9,10 +9,10 @@ export async function readRows<T extends z.ZodType>(
   connection: DuckDBConnection,
   sql: string,
   params: Record<string, DuckDBValue>,
-  row: T,
+  rowSchema: T,
 ) {
   const reader = await connection.runAndReadAll(sql, params);
-  return z.array(row).parse(reader.getRowObjectsJS());
+  return z.array(rowSchema).parse(reader.getRowObjectsJS());
 }
 
 export async function readTotalCount(connection: DuckDBConnection, sql: string) {

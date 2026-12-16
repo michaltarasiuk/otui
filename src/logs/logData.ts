@@ -1,8 +1,8 @@
 import type { DuckDBConnection } from "@duckdb/node-api";
 
 import logCount from "#logs/sql/logCount.sql" with { type: "text" };
+import logHistogram from "#logs/sql/logHistogram.sql" with { type: "text" };
 import logList from "#logs/sql/logList.sql" with { type: "text" };
-import logTimeline from "#logs/sql/logTimeline.sql" with { type: "text" };
 import { readRows, readTotalCount } from "#telemetry/rows.ts";
 import { searchParams } from "#telemetry/search.ts";
 import {
@@ -62,6 +62,6 @@ export async function readLogHistogram(connection: DuckDBConnection, filters: Lo
     ...bucketParams(newestBucketMs),
     errorSeverityNumber: lowestSeverityNumber("ERROR"),
   };
-  const buckets = await readRows(connection, logTimeline, params, TimeBucket);
+  const buckets = await readRows(connection, logHistogram, params, TimeBucket);
   return { buckets, newestBucketMs };
 }

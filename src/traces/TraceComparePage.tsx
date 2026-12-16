@@ -20,7 +20,6 @@ import {
   diffSpans,
   hasChanged,
   isAddedOrRemoved,
-  operationDelta,
   selfDelta,
   type SpanDiff,
 } from "./spanDiff.ts";
@@ -42,7 +41,7 @@ export function TraceComparePage() {
     queries: [spansQuery(connection, beforeId), spansQuery(connection, afterId)],
   });
   const [root] = afterSpans.data;
-  const isGone = !isDefined(root) || beforeSpans.data.length === 0;
+  const isTraceMissing = !isDefined(root) || beforeSpans.data.length === 0;
 
   const allRows = diffSpans(beforeSpans.data, afterSpans.data);
   const rows = showChangedOnly ? allRows.filter((row) => hasChanged(row)) : allRows;
@@ -54,7 +53,7 @@ export function TraceComparePage() {
 
   const maxDeltaMs = Math.max(
     allRows.reduce((max, row) => Math.max(max, Math.abs(selfDelta(row))), 0),
-    operations.reduce((max, operation) => Math.max(max, Math.abs(operationDelta(operation))), 0),
+    operations.reduce((max, operation) => Math.max(max, Math.abs(selfDelta(operation))), 0),
   );
 
   const regions = useRegions(["spans", "operations"]);
@@ -63,7 +62,7 @@ export function TraceComparePage() {
     navigate({ to: "/traces/$traceId", params: { traceId }, search: { spanId } });
   }
 
-  function handleOpenSlower({ before, after }: SpanDiff) {
+  function openInSlowerTrace({ before, after }: SpanDiff) {
     if (isDefined(after) && (!isDefined(before) || after.duration_ms >= before.duration_ms)) {
       openTrace(afterId, after.span_id);
     } else if (isDefined(before)) {
@@ -76,8 +75,8 @@ export function TraceComparePage() {
       <PageBody>
         {beforeSpans.isError || afterSpans.isError ? (
           <Placeholder text="Failed to load traces" variant="error" />
-        ) : isGone ? (
-          <Placeholder text="A compared trace is no longer available" />
+        ) : isTraceMissing ? (
+          <Placeholder text="A compared trace is no longer stored" />
         ) : (
           <>
             <PageHeader>
@@ -85,8 +84,8 @@ export function TraceComparePage() {
                 beforeId={beforeId}
                 afterId={afterId}
                 root={root}
-                before={beforeSpans.data}
-                after={afterSpans.data}
+                beforeSpans={beforeSpans.data}
+                afterSpans={afterSpans.data}
               />
             </PageHeader>
             <Split>
@@ -107,13 +106,13 @@ export function TraceComparePage() {
       <KeyHints>
         <BackKey />
         <Region regions={regions} name="spans">
-          {!isGone && (
+          {!isTraceMissing && (
             <>
               {isDefined(selected) && (
                 <Key
                   name="return"
                   description="open the span in the trace where it took longer"
-                  onPress={() => handleOpenSlower(selected)}
+                  onPress={() => openInSlowerTrace(selected)}
                 >
                   open
                 </Key>

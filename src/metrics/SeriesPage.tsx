@@ -27,33 +27,33 @@ import { attributeColumns, seriesLabel, sortByColumns } from "./seriesColumns.ts
 import { SeriesDetails } from "./SeriesDetails.tsx";
 import { SeriesTable } from "./SeriesTable.tsx";
 
-const CHART_WINDOWS = [undefined, 15 * MINUTE_MS, 5 * MINUTE_MS, MINUTE_MS] as const;
+const CHART_WINDOWS_MS = [undefined, 15 * MINUTE_MS, 5 * MINUTE_MS, MINUTE_MS] as const;
 
 export function SeriesPage() {
   const { metric } = useSearch({ from: "/metrics/series" });
   const navigate = useNavigate();
   const connection = useConnection();
-  const [chartWindow, setChartWindow] = useState<(typeof CHART_WINDOWS)[number]>();
-  const deferredChartWindow = useDeferredValue(chartWindow);
+  const [windowMs, setWindowMs] = useState<(typeof CHART_WINDOWS_MS)[number]>();
+  const deferredWindowMs = useDeferredValue(windowMs);
   const detailsRef = useRef<ScrollBoxRenderable>(null);
 
-  const metricSeries = useSuspenseQuery(seriesQuery(connection, metric, deferredChartWindow));
+  const metricSeries = useSuspenseQuery(seriesQuery(connection, metric, deferredWindowMs));
   const { data: series } = metricSeries;
   const columns = attributeColumns(series);
   const rows = sortByColumns(series, columns);
-  const windowStart = Math.min(...series.map((row) => row.first_time));
+  const firstTime = Math.min(...series.map((row) => row.first_time));
 
   const table = useTable({ data: rows, getRowId: (row) => row.series_id });
   const selected = table.selected;
   const deferredSelected = useDeferredValue(selected);
 
   const seriesId = deferredSelected?.series_id;
-  const exemplarsOptions = exemplarsQuery(connection, metric, seriesId ?? "", deferredChartWindow);
+  const exemplarsOptions = exemplarsQuery(connection, metric, seriesId ?? "", deferredWindowMs);
   const { data: exemplars = [] } = useQuery({ ...exemplarsOptions, enabled: isDefined(seriesId) });
   const exemplarTable = useTable({ data: exemplars, getRowId: (exemplar) => exemplar.exemplar_id });
   const exemplar = exemplarTable.selected;
   const exemplarTrace =
-    isDefined(exemplar) && exemplar.has_trace && isDefined(exemplar.trace_id)
+    isDefined(exemplar) && exemplar.is_trace_stored && isDefined(exemplar.trace_id)
       ? { traceId: exemplar.trace_id, spanId: exemplar.span_id }
       : undefined;
 
@@ -65,7 +65,7 @@ export function SeriesPage() {
         {metricSeries.isError ? (
           <Placeholder text="Failed to load metric" variant="error" />
         ) : !isDefined(selected) || !isDefined(deferredSelected) ? (
-          <Placeholder text="This metric is no longer available" />
+          <Placeholder text="This metric is no longer stored" />
         ) : (
           <>
             <PageHeader>
@@ -87,8 +87,8 @@ export function SeriesPage() {
                 series={deferredSelected}
                 label={seriesLabel(deferredSelected, columns)}
                 now={metricSeries.dataUpdatedAt}
-                windowStart={windowStart}
-                windowMs={chartWindow}
+                firstTime={firstTime}
+                windowMs={windowMs}
               >
                 <Region regions={regions} name="exemplars">
                   <ErrorBoundary
@@ -99,7 +99,7 @@ export function SeriesPage() {
                     <ExemplarList
                       metric={metric}
                       seriesId={deferredSelected.series_id}
-                      windowMs={deferredChartWindow}
+                      windowMs={deferredWindowMs}
                       table={exemplarTable}
                     />
                   </ErrorBoundary>
@@ -139,7 +139,7 @@ export function SeriesPage() {
               backward="shift+w"
               forwardDescription="narrow the chart to a shorter window"
               backwardDescription="widen the chart window"
-              onStep={(step) => setChartWindow((old) => cycle(CHART_WINDOWS, old, step))}
+              onStep={(step) => setWindowMs((old) => cycle(CHART_WINDOWS_MS, old, step))}
             >
               window
             </StepKeys>

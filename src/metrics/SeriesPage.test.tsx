@@ -274,13 +274,13 @@ test("scrolls the series panel down and back up", async () => {
   await app.waitFor((frame) => frame.details.includes("Percentiles"));
 });
 
-test("says when an open metric is no longer available", async () => {
+test("says when an open metric is no longer stored", async () => {
   const app = await openMetric("metric.a");
   await app.waitFor((frame) => frame.lines.includes("none 0.5/s 12"));
 
   await app.receiver.run("DELETE FROM otlp_metrics_sum WHERE name = 'metric.a'");
 
-  await app.waitForText("This metric is no longer available");
+  await app.waitForText("This metric is no longer stored");
 });
 
 test("opens an exemplar's trace from the exemplars region and comes back", async () => {

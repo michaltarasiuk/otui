@@ -13,15 +13,15 @@ export const ClipboardContext = createContext<((text: string) => Promise<boolean
 );
 
 function useClipboard() {
-  const write = use(ClipboardContext);
-  if (!isDefined(write)) {
+  const copyToClipboard = use(ClipboardContext);
+  if (!isDefined(copyToClipboard)) {
     throw new Error("useClipboard must be used within a ClipboardContext provider");
   }
-  return write;
+  return copyToClipboard;
 }
 
 function useCopy() {
-  const write = useClipboard();
+  const copyToClipboard = useClipboard();
   const [notice, setNotice] = useState<CopyNotice>();
 
   useEffect(() => {
@@ -34,10 +34,10 @@ function useCopy() {
 
   async function copy(text: string) {
     try {
-      const didCopy = await write(text);
+      const didCopy = await copyToClipboard(text);
       setNotice({ text: didCopy ? "copied" : "copy failed" });
     } catch (error) {
-      console.error("Copying to the clipboard failed", error);
+      console.error("Failed to copy to the clipboard", error);
       setNotice({ text: "copy failed" });
     }
   }

@@ -23,7 +23,7 @@ const MS_PER_UNIT: Record<string, number> = {
   h: HOUR_MS,
 };
 
-const dayFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
+const dayFormatter = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
 
 const durationRe = /^(\d+(?:\.\d+)?)(ns|us|µs|ms|s|m|h)?$/;
 
@@ -63,8 +63,8 @@ export function formatOffset(ms: number) {
 
 export function parseDuration(text: string) {
   const [, amount, unit = "ms"] = durationRe.exec(text) ?? [];
-  const size = MS_PER_UNIT[unit];
-  return isDefined(amount) && isDefined(size) ? Number(amount) * size : undefined;
+  const msPerUnit = MS_PER_UNIT[unit];
+  return isDefined(amount) && isDefined(msPerUnit) ? Number(amount) * msPerUnit : undefined;
 }
 
 export function formatAgo(ms: number) {
@@ -81,7 +81,7 @@ function pad(value: number, width = 2) {
 }
 
 export function formatDay(time: number) {
-  return dayFormat.format(time);
+  return dayFormatter.format(time);
 }
 
 export function isSameDay(a: number, b: number) {
@@ -90,13 +90,13 @@ export function isSameDay(a: number, b: number) {
 
 export function formatTime(time: number, precision: Precision = "millisecond") {
   const date = new Date(time);
-  const minute = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  const withMinutes = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
   if (precision === "minute") {
-    return minute;
+    return withMinutes;
   }
-  const second = `${minute}:${pad(date.getSeconds())}`;
+  const withSeconds = `${withMinutes}:${pad(date.getSeconds())}`;
   if (precision === "second") {
-    return second;
+    return withSeconds;
   }
-  return `${second}.${pad(date.getMilliseconds(), 3)}`;
+  return `${withSeconds}.${pad(date.getMilliseconds(), 3)}`;
 }

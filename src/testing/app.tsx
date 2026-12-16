@@ -141,12 +141,12 @@ async function clickTab(screen: TestScreen, tab: Tab) {
 
 function failFirstRun(connection: DuckDBConnection, sql: string) {
   const runAndReadAll = connection.runAndReadAll.bind(connection);
-  let failed = false;
+  let hasFailed = false;
   return spyOn(connection, "runAndReadAll").mockImplementation((...args) => {
-    if (args[0] !== sql || failed) {
+    if (args[0] !== sql || hasFailed) {
       return runAndReadAll(...args);
     }
-    failed = true;
+    hasFailed = true;
     return Promise.reject(new Error("The query failed"));
   });
 }

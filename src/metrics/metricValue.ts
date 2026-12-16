@@ -2,7 +2,7 @@ import { isDefined } from "#utils/isDefined.ts";
 import { DAY_MS, HOUR_MS, MINUTE_MS, SECOND_MS, formatDuration } from "#utils/time.ts";
 import { formatBytes } from "#utils/units.ts";
 
-const MILLISECONDS_PER_UNIT: Record<string, number> = {
+const MS_PER_UNIT: Record<string, number> = {
   ns: 1e-6,
   us: 1e-3,
   ms: 1,
@@ -56,13 +56,13 @@ export function formatMetricValue(value: number, unit: string): string {
   if (unit.endsWith(PER_SECOND)) {
     return formatMetricRate(value, unit.slice(0, -PER_SECOND.length));
   }
-  const milliseconds = MILLISECONDS_PER_UNIT[unit];
-  if (isDefined(milliseconds)) {
-    return formatDuration(value * milliseconds);
+  const msPerUnit = MS_PER_UNIT[unit];
+  if (isDefined(msPerUnit)) {
+    return formatDuration(value * msPerUnit);
   }
-  const bytes = BYTES_PER_UNIT[unit];
-  if (isDefined(bytes)) {
-    return formatBytes(value * bytes);
+  const bytesPerUnit = BYTES_PER_UNIT[unit];
+  if (isDefined(bytesPerUnit)) {
+    return formatBytes(value * bytesPerUnit);
   }
   if (emptyUnits.has(unit) || annotationUnitRe.test(unit)) {
     return formatNumber(value);

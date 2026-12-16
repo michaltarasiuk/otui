@@ -23,4 +23,4 @@ export function useSearchField() {
   };
 }
 
-export type Search = ReturnType<typeof useSearchField>;
+export type SearchField = ReturnType<typeof useSearchField>;

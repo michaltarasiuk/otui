@@ -59,18 +59,22 @@ export function quantileLines(
   quantiles: readonly number[],
   window: ChartWindow,
 ) {
-  const merged = emptySlots<Distribution | undefined>(window, undefined);
+  const distributions = emptySlots<Distribution | undefined>(window, undefined);
 
   for (const { end, value } of intervals) {
     const slot = slotOf(end, window);
     if (isDefined(slot)) {
-      const current = merged[slot];
-      merged[slot] = isDefined(current) ? (addDistributions(current, value) ?? current) : value;
+      const current = distributions[slot];
+      distributions[slot] = isDefined(current)
+        ? (addDistributions(current, value) ?? current)
+        : value;
     }
   }
 
   return quantiles.map((q) =>
-    merged.map((distribution) => (isDefined(distribution) ? quantile(distribution, q) : undefined)),
+    distributions.map((distribution) =>
+      isDefined(distribution) ? quantile(distribution, q) : undefined,
+    ),
   );
 }
 

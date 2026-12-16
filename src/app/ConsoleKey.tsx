@@ -2,7 +2,7 @@ import { useKeyboard, useRenderer } from "@opentui/react";
 
 import { isDefined } from "#utils/isDefined.ts";
 
-export function Console() {
+export function ConsoleKey() {
   const renderer = useRenderer();
 
   useKeyboard((key) => {

@@ -19,93 +19,93 @@ export function selfTimes(spans: Span[]) {
   return new Map(
     spans.map((span) => {
       const end = spanEnd(span);
-      const earliestFirst = (children.get(span.span_id) ?? []).toSorted(
+      const childrenByStart = (children.get(span.span_id) ?? []).toSorted(
         (a, b) => a.offset_ms - b.offset_ms,
       );
-      let cursor = span.offset_ms;
-      let covered = 0;
-      for (const child of earliestFirst) {
-        const from = Math.max(child.offset_ms, cursor);
+      let coveredUntil = span.offset_ms;
+      let coveredMs = 0;
+      for (const child of childrenByStart) {
+        const from = Math.max(child.offset_ms, coveredUntil);
         const to = Math.min(spanEnd(child), end);
         if (to > from) {
-          covered += to - from;
-          cursor = to;
+          coveredMs += to - from;
+          coveredUntil = to;
         }
       }
-      return [span.span_id, span.duration_ms - covered];
+      return [span.span_id, span.duration_ms - coveredMs];
     }),
   );
 }
 
 export function descendantCount(spans: Span[], span: Span) {
-  const after = spans.slice(spans.indexOf(span) + 1);
-  const end = after.findIndex((other) => other.depth <= span.depth);
-  return end === -1 ? after.length : end;
+  const laterSpans = spans.slice(spans.indexOf(span) + 1);
+  const endIndex = laterSpans.findIndex((other) => other.depth <= span.depth);
+  return endIndex === -1 ? laterSpans.length : endIndex;
 }
 
-export function hiddenCounts(spans: Span[], folded: ReadonlySet<string>) {
+export function hiddenCounts(spans: Span[], foldedSpanIds: ReadonlySet<string>) {
   return new Map(
     spans
-      .filter((span) => folded.has(span.span_id))
+      .filter((span) => foldedSpanIds.has(span.span_id))
       .map((span) => [span.span_id, descendantCount(spans, span)]),
   );
 }
 
-export function shownSpans(spans: Span[], folded: ReadonlySet<string>) {
+export function shownSpans(spans: Span[], foldedSpanIds: ReadonlySet<string>) {
   const shown: Span[] = [];
   let hiddenBelowDepth: number | undefined;
   for (const span of spans) {
     if (isDefined(hiddenBelowDepth) && span.depth > hiddenBelowDepth) {
       continue;
     }
-    hiddenBelowDepth = folded.has(span.span_id) ? span.depth : undefined;
+    hiddenBelowDepth = foldedSpanIds.has(span.span_id) ? span.depth : undefined;
     shown.push(span);
   }
   return shown;
 }
 
 export function ancestorIds(spans: Span[], spanId: string) {
-  const byId = new Map(spans.map((span) => [span.span_id, span]));
-  const ancestors: string[] = [];
-  let span = byId.get(spanId);
+  const spansById = new Map(spans.map((span) => [span.span_id, span]));
+  const ids: string[] = [];
+  let span = spansById.get(spanId);
   while (isDefined(span) && isDefined(span.parent_span_id)) {
-    span = byId.get(span.parent_span_id);
+    span = spansById.get(span.parent_span_id);
     if (isDefined(span)) {
-      ancestors.push(span.span_id);
+      ids.push(span.span_id);
     }
   }
-  return ancestors;
+  return ids;
 }
 
-export function unfoldTo(spans: Span[], folded: ReadonlySet<string>, spanId: string) {
-  return folded.difference(new Set(ancestorIds(spans, spanId)));
+export function unfoldTo(spans: Span[], foldedSpanIds: ReadonlySet<string>, spanId: string) {
+  return foldedSpanIds.difference(new Set(ancestorIds(spans, spanId)));
 }
 
 function addCriticalPath(
-  path: Set<string>,
+  criticalPathSpanIds: Set<string>,
   children: Map<string | null, Span[]>,
   span: Span,
   endLimit: number,
 ) {
-  path.add(span.span_id);
-  let cursor = Math.min(spanEnd(span), endLimit);
-  const latestFirst = (children.get(span.span_id) ?? []).toSorted(
+  criticalPathSpanIds.add(span.span_id);
+  let end = Math.min(spanEnd(span), endLimit);
+  const childrenByEnd = (children.get(span.span_id) ?? []).toSorted(
     (a, b) => spanEnd(b) - spanEnd(a),
   );
-  for (const child of latestFirst) {
-    if (child.offset_ms < cursor) {
-      addCriticalPath(path, children, child, cursor);
-      cursor = child.offset_ms;
+  for (const child of childrenByEnd) {
+    if (child.offset_ms < end) {
+      addCriticalPath(criticalPathSpanIds, children, child, end);
+      end = child.offset_ms;
     }
   }
 }
 
 export function criticalPath(spans: Span[]) {
   const children = Map.groupBy(spans, (span) => span.parent_span_id);
-  const path = new Set<string>();
+  const criticalPathSpanIds = new Set<string>();
   const [root] = spans;
   if (isDefined(root)) {
-    addCriticalPath(path, children, root, spanEnd(root));
+    addCriticalPath(criticalPathSpanIds, children, root, spanEnd(root));
   }
-  return path;
+  return criticalPathSpanIds;
 }

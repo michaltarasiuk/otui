@@ -2,7 +2,7 @@ import type { ScrollBoxRenderable } from "@opentui/core";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
 import { useConnection } from "#query/ConnectionContext.ts";
-import { Description, DetailsHeader, Id, Meta, Info, Title } from "#ui/Details.tsx";
+import { Description, DetailsHeader, Subtitle, Meta, Info, Title } from "#ui/Details.tsx";
 import { ErrorBoundary } from "#ui/ErrorBoundary.tsx";
 import { AttributesSection, KeyValueList, ScopeSection } from "#ui/KeyValueList.tsx";
 import { ScrollBox } from "#ui/ScrollBox.tsx";
@@ -15,18 +15,18 @@ import { formatDuration, formatOffset, formatTime } from "#utils/time.ts";
 import type { Span, SpanContent } from "./span.ts";
 import { spanContentQuery } from "./traceQueries.ts";
 
-interface SpanHeadingProps {
+interface SpanHeaderProps {
   span: Span;
 }
 
-function SpanHeading({ span }: SpanHeadingProps) {
-  const isDetached = span.depth === 0 && isDefined(span.parent_span_id);
+function SpanHeader({ span }: SpanHeaderProps) {
+  const isParentMissing = span.depth === 0 && isDefined(span.parent_span_id);
 
   return (
     <>
       <DetailsHeader>
         <Title color={span.is_error ? THEME.textError : THEME.text}>{span.name}</Title>
-        <Id>{span.span_id}</Id>
+        <Subtitle>{span.span_id}</Subtitle>
       </DetailsHeader>
       <Meta>
         {isDefined(span.service_name) && (
@@ -39,7 +39,7 @@ function SpanHeading({ span }: SpanHeadingProps) {
           {formatTime(span.start_time)} {formatOffset(span.offset_ms)}
         </Info>
         <Info>{formatDuration(span.duration_ms)}</Info>
-        {isDetached && <Info>parent {span.parent_span_id} not received</Info>}
+        {isParentMissing && <Info>parent {span.parent_span_id} not received</Info>}
       </Meta>
     </>
   );
@@ -89,7 +89,7 @@ function EventList({ events }: EventListProps) {
   );
 }
 
-function SpanError() {
+function SpanDetailsError() {
   return <Description color={THEME.textError}>Failed to load span details</Description>;
 }
 
@@ -106,10 +106,10 @@ function SpanSections({ traceId, spanId, children }: SpanSectionsProps) {
   );
 
   if (isError) {
-    return <SpanError />;
+    return <SpanDetailsError />;
   }
   if (!isDefined(content)) {
-    return <Description>Span is no longer stored</Description>;
+    return <Description>This span is no longer stored</Description>;
   }
 
   return (
@@ -137,10 +137,10 @@ interface SpanDetailsProps {
 export function SpanDetails({ ref, traceId, span, children }: SpanDetailsProps) {
   return (
     <>
-      <SpanHeading span={span} />
+      <SpanHeader span={span} />
       <SpanStatus span={span} />
       <ScrollBox ref={ref}>
-        <ErrorBoundary fallback={<SpanError />}>
+        <ErrorBoundary fallback={<SpanDetailsError />}>
           <SpanSections traceId={traceId} spanId={span.span_id}>
             {children}
           </SpanSections>

@@ -12,9 +12,9 @@ import {
 import spanContent from "#traces/sql/spanContent.sql" with { type: "text" };
 import spanMatches from "#traces/sql/spanMatches.sql" with { type: "text" };
 import traceCount from "#traces/sql/traceCount.sql" with { type: "text" };
+import traceHistogram from "#traces/sql/traceHistogram.sql" with { type: "text" };
 import traceList from "#traces/sql/traceList.sql" with { type: "text" };
 import traceSpans from "#traces/sql/traceSpans.sql" with { type: "text" };
-import traceTimeline from "#traces/sql/traceTimeline.sql" with { type: "text" };
 import { sortParams } from "#utils/sort.ts";
 
 import { Span, SpanContent } from "./span.ts";
@@ -64,7 +64,7 @@ export function readTraceCount(connection: DuckDBConnection) {
 export async function readTraceHistogram(connection: DuckDBConnection, filters: TraceFilters) {
   const newestBucketMs = bucketStart(Date.now());
   const params = { ...filterParams(filters), ...bucketParams(newestBucketMs) };
-  const buckets = await readRows(connection, traceTimeline, params, TimeBucket);
+  const buckets = await readRows(connection, traceHistogram, params, TimeBucket);
   return { buckets, newestBucketMs };
 }
 

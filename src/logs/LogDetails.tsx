@@ -1,7 +1,7 @@
 import type { ScrollBoxRenderable } from "@opentui/core";
 import { TextAttributes } from "@opentui/core";
 
-import { DetailsHeader, Id, Meta, Info } from "#ui/Details.tsx";
+import { DetailsHeader, Subtitle, Meta, Info } from "#ui/Details.tsx";
 import { AttributesSection, ScopeSection } from "#ui/KeyValueList.tsx";
 import { ScrollBox } from "#ui/ScrollBox.tsx";
 import { Section } from "#ui/Section.tsx";
@@ -27,11 +27,11 @@ function SeverityLabel({ severity, children }: SeverityLabelProps) {
   );
 }
 
-interface LogHeadingProps {
+interface LogHeaderProps {
   log: Log;
 }
 
-function LogHeading({ log }: LogHeadingProps) {
+function LogHeader({ log }: LogHeaderProps) {
   const severityLabel = log.severity ?? log.severity_text;
 
   return (
@@ -49,9 +49,9 @@ function LogHeading({ log }: LogHeadingProps) {
         {isDefined(log.event_name) && <Info>{log.event_name}</Info>}
       </Meta>
       {isDefined(log.trace_id) && (
-        <Id>
+        <Subtitle>
           {log.trace_id} {log.span_id}
-        </Id>
+        </Subtitle>
       )}
     </DetailsHeader>
   );
@@ -80,7 +80,7 @@ interface LogDetailsProps {
 export function LogDetails({ ref, log }: LogDetailsProps) {
   return (
     <>
-      <LogHeading log={log} />
+      <LogHeader log={log} />
       <ScrollBox ref={ref}>
         <LogBody body={log.body} />
         <AttributesSection title="Attributes" entries={log.attributes} />

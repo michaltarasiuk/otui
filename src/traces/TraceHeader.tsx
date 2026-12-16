@@ -1,4 +1,4 @@
-import { DetailsHeader, Id, Meta, Info, Title } from "#ui/Details.tsx";
+import { DetailsHeader, Subtitle, Meta, Info, Title } from "#ui/Details.tsx";
 import { ServiceName } from "#ui/ServiceName.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -27,7 +27,7 @@ export function TraceHeader({ traceId, root, spans, matchCount, durationMs }: Tr
     <>
       <DetailsHeader>
         <Title>{root.name}</Title>
-        <Id>{traceId}</Id>
+        <Subtitle>{traceId}</Subtitle>
       </DetailsHeader>
       <Meta>
         {isDefined(root.service_name) && (

@@ -82,14 +82,19 @@ function valueLines(points: NumberPoint[], delta: boolean, color: string, window
   };
 }
 
-function chartLines(metric: Metric, data: SeriesPoints, color: string, window: ChartWindow) {
+function chartLines(
+  metric: Metric,
+  seriesPoints: SeriesPoints,
+  color: string,
+  window: ChartWindow,
+) {
   const delta = isDelta(metric);
-  if (data.kind === "distribution") {
-    return distributionLines(data.points, delta, color, window);
+  if (seriesPoints.kind === "distribution") {
+    return distributionLines(seriesPoints.points, delta, color, window);
   }
   return metric.type === "counter"
-    ? counterLines(data.points, delta, color, window)
-    : valueLines(data.points, delta, color, window);
+    ? counterLines(seriesPoints.points, delta, color, window)
+    : valueLines(seriesPoints.points, delta, color, window);
 }
 
 function chartTitle(metric: Metric) {
@@ -128,11 +133,11 @@ interface SeriesPlotProps {
   metric: Metric;
   series: Series;
   color: string;
-  windowStart: number;
+  firstTime: number;
   windowMs?: number;
 }
 
-function SeriesPlot({ metric, series, color, windowStart, windowMs }: SeriesPlotProps) {
+function SeriesPlot({ metric, series, color, firstTime, windowMs }: SeriesPlotProps) {
   const connection = useConnection();
   const { data, dataUpdatedAt, isError } = useSuspenseQuery(
     seriesPointsQuery(connection, metric, series.series_id),
@@ -143,7 +148,7 @@ function SeriesPlot({ metric, series, color, windowStart, windowMs }: SeriesPlot
   }
 
   const end = dataUpdatedAt;
-  const start = isDefined(windowMs) ? end - windowMs : Math.min(windowStart, end - MIN_WINDOW_MS);
+  const start = isDefined(windowMs) ? end - windowMs : Math.min(firstTime, end - MIN_WINDOW_MS);
 
   return (
     <LineChart
@@ -165,11 +170,11 @@ interface SeriesChartProps {
   metric: Metric;
   series: Series;
   color: string;
-  windowStart: number;
+  firstTime: number;
   windowMs?: number;
 }
 
-export function SeriesChart({ metric, series, color, windowStart, windowMs }: SeriesChartProps) {
+export function SeriesChart({ metric, series, color, firstTime, windowMs }: SeriesChartProps) {
   const title = isDefined(windowMs)
     ? `${chartTitle(metric)} · last ${windowMs / MINUTE_MS} min`
     : chartTitle(metric);
@@ -182,7 +187,7 @@ export function SeriesChart({ metric, series, color, windowStart, windowMs }: Se
           metric={metric}
           series={series}
           color={color}
-          windowStart={windowStart}
+          firstTime={firstTime}
           windowMs={windowMs}
         />
       </ErrorBoundary>

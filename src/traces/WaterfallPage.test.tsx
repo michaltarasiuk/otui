@@ -296,7 +296,7 @@ test("goes back from the trace's logs to the trace, then to the list", async () 
   await app.waitForSelection("operation-d");
 });
 
-test("says when an open trace is no longer available", async () => {
+test("says when an open trace is no longer stored", async () => {
   const app = await openTrace("operation-a");
   await app.waitForText("operation-c");
 
@@ -304,7 +304,7 @@ test("says when an open trace is no longer available", async () => {
     traceId: nestedTraceId,
   });
 
-  await app.waitForText("This trace is no longer available");
+  await app.waitForText("This trace is no longer stored");
 });
 
 test("copies the selected span's ID and the trace's ID", async () => {

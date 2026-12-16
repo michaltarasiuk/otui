@@ -15,33 +15,33 @@ import { Content } from "./Window.tsx";
 
 interface Route {
   component: () => React.ReactNode;
-  error: string;
+  errorText: string;
 }
 
 const ROUTES: Record<To, Route> = {
-  "/traces": { component: TracesPage, error: "Failed to load traces" },
-  "/traces/$traceId": { component: WaterfallPage, error: "Failed to load trace" },
-  "/traces/$before/vs/$after": { component: TraceComparePage, error: "Failed to load traces" },
-  "/metrics": { component: MetricsPage, error: "Failed to load metrics" },
-  "/metrics/series": { component: SeriesPage, error: "Failed to load metric" },
-  "/logs": { component: LogsPage, error: "Failed to load logs" },
+  "/traces": { component: TracesPage, errorText: "Failed to load traces" },
+  "/traces/$traceId": { component: WaterfallPage, errorText: "Failed to load trace" },
+  "/traces/$before/vs/$after": { component: TraceComparePage, errorText: "Failed to load traces" },
+  "/metrics": { component: MetricsPage, errorText: "Failed to load metrics" },
+  "/metrics/series": { component: SeriesPage, errorText: "Failed to load metric" },
+  "/logs": { component: LogsPage, errorText: "Failed to load logs" },
 };
 
 export function PageOutlet() {
   const state = useDeferredValue(useRouterStore().state);
 
-  const current = state.histories[state.tab].at(-1)!;
+  const currentEntry = state.histories[state.tab].at(-1)!;
 
   return (
     <Content>
       <Suspense fallback={<PageLoading />}>
         {allEntries(state).map(({ entry, canGoBack }) => {
-          const isCurrent = entry.key === current.key;
-          const { component: Page, error } = ROUTES[entry.to];
+          const isCurrent = entry.key === currentEntry.key;
+          const { component: Page, errorText } = ROUTES[entry.to];
           return (
             <Activity key={entry.key} mode={isCurrent ? "visible" : "hidden"}>
               <MatchContext value={{ location: entry, canGoBack }}>
-                <ErrorBoundary fallback={<PageError text={error} />}>
+                <ErrorBoundary fallback={<PageError text={errorText} />}>
                   <Page />
                 </ErrorBoundary>
               </MatchContext>
