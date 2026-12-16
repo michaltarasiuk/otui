@@ -1,5 +1,13 @@
 {
   "skills": {
+    "no-comments": {
+      "commit": "ddb8f8d2a0ba1b73f23431b5f03c80a3dfc6a108",
+      "computedHash": "1de806dd7db5b65c0d06cda8485be3bc368ae7005c5bb269098bef1fa64b686a",
+      "ref": "main",
+      "skillPath": "pstack/skills/no-comments/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
+    },
     "opentui": {
       "computedHash": "71b17c92fbfec12c806f4c49e6529c5906c23bcf295bb5f64d195425253dbe56",
       "source": "opentui.com",
