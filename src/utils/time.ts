@@ -25,36 +25,38 @@ const MS_PER_UNIT: Record<string, number> = {
 
 const dayFormatter = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
 
+const timeFormatter = new Intl.DateTimeFormat("en-GB", {
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  fractionalSecondDigits: 3,
+});
+
+const TIME_LENGTHS = {
+  minute: "00:00".length,
+  second: "00:00:00".length,
+  millisecond: "00:00:00.000".length,
+};
+
 const durationRe = /^(\d+(?:\.\d+)?)(ns|us|µs|ms|s|m|h)?$/;
-
-const AGE_UNITS = [
-  ["h", HOUR_MS],
-  ["m", MINUTE_MS],
-  ["s", SECOND_MS],
-] as const;
-
-type Precision = "minute" | "second" | "millisecond";
 
 export function formatDuration(ms: number) {
   if (ms < 0) {
     throw new RangeError(`Duration must not be negative: ${ms}ms`);
   }
-  if (round(ms / SECOND_MS, 2) < MINUTE_MS / SECOND_MS) {
+  if (round(ms / SECOND_MS, 2) < 60) {
     return formatInUnits(ms, DURATION_UNITS);
   }
   const seconds = Math.round(ms / SECOND_MS);
-  if (seconds < HOUR_MS / SECOND_MS) {
-    return formatInTwoUnits(seconds, 60, "m", "s");
+  if (seconds < 60 * 60) {
+    return `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
   }
   const minutes = Math.round(ms / MINUTE_MS);
-  if (minutes < DAY_MS / MINUTE_MS) {
-    return formatInTwoUnits(minutes, 60, "h", "m");
+  if (minutes < 24 * 60) {
+    return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
   }
-  return formatInTwoUnits(Math.round(ms / HOUR_MS), 24, "d", "h");
-}
-
-function formatInTwoUnits(total: number, perLarger: number, larger: string, smaller: string) {
-  return `${Math.floor(total / perLarger)}${larger} ${total % perLarger}${smaller}`;
+  const hours = Math.round(ms / HOUR_MS);
+  return `${Math.floor(hours / 24)}d ${hours % 24}h`;
 }
 
 export function formatOffset(ms: number) {
@@ -68,16 +70,16 @@ export function parseDuration(text: string) {
 }
 
 export function formatAgo(ms: number) {
-  const unit = AGE_UNITS.find(([, size]) => ms >= size);
-  if (!isDefined(unit)) {
+  if (ms < SECOND_MS) {
     return "just now";
   }
-  const [suffix, size] = unit;
-  return `${Math.floor(ms / size)}${suffix} ago`;
-}
-
-function pad(value: number, width = 2) {
-  return String(value).padStart(width, "0");
+  if (ms < MINUTE_MS) {
+    return `${Math.floor(ms / SECOND_MS)}s ago`;
+  }
+  if (ms < HOUR_MS) {
+    return `${Math.floor(ms / MINUTE_MS)}m ago`;
+  }
+  return `${Math.floor(ms / HOUR_MS)}h ago`;
 }
 
 export function formatDay(time: number) {
@@ -88,15 +90,6 @@ export function isSameDay(a: number, b: number) {
   return new Date(a).toDateString() === new Date(b).toDateString();
 }
 
-export function formatTime(time: number, precision: Precision = "millisecond") {
-  const date = new Date(time);
-  const withMinutes = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
-  if (precision === "minute") {
-    return withMinutes;
-  }
-  const withSeconds = `${withMinutes}:${pad(date.getSeconds())}`;
-  if (precision === "second") {
-    return withSeconds;
-  }
-  return `${withSeconds}.${pad(date.getMilliseconds(), 3)}`;
+export function formatTime(time: number, precision: keyof typeof TIME_LENGTHS = "millisecond") {
+  return timeFormatter.format(time).slice(0, TIME_LENGTHS[precision]);
 }
