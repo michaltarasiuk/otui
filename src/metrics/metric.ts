@@ -3,7 +3,7 @@ import { z } from "zod";
 import { Timestamp } from "#telemetry/timestamp.ts";
 import type { Sort } from "#utils/sort.ts";
 
-const METRIC_TYPES = [
+export const METRIC_TYPES = [
   "gauge",
   "counter",
   "updowncounter",

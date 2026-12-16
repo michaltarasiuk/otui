@@ -3,6 +3,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
 import { readLogs, type LogFilters } from "#logs/logData.ts";
+import { SEVERITY_LEVELS } from "#logs/severity.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
 import { AttributeObject, attributeObject } from "./attributes.ts";
@@ -11,10 +12,7 @@ import { READ_ONLY, toolResultJson } from "./tool.ts";
 
 const Input = z.strictObject({
   search: Search,
-  min_severity: z
-    .enum(["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL"])
-    .optional()
-    .describe("Only logs at this severity or above"),
+  min_severity: z.enum(SEVERITY_LEVELS).optional().describe("Only logs at this severity or above"),
   trace_id: z.string().optional().describe("Only logs from this trace"),
   span_id: z.string().optional().describe("Only logs from this span"),
   limit: Limit,

@@ -2,6 +2,7 @@ import type { DuckDBConnection } from "@duckdb/node-api";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
+import { TRACE_SORT_COLUMNS } from "#traces/trace.ts";
 import { readTraces, type TraceFilters } from "#traces/traceData.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
@@ -17,9 +18,9 @@ const Input = z.strictObject({
     .describe("Needs service. Only traces with a server or consumer span of this name"),
   errors_only: z.boolean().default(false).describe("Only traces with a failed span"),
   sort: z
-    .enum(["start_time", "duration_ms", "span_count", "error_count"])
+    .enum(TRACE_SORT_COLUMNS)
     .default("start_time")
-    .describe("Newest start, longest duration, most spans, or most errors first"),
+    .describe("Newest start, most spans, most errors, or longest duration first"),
   limit: Limit,
 });
 
