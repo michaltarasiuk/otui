@@ -15,7 +15,7 @@ import { seriesPointsQuery } from "./metricQueries.ts";
 import { formatMetricRate, formatMetricValue } from "./metricValue.ts";
 import type { DistributionPoint, NumberPoint, Series, SeriesPoints } from "./series.ts";
 import { type ChartWindow, gapSlots, meanLine, quantileLines, rateLine } from "./seriesLines.ts";
-import { PERCENTILES } from "./seriesStats.ts";
+import { type Percentile, PERCENTILES, QUANTILES } from "./seriesStats.ts";
 
 const MIN_WINDOW_MS = MINUTE_MS;
 
@@ -25,11 +25,11 @@ const PERCENTILE_SHADES = {
   p50: { toward: black, amount: 0.4 },
   p95: { toward: black, amount: 0 },
   p99: { toward: white, amount: 0.5 },
-} satisfies Record<(typeof PERCENTILES)[number]["key"], { toward: RGBA; amount: number }>;
+} satisfies Record<Percentile, { toward: RGBA; amount: number }>;
 
-function percentileColor(color: string, key: keyof typeof PERCENTILE_SHADES) {
+function percentileColor(color: string, percentile: Percentile) {
   const { r, g, b } = RGBA.fromHex(color);
-  const { toward, amount } = PERCENTILE_SHADES[key];
+  const { toward, amount } = PERCENTILE_SHADES[percentile];
   return RGBA.fromValues(
     r + (toward.r - r) * amount,
     g + (toward.g - g) * amount,
@@ -52,12 +52,12 @@ function distributionLines(
   window: ChartWindow,
 ) {
   const intervals = distributionIntervals(points, delta);
-  const quantiles = PERCENTILES.map((percentile) => percentile.quantile);
+  const quantiles = PERCENTILES.map((percentile) => QUANTILES[percentile]);
   const lines = quantileLines(intervals, quantiles, window);
   const endTimes = intervals.map((interval) => interval.end);
   return {
-    lines: PERCENTILES.map(({ key }, index) => ({
-      color: percentileColor(color, key),
+    lines: PERCENTILES.map((percentile, index) => ({
+      color: percentileColor(color, percentile),
       values: lines[index] ?? [],
     })),
     gapSlots: gapSlots(endTimes, window),
@@ -116,9 +116,9 @@ interface PercentileLegendProps {
 function PercentileLegend({ color }: PercentileLegendProps) {
   return (
     <box flexDirection="row" gap={2}>
-      {PERCENTILES.map(({ key }) => (
-        <text key={key} fg={THEME.textMuted}>
-          <span fg={percentileColor(color, key)}>•</span> {key}
+      {PERCENTILES.map((percentile) => (
+        <text key={percentile} fg={THEME.textMuted}>
+          <span fg={percentileColor(color, percentile)}>•</span> {percentile}
         </text>
       ))}
     </box>

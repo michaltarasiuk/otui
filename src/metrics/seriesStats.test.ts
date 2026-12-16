@@ -46,11 +46,11 @@ describe("formatSeriesStats", () => {
       stats: { value: 1536, min: 512, max: 2048, latest_points: [] },
     });
 
-    expect(formatSeriesStats(metric("gauge", "metric.a", "By", null), series)).toEqual([
-      "1.5 KiB",
-      "512 B",
-      "2.0 KiB",
-    ]);
+    expect(formatSeriesStats(metric("gauge", "metric.a", "By", null), series)).toEqual({
+      Last: "1.5 KiB",
+      Min: "512 B",
+      Max: "2.0 KiB",
+    });
   });
 
   test("shows a cumulative counter's rate over the last export", () => {
@@ -59,10 +59,10 @@ describe("formatSeriesStats", () => {
       stats: { value: 150, min: 100, max: 150, latest_points: [point(20, 150), point(10, 100)] },
     });
 
-    expect(formatSeriesStats(metric("counter", "metric.a", "{request}"), series)).toEqual([
-      "5/s",
-      "150",
-    ]);
+    expect(formatSeriesStats(metric("counter", "metric.a", "{request}"), series)).toEqual({
+      Rate: "5/s",
+      Total: "150",
+    });
   });
 
   test("shows a delta counter's rate from its last point", () => {
@@ -71,10 +71,10 @@ describe("formatSeriesStats", () => {
       stats: { value: 70, min: 30, max: 70, latest_points: [point(20, 40, 10), point(10, 30)] },
     });
 
-    expect(formatSeriesStats(metric("counter", "metric.a", "{request}", 1), series)).toEqual([
-      "4/s",
-      "70",
-    ]);
+    expect(formatSeriesStats(metric("counter", "metric.a", "{request}", 1), series)).toEqual({
+      Rate: "4/s",
+      Total: "70",
+    });
   });
 
   test("leaves the rate blank before a cumulative counter's second export", () => {
@@ -83,10 +83,10 @@ describe("formatSeriesStats", () => {
       stats: { value: 100, min: 100, max: 100, latest_points: [point(10, 100)] },
     });
 
-    expect(formatSeriesStats(metric("counter", "metric.a", "{request}"), series)).toEqual([
-      "",
-      "100",
-    ]);
+    expect(formatSeriesStats(metric("counter", "metric.a", "{request}"), series)).toEqual({
+      Rate: "",
+      Total: "100",
+    });
   });
 
   test("shows a histogram's count, percentiles, and max", () => {
@@ -102,13 +102,13 @@ describe("formatSeriesStats", () => {
       },
     });
 
-    expect(formatSeriesStats(metric("histogram", "metric.a", "ms"), series)).toEqual([
-      "10",
-      "27.5ms",
-      "72.5ms",
-      "78.5ms",
-      "80.0ms",
-    ]);
+    expect(formatSeriesStats(metric("histogram", "metric.a", "ms"), series)).toEqual({
+      Count: "10",
+      p50: "27.5ms",
+      p95: "72.5ms",
+      p99: "78.5ms",
+      Max: "80.0ms",
+    });
   });
 
   test("leaves percentiles blank when the buckets cannot place them", () => {
@@ -117,13 +117,13 @@ describe("formatSeriesStats", () => {
       stats: { count: 5, sum: null, min: null, max: null, bounds: [], bucket_counts: [5] },
     });
 
-    expect(formatSeriesStats(metric("histogram", "metric.a", "ms"), series)).toEqual([
-      "5",
-      "",
-      "",
-      "",
-      "",
-    ]);
+    expect(formatSeriesStats(metric("histogram", "metric.a", "ms"), series)).toEqual({
+      Count: "5",
+      p50: "",
+      p95: "",
+      p99: "",
+      Max: "",
+    });
   });
 });
 

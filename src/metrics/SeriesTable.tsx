@@ -32,14 +32,14 @@ export function SeriesTable({ table, metric, columns, now }: SeriesTableProps) {
     grow: 1,
     cell: () => <Cell muted>none</Cell>,
   });
-  const statColumns = statLabels(metric.type).map((label, index) =>
+  const statColumns = statLabels(metric.type).map((label) =>
     columnHelper.display({
       id: label,
       header: label,
       size: 10,
       align: "right",
       cell: ({ row }) => (
-        <Cell muted={hasStopped(row.item, now)}>{formatSeriesStats(metric, row.item)[index]}</Cell>
+        <Cell muted={hasStopped(row.item, now)}>{formatSeriesStats(metric, row.item)[label]}</Cell>
       ),
     }),
   );
