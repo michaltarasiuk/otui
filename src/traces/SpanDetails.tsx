@@ -102,7 +102,7 @@ interface SpanSectionsProps {
 function SpanSections({ traceId, spanId, children }: SpanSectionsProps) {
   const connection = useConnection();
   const { data: content, isError } = useSuspenseQuery(
-    spanContentQuery(connection, traceId, spanId),
+    spanContentQuery(connection, { traceId, spanId }),
   );
 
   if (isError) {

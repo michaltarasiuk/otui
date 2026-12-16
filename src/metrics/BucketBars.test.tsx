@@ -62,7 +62,14 @@ test("gives a nearly empty bucket at least one mark", async () => {
 
 test("merges exponential buckets until no more than sixteen remain", async () => {
   const positive = Array.from({ length: 40 }, (_, index) => ({ index, count: 1 }));
-  const bars = await renderBars(createDistribution(exponentialBuckets(3, 0, 0, positive, [])), "");
+  const buckets = exponentialBuckets({
+    scale: 3,
+    zeroCount: 0,
+    zeroThreshold: 0,
+    positive,
+    negative: [],
+  });
+  const bars = await renderBars(createDistribution(buckets), "");
 
   expect(bars.rows.map((row) => collapseWhitespace(row.replace(/■+/, "")))).toEqual([
     "≤ 1.41 4",

@@ -12,6 +12,7 @@ import {
   readTraceCount,
   readTraceHistogram,
   readTraces,
+  type SpanIds,
   type TraceFilters,
   type TraceListView,
 } from "./traceData.ts";
@@ -57,10 +58,10 @@ export function spanMatchesQuery(connection: DuckDBConnection, traceId: string, 
   });
 }
 
-export function spanContentQuery(connection: DuckDBConnection, traceId: string, spanId: string) {
+export function spanContentQuery(connection: DuckDBConnection, { traceId, spanId }: SpanIds) {
   return queryOptions({
     queryKey: ["traces", traceId, "content", spanId],
-    queryFn: async () => (await readSpanContent(connection, traceId, spanId)) ?? null,
+    queryFn: async () => (await readSpanContent(connection, { traceId, spanId })) ?? null,
   });
 }
 

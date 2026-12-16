@@ -51,13 +51,13 @@ const ExponentialDistribution = z
       ...distribution
     }) => ({
       ...distribution,
-      buckets: exponentialBuckets(
+      buckets: exponentialBuckets({
         scale,
-        zero_count,
-        zero_threshold,
-        positive_buckets,
-        negative_buckets,
-      ),
+        zeroCount: zero_count,
+        zeroThreshold: zero_threshold,
+        positive: positive_buckets,
+        negative: negative_buckets,
+      }),
     }),
   );
 

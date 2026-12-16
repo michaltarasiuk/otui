@@ -38,13 +38,21 @@ export function explicitBuckets(bounds: number[], counts: number[]) {
   return { kind: "explicit", bounds, counts } satisfies ExplicitBuckets;
 }
 
-export function exponentialBuckets(
-  scale: number,
-  zeroCount: number,
-  zeroThreshold: number,
-  positive: IndexedCount[],
-  negative: IndexedCount[],
-) {
+interface ExponentialCounts {
+  scale: number;
+  zeroCount: number;
+  zeroThreshold: number;
+  positive: IndexedCount[];
+  negative: IndexedCount[];
+}
+
+export function exponentialBuckets({
+  scale,
+  zeroCount,
+  zeroThreshold,
+  positive,
+  negative,
+}: ExponentialCounts) {
   return {
     kind: "exponential",
     scale,
