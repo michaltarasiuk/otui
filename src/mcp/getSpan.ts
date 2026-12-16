@@ -56,7 +56,7 @@ export function registerGetSpanTool(server: McpServer, connection: DuckDBConnect
     async ({ trace_id, span_id }) => {
       const [spans, content] = await Promise.all([
         readSpans(connection, trace_id),
-        readSpanContent(connection, trace_id, span_id),
+        readSpanContent(connection, { traceId: trace_id, spanId: span_id }),
       ]);
       const span = spans.find((candidate) => candidate.span_id === span_id);
 

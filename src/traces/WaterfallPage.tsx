@@ -92,7 +92,10 @@ export function WaterfallPage() {
   }
 
   const selectedSpanId = deferredSelected?.span_id;
-  const spanContentOptions = spanContentQuery(connection, traceId, selectedSpanId ?? "");
+  const spanContentOptions = spanContentQuery(connection, {
+    traceId,
+    spanId: selectedSpanId ?? "",
+  });
   const spanContent = useQuery({ ...spanContentOptions, enabled: isDefined(selectedSpanId) });
   const links = spanContent.data?.links ?? [];
   const linkTable = useTable({ data: links, getRowId: linkKey });

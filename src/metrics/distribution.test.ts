@@ -53,13 +53,13 @@ function exponential(
     min: undefined,
     max: undefined,
     ...extremes,
-    buckets: exponentialBuckets(
+    buckets: exponentialBuckets({
       scale,
       zeroCount,
       zeroThreshold,
-      indexedCounts(positive),
-      indexedCounts(negative),
-    ),
+      positive: indexedCounts(positive),
+      negative: indexedCounts(negative),
+    }),
   };
 }
 

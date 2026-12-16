@@ -149,10 +149,14 @@ async function trimOldestTelemetry(connection: DuckDBConnection, memoryLimitByte
   );
 }
 
+interface PruneLimits {
+  retentionMs: number;
+  memoryLimitBytes: number;
+}
+
 async function pruneTelemetry(
   connection: DuckDBConnection,
-  retentionMs: number,
-  memoryLimitBytes: number,
+  { retentionMs, memoryLimitBytes }: PruneLimits,
 ) {
   try {
     await deleteOldTelemetry(connection, await retentionCutoff(connection, retentionMs));
@@ -162,10 +166,7 @@ async function pruneTelemetry(
   }
 }
 
-interface ReceiverOptions extends ServeOptions {
-  retentionMs: number;
-  memoryLimitBytes: number;
-}
+interface ReceiverOptions extends ServeOptions, PruneLimits {}
 
 export async function startReceiver({
   retentionMs,
@@ -213,7 +214,9 @@ export async function startReceiver({
 
   const pruneIntervalId = setInterval(() => {
     if (!isDefined(deleting)) {
-      void startDeleting(() => pruneTelemetry(receiverConnection, retentionMs, memoryLimitBytes));
+      void startDeleting(() =>
+        pruneTelemetry(receiverConnection, { retentionMs, memoryLimitBytes }),
+      );
     }
   }, PRUNE_INTERVAL_MS);
   pruneIntervalId.unref();

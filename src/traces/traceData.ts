@@ -82,11 +82,12 @@ export async function readSpanMatches(
   return matches.map((match) => match.span_id);
 }
 
-export async function readSpanContent(
-  connection: DuckDBConnection,
-  traceId: string,
-  spanId: string,
-) {
+export interface SpanIds {
+  traceId: string;
+  spanId: string;
+}
+
+export async function readSpanContent(connection: DuckDBConnection, { traceId, spanId }: SpanIds) {
   const [content] = await readRows(connection, spanContent, { traceId, spanId }, SpanContent);
   return content;
 }
