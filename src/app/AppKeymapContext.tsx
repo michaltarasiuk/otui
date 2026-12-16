@@ -8,19 +8,22 @@ import { isDefined } from "#utils/isDefined.ts";
 
 export interface HelpEntry {
   keys: string;
-  desc: string;
+  description: string;
 }
 
 function activeHelp(keymap: Keymap<Renderable, KeyEvent>): HelpEntry[] {
-  const keysByDesc = new Map<string, Set<string>>();
+  const keysByDescription = new Map<string, Set<string>>();
   const active = keymap.getActiveKeys({ includeMetadata: true });
   for (const { display, commandAttrs: { desc } = {} } of active) {
     if (typeof desc === "string") {
-      keysByDesc.getOrInsertComputed(desc, () => new Set()).add(display);
+      keysByDescription.getOrInsertComputed(desc, () => new Set()).add(display);
     }
   }
 
-  return Array.from(keysByDesc, ([desc, keys]) => ({ keys: [...keys].join(", "), desc }));
+  return Array.from(keysByDescription, ([description, keys]) => ({
+    keys: [...keys].join(", "),
+    description,
+  }));
 }
 
 export type AppRegion = "tabs" | "content";
@@ -35,11 +38,11 @@ interface AppKeymap {
 const AppKeymapContext = createContext<AppKeymap | undefined>(undefined);
 
 export function useAppKeymap() {
-  const keymap = use(AppKeymapContext);
-  if (!isDefined(keymap)) {
+  const appKeymap = use(AppKeymapContext);
+  if (!isDefined(appKeymap)) {
     throw new Error("useAppKeymap must be used within an AppKeymapProvider");
   }
-  return keymap;
+  return appKeymap;
 }
 
 interface AppKeymapProviderProps {

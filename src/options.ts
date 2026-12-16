@@ -13,7 +13,7 @@ function port(name: string) {
   return z.coerce.number({ error }).int({ error }).min(1, { error }).max(65_535, { error });
 }
 
-function positive(name: string) {
+function positiveNumber(name: string) {
   const error = `${name} must be a number above 0`;
   return z.coerce.number({ error }).positive({ error });
 }
@@ -24,7 +24,7 @@ function host(name: string) {
   });
 }
 
-function toggle(name: string) {
+function flag(name: string) {
   return z.union([z.boolean(), z.stringbool()], { error: `${name} must be true or false` });
 }
 
@@ -33,11 +33,11 @@ const Options = z
     host: host("--host (OTUI_HOST)").default(LOOPBACK_HOST),
     httpPort: port("--http-port (OTUI_HTTP_PORT)").default(4318),
     grpcPort: port("--grpc-port (OTUI_GRPC_PORT)").default(4317),
-    retentionMinutes: positive("--retention (OTUI_RETENTION_MINUTES)").default(60),
-    memoryLimitMb: positive("--memory-limit (OTUI_MEMORY_LIMIT_MB)").default(1024),
-    mcp: toggle("--mcp (OTUI_MCP)").default(false),
+    retentionMinutes: positiveNumber("--retention (OTUI_RETENTION_MINUTES)").default(60),
+    memoryLimitMb: positiveNumber("--memory-limit (OTUI_MEMORY_LIMIT_MB)").default(1024),
+    mcp: flag("--mcp (OTUI_MCP)").default(false),
     mcpPort: port("--mcp-port (OTUI_MCP_PORT)").default(4320),
-    headless: toggle("--headless (OTUI_HEADLESS)").default(false),
+    headless: flag("--headless (OTUI_HEADLESS)").default(false),
   })
   .refine((options) => options.httpPort !== options.grpcPort, {
     error: "--grpc-port (OTUI_GRPC_PORT) must differ from --http-port (OTUI_HTTP_PORT)",

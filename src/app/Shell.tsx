@@ -9,7 +9,7 @@ import { Region, RegionKeys } from "#ui/keys/Region.tsx";
 import { isDefined } from "#utils/isDefined.ts";
 
 import { useAppKeymap } from "./AppKeymapContext.tsx";
-import { Console } from "./Console.tsx";
+import { ConsoleKey } from "./ConsoleKey.tsx";
 import { HelpOverlay } from "./HelpOverlay.tsx";
 import { PageOutlet } from "./PageOutlet.tsx";
 import { useReceiver } from "./ReceiverContext.tsx";
@@ -25,18 +25,18 @@ export function Shell() {
   const { unmark } = useTraceMark();
   const router = useRouterStore();
   const { tab } = router.state;
-  const [clears, setClears] = useState(0);
+  const [clearCount, setClearCount] = useState(0);
 
-  async function handleClear() {
+  async function clearTelemetry() {
     try {
       await receiver.clear();
     } catch (error) {
-      console.error("Clearing telemetry failed", error);
+      console.error("Failed to clear telemetry", error);
       return;
     }
     router.reset();
     unmark();
-    setClears((old) => old + 1);
+    setClearCount((old) => old + 1);
     await queryClient.resetQueries();
   }
 
@@ -50,7 +50,12 @@ export function Shell() {
       <Key name="?" onPress={() => openHelp()}>
         help
       </Key>
-      <Key name="ctrl+l" whileEditing description="clear telemetry" onPress={() => handleClear()} />
+      <Key
+        name="ctrl+l"
+        whileEditing
+        description="clear telemetry"
+        onPress={() => clearTelemetry()}
+      />
     </>
   );
 
@@ -63,14 +68,14 @@ export function Shell() {
           </Region>
           <ReceiverStatus />
         </Header>
-        <Region key={clears} regions={regions} name="content">
+        <Region key={clearCount} regions={regions} name="content">
           <AppKeysContext value={appKeys}>
             <PageOutlet />
           </AppKeysContext>
         </Region>
       </KeysScope>
       <HelpOverlay />
-      <Console />
+      <ConsoleKey />
     </Window>
   );
 }

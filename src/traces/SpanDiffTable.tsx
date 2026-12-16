@@ -12,9 +12,9 @@ import { selfDelta, spanChange, type SpanDiff } from "./spanDiff.ts";
 
 const columnHelper = createColumnHelper<SpanDiff>();
 
-function change(row: SpanDiff) {
-  const kind = spanChange(row);
-  return kind === "changed" ? formatOffset(selfDelta(row)) : kind;
+function changeText(row: SpanDiff) {
+  const change = spanChange(row);
+  return change === "changed" ? formatOffset(selfDelta(row)) : change;
 }
 
 function isError({ before, after }: SpanDiff) {
@@ -76,7 +76,7 @@ export function SpanDiffTable({ table, maxDeltaMs }: SpanDiffTableProps) {
       header: "Change",
       size: 9,
       align: "right",
-      cell: ({ row }) => <Cell>{change(row.item)}</Cell>,
+      cell: ({ row }) => <Cell>{changeText(row.item)}</Cell>,
     }),
     columnHelper.display({
       id: "bar",

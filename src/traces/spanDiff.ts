@@ -22,8 +22,8 @@ export interface OperationDiff {
   name: string;
   beforeCount: number;
   afterCount: number;
-  beforeMs: number;
-  afterMs: number;
+  beforeSelfMs: number;
+  afterSelfMs: number;
 }
 
 function operationKey(span: Span) {
@@ -46,28 +46,28 @@ function childrenOf(children: Map<string | null, Span[]>, parent: Span | undefin
 }
 
 function spansByDiffId(siblings: Span[], parentId: string) {
-  const seen = new Map<string, number>();
+  const countsByKey = new Map<string, number>();
   return new Map(
     siblings.map((span) => {
       const key = operationKey(span);
-      const ordinal = seen.get(key) ?? 0;
-      seen.set(key, ordinal + 1);
+      const ordinal = countsByKey.get(key) ?? 0;
+      countsByKey.set(key, ordinal + 1);
       return [`${parentId}/${key}#${ordinal}`, span];
     }),
   );
 }
 
-function selfTime(self: Map<string, number>, span: Span | undefined) {
-  return isDefined(span) ? (self.get(span.span_id) ?? 0) : 0;
+function selfTime(times: Map<string, number>, span: Span | undefined) {
+  return isDefined(span) ? (times.get(span.span_id) ?? 0) : 0;
 }
 
 interface DiffSide {
-  self: Map<string, number>;
+  selfTimes: Map<string, number>;
   children: Map<string | null, Span[]>;
 }
 
 function diffSide(spans: Span[]): DiffSide {
-  return { self: selfTimes(spans), children: childrenById(spans) };
+  return { selfTimes: selfTimes(spans), children: childrenById(spans) };
 }
 
 function diffSiblings(
@@ -91,8 +91,8 @@ function diffSiblings(
       name,
       before: beforeSpan,
       after: afterSpan,
-      beforeSelfMs: selfTime(before.self, beforeSpan),
-      afterSelfMs: selfTime(after.self, afterSpan),
+      beforeSelfMs: selfTime(before.selfTimes, beforeSpan),
+      afterSelfMs: selfTime(after.selfTimes, afterSpan),
     };
     return { row, offsetMs };
   });
@@ -122,7 +122,7 @@ export function diffSpans(before: Span[], after: Span[]) {
   );
 }
 
-export function selfDelta({ beforeSelfMs, afterSelfMs }: SpanDiff) {
+export function selfDelta({ beforeSelfMs, afterSelfMs }: SpanDiff | OperationDiff) {
   return afterSelfMs - beforeSelfMs;
 }
 
@@ -141,12 +141,8 @@ export function isAddedOrRemoved({ before, after }: SpanDiff) {
 }
 
 export function hasChanged(row: SpanDiff) {
-  const longer = Math.max(row.beforeSelfMs, row.afterSelfMs);
-  return isAddedOrRemoved(row) || Math.abs(selfDelta(row)) > longer * CHANGE_RATIO;
-}
-
-export function operationDelta({ beforeMs, afterMs }: OperationDiff) {
-  return afterMs - beforeMs;
+  const longerSelfMs = Math.max(row.beforeSelfMs, row.afterSelfMs);
+  return isAddedOrRemoved(row) || Math.abs(selfDelta(row)) > longerSelfMs * CHANGE_RATIO;
 }
 
 function addOperationSpan(
@@ -162,25 +158,23 @@ function addOperationSpan(
     name: span.name,
     beforeCount: 0,
     afterCount: 0,
-    beforeMs: 0,
-    afterMs: 0,
+    beforeSelfMs: 0,
+    afterSelfMs: 0,
   };
   operation[`${side}Count`]++;
-  operation[`${side}Ms`] += selfMs;
+  operation[`${side}SelfMs`] += selfMs;
   operations.set(id, operation);
 }
 
 export function diffOperations(before: Span[], after: Span[]) {
-  const beforeSelf = selfTimes(before);
-  const afterSelf = selfTimes(after);
+  const beforeSelfTimes = selfTimes(before);
+  const afterSelfTimes = selfTimes(after);
   const operations = new Map<string, OperationDiff>();
   for (const span of before) {
-    addOperationSpan(operations, span, "before", selfTime(beforeSelf, span));
+    addOperationSpan(operations, span, "before", selfTime(beforeSelfTimes, span));
   }
   for (const span of after) {
-    addOperationSpan(operations, span, "after", selfTime(afterSelf, span));
+    addOperationSpan(operations, span, "after", selfTime(afterSelfTimes, span));
   }
-  return [...operations.values()].sort(
-    (a, b) => Math.abs(operationDelta(b)) - Math.abs(operationDelta(a)),
-  );
+  return [...operations.values()].sort((a, b) => Math.abs(selfDelta(b)) - Math.abs(selfDelta(a)));
 }

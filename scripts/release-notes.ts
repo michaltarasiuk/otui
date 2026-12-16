@@ -11,11 +11,13 @@ if (tag === undefined) {
   process.exit(1);
 }
 
-const previous = (
+const previousTag = (
   await Bun.$`git describe --tags --abbrev=0 ${`${tag}^`}`.nothrow().quiet().text()
 ).trim();
-const range = previous === "" ? tag : `${previous}..${tag}`;
-const subjects = (await Bun.$`git log --reverse --format=%s ${range}`.text()).trim().split("\n");
+const commitRange = previousTag === "" ? tag : `${previousTag}..${tag}`;
+const subjects = (await Bun.$`git log --reverse --format=%s ${commitRange}`.text())
+  .trim()
+  .split("\n");
 
 const sections = SECTIONS.flatMap(({ type, heading }) => {
   const prefix = `${type}: `;
@@ -26,8 +28,8 @@ const sections = SECTIONS.flatMap(({ type, heading }) => {
 });
 
 const changelog =
-  previous === ""
+  previousTag === ""
     ? []
-    : [`**Full Changelog**: https://github.com/${REPOSITORY}/compare/${previous}...${tag}`];
+    : [`**Full Changelog**: https://github.com/${REPOSITORY}/compare/${previousTag}...${tag}`];
 
 console.log([...sections, ...changelog].join("\n\n"));

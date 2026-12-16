@@ -88,7 +88,7 @@ export function registerGetMetricTool(server: McpServer, connection: DuckDBConne
       description:
         "Get a metric's series with their stats, sorted by attributes. " +
         "Counters have the latest rate per second and the total. " +
-        "Gauges and up-down counters have the last value, min, and max. " +
+        "Gauges and updowncounters have the last value, min, and max. " +
         "Histograms have count, sum, min, max, p50, p95, and p99.",
       inputSchema: Input,
       outputSchema: Output,

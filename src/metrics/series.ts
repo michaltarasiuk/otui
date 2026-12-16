@@ -142,6 +142,6 @@ export const Exemplar = z.object({
   value: z.number(),
   trace_id: z.string().nullable(),
   span_id: z.string().nullable(),
-  has_trace: z.boolean(),
+  is_trace_stored: z.boolean(),
 });
 export type Exemplar = z.infer<typeof Exemplar>;

@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import type { Metric, MetricType } from "./metric.ts";
 import { HistogramSeries, NumberSeries } from "./series.ts";
-import { hasStopped, seriesStats, seriesSummary } from "./seriesStats.ts";
+import { hasStopped, formatSeriesStats, seriesSummary } from "./seriesStats.ts";
 
 const seriesIdentity = {
   series_id: "1",
@@ -39,14 +39,14 @@ function point(seconds: number, value: number, startSeconds = 0) {
   return { time: new Date(seconds * 1000), start_time: new Date(startSeconds * 1000), value };
 }
 
-describe("seriesStats", () => {
+describe("formatSeriesStats", () => {
   test("shows a gauge's last, lowest, and highest values in its unit", () => {
     const series = NumberSeries.parse({
       ...seriesIdentity,
       stats: { value: 1536, min: 512, max: 2048, latest_points: [] },
     });
 
-    expect(seriesStats(metric("gauge", "metric.a", "By", null), series)).toEqual([
+    expect(formatSeriesStats(metric("gauge", "metric.a", "By", null), series)).toEqual([
       "1.5 KiB",
       "512 B",
       "2.0 KiB",
@@ -59,7 +59,10 @@ describe("seriesStats", () => {
       stats: { value: 150, min: 100, max: 150, latest_points: [point(20, 150), point(10, 100)] },
     });
 
-    expect(seriesStats(metric("counter", "metric.a", "{request}"), series)).toEqual(["5/s", "150"]);
+    expect(formatSeriesStats(metric("counter", "metric.a", "{request}"), series)).toEqual([
+      "5/s",
+      "150",
+    ]);
   });
 
   test("shows a delta counter's rate from its last point", () => {
@@ -68,7 +71,7 @@ describe("seriesStats", () => {
       stats: { value: 70, min: 30, max: 70, latest_points: [point(20, 40, 10), point(10, 30)] },
     });
 
-    expect(seriesStats(metric("counter", "metric.a", "{request}", 1), series)).toEqual([
+    expect(formatSeriesStats(metric("counter", "metric.a", "{request}", 1), series)).toEqual([
       "4/s",
       "70",
     ]);
@@ -80,7 +83,10 @@ describe("seriesStats", () => {
       stats: { value: 100, min: 100, max: 100, latest_points: [point(10, 100)] },
     });
 
-    expect(seriesStats(metric("counter", "metric.a", "{request}"), series)).toEqual(["", "100"]);
+    expect(formatSeriesStats(metric("counter", "metric.a", "{request}"), series)).toEqual([
+      "",
+      "100",
+    ]);
   });
 
   test("shows a histogram's count, percentiles, and max", () => {
@@ -96,7 +102,7 @@ describe("seriesStats", () => {
       },
     });
 
-    expect(seriesStats(metric("histogram", "metric.a", "ms"), series)).toEqual([
+    expect(formatSeriesStats(metric("histogram", "metric.a", "ms"), series)).toEqual([
       "10",
       "27.5ms",
       "72.5ms",
@@ -111,7 +117,7 @@ describe("seriesStats", () => {
       stats: { count: 5, sum: null, min: null, max: null, bounds: [], bucket_counts: [5] },
     });
 
-    expect(seriesStats(metric("histogram", "metric.a", "ms"), series)).toEqual([
+    expect(formatSeriesStats(metric("histogram", "metric.a", "ms"), series)).toEqual([
       "5",
       "",
       "",

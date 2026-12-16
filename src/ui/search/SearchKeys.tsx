@@ -1,9 +1,9 @@
 import { Key } from "#ui/keys/KeyHints.tsx";
 
-import type { Search } from "./useSearchField.ts";
+import type { SearchField } from "./useSearchField.ts";
 
 interface SearchKeysProps {
-  search: Search;
+  search: SearchField;
   onApply?: () => void;
 }
 

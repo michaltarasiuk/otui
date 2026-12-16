@@ -1,4 +1,4 @@
-WITH points AS MATERIALIZED (
+WITH metric_points AS MATERIALIZED (
   SELECT
     hash(resource_attributes, scope_name, scope_version, metric_attributes)::VARCHAR AS series_id,
     time_unix_nano AS time,
@@ -19,7 +19,7 @@ WITH points AS MATERIALIZED (
     AND unit = $unit
     AND service_name IS NOT DISTINCT FROM $serviceName
     AND aggregation_temporality = $temporality
-), marked AS (
+), compared_points AS (
   SELECT
     *,
     $windowStartMs IS NULL OR epoch_ms(time) >= $windowStartMs AS in_window,
@@ -29,24 +29,24 @@ WITH points AS MATERIALIZED (
       OR lead(time) OVER series_points IS NULL
       OR lead(start_time) OVER series_points IS DISTINCT FROM start_time
       OR lead(count) OVER series_points < count AS segment_end
-  FROM points
+  FROM metric_points
   WINDOW series_points AS (PARTITION BY series_id ORDER BY time)
-), counted AS (
+), counted_points AS (
   SELECT *, 1 AS weight
-  FROM marked
+  FROM compared_points
   WHERE segment_end AND in_window
   UNION ALL
   SELECT *, -1
-  FROM marked
+  FROM compared_points
   WHERE NOT segment_end AND NOT in_window AND next_in_window
 ), series AS (
   SELECT
     series_id,
-    arg_max(marked, time) AS latest,
+    arg_max(compared_points, time) AS latest,
     min(time) AS first_time,
     max(time) AS last_time,
     median(spacing_ms) AS spacing_ms
-  FROM marked
+  FROM compared_points
   GROUP BY series_id
 ), counted_series AS (
   SELECT
@@ -55,7 +55,7 @@ WITH points AS MATERIALIZED (
     sum(weight * sum) AS sum,
     min(min) FILTER (WHERE weight = 1) AS min,
     max(max) FILTER (WHERE weight = 1) AS max
-  FROM counted
+  FROM counted_points
   GROUP BY series_id
 ), counted_buckets AS (
   SELECT series_id, list(bucket_count ORDER BY bucket_index) AS bucket_counts
@@ -63,13 +63,13 @@ WITH points AS MATERIALIZED (
     SELECT series_id, bucket_index, sum(weight * bucket_count) AS bucket_count
     FROM (
       SELECT
-        counted.series_id,
-        counted.weight,
-        unnest(counted.bucket_counts) AS bucket_count,
-        generate_subscripts(counted.bucket_counts, 1) AS bucket_index
-      FROM counted
+        counted_points.series_id,
+        counted_points.weight,
+        unnest(counted_points.bucket_counts) AS bucket_count,
+        generate_subscripts(counted_points.bucket_counts, 1) AS bucket_index
+      FROM counted_points
       JOIN series USING (series_id)
-      WHERE counted.explicit_bounds = series.latest.explicit_bounds
+      WHERE counted_points.explicit_bounds = series.latest.explicit_bounds
     )
     GROUP BY series_id, bucket_index
   )

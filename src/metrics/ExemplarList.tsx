@@ -16,12 +16,12 @@ import type { Exemplar } from "./series.ts";
 
 const columnHelper = createColumnHelper<Exemplar>();
 
-function traceLabel({ trace_id, span_id, has_trace }: Exemplar) {
+function traceLabel({ trace_id, span_id, is_trace_stored }: Exemplar) {
   if (!isDefined(trace_id)) {
     return "no trace";
   }
   const ids = `${trace_id} ${span_id ?? ""}`.trim();
-  return has_trace ? ids : `${ids} (not stored)`;
+  return is_trace_stored ? ids : `${ids} (not stored)`;
 }
 
 interface ExemplarListProps {
@@ -60,7 +60,7 @@ export function ExemplarList({ metric, seriesId, windowMs, table }: ExemplarList
       id: "trace",
       header: "Trace",
       grow: 1,
-      cell: ({ row }) => <Cell muted={!row.item.has_trace}>{traceLabel(row.item)}</Cell>,
+      cell: ({ row }) => <Cell muted={!row.item.is_trace_stored}>{traceLabel(row.item)}</Cell>,
     }),
   ];
 

@@ -30,38 +30,42 @@ export function stepSelection(filled: TimeRange[], selected: TimeRange | undefin
   return isDefined(next) ? { from: next.from, to: next.to } : selected;
 }
 
-function barHeight(count: number, maxCount: number, capacity: number) {
-  return count === 0 ? 0 : Math.max(1, Math.round((count / maxCount) * capacity));
+function barHeight(count: number, maxCount: number, maxEighths: number) {
+  return count === 0 ? 0 : Math.max(1, Math.round((count / maxCount) * maxEighths));
 }
 
 function barCell(row: number, totalEighths: number, errorEighths: number): BarCell {
-  const floor = row * EIGHTHS_PER_CELL;
-  const filled = Math.min(totalEighths - floor, EIGHTHS_PER_CELL);
-  if (filled <= 0) {
+  const cellBottom = row * EIGHTHS_PER_CELL;
+  const cellEighths = Math.min(totalEighths - cellBottom, EIGHTHS_PER_CELL);
+  if (cellEighths <= 0) {
     return { glyph: " ", foreground: undefined, background: undefined };
   }
 
-  const errorFilled = clamp(errorEighths - floor, 0, EIGHTHS_PER_CELL);
-  const glyph = LOWER_BLOCKS[filled - 1] ?? " ";
+  const cellErrorEighths = clamp(errorEighths - cellBottom, 0, EIGHTHS_PER_CELL);
+  const glyph = LOWER_BLOCKS[cellEighths - 1] ?? " ";
 
-  if (filled < EIGHTHS_PER_CELL) {
-    return { glyph, foreground: errorFilled > 0 ? "error" : "ok", background: undefined };
+  if (cellEighths < EIGHTHS_PER_CELL) {
+    return { glyph, foreground: cellErrorEighths > 0 ? "error" : "ok", background: undefined };
   }
-  if (errorFilled === 0) {
+  if (cellErrorEighths === 0) {
     return { glyph, foreground: "ok", background: undefined };
   }
-  if (errorFilled === EIGHTHS_PER_CELL) {
+  if (cellErrorEighths === EIGHTHS_PER_CELL) {
     return { glyph, foreground: "error", background: undefined };
   }
-  return { glyph: LOWER_BLOCKS[errorFilled - 1] ?? " ", foreground: "error", background: "ok" };
+  return {
+    glyph: LOWER_BLOCKS[cellErrorEighths - 1] ?? " ",
+    foreground: "error",
+    background: "ok",
+  };
 }
 
 export function barRows(columns: TimeBucket[], height: number) {
   const maxCount = Math.max(...columns.map(({ count }) => count));
-  const capacity = height * EIGHTHS_PER_CELL;
+  const maxEighths = height * EIGHTHS_PER_CELL;
   const bars = columns.map((column) => {
-    const totalEighths = barHeight(column.count, maxCount, capacity);
-    const errorEighths = Math.min(totalEighths, barHeight(column.errorCount, maxCount, capacity));
+    const totalEighths = barHeight(column.count, maxCount, maxEighths);
+    const errorEighths = Math.min(totalEighths, barHeight(column.errorCount, maxCount, maxEighths));
     return { column, totalEighths, errorEighths };
   });
 

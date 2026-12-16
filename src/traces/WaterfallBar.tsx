@@ -41,14 +41,14 @@ interface WaterfallBarProps {
 
 export function WaterfallBar({ span, traceDurationMs, muted }: WaterfallBarProps) {
   const scale = traceDurationMs > 0 ? 1 / traceDurationMs : 0;
-  const before = span.offset_ms * scale;
-  const during = span.duration_ms * scale;
+  const start = span.offset_ms * scale;
+  const width = span.duration_ms * scale;
 
   return (
     <box flexDirection="row" flexGrow={1}>
-      <box flexGrow={before} flexBasis={0} />
-      <box flexGrow={during} flexBasis={0} minWidth={1} backgroundColor={barColor(span, muted)} />
-      <box flexGrow={Math.max(0, 1 - before - during)} flexBasis={0} />
+      <box flexGrow={start} flexBasis={0} />
+      <box flexGrow={width} flexBasis={0} minWidth={1} backgroundColor={barColor(span, muted)} />
+      <box flexGrow={Math.max(0, 1 - start - width)} flexBasis={0} />
     </box>
   );
 }

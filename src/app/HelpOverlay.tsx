@@ -26,24 +26,24 @@ interface HelpProps {
 
 function Help({ entries, onClose }: HelpProps) {
   const keysWidth = Math.max(...entries.map(({ keys }) => keys.length));
-  const descWidth = Math.max(...entries.map(({ desc }) => desc.length));
-  const scroll = useRef<ScrollBoxRenderable>(null);
+  const descriptionWidth = Math.max(...entries.map(({ description }) => description.length));
+  const scrollRef = useRef<ScrollBoxRenderable>(null);
 
   return (
     <Dialog title="Keys">
       <scrollbox
-        ref={scroll}
-        width={keysWidth + descWidth + 3}
+        ref={scrollRef}
+        width={keysWidth + descriptionWidth + 3}
         height={entries.length}
         flexShrink={1}
       >
-        {entries.map(({ keys, desc }) => (
-          <box key={desc} flexDirection="row" gap={2}>
+        {entries.map(({ keys, description }) => (
+          <box key={description} flexDirection="row" gap={2}>
             <text width={keysWidth} fg={THEME.textOverlay} flexShrink={0}>
               {keys}
             </text>
             <text fg={THEME.textMuted} wrapMode="none">
-              {desc}
+              {description}
             </text>
           </box>
         ))}
@@ -53,7 +53,7 @@ function Help({ entries, onClose }: HelpProps) {
           close
         </Key>
         <Key name="?" onPress={() => onClose()} />
-        <ScrollKeys target={scroll} />
+        <ScrollKeys target={scrollRef} />
       </box>
     </Dialog>
   );

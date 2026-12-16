@@ -76,7 +76,7 @@ export function registerCompareTracesTool(server: McpServer, connection: DuckDBC
 
       if (!sameRoot(before.root, after.root)) {
         throw new Error(
-          "The traces start with different root spans, so they don't compare. " +
+          "The traces start with different root spans, so they can't be compared. " +
             "list_traces with service and operation finds traces with the same root span.",
         );
       }
@@ -118,8 +118,8 @@ export function registerCompareTracesTool(server: McpServer, connection: DuckDBC
             service: diff.serviceName,
             before_count: diff.beforeCount,
             after_count: diff.afterCount,
-            before_self_ms: diff.beforeMs,
-            after_self_ms: diff.afterMs,
+            before_self_ms: diff.beforeSelfMs,
+            after_self_ms: diff.afterSelfMs,
           })),
         operations_hidden: Math.max(operations.length - MAX_ROWS, 0),
       });

@@ -10,7 +10,11 @@ interface ScrollKeysProps {
 export function ScrollKeys({ target }: ScrollKeysProps) {
   return (
     <>
-      <Key name="ctrl+d" onPress={() => target.current?.scrollBy(0.5, "viewport")}>
+      <Key
+        name="ctrl+d"
+        description="scroll down"
+        onPress={() => target.current?.scrollBy(0.5, "viewport")}
+      >
         scroll
       </Key>
       <Key

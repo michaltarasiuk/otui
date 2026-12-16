@@ -20,17 +20,17 @@ export function Rows<T>({ table, halfPageKeys = false, children }: RowsProps<T>)
   const selectedIndex = rows.findIndex((row) => row.isSelected);
   const terminalSize = useTerminalSize();
   const ref = useRef<BoxRenderable>(null);
-  const count = rows.length;
-  const [measured, setMeasured] = useState({ height: count, count });
+  const rowCount = rows.length;
+  const [measured, setMeasured] = useState({ height: rowCount, rowCount });
 
-  const isClipped = measured.height < measured.count;
-  const pageSize = isClipped ? measured.height : Math.min(count, terminalSize.height);
-  const maxStartIndex = count - pageSize;
+  const isClipped = measured.height < measured.rowCount;
+  const pageSize = isClipped ? measured.height : Math.min(rowCount, terminalSize.height);
+  const maxStartIndex = rowCount - pageSize;
   const startIndex = clamp(selectedIndex - Math.floor(pageSize / 2), 0, maxStartIndex);
   const halfPageSize = Math.max(1, Math.floor(pageSize / 2));
 
   function measure() {
-    setMeasured({ height: ref.current?.height ?? 0, count });
+    setMeasured({ height: ref.current?.height ?? 0, rowCount });
   }
 
   return (
@@ -57,7 +57,7 @@ export function Rows<T>({ table, halfPageKeys = false, children }: RowsProps<T>)
         ref={ref}
         flexGrow={1}
         flexBasis={0}
-        maxHeight={count}
+        maxHeight={rowCount}
         overflow="hidden"
         onSizeChange={() => measure()}
         onMouseScroll={({ scroll }) => {
@@ -77,7 +77,7 @@ export function Rows<T>({ table, halfPageKeys = false, children }: RowsProps<T>)
           <text
             position="absolute"
             right={0}
-            top={scrollIndicatorRow(startIndex, pageSize, count)}
+            top={scrollIndicatorRow(startIndex, pageSize, rowCount)}
             fg={THEME.textMuted}
           >
             █

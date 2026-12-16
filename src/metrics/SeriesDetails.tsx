@@ -1,6 +1,6 @@
 import type { ScrollBoxRenderable } from "@opentui/core";
 
-import { DetailsHeader, Id, Meta, Stat, Title } from "#ui/Details.tsx";
+import { DetailsHeader, Subtitle, Meta, Stat, Title } from "#ui/Details.tsx";
 import { AttributesSection, ScopeSection } from "#ui/KeyValueList.tsx";
 import { ScrollBox } from "#ui/ScrollBox.tsx";
 import { Section } from "#ui/Section.tsx";
@@ -12,30 +12,30 @@ import { BucketBars } from "./BucketBars.tsx";
 import type { Metric } from "./metric.ts";
 import type { Series } from "./series.ts";
 import { SeriesChart } from "./SeriesChart.tsx";
-import { hasStopped, seriesStats, statLabels } from "./seriesStats.ts";
+import { hasStopped, formatSeriesStats, statLabels } from "./seriesStats.ts";
 
-interface SeriesHeadingProps {
+interface SeriesHeaderProps {
   metric: Metric;
   series: Series;
   label: string;
   now: number;
 }
 
-function SeriesHeading({ metric, series, label, now }: SeriesHeadingProps) {
-  const stats = seriesStats(metric, series);
+function SeriesHeader({ metric, series, label, now }: SeriesHeaderProps) {
+  const stats = formatSeriesStats(metric, series);
 
   return (
     <>
       <DetailsHeader>
         <Title>{label}</Title>
-        <Id>
+        <Subtitle>
           {hasStopped(series, now) && `stopped ${formatAgo(now - series.last_time)} · `}
           {formatTime(series.last_time)}
-        </Id>
+        </Subtitle>
       </DetailsHeader>
       <Meta>
-        {statLabels(metric.type).map((label, index) => (
-          <Stat key={label} label={label.toLowerCase()}>
+        {statLabels(metric.type).map((statLabel, index) => (
+          <Stat key={statLabel} label={statLabel.toLowerCase()}>
             {stats[index]}
           </Stat>
         ))}
@@ -50,7 +50,7 @@ interface SeriesDetailsProps {
   series: Series;
   label: string;
   now: number;
-  windowStart: number;
+  firstTime: number;
   windowMs?: number;
   children: React.ReactNode;
 }
@@ -61,7 +61,7 @@ export function SeriesDetails({
   series,
   label,
   now,
-  windowStart,
+  firstTime,
   windowMs,
   children,
 }: SeriesDetailsProps) {
@@ -71,13 +71,13 @@ export function SeriesDetails({
 
   return (
     <>
-      <SeriesHeading metric={metric} series={series} label={label} now={now} />
+      <SeriesHeader metric={metric} series={series} label={label} now={now} />
       <ScrollBox ref={ref}>
         <SeriesChart
           metric={metric}
           series={series}
           color={color}
-          windowStart={windowStart}
+          firstTime={firstTime}
           windowMs={windowMs}
         />
         {series.stats.kind === "distribution" && series.stats.distribution.count > 0 && (

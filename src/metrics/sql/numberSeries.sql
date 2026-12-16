@@ -1,4 +1,4 @@
-WITH points AS MATERIALIZED (
+WITH metric_points AS MATERIALIZED (
   SELECT
     hash(resource_attributes, scope_name, scope_version, metric_attributes)::VARCHAR AS series_id,
     time_unix_nano AS time,
@@ -42,7 +42,7 @@ WITH points AS MATERIALIZED (
       ELSE value
     END AS increase,
     epoch_ms(time) - epoch_ms(lag(time) OVER series_points) AS spacing_ms
-  FROM points
+  FROM metric_points
   WINDOW series_points AS (PARTITION BY series_id ORDER BY time)
 ), totals AS (
   SELECT

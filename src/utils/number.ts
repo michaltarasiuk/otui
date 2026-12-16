@@ -1,4 +1,4 @@
-const integerFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const integerFormatter = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
 export function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(value, max));
@@ -14,7 +14,7 @@ export function roundSignificant(value: number, digits: number) {
 }
 
 export function formatInteger(value: number) {
-  return integerFormat.format(value);
+  return integerFormatter.format(value);
 }
 
 export function formatCount(count: number, item: string, plural = `${item}s`) {

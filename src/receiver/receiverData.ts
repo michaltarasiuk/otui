@@ -10,7 +10,7 @@ const ReceiverCounters = z.object({
 });
 export type ReceiverCounters = z.infer<typeof ReceiverCounters>;
 
-export async function readReceiver(connection: DuckDBConnection, listenUrl: string) {
+export async function readReceiverCounters(connection: DuckDBConnection, listenUrl: string) {
   const [counters] = await readRows(connection, receiverCounters, { listenUrl }, ReceiverCounters);
   return counters;
 }

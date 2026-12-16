@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { type Distribution, explicitBuckets } from "./distribution.ts";
 import { type ChartWindow, gapSlots, meanLine, quantileLines, rateLine } from "./seriesLines.ts";
 
-const SECOND_SLOTS: ChartWindow = { start: 0, end: 10_000, slotCount: 10 };
+const CHART_WINDOW: ChartWindow = { start: 0, end: 10_000, slotCount: 10 };
 
 function distribution(counts: number[]): Distribution {
   return {
@@ -23,11 +23,11 @@ describe("meanLine", () => {
       { time: 1500, value: 10 },
     ];
 
-    expect(meanLine(samples, SECOND_SLOTS).slice(0, 3)).toEqual([3, 10, undefined]);
+    expect(meanLine(samples, CHART_WINDOW).slice(0, 3)).toEqual([3, 10, undefined]);
   });
 
   test("puts a sample at the window end in the last slot", () => {
-    expect(meanLine([{ time: 10_000, value: 7 }], SECOND_SLOTS).at(-1)).toBe(7);
+    expect(meanLine([{ time: 10_000, value: 7 }], CHART_WINDOW).at(-1)).toBe(7);
   });
 
   test("drops samples outside the window", () => {
@@ -36,7 +36,7 @@ describe("meanLine", () => {
       { time: 10_001, value: 1 },
     ];
 
-    expect(meanLine(samples, SECOND_SLOTS)).toEqual(Array.from({ length: 10 }, () => undefined));
+    expect(meanLine(samples, CHART_WINDOW)).toEqual(Array.from({ length: 10 }, () => undefined));
   });
 });
 
@@ -48,7 +48,7 @@ describe("rateLine", () => {
       { start: 1500, end: 4500, value: 3 },
     ];
 
-    expect(rateLine(intervals, SECOND_SLOTS).slice(0, 5)).toEqual([
+    expect(rateLine(intervals, CHART_WINDOW).slice(0, 5)).toEqual([
       undefined,
       10,
       undefined,
@@ -66,7 +66,7 @@ describe("quantileLines", () => {
       { start: 1000, end: 1200, value: distribution([0, 0, 4]) },
     ];
 
-    const [median, max] = quantileLines(intervals, [0.5, 1], SECOND_SLOTS);
+    const [median, max] = quantileLines(intervals, [0.5, 1], CHART_WINDOW);
 
     expect(median?.slice(0, 3)).toEqual([10, 100, undefined]);
     expect(max?.slice(0, 3)).toEqual([100, 100, undefined]);
@@ -79,7 +79,7 @@ describe("quantileLines", () => {
       { start: 100, end: 200, value: otherBounds },
     ];
 
-    const [median] = quantileLines(intervals, [0.5], SECOND_SLOTS);
+    const [median] = quantileLines(intervals, [0.5], CHART_WINDOW);
 
     expect(median?.[0]).toBe(5);
   });
@@ -87,12 +87,12 @@ describe("quantileLines", () => {
 
 describe("gapSlots", () => {
   test("allows three missed exports before breaking the line", () => {
-    expect(gapSlots([0, 1000, 2000, 3000, 9000], SECOND_SLOTS)).toBe(3);
+    expect(gapSlots([0, 1000, 2000, 3000, 9000], CHART_WINDOW)).toBe(3);
   });
 
   test("allows at least one slot", () => {
-    expect(gapSlots([], SECOND_SLOTS)).toBe(1);
-    expect(gapSlots([500], SECOND_SLOTS)).toBe(1);
-    expect(gapSlots([500, 500], SECOND_SLOTS)).toBe(1);
+    expect(gapSlots([], CHART_WINDOW)).toBe(1);
+    expect(gapSlots([500], CHART_WINDOW)).toBe(1);
+    expect(gapSlots([500, 500], CHART_WINDOW)).toBe(1);
   });
 });

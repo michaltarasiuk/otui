@@ -11,12 +11,12 @@ import { WaterfallBar, WaterfallScale } from "./WaterfallBar.tsx";
 
 const columnHelper = createColumnHelper<Span>();
 
-function isMuted(span: Span, highlighted: ReadonlySet<string> | undefined) {
-  return isDefined(highlighted) && !highlighted.has(span.span_id);
+function isMuted(span: Span, highlightedSpanIds: ReadonlySet<string> | undefined) {
+  return isDefined(highlightedSpanIds) && !highlightedSpanIds.has(span.span_id);
 }
 
-function nameColor(span: Span, highlighted: ReadonlySet<string> | undefined) {
-  if (isMuted(span, highlighted)) {
+function nameColor(span: Span, highlightedSpanIds: ReadonlySet<string> | undefined) {
+  if (isMuted(span, highlightedSpanIds)) {
     return THEME.textMuted;
   }
   return span.is_error ? THEME.textError : undefined;
@@ -26,14 +26,14 @@ interface SpanWaterfallProps {
   table: TableInstance<Span>;
   traceDurationMs: number;
   hiddenCounts: ReadonlyMap<string, number>;
-  highlighted: ReadonlySet<string> | undefined;
+  highlightedSpanIds: ReadonlySet<string> | undefined;
 }
 
 export function SpanWaterfall({
   table,
   traceDurationMs,
   hiddenCounts,
-  highlighted,
+  highlightedSpanIds,
 }: SpanWaterfallProps) {
   const columns = [
     columnHelper.accessor("service_name", {
@@ -51,12 +51,12 @@ export function SpanWaterfall({
       grow: 2,
       cell: ({ getValue, row }) => {
         const span = row.item;
-        const hidden = hiddenCounts.get(span.span_id);
+        const hiddenCount = hiddenCounts.get(span.span_id);
         return (
-          <Cell color={nameColor(span, highlighted)}>
+          <Cell color={nameColor(span, highlightedSpanIds)}>
             {indent(span.depth)}
             {getValue()}
-            {isDefined(hidden) && <MutedText> +{hidden}</MutedText>}
+            {isDefined(hiddenCount) && <MutedText> +{hiddenCount}</MutedText>}
           </Cell>
         );
       },
@@ -77,7 +77,7 @@ export function SpanWaterfall({
         <WaterfallBar
           span={row.item}
           traceDurationMs={traceDurationMs}
-          muted={isMuted(row.item, highlighted)}
+          muted={isMuted(row.item, highlightedSpanIds)}
         />
       ),
     }),

@@ -24,7 +24,7 @@ export interface Table<T> {
   selected: T | undefined;
   selectRow: (id: string) => void;
   move: (offset: number) => void;
-  moveToMatch: (step: Step, match: (item: T) => boolean) => void;
+  moveToMatch: (step: Step, isMatch: (item: T) => boolean) => void;
 }
 
 export function useTable<T>({ data, getRowId, initialSelectedId }: TableOptions<T>): Table<T> {
@@ -57,8 +57,8 @@ export function useTable<T>({ data, getRowId, initialSelectedId }: TableOptions<
     move: (offset) => {
       setCursor((old) => moveCursor(options, old, offset));
     },
-    moveToMatch: (step, match) => {
-      setCursor((old) => moveCursorToMatch(options, old, step, match));
+    moveToMatch: (step, isMatch) => {
+      setCursor((old) => moveCursorToMatch(options, old, step, isMatch));
     },
   };
 }

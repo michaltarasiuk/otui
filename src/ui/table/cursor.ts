@@ -15,29 +15,29 @@ export function getCursorIndex<T>({ data, getRowId }: CursorOptions<T>, cursor: 
   return findIndex(data, (item) => getRowId(item) === cursor.id) ?? clampIndex(data, cursor.index);
 }
 
-function getCursorAt<T>(options: CursorOptions<T>, index: number | undefined, old: Cursor) {
+function getCursorAt<T>(options: CursorOptions<T>, index: number | undefined, cursor: Cursor) {
   const item = isDefined(index) ? options.data[index] : undefined;
-  return isDefined(index) && isDefined(item) ? { id: options.getRowId(item), index } : old;
+  return isDefined(index) && isDefined(item) ? { id: options.getRowId(item), index } : cursor;
 }
 
-export function moveCursor<T>(options: CursorOptions<T>, old: Cursor, offset: number) {
-  const index = getCursorIndex(options, old);
+export function moveCursor<T>(options: CursorOptions<T>, cursor: Cursor, offset: number) {
+  const index = getCursorIndex(options, cursor);
   return isDefined(index)
-    ? getCursorAt(options, clampIndex(options.data, index + offset), old)
-    : old;
+    ? getCursorAt(options, clampIndex(options.data, index + offset), cursor)
+    : cursor;
 }
 
 export function moveCursorToMatch<T>(
   options: CursorOptions<T>,
-  old: Cursor,
+  cursor: Cursor,
   step: Step,
-  match: (item: T) => boolean,
+  isMatch: (item: T) => boolean,
 ) {
-  const index = getCursorIndex(options, old);
+  const index = getCursorIndex(options, cursor);
   const item = isDefined(index) ? options.data[index] : undefined;
   if (!isDefined(item)) {
-    return old;
+    return cursor;
   }
-  const next = around(options.data, item, step).find((other) => match(other));
-  return isDefined(next) ? getCursorAt(options, options.data.indexOf(next), old) : old;
+  const next = around(options.data, item, step).find((other) => isMatch(other));
+  return isDefined(next) ? getCursorAt(options, options.data.indexOf(next), cursor) : cursor;
 }

@@ -23,7 +23,7 @@ function HistogramError() {
       alignItems="center"
       gap={2}
     >
-      <text fg={THEME.textError}>Failed to load the timeline</text>
+      <text fg={THEME.textError}>Failed to load histogram</text>
       <Key name="r" onPress={() => retry()}>
         retry
       </Key>

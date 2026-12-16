@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { useConnection } from "#query/ConnectionContext.ts";
 import type { ReceiverCounters } from "#receiver/receiverData.ts";
-import { receiverQuery } from "#receiver/receiverQueries.ts";
+import { receiverCountersQuery } from "#receiver/receiverQueries.ts";
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
 import { usePause } from "#ui/keys/PauseContext.tsx";
 import { THEME } from "#ui/theme.ts";
@@ -30,8 +30,8 @@ function formatEndpoint(protocol: string, url: string) {
   return `${protocol} ${new URL(url).host}`;
 }
 
-function fitDetails(details: string[], width: number) {
-  let fitted = details;
+function fitParts(parts: string[], width: number) {
+  let fitted = parts;
   while (fitted.length > 1 && fitted.join(SEPARATOR).length > width) {
     fitted = fitted.slice(0, -1);
   }
@@ -43,9 +43,9 @@ export function ReceiverStatus() {
   const { isPaused } = usePause();
   const { width } = useAvailableSize();
   const connection = useConnection();
-  const { data: counters, isError } = useQuery(receiverQuery(connection, httpUrl));
+  const { data: counters, isError } = useQuery(receiverCountersQuery(connection, httpUrl));
 
-  const details = [
+  const parts = [
     isError
       ? "failed to load received items"
       : isDefined(counters)
@@ -54,13 +54,13 @@ export function ReceiverStatus() {
     formatEndpoint("OTLP/HTTP", httpUrl),
     formatEndpoint("OTLP/gRPC", grpcUrl),
     isDefined(mcpUrl) ? formatEndpoint("MCP", mcpUrl) : undefined,
-  ].filter((detail) => isDefined(detail));
+  ].filter((part) => isDefined(part));
   const statusWidth = width - TABS_WIDTH - 3 - (isPaused ? PAUSED.length : 0);
 
   return (
     <text fg={THEME.textMuted} wrapMode="none" truncate>
       {isPaused && <span fg={THEME.textWarning}>{PAUSED}</span>}
-      {fitDetails(details, statusWidth).join(SEPARATOR)}
+      {fitParts(parts, statusWidth).join(SEPARATOR)}
     </text>
   );
 }

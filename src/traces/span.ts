@@ -43,7 +43,7 @@ export const SpanContent = z.object({
         trace_id: z.string(),
         span_id: z.string(),
         attributes: Attributes,
-        has_trace: z.boolean(),
+        is_trace_stored: z.boolean(),
       }),
     )
     .nullable()

@@ -1,10 +1,10 @@
 import { useFocus } from "#ui/keys/Focus.tsx";
 import { THEME } from "#ui/theme.ts";
 
-import type { Search } from "./useSearchField.ts";
+import type { SearchField } from "./useSearchField.ts";
 
 interface SearchInputProps {
-  search: Search;
+  search: SearchField;
   placeholder: string;
 }
 

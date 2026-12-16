@@ -14,13 +14,17 @@ type Action = (table: Table<string>, setItems: (items: string[]) => void) => voi
 
 interface TestTableProps {
   items: string[];
-  initialKey?: string;
+  initialSelectedId?: string;
   keys: Record<string, Action>;
 }
 
-function TestTable({ items: initialItems, initialKey, keys }: TestTableProps) {
+function TestTable({ items: initialItems, initialSelectedId, keys }: TestTableProps) {
   const [items, setItems] = useState(initialItems);
-  const table = useTable({ data: items, getRowId: (item) => item, initialSelectedId: initialKey });
+  const table = useTable({
+    data: items,
+    getRowId: (item) => item,
+    initialSelectedId: initialSelectedId,
+  });
   const selected = table.rows.find((row) => row.isSelected);
 
   return (
@@ -41,9 +45,9 @@ function isError(item: string) {
   return item.startsWith("error");
 }
 
-test("starts on the initial key", async () => {
+test("starts on the initially selected item", async () => {
   const screen = await render(
-    <TestTable items={["alpha", "beta", "gamma"]} initialKey="gamma" keys={{}} />,
+    <TestTable items={["alpha", "beta", "gamma"]} initialSelectedId="gamma" keys={{}} />,
     SCREEN_SIZE,
   );
 
@@ -70,7 +74,7 @@ test("follows the selected item when the list is reordered", async () => {
   await screen.waitFor(hasSelected("beta (2)"));
 });
 
-test("selects a key that joins the list in the same update", async () => {
+test("selects an item that joins the list in the same update", async () => {
   const screen = await render(
     <TestTable
       items={["alpha", "beta"]}

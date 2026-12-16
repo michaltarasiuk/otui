@@ -5,16 +5,16 @@ import { at, fakeClock } from "#testing/clock.ts";
 import { STATUS_CODE, tracesRequest } from "#testing/fixtures/otlp.ts";
 import type { Frame } from "#testing/frame.ts";
 import { hex } from "#testing/styledFrame.ts";
-import traceTimeline from "#traces/sql/traceTimeline.sql" with { type: "text" };
+import traceHistogram from "#traces/sql/traceHistogram.sql" with { type: "text" };
 import { HISTOGRAM_COLUMN_WIDTH } from "#ui/histogram/TimeHistogram.tsx";
 import { THEME } from "#ui/theme.ts";
 
-const LIVE_TIME_MS = 50_000;
+const NOW_MS = 50_000;
 
-const bar = "█".repeat(HISTOGRAM_COLUMN_WIDTH);
+const BAR = "█".repeat(HISTOGRAM_COLUMN_WIDTH);
 const MINUTE_TICKS = "11:52 11:53 11:54 11:55 11:56 11:57 11:58 11:59 12:00";
 
-const timelineTraces = tracesRequest(
+const histogramTraces = tracesRequest(
   { service: "service-a", spans: [{ name: "operation-a", start: at(0), end: at(120) }] },
   { service: "service-c", spans: [{ name: "operation-c", start: at(40_000), end: at(40_001) }] },
   {
@@ -36,8 +36,8 @@ const oldTrace = tracesRequest({
 });
 
 async function renderHistogram({ send = [], ...options }: AppOptions = {}) {
-  fakeClock(at(LIVE_TIME_MS));
-  const app = await renderPage("traces", { ...options, send: [timelineTraces, ...send] });
+  fakeClock(at(NOW_MS));
+  const app = await renderPage("traces", { ...options, send: [histogramTraces, ...send] });
   await app.waitForText("12:00:40.000");
   return app;
 }
@@ -65,7 +65,7 @@ test("draws a histogram of traces over time above the list", async () => {
   expect(frame.header).toBe("3 traces");
   expect(frame.chart).toEqual([
     "Traces over time • errors 10s per column",
-    ...Array.from({ length: 4 }, () => `${bar} ${bar} ${bar}`),
+    ...Array.from({ length: 4 }, () => `${BAR} ${BAR} ${BAR}`),
     MINUTE_TICKS,
   ]);
 });
@@ -84,7 +84,7 @@ test("narrows the histogram with the search and the errors filter", async () => 
   let frame = await app.waitFor((frame) => !frame.text.includes("• errors"));
   expect(frame.chart).toEqual([
     "Traces over time 10s per column",
-    ...Array.from({ length: 4 }, () => bar),
+    ...Array.from({ length: 4 }, () => BAR),
     MINUTE_TICKS,
   ]);
 
@@ -94,12 +94,12 @@ test("narrows the histogram with the search and the errors filter", async () => 
   frame = await app.waitForText("1 of 3 traces");
   expect(frame.chart).toEqual([
     "Traces over time • errors 10s per column",
-    ...Array.from({ length: 4 }, () => bar),
+    ...Array.from({ length: 4 }, () => BAR),
     MINUTE_TICKS,
   ]);
 });
 
-test("moves the marker over the timeline, latest bucket first", async () => {
+test("moves the selection over the histogram, latest bucket first", async () => {
   const app = await renderHistogram();
 
   app.press("right");
@@ -115,7 +115,7 @@ test("moves the marker over the timeline, latest bucket first", async () => {
   await expectOneTrace(app, "operation-b", "12:00:20–12:00:30");
 });
 
-test("scrolls the timeline to keep the marker in view", async () => {
+test("scrolls the histogram to keep the selection in view", async () => {
   const app = await renderHistogram({ send: [oldTrace] });
 
   let frame = await app.waitForText("‹ earlier");
@@ -207,7 +207,7 @@ test("keeps a paused histogram when a short terminal grows back", async () => {
       spans: [{ name: "operation-d", start: at(30_000), end: at(30_001) }],
     }),
   );
-  fakeClock(at(LIVE_TIME_MS + 2_000));
+  fakeClock(at(NOW_MS + 2_000));
   app.resize(120, 30);
   await app.waitForText("Traces over time");
   await app.settle();
@@ -216,23 +216,23 @@ test("keeps a paused histogram when a short terminal grows back", async () => {
 });
 
 test("lists traces when only the histogram fails, and retries it", async () => {
-  const app = await renderHistogram({ failOnce: traceTimeline });
+  const app = await renderHistogram({ failOnce: traceHistogram });
 
-  let frame = await app.waitForText("Failed to load the timeline");
+  let frame = await app.waitForText("Failed to load histogram");
   expect(frame.tableRows).toHaveLength(3);
   expect(frame.chart).toEqual([]);
 
   app.press("r");
 
   frame = await app.waitFor((frame) => frame.chart.length > 0);
-  expect(frame.text).not.toContain("Failed to load the timeline");
+  expect(frame.text).not.toContain("Failed to load histogram");
 });
 
 test("retries a histogram that failed to refresh, even while paused", async () => {
   const app = await renderHistogram();
-  const failure = app.failRuns(traceTimeline);
+  const failure = app.failRuns(traceHistogram);
 
-  let frame = await app.waitForText("Failed to load the timeline");
+  let frame = await app.waitForText("Failed to load histogram");
   expect(frame.tableRows).toHaveLength(3);
 
   app.press("p");
@@ -241,15 +241,15 @@ test("retries a histogram that failed to refresh, even while paused", async () =
   app.press("r");
 
   frame = await app.waitFor((frame) => frame.chart.length > 0);
-  expect(frame.text).not.toContain("Failed to load the timeline");
+  expect(frame.text).not.toContain("Failed to load histogram");
 });
 
 test("types r into the search instead of retrying the histogram", async () => {
-  const app = await renderHistogram({ failOnce: traceTimeline });
-  await app.waitForText("Failed to load the timeline");
+  const app = await renderHistogram({ failOnce: traceHistogram });
+  await app.waitForText("Failed to load histogram");
 
   await app.search("r");
 
   const frame = await app.waitForText("/r");
-  expect(frame.text).toContain("Failed to load the timeline");
+  expect(frame.text).toContain("Failed to load histogram");
 });

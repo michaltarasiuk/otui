@@ -12,7 +12,7 @@ function linkLabel(link: SpanLink, traceId: string) {
   if (link.trace_id === traceId) {
     return `${ids} (this trace)`;
   }
-  return link.has_trace ? ids : `${ids} (not stored)`;
+  return link.is_trace_stored ? ids : `${ids} (not stored)`;
 }
 
 export function linkKey(link: SpanLink) {
@@ -23,7 +23,7 @@ export function canOpenLink(link: SpanLink, traceId: string, spans: Span[]) {
   if (link.trace_id === traceId) {
     return spans.some((span) => span.span_id === link.span_id);
   }
-  return link.has_trace;
+  return link.is_trace_stored;
 }
 
 interface LinkListProps {
@@ -44,7 +44,7 @@ export function LinkList({ traceId, table }: LinkListProps) {
       grow: 1,
       cell: ({ row }) => (
         <>
-          <Cell muted={!row.item.has_trace}>{linkLabel(row.item, traceId)}</Cell>
+          <Cell muted={!row.item.is_trace_stored}>{linkLabel(row.item, traceId)}</Cell>
           {row.item.attributes.length > 0 && (
             <box paddingLeft={2}>
               <KeyValueList entries={row.item.attributes} />

@@ -40,29 +40,31 @@ export class Frame {
   }
 
   get chart() {
-    const title = this.lines.findIndex((line) => chartTitleRe.test(line));
-    const firstRow = this.lines.findIndex((line) => tableRowRe.test(line));
-    const columnHeader = firstRow - 1;
-    return title === -1 || firstRow === -1 ? [] : this.lines.slice(title, columnHeader);
+    const titleIndex = this.lines.findIndex((line) => chartTitleRe.test(line));
+    const firstRowIndex = this.lines.findIndex((line) => tableRowRe.test(line));
+    const columnHeaderIndex = firstRowIndex - 1;
+    return titleIndex === -1 || firstRowIndex === -1
+      ? []
+      : this.lines.slice(titleIndex, columnHeaderIndex);
   }
 
   get list() {
-    const border = this.lines.findIndex((line) => line.startsWith(DETAILS_BORDER));
-    return border === -1 ? [] : this.lines.slice(1, border);
+    const borderIndex = this.lines.findIndex((line) => line.startsWith(DETAILS_BORDER));
+    return borderIndex === -1 ? [] : this.lines.slice(1, borderIndex);
   }
 
   get details() {
     const lines = textLines(this.text.replaceAll(scrollbarRe, ""));
-    const border = lines.findIndex((line) => line.startsWith(DETAILS_BORDER));
-    return border === -1 ? [] : lines.slice(border + 1, -1);
+    const borderIndex = lines.findIndex((line) => line.startsWith(DETAILS_BORDER));
+    return borderIndex === -1 ? [] : lines.slice(borderIndex + 1, -1);
   }
 
   get spanRows() {
-    return this.rowsAbovePanel("Duration");
+    return this.rowsAboveBorder("Duration");
   }
 
   get spanDiffRows() {
-    return this.rowsAbovePanel("Change").map((line) => collapseWhitespace(line));
+    return this.rowsAboveBorder("Change").map((line) => collapseWhitespace(line));
   }
 
   get hasChart() {
@@ -89,20 +91,22 @@ export class Frame {
 
   detailsLineOf(text: string) {
     const lines = this.text.split("\n");
-    const border = lines.findIndex((line) => line.startsWith(DETAILS_BORDER));
+    const borderIndex = lines.findIndex((line) => line.startsWith(DETAILS_BORDER));
     const line = lines
-      .slice(border + 1)
+      .slice(borderIndex + 1)
       .findIndex((line) => collapseWhitespace(line).includes(text));
-    return border === -1 || line === -1 ? -1 : border + 1 + line;
+    return borderIndex === -1 || line === -1 ? -1 : borderIndex + 1 + line;
   }
 
-  private rowsAbovePanel(column: string) {
+  private rowsAboveBorder(column: string) {
     const lines = this.text.split("\n");
-    const header = lines.findIndex((line) => line.includes("Service") && line.includes(column));
-    const panel = lines.findIndex((line) => line.startsWith(DETAILS_BORDER));
-    if (header === -1 || panel === -1) {
+    const headerIndex = lines.findIndex(
+      (line) => line.includes("Service") && line.includes(column),
+    );
+    const borderIndex = lines.findIndex((line) => line.startsWith(DETAILS_BORDER));
+    if (headerIndex === -1 || borderIndex === -1) {
       return [];
     }
-    return lines.slice(header + 1, panel).filter((line) => line.trim() !== "");
+    return lines.slice(headerIndex + 1, borderIndex).filter((line) => line.trim() !== "");
   }
 }

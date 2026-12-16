@@ -14,7 +14,7 @@ const BRAILLE_DOT_BITS = [
   [0x40, 0x80],
 ];
 
-const LABEL_WIDTH = 9;
+const MIN_LABEL_WIDTH = 9;
 
 interface ChartLine {
   color: ColorInput;
@@ -113,9 +113,9 @@ function groupByColor(row: Cell[]) {
 
   for (const { bits, color } of row) {
     const char = bits === 0 ? " " : String.fromCharCode(BRAILLE_BLANK + bits);
-    const last = runs.at(-1);
-    if (isDefined(last) && last.color === color) {
-      last.text += char;
+    const lastRun = runs.at(-1);
+    if (isDefined(lastRun) && lastRun.color === color) {
+      lastRun.text += char;
     } else {
       runs.push({ color, text: char });
     }
@@ -126,22 +126,22 @@ function groupByColor(row: Cell[]) {
 
 type GetLines = (slotCount: number) => { lines: ChartLine[]; gapSlots: number };
 
-function plotLines(width: number, labelWidth: number, includeZero: boolean, getLines: GetLines) {
+function createPlot(width: number, labelWidth: number, includeZero: boolean, getLines: GetLines) {
   const columns = Math.max(0, width - labelWidth - 1);
   const { lines, gapSlots } = getLines(columns * BRAILLE_DOT_COLUMNS);
   return { labelWidth, columns, lines, gapSlots, range: valueRange(lines, includeZero) };
 }
 
-function widestLabel(range: ValueRange | undefined, formatValue: (value: number) => string) {
+function widestLabelWidth(range: ValueRange | undefined, formatValue: (value: number) => string) {
   if (!isDefined(range)) {
-    return LABEL_WIDTH;
+    return MIN_LABEL_WIDTH;
   }
   const labels = [formatValue(range.high), formatValue(range.low)];
-  return Math.max(LABEL_WIDTH, ...labels.map((label) => Bun.stringWidth(label)));
+  return Math.max(MIN_LABEL_WIDTH, ...labels.map((label) => Bun.stringWidth(label)));
 }
 
 interface PlotProps {
-  plot: ReturnType<typeof plotLines>;
+  plot: ReturnType<typeof createPlot>;
   height: number;
   formatValue: (value: number) => string;
 }
@@ -203,10 +203,12 @@ export function LineChart({
 }: LineChartProps) {
   const { width } = useAvailableSize();
 
-  const narrowLabels = plotLines(width, LABEL_WIDTH, includeZero, getLines);
-  const labelWidth = widestLabel(narrowLabels.range, formatValue);
+  const narrowPlot = createPlot(width, MIN_LABEL_WIDTH, includeZero, getLines);
+  const labelWidth = widestLabelWidth(narrowPlot.range, formatValue);
   const plot =
-    labelWidth === LABEL_WIDTH ? narrowLabels : plotLines(width, labelWidth, includeZero, getLines);
+    labelWidth === MIN_LABEL_WIDTH
+      ? narrowPlot
+      : createPlot(width, labelWidth, includeZero, getLines);
 
   return (
     <box>

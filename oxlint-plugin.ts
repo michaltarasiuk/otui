@@ -48,11 +48,11 @@ const importDirection = defineRule({
       return {};
     }
 
-    const layerOf = new Map(
+    const layerByFolder = new Map(
       layers.flatMap((folders, layer) => folders.map((folder) => [folder, layer] as const)),
     );
-    const fromLayer = layerOf.get(from);
-    const inTest = /\.test\.tsx?$/.test(context.filename);
+    const fromLayer = layerByFolder.get(from);
+    const isTestFile = /\.test\.tsx?$/.test(context.filename);
 
     const check = (specifier: string, node: Ranged) => {
       if (fromLayer !== undefined && specifier.startsWith("../")) {
@@ -66,13 +66,13 @@ const importDirection = defineRule({
       }
 
       if (testOnly.includes(to)) {
-        if (!inTest) {
+        if (!isTestFile) {
           context.report({ node, messageId: "testOnly", data: { to } });
         }
         return;
       }
 
-      const toLayer = layerOf.get(to);
+      const toLayer = layerByFolder.get(to);
       if (fromLayer === undefined || toLayer === undefined) {
         return;
       }

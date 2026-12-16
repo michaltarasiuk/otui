@@ -133,7 +133,7 @@ export function LogsPage() {
         )}
       </PageBody>
       <KeyHints>
-        <SearchInput search={search} placeholder="body, service, trace ID or key=value" />
+        <SearchInput search={search} placeholder="body, service, trace ID, or key=value" />
         <SearchKeys search={search} />
         <ErrorKeys table={table} isError={(log) => isError(log)} />
         {isDefined(selectedTrace) && (
@@ -152,6 +152,11 @@ export function LogsPage() {
             </Key>
             <Key
               name="t"
+              description={
+                traceId === selectedTrace.traceId
+                  ? "show all logs"
+                  : "show only the logs in this trace"
+              }
               onPress={() =>
                 traceId === selectedTrace.traceId
                   ? navigate({ to: "/logs", replace: true })
@@ -190,8 +195,9 @@ export function LogsPage() {
         )}
         <StepKeys
           forward="s"
-          backwardDescription="lower severity"
           backward="shift+s"
+          forwardDescription="raise the minimum severity"
+          backwardDescription="lower the minimum severity"
           onStep={(step) => setMinSeverity((old) => cycle(MIN_SEVERITIES, old, step))}
         >
           severity

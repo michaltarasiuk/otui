@@ -99,8 +99,8 @@ test("keeps the change scale on one line in a narrow terminal", async () => {
   app.resize(70, 18);
   const frame = await app.waitFor((frame) => frame.text.split("\n")[0]!.length === 70);
 
-  const header = frame.lines.findIndex((line) => line.startsWith("Service Name"));
-  expect(frame.lines[header + 1]).toStartWith("• service-a");
+  const headerIndex = frame.lines.findIndex((line) => line.startsWith("Service Name"));
+  expect(frame.lines[headerIndex + 1]).toStartWith("• service-a");
 });
 
 function barColors(line: StyledLine) {
@@ -164,7 +164,7 @@ test("leaves out the span keys once a compared trace is gone", async () => {
     traceId: nestedTraceId,
   });
 
-  const frame = await app.waitForText("A compared trace is no longer available");
+  const frame = await app.waitForText("A compared trace is no longer stored");
   expect(frame.hints).toStartWith("escape back x swap");
 });
 

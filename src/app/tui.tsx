@@ -48,7 +48,7 @@ function createQueryClient() {
 async function copyToClipboard(clipboard: ClipboardService, text: string) {
   const { host, terminal } = await clipboard.writeText(text, { destination: "best-available" });
   if (host.status === "failed") {
-    console.error("Copying to the host clipboard failed", host.error);
+    console.error("Failed to copy to the host clipboard", host.error);
   }
   return host.status === "written" || terminal.status === "attempted";
 }

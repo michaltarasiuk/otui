@@ -20,11 +20,11 @@ function spanLine(span: Span, onCriticalPath: boolean) {
   ].join(" ");
 }
 
-function keptSpans(spans: Span[], path: ReadonlySet<string>, maxSpans: number) {
+function keptSpans(spans: Span[], criticalPathSpanIds: ReadonlySet<string>, maxSpans: number) {
   if (spans.length <= maxSpans) {
     return spans;
   }
-  const kept = new Set(path);
+  const kept = new Set(criticalPathSpanIds);
   for (const span of spans) {
     if (span.is_error) {
       kept.add(span.span_id);
@@ -37,8 +37,8 @@ function keptSpans(spans: Span[], path: ReadonlySet<string>, maxSpans: number) {
 }
 
 export function traceOutline(traceId: string, spans: Span[], maxSpans: number) {
-  const path = criticalPath(spans);
-  const shown = keptSpans(spans, path, maxSpans);
+  const criticalPathSpanIds = criticalPath(spans);
+  const shown = keptSpans(spans, criticalPathSpanIds, maxSpans);
   const hasRoot = spans.some((span) => !isDefined(span.parent_span_id));
 
   const lines = [
@@ -48,11 +48,11 @@ export function traceOutline(traceId: string, spans: Span[], maxSpans: number) {
       ? []
       : ["The root span hasn't arrived, so spans whose parent is missing start the tree."]),
     "* marks the critical path. Each line: name [service, kind] duration at +offset span_id",
-    ...shown.map((span) => spanLine(span, path.has(span.span_id))),
+    ...shown.map((span) => spanLine(span, criticalPathSpanIds.has(span.span_id))),
   ];
-  const hidden = spans.length - shown.length;
-  if (hidden > 0) {
-    lines.push(`${hidden} spans off the critical path and without errors are left out`);
+  const hiddenCount = spans.length - shown.length;
+  if (hiddenCount > 0) {
+    lines.push(`${hiddenCount} spans off the critical path and without errors are left out`);
   }
   return lines.join("\n");
 }

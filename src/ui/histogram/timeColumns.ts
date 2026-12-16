@@ -45,9 +45,9 @@ export function timeColumns(
   columnCount: number,
   selected: TimeRange | undefined,
 ) {
-  const centered =
+  const centeredEnd =
     (selected?.from ?? newestBucketMs) + Math.floor(columnCount / 2) * TIME_BUCKET_MS;
-  const end = Math.min(newestBucketMs, centered);
+  const end = Math.min(newestBucketMs, centeredEnd);
   const start = end - (columnCount - 1) * TIME_BUCKET_MS;
   const columnsByStart = new Map(filled.map((column) => [column.from, column]));
 

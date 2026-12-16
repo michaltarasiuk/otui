@@ -90,7 +90,7 @@ export function registerGetSpanTool(server: McpServer, connection: DuckDBConnect
         links: content.links.map((link) => ({
           trace_id: link.trace_id,
           span_id: link.span_id,
-          stored: link.has_trace,
+          stored: link.is_trace_stored,
           attributes: attributeObject(link.attributes),
         })),
       });

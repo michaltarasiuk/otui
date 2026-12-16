@@ -6,8 +6,8 @@ import { collapseWhitespace } from "#utils/text.ts";
 import { BucketBars } from "./BucketBars.tsx";
 import { type Distribution, explicitBuckets, exponentialBuckets } from "./distribution.ts";
 
-const BAR_COLUMNS = 20;
-const LABEL_AND_COUNT_COLUMNS = 24;
+const MAX_BAR_LENGTH = 20;
+const LABEL_AND_COUNT_WIDTH = 24;
 
 function createDistribution(buckets: Distribution["buckets"]): Distribution {
   return { count: 0, sum: undefined, min: undefined, max: undefined, buckets };
@@ -16,9 +16,9 @@ function createDistribution(buckets: Distribution["buckets"]): Distribution {
 async function renderBars(distribution: Distribution, unit: string) {
   const screen = await render(
     <BucketBars distribution={distribution} unit={unit} color="#00FF00" />,
-    { width: BAR_COLUMNS + LABEL_AND_COUNT_COLUMNS, height: 20 },
+    { width: MAX_BAR_LENGTH + LABEL_AND_COUNT_WIDTH, height: 20 },
   );
-  const frame = await screen.waitForText("■".repeat(BAR_COLUMNS));
+  const frame = await screen.waitForText("■".repeat(MAX_BAR_LENGTH));
   return {
     ...screen,
     rows: frame.text

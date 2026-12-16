@@ -143,9 +143,9 @@ export async function renderTraceList({ send = [], ...options }: AppOptions = {}
   return app;
 }
 
-export async function openTrace(row: string, options?: AppOptions) {
+export async function openTrace(rowText: string, options?: AppOptions) {
   const app = await renderTraceList(options);
-  await app.selectRow(row);
+  await app.selectRow(rowText);
   app.press("return");
   await app.waitFor((frame) => frame.isOnDetails);
   return app;

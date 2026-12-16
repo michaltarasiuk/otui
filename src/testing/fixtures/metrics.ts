@@ -6,9 +6,9 @@ import { failedChildSpanId, failedTraceId } from "./traces.ts";
 
 export const DETAILS_SIZE = { width: 120, height: 45 };
 
-function counterPoints(value: string, values: number[]) {
-  return values.map((total, index) => ({
-    attributes: { "attribute.a": value },
+function counterPoints(attributeValue: string, totals: number[]) {
+  return totals.map((total, index) => ({
+    attributes: { "attribute.a": attributeValue },
     start: atSecond(0),
     time: atSecond(10 * (index + 1)),
     value: total,
@@ -158,9 +158,9 @@ export async function renderMetricList({ send = [], ...options }: AppOptions = {
   return app;
 }
 
-export async function openMetric(row: string, options?: AppOptions) {
+export async function openMetric(rowText: string, options?: AppOptions) {
   const app = await renderMetricList({ size: DETAILS_SIZE, ...options });
-  await app.selectRow(row);
+  await app.selectRow(rowText);
   app.press("return");
   await app.waitFor((frame) => frame.isOnDetails);
   return app;

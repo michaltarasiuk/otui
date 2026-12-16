@@ -32,26 +32,26 @@ interface RouterState {
   histories: Histories;
 }
 
-interface ACTION_PUSH {
+interface PushAction {
   type: "PUSH";
   payload: HistoryEntry;
 }
-interface ACTION_REPLACE {
+interface ReplaceAction {
   type: "REPLACE";
   payload: Location;
 }
-interface ACTION_BACK {
+interface BackAction {
   type: "BACK";
 }
-interface ACTION_SELECT_TAB {
+interface SelectTabAction {
   type: "SELECT_TAB";
   payload: Tab;
 }
-interface ACTION_RESET {
+interface ResetAction {
   type: "RESET";
 }
 
-type RouterAction = ACTION_PUSH | ACTION_REPLACE | ACTION_BACK | ACTION_SELECT_TAB | ACTION_RESET;
+type RouterAction = PushAction | ReplaceAction | BackAction | SelectTabAction | ResetAction;
 
 const ROUTE_TABS: Record<To, Tab> = {
   "/traces": "traces",

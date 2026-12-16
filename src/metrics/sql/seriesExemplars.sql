@@ -46,7 +46,7 @@ SELECT
   nullif(span_id, '') AS span_id,
   EXISTS (
     SELECT 1 FROM otlp_traces WHERE otlp_traces.trace_id = exemplars.trace_id
-  ) AS has_trace
+  ) AS is_trace_stored
 FROM exemplars
 WHERE $windowStartMs IS NULL OR time_unix_nano // 1000000 >= $windowStartMs
 ORDER BY value DESC, time DESC

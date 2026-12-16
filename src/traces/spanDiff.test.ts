@@ -28,13 +28,13 @@ function span(
   };
 }
 
-function queries(parentId: string, count: number, durationMs: number) {
+function repeatedSpans(parentId: string, count: number, durationMs: number) {
   return Array.from({ length: count }, (_, index) =>
     span(`${parentId}-q${index}`, parentId, 1, "operation-d", 10 + index, durationMs),
   );
 }
 
-function outline(rows: SpanDiff[]) {
+function formatRows(rows: SpanDiff[]) {
   return rows.map(
     (row) =>
       `${"  ".repeat(row.depth)}${row.name} ${row.before?.duration_ms ?? "-"} → ${row.after?.duration_ms ?? "-"}`,
@@ -53,7 +53,7 @@ test("pairs the spans at the same place in both traces", () => {
     span("b2", "b", 1, "operation-c", 270, 20),
   ];
 
-  expect(outline(diffSpans(before, after))).toEqual([
+  expect(formatRows(diffSpans(before, after))).toEqual([
     "operation-a 100 → 300",
     "  operation-b 60 → 250",
     "  operation-c 20 → 20",
@@ -61,10 +61,10 @@ test("pairs the spans at the same place in both traces", () => {
 });
 
 test("pairs repeated siblings in order and keeps the extra ones apart", () => {
-  const before = [span("a", null, 0, "operation-a", 0, 50), ...queries("a", 2, 5)];
-  const after = [span("b", null, 0, "operation-a", 0, 200), ...queries("b", 4, 5)];
+  const before = [span("a", null, 0, "operation-a", 0, 50), ...repeatedSpans("a", 2, 5)];
+  const after = [span("b", null, 0, "operation-a", 0, 200), ...repeatedSpans("b", 4, 5)];
 
-  expect(outline(diffSpans(before, after))).toEqual([
+  expect(formatRows(diffSpans(before, after))).toEqual([
     "operation-a 50 → 200",
     "  operation-d 5 → 5",
     "  operation-d 5 → 5",
@@ -81,7 +81,7 @@ test("adds or removes the whole subtree of a span only one trace has", () => {
   ];
   const after = [span("b", null, 0, "operation-a", 0, 30)];
 
-  expect(outline(diffSpans(before, after))).toEqual([
+  expect(formatRows(diffSpans(before, after))).toEqual([
     "operation-a 100 → 30",
     "  operation-b 60 → -",
     "    operation-d 40 → -",
@@ -98,12 +98,15 @@ test("pairs spans whose parent never arrived as roots", () => {
     span("p", "lost", 0, "operation-e", 110, 7),
   ];
 
-  expect(outline(diffSpans(before, after))).toEqual(["operation-a 100 → 100", "operation-e 9 → 7"]);
+  expect(formatRows(diffSpans(before, after))).toEqual([
+    "operation-a 100 → 100",
+    "operation-e 9 → 7",
+  ]);
 });
 
 test("keeps each row's ID when the traces swap sides", () => {
-  const before = [span("a", null, 0, "operation-a", 0, 50), ...queries("a", 1, 5)];
-  const after = [span("b", null, 0, "operation-a", 0, 200), ...queries("b", 3, 5)];
+  const before = [span("a", null, 0, "operation-a", 0, 50), ...repeatedSpans("a", 1, 5)];
+  const after = [span("b", null, 0, "operation-a", 0, 200), ...repeatedSpans("b", 3, 5)];
 
   const ids = diffSpans(before, after).map((row) => row.id);
   const swapped = diffSpans(after, before).map((row) => row.id);
@@ -138,8 +141,8 @@ test("counts a span as changed when only one trace has it or it moved by more th
 });
 
 test("sums each operation's self time in both traces, biggest change first", () => {
-  const before = [span("a", null, 0, "operation-a", 0, 50), ...queries("a", 2, 5)];
-  const after = [span("b", null, 0, "operation-a", 0, 60), ...queries("b", 40, 5)];
+  const before = [span("a", null, 0, "operation-a", 0, 50), ...repeatedSpans("a", 2, 5)];
+  const after = [span("b", null, 0, "operation-a", 0, 60), ...repeatedSpans("b", 40, 5)];
 
   expect(diffOperations(before, after)).toEqual([
     {
@@ -148,8 +151,8 @@ test("sums each operation's self time in both traces, biggest change first", () 
       name: "operation-d",
       beforeCount: 2,
       afterCount: 40,
-      beforeMs: 10,
-      afterMs: 200,
+      beforeSelfMs: 10,
+      afterSelfMs: 200,
     },
     {
       id: JSON.stringify(["service-a", "operation-a"]),
@@ -157,8 +160,8 @@ test("sums each operation's self time in both traces, biggest change first", () 
       name: "operation-a",
       beforeCount: 1,
       afterCount: 1,
-      beforeMs: 44,
-      afterMs: 16,
+      beforeSelfMs: 44,
+      afterSelfMs: 16,
     },
   ]);
 });

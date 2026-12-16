@@ -131,28 +131,28 @@ interface ExponentialHistogramPointFixture extends DistributionPointFixture {
   negative?: ExponentialBucketsFixture;
 }
 
-interface MetricHeaderFixture {
+interface BaseMetricFixture {
   name: string;
   unit?: string;
   description?: string;
 }
 
-interface GaugeFixture extends MetricHeaderFixture {
+interface GaugeFixture extends BaseMetricFixture {
   gauge: NumberPointFixture[];
 }
 
-interface SumFixture extends MetricHeaderFixture {
+interface SumFixture extends BaseMetricFixture {
   sum: NumberPointFixture[];
   monotonic: boolean;
   temporality: number;
 }
 
-interface HistogramFixture extends MetricHeaderFixture {
+interface HistogramFixture extends BaseMetricFixture {
   histogram: HistogramPointFixture[];
   temporality: number;
 }
 
-interface ExponentialHistogramFixture extends MetricHeaderFixture {
+interface ExponentialHistogramFixture extends BaseMetricFixture {
   exponentialHistogram: ExponentialHistogramPointFixture[];
   temporality: number;
 }

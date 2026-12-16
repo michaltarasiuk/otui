@@ -55,27 +55,27 @@ export function exponentialBuckets(
   } satisfies ExponentialBuckets;
 }
 
-function downscale(counts: Map<number, number>, by: number) {
-  if (by === 0) {
+function downscale(counts: Map<number, number>, steps: number) {
+  if (steps === 0) {
     return counts;
   }
   const downscaled = new Map<number, number>();
 
   for (const [index, count] of counts) {
-    const target = index >> by;
-    downscaled.set(target, (downscaled.get(target) ?? 0) + count);
+    const targetIndex = index >> steps;
+    downscaled.set(targetIndex, (downscaled.get(targetIndex) ?? 0) + count);
   }
 
   return downscaled;
 }
 
 function rescale(buckets: ExponentialBuckets, scale: number) {
-  const by = buckets.scale - scale;
+  const steps = buckets.scale - scale;
   return {
     ...buckets,
     scale,
-    positive: downscale(buckets.positive, by),
-    negative: downscale(buckets.negative, by),
+    positive: downscale(buckets.positive, steps),
+    negative: downscale(buckets.negative, steps),
   };
 }
 
@@ -229,10 +229,10 @@ export function quantile(distribution: Distribution, q: number) {
   const min = distribution.min ?? -Infinity;
   const max = distribution.max ?? Infinity;
   const rank = q * total;
-  let below = 0;
+  let countBelow = 0;
 
   for (const bucket of buckets) {
-    if (bucket.count > 0 && below + bucket.count >= rank) {
+    if (bucket.count > 0 && countBelow + bucket.count >= rank) {
       const lower = Math.max(bucket.lower, min);
       const upper = Math.min(bucket.upper, max);
       if (!Number.isFinite(lower)) {
@@ -241,9 +241,9 @@ export function quantile(distribution: Distribution, q: number) {
       if (!Number.isFinite(upper)) {
         return lower;
       }
-      return lower + (upper - lower) * ((rank - below) / bucket.count);
+      return lower + (upper - lower) * ((rank - countBelow) / bucket.count);
     }
-    below += bucket.count;
+    countBelow += bucket.count;
   }
 
   return undefined;

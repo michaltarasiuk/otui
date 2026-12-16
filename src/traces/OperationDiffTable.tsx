@@ -5,7 +5,7 @@ import type { Table as TableInstance } from "#ui/table/useTable.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { formatDuration, formatOffset } from "#utils/time.ts";
 
-import { operationDelta, type OperationDiff } from "./spanDiff.ts";
+import { type OperationDiff, selfDelta } from "./spanDiff.ts";
 
 const columnHelper = createColumnHelper<OperationDiff>();
 
@@ -43,14 +43,14 @@ export function OperationDiffTable({ table, maxDeltaMs }: OperationDiffTableProp
         </Cell>
       ),
     }),
-    columnHelper.accessor("beforeMs", {
+    columnHelper.accessor("beforeSelfMs", {
       header: "Self before",
       size: 11,
       align: "right",
       hideOrder: 2,
       cell: (info) => <Cell>{formatDuration(info.getValue())}</Cell>,
     }),
-    columnHelper.accessor("afterMs", {
+    columnHelper.accessor("afterSelfMs", {
       header: "Self after",
       size: 11,
       align: "right",
@@ -62,7 +62,7 @@ export function OperationDiffTable({ table, maxDeltaMs }: OperationDiffTableProp
       header: "Change",
       size: 9,
       align: "right",
-      cell: ({ row }) => <Cell>{formatOffset(operationDelta(row.item))}</Cell>,
+      cell: ({ row }) => <Cell>{formatOffset(selfDelta(row.item))}</Cell>,
     }),
     columnHelper.display({
       id: "bar",
@@ -70,7 +70,7 @@ export function OperationDiffTable({ table, maxDeltaMs }: OperationDiffTableProp
       minSize: 8,
       grow: 2,
       hideOrder: 1,
-      cell: ({ row }) => <DeltaBar deltaMs={operationDelta(row.item)} maxDeltaMs={maxDeltaMs} />,
+      cell: ({ row }) => <DeltaBar deltaMs={selfDelta(row.item)} maxDeltaMs={maxDeltaMs} />,
     }),
   ];
 

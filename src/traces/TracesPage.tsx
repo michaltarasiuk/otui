@@ -123,7 +123,7 @@ export function TracesPage() {
         )}
       </PageBody>
       <KeyHints>
-        <SearchInput search={search} placeholder="trace name, service, ID or key=value" />
+        <SearchInput search={search} placeholder="trace name, service, ID, or key=value" />
         <SearchKeys search={search} />
         {isDefined(selected) && (
           <>

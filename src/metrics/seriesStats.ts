@@ -67,7 +67,7 @@ function formatStat(value: number | undefined, unit: string) {
   return isDefined(value) ? formatMetricValue(value, unit) : "";
 }
 
-export function seriesStats(metric: Metric, { stats }: Series) {
+export function formatSeriesStats(metric: Metric, { stats }: Series) {
   if (stats.kind === "distribution") {
     const summary = distributionSummary(stats.distribution);
     return [
