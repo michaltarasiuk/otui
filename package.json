@@ -46,6 +46,7 @@
     "@opentui/keymap": "^0.9.17",
     "@opentui/react": "^0.9.17",
     "@tanstack/react-query": "^5.108.6",
+    "commander": "^15.1.0",
     "dedent": "^1.7.2",
     "react": "^19.3.1",
     "zod": "^4.6.7"
