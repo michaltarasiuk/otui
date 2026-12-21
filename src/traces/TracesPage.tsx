@@ -63,13 +63,13 @@ export function TracesPage() {
   const { marked, mark, unmark } = useTraceMark();
   const { height = 0 } = useAvailableSize();
   const search = useSearchField();
-  const [showErrorsOnly, setShowErrorsOnly] = useState(false);
-  const deferredShowErrorsOnly = useDeferredValue(showErrorsOnly);
+  const [errorsOnly, setErrorsOnly] = useState(false);
+  const deferredErrorsOnly = useDeferredValue(errorsOnly);
   const timeRange = useTimeRange();
   const [sort, setSort] = useState<TraceSort>({ column: "start_time", descending: true });
   const deferredSort = useDeferredValue(sort);
 
-  const filters: TraceFilters = { search: search.deferredText, errorsOnly: deferredShowErrorsOnly };
+  const filters: TraceFilters = { search: search.deferredText, errorsOnly: deferredErrorsOnly };
   const view: TraceListView = {
     filters,
     timeRange: timeRange.deferredSelected,
@@ -84,19 +84,19 @@ export function TracesPage() {
   const table = useTable({ rows: traces, getId: (trace) => trace.trace_id });
   const selected = table.selected;
   const markedTraceId = marked?.traceId;
-  const markedDurationOptions = traceDurationQuery(connection, markedTraceId ?? "");
-  const markedDuration = useQuery({ ...markedDurationOptions, enabled: isDefined(markedTraceId) });
-  const isMarkedStored = isDefined(markedDuration.data);
+  const durationOptions = traceDurationQuery(connection, markedTraceId ?? "");
+  const markedDuration = useQuery({ ...durationOptions, enabled: isDefined(markedTraceId) });
+  const markedStored = isDefined(markedDuration.data);
 
-  const isFiltered =
-    search.deferredText !== "" || deferredShowErrorsOnly || isDefined(timeRange.deferredSelected);
+  const filtered =
+    search.deferredText !== "" || deferredErrorsOnly || isDefined(timeRange.deferredSelected);
 
   return (
     <box flexGrow={1}>
       <PageBody>
         <PageHeader>
           <Meta>
-            {showErrorsOnly && <Chip color={THEME.textError}>errors only</Chip>}
+            {errorsOnly && <Chip color={THEME.textError}>errors only</Chip>}
             {isDefined(timeRange.selected) && <Chip>{timeRangeLabel(timeRange.selected)}</Chip>}
             {isDefined(marked) && (
               <Chip>
@@ -117,7 +117,7 @@ export function TracesPage() {
         {traceList.isError ? (
           <Placeholder text="Failed to load traces" variant="error" />
         ) : !isDefined(selected) ? (
-          <Placeholder text={isFiltered ? "No traces match" : "Waiting for traces..."} />
+          <Placeholder text={filtered ? "No traces match" : "Waiting for traces..."} />
         ) : (
           <TraceTable table={table} sort={deferredSort} />
         )}
@@ -144,7 +144,7 @@ export function TracesPage() {
                 traceId: selected.trace_id,
                 root: { service_name: selected.service_name, name: selected.name },
               }}
-              marked={isMarkedStored ? marked : undefined}
+              marked={markedStored ? marked : undefined}
               onMark={mark}
               onUnmark={unmark}
             />
@@ -165,7 +165,7 @@ export function TracesPage() {
         {isDefined(histogram) && histogram.buckets.length > 0 && (
           <RangeKeys timeRange={timeRange} filled={histogram.buckets} />
         )}
-        <Key name="s" onPress={() => setShowErrorsOnly((old) => !old)}>
+        <Key name="s" onPress={() => setErrorsOnly((old) => !old)}>
           status
         </Key>
         <SortKeys columns={TRACE_SORT_COLUMNS} onChange={(action) => setSort(action)} />

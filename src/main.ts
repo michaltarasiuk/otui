@@ -61,7 +61,7 @@ async function serveMcp(receiver: Receiver, port: number) {
   }
 }
 
-function waitForStopSignal() {
+function waitForStop() {
   return new Promise<void>((resolve) => {
     process.once("SIGINT", () => resolve());
     process.once("SIGTERM", () => resolve());
@@ -74,7 +74,7 @@ async function runHeadless(receiver: Receiver, mcpUrl: string | undefined) {
       `${isDefined(mcpUrl) ? `MCP: ${mcpUrl}` : "MCP is off; turn it on with --mcp"}\n` +
       "Press ctrl+c to stop.",
   );
-  await waitForStopSignal();
+  await waitForStop();
 }
 
 async function runTui(receiver: Receiver, mcpUrl: string | undefined) {

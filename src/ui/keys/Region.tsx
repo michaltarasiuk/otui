@@ -33,8 +33,8 @@ export function useRegions<const T>(names: readonly [T, ...T[]]): Regions<T> {
   }
 
   function step(step: Step) {
-    const isLeaving = !isDefined(names[names.indexOf(active) + step]);
-    if (isLeaving && isDefined(stepOut)) {
+    const leaving = !isDefined(names[names.indexOf(active) + step]);
+    if (leaving && isDefined(stepOut)) {
       setActive(names[0]);
       stepOut(step);
     } else {

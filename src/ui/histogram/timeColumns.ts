@@ -106,8 +106,8 @@ export function timeAxis(columns: TimeBucket[], columnWidth: number, nowMs = Dat
     const time = formatTime(tickMs, precision);
     const label = isSameDay(tickMs, labeledDayMs) ? time : `${formatDay(tickMs)} ${time}`;
     const labelStart = position * columnWidth;
-    const isOverlappingPrevious = axis !== "" && labelStart < axis.length + LABEL_GAP;
-    if (!isOverlappingPrevious && labelStart + label.length <= axisWidth) {
+    const overlaps = axis !== "" && labelStart < axis.length + LABEL_GAP;
+    if (!overlaps && labelStart + label.length <= axisWidth) {
       axis = axis.padEnd(labelStart) + label;
       labeledDayMs = tickMs;
     }

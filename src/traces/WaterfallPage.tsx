@@ -43,8 +43,8 @@ export function WaterfallPage() {
   const connection = useConnection();
   const { marked, mark, unmark } = useTraceMark();
   const search = useSearchField();
-  const [isJumping, setIsJumping] = useState(false);
-  const [foldedSpanIds, setFoldedSpanIds] = useState<ReadonlySet<string>>(new Set());
+  const [jumping, setJumping] = useState(false);
+  const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
   const [showCriticalPath, setShowCriticalPath] = useState(false);
   const detailsRef = useRef<ScrollBoxRenderable>(null);
 
@@ -55,43 +55,40 @@ export function WaterfallPage() {
     ],
   });
   const { data: spans } = traceSpans;
-  const { data: matchedSpanIds } = spanMatches;
+  const { data: matched } = spanMatches;
   const [root] = spans;
   const durationMs = traceDuration(spans);
-  const criticalPathSpanIds = showCriticalPath ? criticalPath(spans) : undefined;
-  const highlightedSpanIds =
-    isDefined(criticalPathSpanIds) && isDefined(matchedSpanIds)
-      ? criticalPathSpanIds.intersection(matchedSpanIds)
-      : (criticalPathSpanIds ?? matchedSpanIds);
+  const criticalIds = showCriticalPath ? criticalPath(spans) : undefined;
+  const highlighted =
+    isDefined(criticalIds) && isDefined(matched)
+      ? criticalIds.intersection(matched)
+      : (criticalIds ?? matched);
 
-  const shown = shownSpans(spans, foldedSpanIds);
+  const shown = shownSpans(spans, folded);
   const table = useTable({ rows: shown, getId: (span) => span.span_id, initialSelectedId: spanId });
   const selected = table.selected;
   const deferredSelected = useDeferredValue(selected);
 
   function selectSpan(spanId: string) {
-    setFoldedSpanIds((old) => unfoldTo(spans, old, spanId));
+    setFolded((old) => unfoldTo(spans, old, spanId));
     table.select(spanId);
   }
 
-  function selectFirstMatch(candidates: Span[]) {
-    const match = candidates.find((span) => matchedSpanIds?.has(span.span_id) === true);
+  function selectMatch(candidates: Span[]) {
+    const match = candidates.find((span) => matched?.has(span.span_id) === true);
     if (isDefined(match)) {
       selectSpan(match.span_id);
     }
   }
 
-  if (isJumping && search.deferredText === search.text && isDefined(selected)) {
-    setIsJumping(false);
-    selectFirstMatch([selected, ...around(spans, selected, 1)]);
+  if (jumping && search.deferredText === search.text && isDefined(selected)) {
+    setJumping(false);
+    selectMatch([selected, ...around(spans, selected, 1)]);
   }
 
   const selectedSpanId = deferredSelected?.span_id;
-  const spanContentOptions = spanContentQuery(connection, {
-    traceId,
-    spanId: selectedSpanId ?? "",
-  });
-  const spanContent = useQuery({ ...spanContentOptions, enabled: isDefined(selectedSpanId) });
+  const contentOptions = spanContentQuery(connection, { traceId, spanId: selectedSpanId ?? "" });
+  const spanContent = useQuery({ ...contentOptions, enabled: isDefined(selectedSpanId) });
   const links = spanContent.data?.links ?? [];
   const linkTable = useTable({ rows: links, getId: linkKey });
   const link = linkTable.selected;
@@ -121,7 +118,7 @@ export function WaterfallPage() {
                 traceId={traceId}
                 root={root}
                 spans={spans}
-                matchCount={matchedSpanIds?.size}
+                matchCount={matched?.size}
                 durationMs={durationMs}
               />
             </PageHeader>
@@ -130,8 +127,8 @@ export function WaterfallPage() {
                 <SpanWaterfall
                   table={table}
                   traceDurationMs={durationMs}
-                  hiddenCounts={hiddenCounts(spans, foldedSpanIds)}
-                  highlightedSpanIds={highlightedSpanIds}
+                  hiddenCounts={hiddenCounts(spans, folded)}
+                  highlightedSpanIds={highlighted}
                 />
               </Region>
               <SpanDetails
@@ -150,7 +147,7 @@ export function WaterfallPage() {
       </PageBody>
       <KeyHints>
         <SearchInput search={search} placeholder="span name, service, attribute, or key=value" />
-        <SearchKeys search={search} onApply={() => setIsJumping(true)} />
+        <SearchKeys search={search} onApply={() => setJumping(true)} />
         {search.text === "" && <BackKey />}
         <Key name="l" onPress={() => router.push({ page: "logs", traceId })}>
           logs
@@ -171,12 +168,12 @@ export function WaterfallPage() {
                 description="logs of the selected span"
                 onPress={() => router.push({ page: "logs", traceId, spanId: selected.span_id })}
               />
-              {isDefined(matchedSpanIds) && matchedSpanIds.size > 0 && (
+              {isDefined(matched) && matched.size > 0 && (
                 <StepKeys
                   forward="n"
                   backward="shift+n"
                   backwardDescription="previous match"
-                  onStep={(step) => selectFirstMatch(around(spans, selected, step))}
+                  onStep={(step) => selectMatch(around(spans, selected, step))}
                 >
                   next match
                 </StepKeys>
@@ -186,13 +183,13 @@ export function WaterfallPage() {
                 <Key
                   name="space"
                   description={
-                    foldedSpanIds.has(selected.span_id)
+                    folded.has(selected.span_id)
                       ? "unfold the span's children"
                       : "fold the span's children"
                   }
-                  onPress={() => setFoldedSpanIds((old) => toggle(old, selected.span_id))}
+                  onPress={() => setFolded((old) => toggle(old, selected.span_id))}
                 >
-                  {foldedSpanIds.has(selected.span_id) ? "unfold" : "fold"}
+                  {folded.has(selected.span_id) ? "unfold" : "fold"}
                 </Key>
               )}
               <Key

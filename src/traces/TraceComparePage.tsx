@@ -31,20 +31,20 @@ export function TraceComparePage() {
   const { before, after } = useRoute("compare");
   const router = useRouter();
   const connection = useConnection();
-  const [isSwapped, setIsSwapped] = useState(false);
-  const deferredIsSwapped = useDeferredValue(isSwapped);
-  const [showChangedOnly, setShowChangedOnly] = useState(false);
+  const [swapped, setSwapped] = useState(false);
+  const deferredSwapped = useDeferredValue(swapped);
+  const [changedOnly, setChangedOnly] = useState(false);
 
-  const [beforeId, afterId] = deferredIsSwapped ? [after, before] : [before, after];
+  const [beforeId, afterId] = deferredSwapped ? [after, before] : [before, after];
 
   const [beforeSpans, afterSpans] = useSuspenseQueries({
     queries: [spansQuery(connection, beforeId), spansQuery(connection, afterId)],
   });
   const [root] = afterSpans.data;
-  const isTraceMissing = !isDefined(root) || beforeSpans.data.length === 0;
+  const traceMissing = !isDefined(root) || beforeSpans.data.length === 0;
 
   const allRows = diffSpans(beforeSpans.data, afterSpans.data);
-  const rows = showChangedOnly ? allRows.filter((row) => hasChanged(row)) : allRows;
+  const rows = changedOnly ? allRows.filter((row) => hasChanged(row)) : allRows;
   const table = useTable({ rows: rows, getId: (row) => row.id });
   const selected = table.selected;
 
@@ -75,7 +75,7 @@ export function TraceComparePage() {
       <PageBody>
         {beforeSpans.isError || afterSpans.isError ? (
           <Placeholder text="Failed to load traces" variant="error" />
-        ) : isTraceMissing ? (
+        ) : traceMissing ? (
           <Placeholder text="A compared trace is no longer stored" />
         ) : (
           <>
@@ -106,7 +106,7 @@ export function TraceComparePage() {
       <KeyHints>
         <BackKey />
         <Region regions={regions} name="spans">
-          {!isTraceMissing && (
+          {!traceMissing && (
             <>
               {isDefined(selected) && (
                 <Key
@@ -130,17 +130,15 @@ export function TraceComparePage() {
               )}
               <Key
                 name="d"
-                description={
-                  showChangedOnly ? "show every span" : "show only the spans that changed"
-                }
-                onPress={() => setShowChangedOnly((old) => !old)}
+                description={changedOnly ? "show every span" : "show only the spans that changed"}
+                onPress={() => setChangedOnly((old) => !old)}
               >
-                {showChangedOnly ? "all spans" : "changed"}
+                {changedOnly ? "all spans" : "changed"}
               </Key>
             </>
           )}
         </Region>
-        <Key name="x" description="swap the traces" onPress={() => setIsSwapped((old) => !old)}>
+        <Key name="x" description="swap the traces" onPress={() => setSwapped((old) => !old)}>
           swap
         </Key>
         <CopyKey name="y" text={afterId}>

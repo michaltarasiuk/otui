@@ -5,9 +5,9 @@ import { formatDuration, formatOffset } from "#utils/time.ts";
 import type { Span } from "./span.ts";
 import { ancestorIds, criticalPath, errorCount, traceDuration } from "./spanTree.ts";
 
-function spanLine(span: Span, onCriticalPath: boolean) {
+function spanLine(span: Span, critical: boolean) {
   return [
-    `${onCriticalPath ? "*" : " "} ${indent(span.depth)}${span.name}`,
+    `${critical ? "*" : " "} ${indent(span.depth)}${span.name}`,
     `[${span.service_name ?? "unknown"}, ${span.kind}]`,
     formatDuration(span.duration_ms),
     `at ${formatOffset(span.offset_ms)}`,
@@ -20,11 +20,11 @@ function spanLine(span: Span, onCriticalPath: boolean) {
   ].join(" ");
 }
 
-function keptSpans(spans: Span[], criticalPathSpanIds: ReadonlySet<string>, maxSpans: number) {
+function keptSpans(spans: Span[], criticalIds: ReadonlySet<string>, maxSpans: number) {
   if (spans.length <= maxSpans) {
     return spans;
   }
-  const kept = new Set(criticalPathSpanIds);
+  const kept = new Set(criticalIds);
   for (const span of spans) {
     if (span.is_error) {
       kept.add(span.span_id);
@@ -37,8 +37,8 @@ function keptSpans(spans: Span[], criticalPathSpanIds: ReadonlySet<string>, maxS
 }
 
 export function traceOutline(traceId: string, spans: Span[], maxSpans: number) {
-  const criticalPathSpanIds = criticalPath(spans);
-  const shown = keptSpans(spans, criticalPathSpanIds, maxSpans);
+  const criticalIds = criticalPath(spans);
+  const shown = keptSpans(spans, criticalIds, maxSpans);
   const hasRoot = spans.some((span) => !isDefined(span.parent_span_id));
 
   const lines = [
@@ -48,7 +48,7 @@ export function traceOutline(traceId: string, spans: Span[], maxSpans: number) {
       ? []
       : ["The root span hasn't arrived, so spans whose parent is missing start the tree."]),
     "* marks the critical path. Each line: name [service, kind] duration at +offset span_id",
-    ...shown.map((span) => spanLine(span, criticalPathSpanIds.has(span.span_id))),
+    ...shown.map((span) => spanLine(span, criticalIds.has(span.span_id))),
   ];
   const hiddenCount = spans.length - shown.length;
   if (hiddenCount > 0) {

@@ -27,8 +27,8 @@ export type AttributeColumn = ReturnType<typeof attributeColumns>[number];
 
 function hasDifferentValues({ values, count }: AttributeValues, seriesCount: number) {
   const hasManyValues = values.length > 1;
-  const isSometimesMissing = count < seriesCount;
-  return hasManyValues || isSometimesMissing;
+  const sometimesMissing = count < seriesCount;
+  return hasManyValues || sometimesMissing;
 }
 
 function toColumns(source: AttributeSource, attributes: AttributeValues[]) {
