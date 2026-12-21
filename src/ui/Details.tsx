@@ -46,11 +46,11 @@ export function Subtitle({ children }: SubtitleProps) {
   );
 }
 
-interface MetaProps {
+interface LineProps {
   children: React.ReactNode;
 }
 
-export function Meta({ children }: MetaProps) {
+export function Line({ children }: LineProps) {
   return (
     <box flexDirection="row" gap={2} overflow="hidden">
       {children}

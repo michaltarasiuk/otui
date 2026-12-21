@@ -1,4 +1,4 @@
-import { DetailsHeader, Info, Subtitle, Meta, Title } from "#ui/Details.tsx";
+import { DetailsHeader, Info, Subtitle, Line, Title } from "#ui/Details.tsx";
 import { ServiceName } from "#ui/ServiceName.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -37,7 +37,7 @@ export function TraceCompareHeader({
           {shortId(beforeId)} → {shortId(afterId)}
         </Subtitle>
       </DetailsHeader>
-      <Meta>
+      <Line>
         {isDefined(root.service_name) && (
           <Info>
             <ServiceName name={root.service_name} />
@@ -55,7 +55,7 @@ export function TraceCompareHeader({
             {formatInteger(beforeErrorCount)} → {formatInteger(afterErrorCount)} errors
           </Info>
         )}
-      </Meta>
+      </Line>
     </>
   );
 }

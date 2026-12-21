@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 
 import { render } from "#testing/render.tsx";
 
-import { DetailsHeader, Info, Subtitle, Meta, Title } from "./Details.tsx";
+import { DetailsHeader, Info, Subtitle, Line, Title } from "./Details.tsx";
 
 test("keeps a long title on one line above the meta line", async () => {
   const screen = await render(
@@ -11,9 +11,9 @@ test("keeps a long title on one line above the meta line", async () => {
         <Title>operation-a with a name that runs past the edge</Title>
         <Subtitle>id-a</Subtitle>
       </DetailsHeader>
-      <Meta>
+      <Line>
         <Info>info-a</Info>
-      </Meta>
+      </Line>
     </box>,
     { width: 30, height: 4 },
   );

@@ -1,6 +1,6 @@
 import type { ScrollBoxRenderable } from "@opentui/core";
 
-import { DetailsHeader, Subtitle, Meta, Stat, Title } from "#ui/Details.tsx";
+import { DetailsHeader, Subtitle, Line, Stat, Title } from "#ui/Details.tsx";
 import { AttributesSection, ScopeSection } from "#ui/KeyValueList.tsx";
 import { ScrollBox } from "#ui/ScrollBox.tsx";
 import { Section } from "#ui/Section.tsx";
@@ -33,13 +33,13 @@ function SeriesHeader({ metric, series, label, now }: SeriesHeaderProps) {
           {formatTime(series.last_time)}
         </Subtitle>
       </DetailsHeader>
-      <Meta>
+      <Line>
         {statLabels(metric.type).map((statLabel) => (
           <Stat key={statLabel} label={statLabel.toLowerCase()}>
             {stats[statLabel]}
           </Stat>
         ))}
-      </Meta>
+      </Line>
     </>
   );
 }
