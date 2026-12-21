@@ -43,6 +43,13 @@
       "source": "cursor/plugins",
       "sourceType": "github"
     },
+    "principle-experience-first": {
+      "commit": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
+      "computedHash": "7e4608c81af0efa3aaa472ae90d6bb790db47d4678419f0fdda75f81f451a520",
+      "skillPath": "harness/pstack/claude-code/skills/principle-experience-first/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
+    },
     "principle-foundational-thinking": {
       "commit": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
       "computedHash": "c5428edcaddf914cac196eb49fb4f344103b1feef9eb9ba315213cf128727b2a",
@@ -89,6 +96,13 @@
       "commit": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
       "computedHash": "c6b2348402c9c1a4d3b43ab695ad8dbb6a92b19e02e08f6395146ab9b1b61ce9",
       "skillPath": "harness/pstack/claude-code/skills/principle-redesign-from-first-principles/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
+    },
+    "principle-sequence-verifiable-units": {
+      "commit": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
+      "computedHash": "a42555063ab83a206c893b22ccbb2b5aed20a3d10dc770d0d99801525d15012b",
+      "skillPath": "harness/pstack/claude-code/skills/principle-sequence-verifiable-units/SKILL.md",
       "source": "cursor/plugins",
       "sourceType": "github"
     },
