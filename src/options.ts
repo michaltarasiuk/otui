@@ -3,23 +3,20 @@ import { z } from "zod";
 
 import pkg from "../package.json" with { type: "json" };
 
-function check<T>(schema: z.ZodType<T>, message: string) {
+function parser<T>(schema: z.ZodType<T>) {
   return (text: string) => {
-    const result = schema.safeParse(text);
-    if (!result.success) {
-      throw new InvalidArgumentError(message);
+    const { success, data, error } = schema.safeParse(text);
+    if (success) {
+      return data;
     }
-    return result.data;
+    throw new InvalidArgumentError(error.issues.map((issue) => issue.message).join("; "));
   };
 }
 
-const host = check(z.union([z.ipv4(), z.hostname()]), "must be an IPv4 address or a hostname");
-const port = check(
-  z.coerce.number().int().min(1).max(65_535),
-  "must be a whole number from 1 to 65535",
-);
-const positive = check(z.coerce.number().positive(), "must be a number above 0");
-const flag = check(z.stringbool(), "must be true or false");
+const host = z.union([z.ipv4(), z.hostname()], "must be an IPv4 address or a hostname");
+const port = z.coerce.number("must be a whole number from 1 to 65535").int().min(1).max(65_535);
+const positive = z.coerce.number("must be a number above 0").positive();
+const flag = z.stringbool("must be true or false");
 
 export interface Options {
   host: string;
@@ -40,50 +37,50 @@ export function program() {
       new Option("--host <address>", "address OTLP listens on")
         .env("OTUI_HOST")
         .default("127.0.0.1")
-        .argParser(host),
+        .argParser(parser(host)),
     )
     .addOption(
       new Option("--http-port <port>", "port for OTLP/HTTP")
         .env("OTUI_HTTP_PORT")
         .default(4318)
-        .argParser(port),
+        .argParser(parser(port)),
     )
     .addOption(
       new Option("--grpc-port <port>", "port for OTLP/gRPC")
         .env("OTUI_GRPC_PORT")
         .default(4317)
-        .argParser(port),
+        .argParser(parser(port)),
     )
     .addOption(
       new Option("--retention <minutes>", "how long telemetry is kept")
         .env("OTUI_RETENTION_MINUTES")
         .default(60)
-        .argParser(positive),
+        .argParser(parser(positive)),
     )
     .addOption(
       new Option("--memory-limit <MiB>", "memory for telemetry")
         .env("OTUI_MEMORY_LIMIT_MB")
         .default(1024)
-        .argParser(positive),
+        .argParser(parser(positive)),
     )
     .addOption(
       new Option("--mcp [enabled]", "serve MCP tools that read telemetry on 127.0.0.1")
         .env("OTUI_MCP")
         .default(false)
         .preset("true")
-        .argParser(flag),
+        .argParser(parser(flag)),
     )
     .addOption(
       new Option("--mcp-port <port>", "port for MCP")
         .env("OTUI_MCP_PORT")
         .default(4320)
-        .argParser(port),
+        .argParser(parser(port)),
     )
     .addOption(
       new Option("--headless [enabled]", "run without the terminal UI")
         .env("OTUI_HEADLESS")
         .default(false)
         .preset("true")
-        .argParser(flag),
+        .argParser(parser(flag)),
     );
 }
