@@ -1,9 +1,11 @@
 import dedent from "dedent";
 
+import { isDefined } from "#utils/isDefined.ts";
+
 const REPOSITORY = "michaltarasiuk/otui";
 
 const [version, checksumsPath] = process.argv.slice(2);
-if (version === undefined || checksumsPath === undefined) {
+if (!isDefined(version) || !isDefined(checksumsPath)) {
   console.error("Usage: bun scripts/homebrew-formula.ts <version> <checksums.txt>");
   process.exit(1);
 }
@@ -28,7 +30,7 @@ function url(platform: string, arch: string) {
 
 function sha256(platform: string, arch: string) {
   const checksum = checksums.get(archive(platform, arch));
-  if (checksum === undefined) {
+  if (!isDefined(checksum)) {
     throw new Error(`${checksumsPath} has no checksum for ${archive(platform, arch)}`);
   }
   return checksum;

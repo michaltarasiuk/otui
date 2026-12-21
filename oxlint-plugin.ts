@@ -2,6 +2,8 @@ import path from "node:path";
 
 import { definePlugin, defineRule, type Ranged } from "@oxlint/plugins";
 
+import { isDefined } from "#utils/isDefined.ts";
+
 interface ImportDirectionOptions {
   /** The folder that holds the layered folders, relative to the repo root. */
   root: string;
@@ -55,13 +57,13 @@ const importDirection = defineRule({
     const isTestFile = /\.test\.tsx?$/.test(context.filename);
 
     const check = (specifier: string, node: Ranged) => {
-      if (fromLayer !== undefined && specifier.startsWith("../")) {
+      if (isDefined(fromLayer) && specifier.startsWith("../")) {
         context.report({ node, messageId: "relative" });
         return;
       }
 
       const to = /^#([^/]+)\//.exec(specifier)?.[1];
-      if (to === undefined || to === from) {
+      if (!isDefined(to) || to === from) {
         return;
       }
 
@@ -73,7 +75,7 @@ const importDirection = defineRule({
       }
 
       const toLayer = layerByFolder.get(to);
-      if (fromLayer === undefined || toLayer === undefined) {
+      if (!isDefined(fromLayer) || !isDefined(toLayer)) {
         return;
       }
 
@@ -90,7 +92,7 @@ const importDirection = defineRule({
         check(source.value, source);
       },
       ExportNamedDeclaration({ source }) {
-        if (source !== null) {
+        if (isDefined(source)) {
           check(source.value, source);
         }
       },

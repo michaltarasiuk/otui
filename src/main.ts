@@ -2,6 +2,7 @@ import { startTui } from "#app/tui.tsx";
 import { startMcpServer } from "#mcp/mcpServer.ts";
 import { startReceiver } from "#receiver/receiver.ts";
 import { StartupError } from "#utils/error.ts";
+import { isDefined } from "#utils/isDefined.ts";
 import { MINUTE_MS } from "#utils/time.ts";
 
 import pkg from "../package.json" with { type: "json" };
@@ -27,7 +28,7 @@ async function run(options: Options) {
     console.log(
       `otui ${pkg.version} is receiving OTLP/HTTP on ${receiver.httpUrl} and OTLP/gRPC on ${receiver.grpcUrl}`,
     );
-    console.log(mcp === undefined ? "MCP is off; turn it on with --mcp" : `MCP: ${mcp.url}`);
+    console.log(isDefined(mcp) ? `MCP: ${mcp.url}` : "MCP is off; turn it on with --mcp");
     console.log("Press ctrl+c to stop.");
     await new Promise((resolve) => {
       process.once("SIGINT", resolve);
