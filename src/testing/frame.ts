@@ -42,10 +42,10 @@ export class Frame {
   get chart() {
     const titleIndex = this.lines.findIndex((line) => chartTitleRe.test(line));
     const firstRowIndex = this.lines.findIndex((line) => tableRowRe.test(line));
-    const columnHeaderIndex = firstRowIndex - 1;
+    const headerIndex = firstRowIndex - 1;
     return titleIndex === -1 || firstRowIndex === -1
       ? []
-      : this.lines.slice(titleIndex, columnHeaderIndex);
+      : this.lines.slice(titleIndex, headerIndex);
   }
 
   get list() {

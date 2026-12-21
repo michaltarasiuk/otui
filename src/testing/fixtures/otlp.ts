@@ -265,11 +265,11 @@ function distributionPoint(point: DistributionPointFixture) {
   };
 }
 
-function numberDataPoint(point: NumberPointFixture) {
+function numberPoint(point: NumberPointFixture) {
   return { ...dataPoint(point), ...numberValue(point.value) };
 }
 
-function histogramDataPoint(point: HistogramPointFixture) {
+function histogramPoint(point: HistogramPointFixture) {
   return {
     ...distributionPoint(point),
     explicitBounds: point.bounds,
@@ -283,7 +283,7 @@ function exponentialBuckets(buckets: ExponentialBucketsFixture | undefined) {
     : undefined;
 }
 
-function exponentialHistogramDataPoint(point: ExponentialHistogramPointFixture) {
+function exponentialHistogramPoint(point: ExponentialHistogramPointFixture) {
   return {
     ...distributionPoint(point),
     scale: point.scale,
@@ -296,14 +296,14 @@ function exponentialHistogramDataPoint(point: ExponentialHistogramPointFixture) 
 
 function metricData(fixture: MetricFixture) {
   if ("gauge" in fixture) {
-    return { gauge: { dataPoints: fixture.gauge.map((point) => numberDataPoint(point)) } };
+    return { gauge: { dataPoints: fixture.gauge.map((point) => numberPoint(point)) } };
   }
   if ("sum" in fixture) {
     return {
       sum: {
         aggregationTemporality: fixture.temporality,
         isMonotonic: fixture.monotonic,
-        dataPoints: fixture.sum.map((point) => numberDataPoint(point)),
+        dataPoints: fixture.sum.map((point) => numberPoint(point)),
       },
     };
   }
@@ -311,14 +311,14 @@ function metricData(fixture: MetricFixture) {
     return {
       histogram: {
         aggregationTemporality: fixture.temporality,
-        dataPoints: fixture.histogram.map((point) => histogramDataPoint(point)),
+        dataPoints: fixture.histogram.map((point) => histogramPoint(point)),
       },
     };
   }
   return {
     exponentialHistogram: {
       aggregationTemporality: fixture.temporality,
-      dataPoints: fixture.exponentialHistogram.map((point) => exponentialHistogramDataPoint(point)),
+      dataPoints: fixture.exponentialHistogram.map((point) => exponentialHistogramPoint(point)),
     },
   };
 }

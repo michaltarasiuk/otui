@@ -21,8 +21,8 @@ export function Rows<T>({ table, halfPageKeys = false, children }: RowsProps<T>)
   const count = rows.length;
   const [measured, setMeasured] = useState({ height: count, count });
 
-  const isClipped = measured.height < measured.count;
-  const pageSize = isClipped ? measured.height : Math.min(count, terminal.height);
+  const clipped = measured.height < measured.count;
+  const pageSize = clipped ? measured.height : Math.min(count, terminal.height);
   const maxStart = count - pageSize;
   const start = clamp(selectedIndex - Math.floor(pageSize / 2), 0, maxStart);
   const halfPage = Math.max(1, Math.floor(pageSize / 2));
@@ -67,7 +67,7 @@ export function Rows<T>({ table, halfPageKeys = false, children }: RowsProps<T>)
             <Fragment key={getId(row)}>{children(row, start + offset)}</Fragment>
           ))}
         </box>
-        {isClipped && pageSize > 0 && maxStart > 0 && (
+        {clipped && pageSize > 0 && maxStart > 0 && (
           <text
             position="absolute"
             right={0}

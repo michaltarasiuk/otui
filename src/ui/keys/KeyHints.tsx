@@ -43,12 +43,12 @@ export function Key({
   children,
 }: KeyProps) {
   const { focused, keysEnabled } = useFocus();
-  const isEditing = useIsEditing();
+  const editing = useIsEditing();
   const command = useId();
   const onRun = useEffectEvent(() => onPress());
 
-  const isShown = focused && (whileEditing || !isEditing);
-  const enabled = isShown && keysEnabled;
+  const shown = focused && (whileEditing || !editing);
+  const enabled = shown && keysEnabled;
   const desc = description ?? children;
 
   useBindings(
@@ -61,7 +61,7 @@ export function Key({
     [enabled, priority, command, desc, name],
   );
 
-  if (!isShown || !isDefined(children)) {
+  if (!shown || !isDefined(children)) {
     return null;
   }
 

@@ -96,7 +96,7 @@ export function LogsPage() {
       ? { traceId: selected.trace_id, spanId: selected.span_id }
       : undefined;
 
-  const isFiltered =
+  const filtered =
     search.deferredText !== "" ||
     isDefined(deferredMinSeverity) ||
     isDefined(traceId) ||
@@ -124,7 +124,7 @@ export function LogsPage() {
         {logList.isError ? (
           <Placeholder text="Failed to load logs" variant="error" />
         ) : !isDefined(selected) ? (
-          <Placeholder text={isFiltered ? "No logs match" : "Waiting for logs..."} />
+          <Placeholder text={filtered ? "No logs match" : "Waiting for logs..."} />
         ) : (
           <Split>
             <LogTable table={table} />

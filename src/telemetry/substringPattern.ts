@@ -1,5 +1,5 @@
-const likeSpecialCharactersRe = /[\\%_]/g;
+const likeSpecialRe = /[\\%_]/g;
 
 export function substringPattern(text: string) {
-  return `%${text.replace(likeSpecialCharactersRe, "\\$&")}%`;
+  return `%${text.replace(likeSpecialRe, "\\$&")}%`;
 }

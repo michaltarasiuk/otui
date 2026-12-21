@@ -35,7 +35,7 @@ const TRIM_MEMORY_DOWN_TO = 0.6;
 
 const addressInUseRe = /address (already )?in use/i;
 
-async function loadOtlpExtension(connection: DuckDBConnection) {
+async function loadOtlp(connection: DuckDBConnection) {
   try {
     await connection.run("INSTALL otlp FROM community");
     await connection.run("LOAD otlp");
@@ -87,7 +87,7 @@ async function serveOtlp(connection: DuckDBConnection, { host, httpPort, grpcPor
 }
 
 async function startOtlp(connection: DuckDBConnection, options: ServeOptions) {
-  await loadOtlpExtension(connection);
+  await loadOtlp(connection);
   await installMacros(connection);
   return serveOtlp(connection, options);
 }
@@ -96,14 +96,14 @@ async function freeMemory(connection: DuckDBConnection) {
   await connection.run("CHECKPOINT");
 }
 
-async function deleteOldTelemetry(connection: DuckDBConnection, cutoff: DuckDBValue) {
+async function deleteOld(connection: DuckDBConnection, cutoff: DuckDBValue) {
   for (const [table, timeColumn] of Object.entries(TABLE_TIME_COLUMNS)) {
     await connection.run(`DELETE FROM ${table} WHERE ${timeColumn} <= $cutoff`, { cutoff });
   }
   await freeMemory(connection);
 }
 
-async function deleteAllTelemetry(connection: DuckDBConnection) {
+async function deleteAll(connection: DuckDBConnection) {
   for (const table of Object.keys(TABLE_TIME_COLUMNS)) {
     await connection.run(`DELETE FROM ${table}`);
   }
@@ -125,7 +125,7 @@ async function storedBytes(connection: DuckDBConnection) {
   return z.number().parse(reader.value(0, 0));
 }
 
-async function oldestTelemetryCutoff(connection: DuckDBConnection, share: number) {
+async function oldestCutoff(connection: DuckDBConnection, share: number) {
   const times = Object.entries(TABLE_TIME_COLUMNS)
     .map(([table, timeColumn]) => `SELECT ${timeColumn} AS time FROM ${table}`)
     .join(" UNION ALL ");
@@ -136,17 +136,14 @@ async function oldestTelemetryCutoff(connection: DuckDBConnection, share: number
   return reader.value(0, 0);
 }
 
-async function trimOldestTelemetry(connection: DuckDBConnection, memoryLimitBytes: number) {
+async function trimOldest(connection: DuckDBConnection, memoryLimitBytes: number) {
   const bytes = await storedBytes(connection);
   if (bytes <= TRIM_WHEN_MEMORY_ABOVE * memoryLimitBytes) {
     return;
   }
 
   const targetBytes = TRIM_MEMORY_DOWN_TO * memoryLimitBytes;
-  await deleteOldTelemetry(
-    connection,
-    await oldestTelemetryCutoff(connection, 1 - targetBytes / bytes),
-  );
+  await deleteOld(connection, await oldestCutoff(connection, 1 - targetBytes / bytes));
 }
 
 interface PruneLimits {
@@ -154,13 +151,10 @@ interface PruneLimits {
   memoryLimitBytes: number;
 }
 
-async function pruneTelemetry(
-  connection: DuckDBConnection,
-  { retentionMs, memoryLimitBytes }: PruneLimits,
-) {
+async function prune(connection: DuckDBConnection, { retentionMs, memoryLimitBytes }: PruneLimits) {
   try {
-    await deleteOldTelemetry(connection, await retentionCutoff(connection, retentionMs));
-    await trimOldestTelemetry(connection, memoryLimitBytes);
+    await deleteOld(connection, await retentionCutoff(connection, retentionMs));
+    await trimOldest(connection, memoryLimitBytes);
   } catch (error) {
     console.error("Failed to prune telemetry", error);
   }
@@ -212,22 +206,20 @@ export async function startReceiver({
     }
   }
 
-  const pruneIntervalId = setInterval(() => {
+  const pruneTimer = setInterval(() => {
     if (!isDefined(deleting)) {
-      void startDeleting(() =>
-        pruneTelemetry(receiverConnection, { retentionMs, memoryLimitBytes }),
-      );
+      void startDeleting(() => prune(receiverConnection, { retentionMs, memoryLimitBytes }));
     }
   }, PRUNE_INTERVAL_MS);
-  pruneIntervalId.unref();
+  pruneTimer.unref();
 
   async function clear() {
     await finishDeleting();
-    await startDeleting(() => deleteAllTelemetry(receiverConnection));
+    await startDeleting(() => deleteAll(receiverConnection));
   }
 
   async function close() {
-    clearInterval(pruneIntervalId);
+    clearInterval(pruneTimer);
     await finishDeleting();
 
     await receiverConnection.run("SELECT * FROM otlp_stop()");

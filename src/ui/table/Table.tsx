@@ -151,20 +151,20 @@ interface TableRowProps<T> {
 
 export function TableRow<T>({ table, columns, row, index }: TableRowProps<T>) {
   const { focused, requestFocus } = useFocus();
-  const isEditing = useIsEditing();
-  const isSelected = index === table.selectedIndex;
-  const isHighlighted = isSelected && focused && !isEditing;
-  const text = isHighlighted ? THEME.textSelected : THEME.text;
+  const editing = useIsEditing();
+  const selected = index === table.selectedIndex;
+  const highlighted = selected && focused && !editing;
+  const text = highlighted ? THEME.textSelected : THEME.text;
 
   return (
     <RowBox
-      backgroundColor={isHighlighted ? THEME.backgroundSelected : THEME.background}
+      backgroundColor={highlighted ? THEME.backgroundSelected : THEME.background}
       onLeftClick={() => {
         requestFocus();
         table.select(table.getId(row));
       }}
     >
-      <RowColorsContext value={{ text, muted: isSelected ? text : THEME.textMuted }}>
+      <RowColorsContext value={{ text, muted: selected ? text : THEME.textMuted }}>
         {columns.map((column) => (
           <ColumnBox key={column.id} column={column}>
             {column.cell(row)}
