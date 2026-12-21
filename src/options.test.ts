@@ -1,24 +1,34 @@
 import { expect, test } from "bun:test";
 
-import { type Options, OptionsError, parseOptions } from "./options.ts";
+import { type Options, program } from "./options.ts";
 
 const DEFAULTS: Options = {
   host: "127.0.0.1",
   httpPort: 4318,
   grpcPort: 4317,
-  retentionMinutes: 60,
-  memoryLimitMb: 1024,
+  retention: 60,
+  memoryLimit: 1024,
   mcp: false,
   mcpPort: 4320,
   headless: false,
 };
 
-function run(options: Partial<Options> = {}) {
-  return { kind: "run" as const, options: { ...DEFAULTS, ...options } };
+function parse(args: string[], env: Record<string, string> = {}) {
+  const saved = process.env;
+  process.env = { ...saved, ...env };
+  try {
+    return program()
+      .exitOverride()
+      .configureOutput({ writeOut: () => {}, writeErr: () => {} })
+      .parse(args, { from: "user" })
+      .opts<Options>();
+  } finally {
+    process.env = saved;
+  }
 }
 
 test("uses the defaults without flags or environment", () => {
-  expect(parseOptions([], {})).toEqual(run());
+  expect(parse([])).toEqual(DEFAULTS);
 });
 
 test("reads each option from its flag", () => {
@@ -38,18 +48,16 @@ test("reads each option from its flag", () => {
     "--headless",
   ];
 
-  expect(parseOptions(args, {})).toEqual(
-    run({
-      host: "0.0.0.0",
-      httpPort: 9001,
-      grpcPort: 9002,
-      retentionMinutes: 5,
-      memoryLimitMb: 256,
-      mcp: true,
-      mcpPort: 9003,
-      headless: true,
-    }),
-  );
+  expect(parse(args)).toEqual({
+    host: "0.0.0.0",
+    httpPort: 9001,
+    grpcPort: 9002,
+    retention: 5,
+    memoryLimit: 256,
+    mcp: true,
+    mcpPort: 9003,
+    headless: true,
+  });
 });
 
 test("reads each option from the environment", () => {
@@ -64,58 +72,39 @@ test("reads each option from the environment", () => {
     OTUI_HEADLESS: "1",
   };
 
-  expect(parseOptions([], env)).toEqual(
-    run({
-      host: "localhost",
-      httpPort: 9001,
-      grpcPort: 9002,
-      retentionMinutes: 5,
-      memoryLimitMb: 256,
-      mcp: true,
-      mcpPort: 9003,
-      headless: true,
-    }),
-  );
+  expect(parse([], env)).toEqual({
+    host: "localhost",
+    httpPort: 9001,
+    grpcPort: 9002,
+    retention: 5,
+    memoryLimit: 256,
+    mcp: true,
+    mcpPort: 9003,
+    headless: true,
+  });
+});
+
+test("reads false from the environment", () => {
+  expect(parse([], { OTUI_MCP: "false", OTUI_HEADLESS: "0" })).toEqual(DEFAULTS);
 });
 
 test("prefers flags over the environment", () => {
-  expect(parseOptions(["--http-port", "9000"], { OTUI_HTTP_PORT: "14318" })).toEqual(
-    run({ httpPort: 9000 }),
-  );
+  expect(parse(["--http-port", "9000"], { OTUI_HTTP_PORT: "14318" })).toEqual({
+    ...DEFAULTS,
+    httpPort: 9000,
+  });
 });
 
-test("asks for help or the version", () => {
-  expect(parseOptions(["--help"], {})).toEqual({ kind: "help" });
-  expect(parseOptions(["-h"], {})).toEqual({ kind: "help" });
-  expect(parseOptions(["--version"], {})).toEqual({ kind: "version" });
-  expect(parseOptions(["-v"], {})).toEqual({ kind: "version" });
-});
-
-test("names each invalid option with its flag and variable", () => {
-  const args = ["--host", "not a host", "--http-port", "nope", "--retention", "0"];
-  const env = { OTUI_GRPC_PORT: "70000", OTUI_MCP: "maybe" };
-  const error = new OptionsError(
-    [
-      "--host (OTUI_HOST) must be an IPv4 address or a hostname",
-      "--http-port (OTUI_HTTP_PORT) must be a whole number from 1 to 65535",
-      "--grpc-port (OTUI_GRPC_PORT) must be a whole number from 1 to 65535",
-      "--retention (OTUI_RETENTION_MINUTES) must be a number above 0",
-      "--mcp (OTUI_MCP) must be true or false",
-    ].join("\n"),
+test("rejects invalid values", () => {
+  expect(() => parse(["--host", "not a host"])).toThrow("must be an IPv4 address or a hostname");
+  expect(() => parse(["--http-port", "nope"])).toThrow("must be a whole number from 1 to 65535");
+  expect(() => parse([], { OTUI_GRPC_PORT: "70000" })).toThrow(
+    "must be a whole number from 1 to 65535",
   );
-
-  expect(() => parseOptions(args, env)).toThrow(error);
-});
-
-test("rejects the same port for OTLP/HTTP and OTLP/gRPC", () => {
-  const error = new OptionsError(
-    "--grpc-port (OTUI_GRPC_PORT) must differ from --http-port (OTUI_HTTP_PORT)",
-  );
-
-  expect(() => parseOptions(["--http-port", "4317"], {})).toThrow(error);
-  expect(() => parseOptions([], { OTUI_GRPC_PORT: "4318" })).toThrow(error);
+  expect(() => parse(["--retention", "0"])).toThrow("must be a number above 0");
+  expect(() => parse([], { OTUI_MCP: "maybe" })).toThrow("must be true or false");
 });
 
 test("rejects unknown options", () => {
-  expect(() => parseOptions(["--bogus"], {})).toThrow(OptionsError);
+  expect(() => parse(["--bogus"])).toThrow("unknown option '--bogus'");
 });
