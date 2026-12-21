@@ -5,8 +5,8 @@ import { AttributesSection, ScopeSection } from "#ui/KeyValueList.tsx";
 import { ScrollBox } from "#ui/ScrollBox.tsx";
 import { Section } from "#ui/Section.tsx";
 import { serviceColor, THEME } from "#ui/theme.ts";
+import { formatTimeAgo, formatTime } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import { formatAgo, formatTime } from "#utils/time.ts";
 
 import { BucketBars } from "./BucketBars.tsx";
 import type { Metric } from "./metric.ts";
@@ -29,7 +29,7 @@ function SeriesHeader({ metric, series, label, now }: SeriesHeaderProps) {
       <DetailsHeader>
         <Title>{label}</Title>
         <Subtitle>
-          {hasStopped(series, now) && `stopped ${formatAgo(now - series.last_time)} · `}
+          {hasStopped(series, now) && `stopped ${formatTimeAgo(now - series.last_time)} · `}
           {formatTime(series.last_time)}
         </Subtitle>
       </DetailsHeader>

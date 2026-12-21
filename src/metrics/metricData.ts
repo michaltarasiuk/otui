@@ -11,8 +11,8 @@ import numberSeries from "#metrics/sql/numberSeries.sql" with { type: "text" };
 import seriesExemplars from "#metrics/sql/seriesExemplars.sql" with { type: "text" };
 import { readRows, readTotalCount } from "#telemetry/rows.ts";
 import { searchParams } from "#telemetry/search.ts";
+import { sortParams } from "#ui/table/sort.ts";
 import { assertNever } from "#utils/error.ts";
-import { sortParams } from "#utils/sort.ts";
 
 import { BY_NAME, Metric, type MetricSort } from "./metric.ts";
 import {

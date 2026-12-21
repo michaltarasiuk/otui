@@ -1,4 +1,4 @@
-import { LOOPBACK_HOST } from "#utils/loopback.ts";
+export const LOOPBACK_HOST = "127.0.0.1";
 
 function listen() {
   return Bun.listen({ hostname: LOOPBACK_HOST, port: 0, socket: { data() {} } });

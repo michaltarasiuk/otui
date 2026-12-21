@@ -9,8 +9,8 @@ import { AttributesSection } from "#ui/KeyValueList.tsx";
 import { ScrollBox } from "#ui/ScrollBox.tsx";
 import { Section } from "#ui/Section.tsx";
 import { THEME } from "#ui/theme.ts";
+import { formatInteger } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import { formatInteger } from "#utils/number.ts";
 
 import { attributeValues } from "./attributeValues.ts";
 import type { Metric } from "./metric.ts";

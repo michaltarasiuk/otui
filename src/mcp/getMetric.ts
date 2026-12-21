@@ -6,7 +6,7 @@ import { type Metric, METRIC_TYPES } from "#metrics/metric.ts";
 import { readMetricsByName, readSeries } from "#metrics/metricData.ts";
 import type { Series } from "#metrics/series.ts";
 import { seriesSummary } from "#metrics/seriesStats.ts";
-import { compareText } from "#utils/text.ts";
+import { compareNatural } from "#utils/text.ts";
 
 import { AttributeObject, attributeObject } from "./attributes.ts";
 import { Limit } from "./list.ts";
@@ -55,8 +55,8 @@ const Output = z.object({
 
 function compareSeries(a: Series, b: Series) {
   return (
-    compareText(JSON.stringify(a.attributes), JSON.stringify(b.attributes)) ||
-    compareText(a.series_id, b.series_id)
+    compareNatural(JSON.stringify(a.attributes), JSON.stringify(b.attributes)) ||
+    compareNatural(a.series_id, b.series_id)
   );
 }
 

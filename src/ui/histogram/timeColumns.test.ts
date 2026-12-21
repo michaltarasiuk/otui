@@ -4,7 +4,7 @@ import { TIME_BUCKET_MS, type TimeBucket } from "#telemetry/timeBuckets.ts";
 import { NOON_MS } from "#testing/clock.ts";
 import { DAY_MS, HOUR_MS, SECOND_MS } from "#utils/time.ts";
 
-import { hiddenColumns, timeAxis, timeColumns, timeRangeLabel } from "./timeColumns.ts";
+import { hiddenColumns, isSameDay, timeAxis, timeColumns, timeRangeLabel } from "./timeColumns.ts";
 
 function column(startMs: number, count = 0, errorCount = 0) {
   return { from: startMs, to: startMs + TIME_BUCKET_MS, count, errorCount } satisfies TimeBucket;
@@ -132,4 +132,11 @@ test("skips a tick whose label would run past the last column", () => {
 
 test("has no axis without columns", () => {
   expect(timeAxis([], 2)).toBe("");
+});
+
+test("isSameDay compares calendar days, not 24-hour spans", () => {
+  const lastMoment = Date.parse("2026-10-28T23:59:59.999Z");
+
+  expect(isSameDay(Date.parse("2026-10-28T00:00:00.000Z"), lastMoment)).toBe(true);
+  expect(isSameDay(lastMoment, lastMoment + 1)).toBe(false);
 });

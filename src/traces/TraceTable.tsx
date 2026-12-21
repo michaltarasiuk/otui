@@ -2,7 +2,7 @@ import { serviceColumn } from "#ui/ServiceName.tsx";
 import { Cell, type Column, Table } from "#ui/table/Table.tsx";
 import type { TableState } from "#ui/table/useTable.ts";
 import { THEME } from "#ui/theme.ts";
-import { formatDuration, formatTime } from "#utils/time.ts";
+import { formatDuration, formatTime } from "#utils/format.ts";
 
 import type { Trace, TraceSort } from "./trace.ts";
 

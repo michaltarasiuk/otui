@@ -24,10 +24,9 @@ import { SearchKeys } from "#ui/search/SearchKeys.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
 import { Split } from "#ui/Split.tsx";
 import { useTable } from "#ui/table/useTable.ts";
-import { cycle } from "#utils/collection.ts";
+import { formatFilteredCount, shortenId } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import { formatShownCount } from "#utils/number.ts";
-import { shortId } from "#utils/text.ts";
+import { cycle } from "#utils/list.ts";
 
 import type { Log } from "./log.ts";
 import type { LogFilters, LogListView } from "./logData.ts";
@@ -106,13 +105,13 @@ export function LogsPage() {
       <PageBody>
         <PageHeader>
           <Line>
-            {isDefined(traceId) && <Chip>trace {shortId(traceId)}</Chip>}
-            {isDefined(spanId) && <Chip>span {shortId(spanId)}</Chip>}
+            {isDefined(traceId) && <Chip>trace {shortenId(traceId)}</Chip>}
+            {isDefined(spanId) && <Chip>span {shortenId(spanId)}</Chip>}
             {isDefined(minSeverity) && (
               <Chip color={severityColor(minSeverity)}>≥ {minSeverity}</Chip>
             )}
             {isDefined(timeRange.selected) && <Chip>{timeRangeLabel(timeRange.selected)}</Chip>}
-            <Count>{formatShownCount(logs.length, totalCount, "log")}</Count>
+            <Count>{formatFilteredCount(logs.length, totalCount, "log")}</Count>
           </Line>
         </PageHeader>
         {fitsHistogram(height, 12) && (

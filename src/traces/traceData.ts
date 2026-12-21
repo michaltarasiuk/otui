@@ -15,7 +15,7 @@ import traceCount from "#traces/sql/traceCount.sql" with { type: "text" };
 import traceHistogram from "#traces/sql/traceHistogram.sql" with { type: "text" };
 import traceList from "#traces/sql/traceList.sql" with { type: "text" };
 import traceSpans from "#traces/sql/traceSpans.sql" with { type: "text" };
-import { sortParams } from "#utils/sort.ts";
+import { sortParams } from "#ui/table/sort.ts";
 
 import { Span, SpanContent } from "./span.ts";
 import { Trace, type TraceSort } from "./trace.ts";

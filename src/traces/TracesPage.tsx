@@ -20,12 +20,11 @@ import { useRouter } from "#ui/router.tsx";
 import { SearchInput } from "#ui/search/SearchInput.tsx";
 import { SearchKeys } from "#ui/search/SearchKeys.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
+import { nextSort } from "#ui/table/sort.ts";
 import { useTable } from "#ui/table/useTable.ts";
 import { THEME } from "#ui/theme.ts";
+import { formatFilteredCount, formatDuration } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import { formatShownCount } from "#utils/number.ts";
-import { nextSort } from "#utils/sort.ts";
-import { formatDuration } from "#utils/time.ts";
 
 import { MarkKeys } from "./MarkKeys.tsx";
 import { TRACE_SORT_COLUMNS, type Trace, type TraceSort } from "./trace.ts";
@@ -106,7 +105,7 @@ export function TracesPage() {
                   : isDefined(markedDuration.data) && ` ${formatDuration(markedDuration.data)}`}
               </Chip>
             )}
-            <Count>{formatShownCount(traces.length, totalCount, "trace")}</Count>
+            <Count>{formatFilteredCount(traces.length, totalCount, "trace")}</Count>
           </Line>
         </PageHeader>
         {fitsHistogram(height, 6) && (

@@ -2,7 +2,7 @@ import { DeltaBar, DeltaScale } from "#ui/DeltaBar.tsx";
 import { serviceColumn } from "#ui/ServiceName.tsx";
 import { Cell, type Column, Table } from "#ui/table/Table.tsx";
 import type { TableState } from "#ui/table/useTable.ts";
-import { formatDuration, formatOffset } from "#utils/time.ts";
+import { formatDuration, formatSignedDuration } from "#utils/format.ts";
 
 import { type OperationDiff, selfDelta } from "./spanDiff.ts";
 
@@ -53,7 +53,7 @@ export function OperationDiffTable({ table, maxDeltaMs }: OperationDiffTableProp
       header: "Change",
       width: 9,
       align: "right",
-      cell: (operation) => <Cell>{formatOffset(selfDelta(operation))}</Cell>,
+      cell: (operation) => <Cell>{formatSignedDuration(selfDelta(operation))}</Cell>,
     },
     {
       id: "bar",

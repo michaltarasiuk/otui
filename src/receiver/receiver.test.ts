@@ -8,11 +8,10 @@ import { z } from "zod";
 import { fakeTimers } from "#testing/clock.ts";
 import { silenceConsoleError } from "#testing/console.ts";
 import { logsRequest, metricsRequest, TEMPORALITY, tracesRequest } from "#testing/fixtures/otlp.ts";
-import { freePortPair } from "#testing/freePort.ts";
+import { freePortPair, LOOPBACK_HOST } from "#testing/freePort.ts";
 import { pollUntil } from "#testing/poll.ts";
 import { startTestReceiver, type TestReceiver } from "#testing/receiver.ts";
 import { UserError } from "#utils/error.ts";
-import { LOOPBACK_HOST } from "#utils/loopback.ts";
 
 import { PRUNE_INTERVAL_MS, startReceiver } from "./receiver.ts";
 

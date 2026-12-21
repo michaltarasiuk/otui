@@ -1,5 +1,5 @@
+import { formatInteger } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import { formatInteger, roundSignificant } from "#utils/number.ts";
 
 import { type Distribution, quantile } from "./distribution.ts";
 import { latestRate } from "./intervals.ts";
@@ -34,7 +34,7 @@ const PERCENTILE_DIGITS = 6;
 
 function percentile(distribution: Distribution, q: number) {
   const value = quantile(distribution, q);
-  return isDefined(value) ? roundSignificant(value, PERCENTILE_DIGITS) : value;
+  return isDefined(value) ? Number(value.toPrecision(PERCENTILE_DIGITS)) : value;
 }
 
 function distributionSummary(distribution: Distribution) {

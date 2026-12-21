@@ -1,6 +1,6 @@
 import type { TimeBucket, TimeRange } from "#telemetry/timeBuckets.ts";
-import type { Step } from "#utils/collection.ts";
 import { isDefined } from "#utils/isDefined.ts";
+import type { Direction } from "#utils/list.ts";
 import { clamp } from "#utils/number.ts";
 
 const LOWER_BLOCKS = "▁▂▃▄▅▆▇█";
@@ -18,11 +18,15 @@ export function overlaps(a: TimeRange, b: TimeRange) {
   return a.from < b.to && b.from < a.to;
 }
 
-export function stepSelection(filled: TimeRange[], selected: TimeRange | undefined, step: Step) {
+export function stepSelection(
+  filled: TimeRange[],
+  selected: TimeRange | undefined,
+  direction: Direction,
+) {
   let next: TimeRange | undefined;
   if (!isDefined(selected)) {
     next = filled.at(-1);
-  } else if (step === 1) {
+  } else if (direction === 1) {
     next = filled.find((range) => range.from >= selected.to);
   } else {
     next = filled.findLast((range) => range.to <= selected.from);

@@ -6,9 +6,8 @@ import { receiverCountersQuery } from "#receiver/receiverQueries.ts";
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
 import { usePause } from "#ui/keys/PauseContext.tsx";
 import { THEME } from "#ui/theme.ts";
+import { formatCount, formatTimeAgo } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import { formatCount } from "#utils/number.ts";
-import { formatAgo } from "#utils/time.ts";
 
 import { useReceiver } from "./ReceiverContext.tsx";
 import { TABS_WIDTH } from "./TabBar.tsx";
@@ -22,7 +21,7 @@ function formatReceived({ total_rows, last_received_age_ms }: ReceiverCounters) 
   }
   const received = `${formatCount(total_rows, "item")} received`;
   return isDefined(last_received_age_ms)
-    ? `${received} ${formatAgo(last_received_age_ms)}`
+    ? `${received} ${formatTimeAgo(last_received_age_ms)}`
     : received;
 }
 

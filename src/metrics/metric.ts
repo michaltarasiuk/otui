@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { Timestamp } from "#telemetry/timestamp.ts";
-import type { Sort } from "#utils/sort.ts";
+import type { Sort } from "#ui/table/sort.ts";
 
 export const METRIC_TYPES = [
   "gauge",

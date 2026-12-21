@@ -6,8 +6,8 @@ import { Section } from "#ui/Section.tsx";
 import { Cell, type Column, TableRow } from "#ui/table/Table.tsx";
 import type { TableState } from "#ui/table/useTable.ts";
 import { THEME } from "#ui/theme.ts";
+import { formatTime } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import { formatTime } from "#utils/time.ts";
 
 import type { Metric } from "./metric.ts";
 import { exemplarsQuery } from "./metricQueries.ts";

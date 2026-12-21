@@ -15,10 +15,10 @@ import { SearchInput } from "#ui/search/SearchInput.tsx";
 import { SearchKeys } from "#ui/search/SearchKeys.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
 import { Split } from "#ui/Split.tsx";
+import { nextSort } from "#ui/table/sort.ts";
 import { useTable } from "#ui/table/useTable.ts";
+import { formatFilteredCount } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import { formatShownCount } from "#utils/number.ts";
-import { nextSort } from "#utils/sort.ts";
 
 import { BY_NAME, METRIC_SORT_COLUMNS } from "./metric.ts";
 import type { MetricListView } from "./metricData.ts";
@@ -47,7 +47,7 @@ export function MetricsPage() {
       <PageBody>
         <PageHeader>
           <Line>
-            <Count>{formatShownCount(metrics.length, totalCount, "metric")}</Count>
+            <Count>{formatFilteredCount(metrics.length, totalCount, "metric")}</Count>
           </Line>
         </PageHeader>
         {metricList.isError ? (

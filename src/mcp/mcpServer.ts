@@ -10,7 +10,6 @@ import {
 } from "@modelcontextprotocol/server";
 
 import { errorMessage, UserError } from "#utils/error.ts";
-import { LOOPBACK_HOST } from "#utils/loopback.ts";
 
 import { registerCompareTracesTool } from "./compareTraces.ts";
 import { registerGetMetricTool } from "./getMetric.ts";
@@ -19,6 +18,8 @@ import { registerGetTraceTool } from "./getTrace.ts";
 import { registerListLogsTool } from "./listLogs.ts";
 import { registerListMetricsTool } from "./listMetrics.ts";
 import { registerListTracesTool } from "./listTraces.ts";
+
+const LOOPBACK_HOST = "127.0.0.1";
 
 const MCP_PATH = "/mcp";
 

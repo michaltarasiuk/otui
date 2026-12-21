@@ -1,15 +1,15 @@
 import { createContext, use, useState } from "react";
 
-import type { Step } from "#utils/collection.ts";
 import { isDefined } from "#utils/isDefined.ts";
+import type { Direction } from "#utils/list.ts";
 
 import { FocusScope } from "./Focus.tsx";
 
 export interface Regions<T> {
   active: T;
   focus(name: T): void;
-  enter(step: Step): void;
-  move(step: Step): boolean;
+  enter(direction: Direction): void;
+  move(direction: Direction): boolean;
 }
 
 export const RegionsContext = createContext<Regions<string> | undefined>(undefined);
@@ -21,9 +21,9 @@ export function useRegions<const T extends string>(names: readonly [T, ...T[]]):
   return {
     active,
     focus: setName,
-    enter: (step) => setName(step > 0 ? names[0] : (names.at(-1) ?? names[0])),
-    move: (step) => {
-      const next = names[names.indexOf(active) + step];
+    enter: (direction) => setName(direction > 0 ? names[0] : (names.at(-1) ?? names[0])),
+    move: (direction) => {
+      const next = names[names.indexOf(active) + direction];
       if (isDefined(next)) {
         setName(next);
       }

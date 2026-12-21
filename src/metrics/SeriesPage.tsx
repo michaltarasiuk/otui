@@ -16,8 +16,8 @@ import { ScrollKeys } from "#ui/ScrollBox.tsx";
 import { Split } from "#ui/Split.tsx";
 import { useTable } from "#ui/table/useTable.ts";
 import { THEME } from "#ui/theme.ts";
-import { cycle } from "#utils/collection.ts";
 import { isDefined } from "#utils/isDefined.ts";
+import { cycle } from "#utils/list.ts";
 import { MINUTE_MS } from "#utils/time.ts";
 
 import { ExemplarList } from "./ExemplarList.tsx";

@@ -1,16 +1,16 @@
+import { formatDuration, formatSignedDuration } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import { collapseWhitespace, indent } from "#utils/text.ts";
-import { formatDuration, formatOffset } from "#utils/time.ts";
+import { collapseWhitespace } from "#utils/text.ts";
 
 import type { Span } from "./span.ts";
 import { ancestorIds, criticalPath, errorCount, traceDuration } from "./spanTree.ts";
 
 function spanLine(span: Span, critical: boolean) {
   return [
-    `${critical ? "*" : " "} ${indent(span.depth)}${span.name}`,
+    `${critical ? "*" : " "} ${"  ".repeat(span.depth)}${span.name}`,
     `[${span.service_name ?? "unknown"}, ${span.kind}]`,
     formatDuration(span.duration_ms),
-    `at ${formatOffset(span.offset_ms)}`,
+    `at ${formatSignedDuration(span.offset_ms)}`,
     span.span_id,
     ...(span.is_error
       ? [
