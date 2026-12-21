@@ -9,7 +9,7 @@ import {
 } from "@tanstack/react-query";
 
 import { App } from "#app/App.tsx";
-import type { Tab } from "#app/router.tsx";
+import type { Tab } from "#app/router.ts";
 import { TABS } from "#app/TabBar.tsx";
 import { QUERY_CLIENT_CONFIG, waitForQueries } from "#query/queryClient.ts";
 import { ClipboardContext } from "#ui/keys/Clipboard.tsx";

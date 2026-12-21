@@ -18,7 +18,7 @@ import { ErrorKeys, Key, KeyHints, StepKeys } from "#ui/keys/KeyHints.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { Chip, Count, PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
-import { useCanGoBack, useNavigate, useSearch } from "#ui/router.tsx";
+import { useCanGoBack, useRoute, useRouter } from "#ui/router.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
 import { SearchInput } from "#ui/search/SearchInput.tsx";
 import { SearchKeys } from "#ui/search/SearchKeys.tsx";
@@ -65,8 +65,8 @@ function LogsHistogram({ filters, selected }: LogsHistogramProps) {
 }
 
 export function LogsPage() {
-  const { traceId, spanId } = useSearch({ from: "/logs" });
-  const navigate = useNavigate();
+  const { traceId, spanId } = useRoute("logs");
+  const router = useRouter();
   const canGoBack = useCanGoBack();
   const connection = useConnection();
   const { height = 0 } = useAvailableSize();
@@ -89,7 +89,7 @@ export function LogsPage() {
 
   const { logs, totalCount } = logList.data;
 
-  const table = useTable({ data: logs, getRowId: (log) => log.log_id });
+  const table = useTable({ rows: logs, getId: (log) => log.log_id });
   const selected = table.selected;
   const selectedTrace =
     isDefined(selected) && isDefined(selected.trace_id)
@@ -141,10 +141,10 @@ export function LogsPage() {
             <Key
               name="return"
               onPress={() =>
-                navigate({
-                  to: "/traces/$traceId",
-                  params: { traceId: selectedTrace.traceId },
-                  search: { spanId: selectedTrace.spanId ?? undefined },
+                router.push({
+                  page: "trace",
+                  traceId: selectedTrace.traceId,
+                  spanId: selectedTrace.spanId ?? undefined,
                 })
               }
             >
@@ -159,12 +159,8 @@ export function LogsPage() {
               }
               onPress={() =>
                 traceId === selectedTrace.traceId
-                  ? navigate({ to: "/logs", replace: true })
-                  : navigate({
-                      to: "/logs",
-                      search: { traceId: selectedTrace.traceId },
-                      replace: true,
-                    })
+                  ? router.replace({ page: "logs" })
+                  : router.replace({ page: "logs", traceId: selectedTrace.traceId })
               }
             >
               trace
@@ -185,7 +181,7 @@ export function LogsPage() {
             <BackKey />
           ) : (
             isDefined(traceId) && (
-              <Key name="escape" onPress={() => navigate({ to: "/logs", replace: true })}>
+              <Key name="escape" onPress={() => router.replace({ page: "logs" })}>
                 all logs
               </Key>
             )

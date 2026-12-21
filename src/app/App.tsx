@@ -5,7 +5,6 @@ import { PauseProvider } from "#ui/keys/PauseContext.tsx";
 
 import { AppKeymapProvider } from "./AppKeymapContext.tsx";
 import { ReceiverProvider } from "./ReceiverContext.tsx";
-import { RouterProvider } from "./router.tsx";
 import { Shell } from "./Shell.tsx";
 
 interface AppProps {
@@ -28,9 +27,7 @@ export function App({ connection, httpUrl, grpcUrl, mcpUrl, onClear }: AppProps)
       <PauseProvider>
         <AppKeymapProvider>
           <TraceMarkProvider>
-            <RouterProvider>
-              <Shell />
-            </RouterProvider>
+            <Shell />
           </TraceMarkProvider>
         </AppKeymapProvider>
       </PauseProvider>

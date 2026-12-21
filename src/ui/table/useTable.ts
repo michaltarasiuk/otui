@@ -1,64 +1,56 @@
 import { useState } from "react";
 
-import type { Step } from "#utils/collection.ts";
+import { clampIndex, findIndex, type Step } from "#utils/collection.ts";
 import { isDefined } from "#utils/isDefined.ts";
-
-import { type Cursor, getCursorIndex, moveCursorToMatch, moveCursor } from "./cursor.ts";
-
-export interface Row<T> {
-  id: string;
-  index: number;
-  item: T;
-  isSelected: boolean;
-  select: () => void;
-}
+import { clamp } from "#utils/number.ts";
 
 interface TableOptions<T> {
-  data: readonly T[];
-  getRowId: (item: T) => string;
+  rows: readonly T[];
+  getId: (row: T) => string;
   initialSelectedId?: string;
 }
 
-export interface Table<T> {
-  rows: Row<T>[];
-  selected: T | undefined;
-  selectRow: (id: string) => void;
-  move: (offset: number) => void;
-  moveToMatch: (step: Step, isMatch: (item: T) => boolean) => void;
-}
+export type TableState<T> = ReturnType<typeof useTable<T>>;
 
-export function useTable<T>({ data, getRowId, initialSelectedId }: TableOptions<T>): Table<T> {
-  const [cursor, setCursor] = useState<Cursor>({ id: initialSelectedId, index: 0 });
-  const options = { data, getRowId };
-  const selectedIndex = getCursorIndex(options, cursor);
+export function useTable<T>({ rows, getId, initialSelectedId }: TableOptions<T>) {
+  const [selection, setSelection] = useState({ id: initialSelectedId, index: 0 });
 
-  const rows = data.map((item, index): Row<T> => {
-    const id = getRowId(item);
-    return {
-      id,
-      index,
-      item,
-      isSelected: index === selectedIndex,
-      select: () => setCursor({ id, index }),
-    };
-  });
-  const selected = isDefined(selectedIndex) ? rows[selectedIndex] : undefined;
-
-  if (isDefined(selected) && selected.id === cursor.id && selected.index !== cursor.index) {
-    setCursor({ ...cursor, index: selected.index });
+  function indexOf(id: string | undefined) {
+    return findIndex(rows, (row) => getId(row) === id);
   }
+
+  function moveTo(target: (from: number) => number) {
+    setSelection((old) => {
+      const from = indexOf(old.id) ?? clampIndex(rows, old.index);
+      const to = isDefined(from) ? target(from) : undefined;
+      const row = isDefined(to) ? rows[to] : undefined;
+      return isDefined(to) && isDefined(row) ? { id: getId(row), index: to } : old;
+    });
+  }
+
+  const index = indexOf(selection.id);
+  if (isDefined(index) && index !== selection.index) {
+    setSelection({ ...selection, index });
+  }
+  const selectedIndex = index ?? clampIndex(rows, selection.index);
 
   return {
     rows,
-    selected: selected?.item,
-    selectRow: (id) => {
-      setCursor((old) => ({ ...old, id }));
-    },
-    move: (offset) => {
-      setCursor((old) => moveCursor(options, old, offset));
-    },
-    moveToMatch: (step, isMatch) => {
-      setCursor((old) => moveCursorToMatch(options, old, step, isMatch));
-    },
+    getId,
+    selected: isDefined(selectedIndex) ? rows[selectedIndex] : undefined,
+    selectedIndex,
+    select: (id: string) => setSelection((old) => ({ ...old, id })),
+    move: (offset: number) => moveTo((from) => clamp(from + offset, 0, rows.length - 1)),
+    moveToMatch: (step: Step, isMatch: (row: T) => boolean) =>
+      moveTo((from) => {
+        for (let distance = 1; distance < rows.length; distance++) {
+          const index = (from + step * distance + rows.length) % rows.length;
+          const row = rows[index];
+          if (isDefined(row) && isMatch(row)) {
+            return index;
+          }
+        }
+        return from;
+      }),
   };
 }

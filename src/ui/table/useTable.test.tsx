@@ -6,32 +6,27 @@ import type { Frame } from "#testing/frame.ts";
 import { render } from "#testing/render.tsx";
 import { Key } from "#ui/keys/KeyHints.tsx";
 
-import { type Table, useTable } from "./useTable.ts";
+import { type TableState, useTable } from "./useTable.ts";
 
 const SCREEN_SIZE = { width: 30, height: 3 };
 
-type Action = (table: Table<string>, setItems: (items: string[]) => void) => void;
+type Action = (table: TableState<string>, setRows: (rows: string[]) => void) => void;
 
 interface TestTableProps {
-  items: string[];
+  rows: string[];
   initialSelectedId?: string;
   keys: Record<string, Action>;
 }
 
-function TestTable({ items: initialItems, initialSelectedId, keys }: TestTableProps) {
-  const [items, setItems] = useState(initialItems);
-  const table = useTable({
-    data: items,
-    getRowId: (item) => item,
-    initialSelectedId: initialSelectedId,
-  });
-  const selected = table.rows.find((row) => row.isSelected);
+function TestTable({ rows: initialRows, initialSelectedId, keys }: TestTableProps) {
+  const [rows, setRows] = useState(initialRows);
+  const table = useTable({ rows, getId: (row) => row, initialSelectedId });
 
   return (
     <>
-      <text>{`selected: ${selected?.item ?? "none"} (${selected?.index ?? -1})`}</text>
+      <text>{`selected: ${table.selected ?? "none"} (${table.selectedIndex ?? -1})`}</text>
       {Object.entries(keys).map(([name, action]) => (
-        <Key key={name} name={name} onPress={() => action(table, setItems)} />
+        <Key key={name} name={name} onPress={() => action(table, setRows)} />
       ))}
     </>
   );
@@ -41,27 +36,24 @@ function hasSelected(selected: string) {
   return (frame: Frame) => frame.lines.includes(`selected: ${selected}`);
 }
 
-function isError(item: string) {
-  return item.startsWith("error");
+function isError(row: string) {
+  return row.startsWith("error");
 }
 
-test("starts on the initially selected item", async () => {
+test("starts on the initially selected row", async () => {
   const screen = await render(
-    <TestTable items={["alpha", "beta", "gamma"]} initialSelectedId="gamma" keys={{}} />,
+    <TestTable rows={["alpha", "beta", "gamma"]} initialSelectedId="gamma" keys={{}} />,
     SCREEN_SIZE,
   );
 
   await screen.waitFor(hasSelected("gamma (2)"));
 });
 
-test("follows the selected item when the list is reordered", async () => {
+test("follows the selected row when the list is reordered", async () => {
   const screen = await render(
     <TestTable
-      items={["alpha", "beta", "gamma"]}
-      keys={{
-        j: (table) => table.move(1),
-        r: (_, setItems) => setItems(["gamma", "alpha", "beta"]),
-      }}
+      rows={["alpha", "beta", "gamma"]}
+      keys={{ j: (table) => table.move(1), r: (_, setRows) => setRows(["gamma", "alpha", "beta"]) }}
     />,
     SCREEN_SIZE,
   );
@@ -74,14 +66,14 @@ test("follows the selected item when the list is reordered", async () => {
   await screen.waitFor(hasSelected("beta (2)"));
 });
 
-test("selects an item that joins the list in the same update", async () => {
+test("selects a row that joins the list in the same update", async () => {
   const screen = await render(
     <TestTable
-      items={["alpha", "beta"]}
+      rows={["alpha", "beta"]}
       keys={{
-        d: (table, setItems) => {
-          setItems([...table.rows.map((row) => row.item), "delta"]);
-          table.selectRow("delta");
+        d: (table, setRows) => {
+          setRows([...table.rows, "delta"]);
+          table.select("delta");
         },
       }}
     />,
@@ -94,14 +86,14 @@ test("selects an item that joins the list in the same update", async () => {
   await screen.waitFor(hasSelected("delta (2)"));
 });
 
-test("falls back to the item in its place while the selected one is gone and returns to it", async () => {
+test("falls back to the row in its place while the selected one is gone and returns to it", async () => {
   const screen = await render(
     <TestTable
-      items={["alpha", "beta", "gamma"]}
+      rows={["alpha", "beta", "gamma"]}
       keys={{
         j: (table) => table.move(1),
-        x: (_, setItems) => setItems(["alpha", "gamma"]),
-        y: (_, setItems) => setItems(["alpha", "beta", "gamma"]),
+        x: (_, setRows) => setRows(["alpha", "gamma"]),
+        y: (_, setRows) => setRows(["alpha", "beta", "gamma"]),
       }}
     />,
     SCREEN_SIZE,
@@ -117,14 +109,14 @@ test("falls back to the item in its place while the selected one is gone and ret
   await screen.waitFor(hasSelected("beta (1)"));
 });
 
-test("falls back to where the selected item last was after items arrive above it", async () => {
+test("falls back to where the selected row last was after rows arrive above it", async () => {
   const screen = await render(
     <TestTable
-      items={["alpha", "beta", "gamma"]}
+      rows={["alpha", "beta", "gamma"]}
       keys={{
         j: (table) => table.move(1),
-        a: (_, setItems) => setItems(["delta", "epsilon", "alpha", "beta", "gamma"]),
-        x: (_, setItems) => setItems(["delta", "epsilon", "alpha", "gamma"]),
+        a: (_, setRows) => setRows(["delta", "epsilon", "alpha", "beta", "gamma"]),
+        x: (_, setRows) => setRows(["delta", "epsilon", "alpha", "gamma"]),
       }}
     />,
     SCREEN_SIZE,
@@ -140,11 +132,11 @@ test("falls back to where the selected item last was after items arrive above it
   await screen.waitFor(hasSelected("gamma (3)"));
 });
 
-test("falls back to the last item when the list gets shorter than the selected place", async () => {
+test("falls back to the last row when the list gets shorter than the selected place", async () => {
   const screen = await render(
     <TestTable
-      items={["alpha", "beta", "gamma"]}
-      keys={{ end: (table) => table.move(2), x: (_, setItems) => setItems(["alpha"]) }}
+      rows={["alpha", "beta", "gamma"]}
+      keys={{ end: (table) => table.move(2), x: (_, setRows) => setRows(["alpha"]) }}
     />,
     SCREEN_SIZE,
   );
@@ -157,14 +149,14 @@ test("falls back to the last item when the list gets shorter than the selected p
   await screen.waitFor(hasSelected("alpha (0)"));
 });
 
-test("selects nothing in an empty list and the first item once items arrive", async () => {
+test("selects nothing in an empty list and the first row once rows arrive", async () => {
   const screen = await render(
     <TestTable
-      items={[]}
+      rows={[]}
       keys={{
         j: (table) => table.move(1),
         e: (table) => table.moveToMatch(1, () => true),
-        a: (_, setItems) => setItems(["alpha", "beta"]),
+        a: (_, setRows) => setRows(["alpha", "beta"]),
       }}
     />,
     SCREEN_SIZE,
@@ -181,7 +173,7 @@ test("selects nothing in an empty list and the first item once items arrive", as
 test("counts every move and jump made in one update", async () => {
   const screen = await render(
     <TestTable
-      items={["alpha", "error 1", "beta", "error 2", "gamma"]}
+      rows={["alpha", "error 1", "beta", "error 2", "gamma"]}
       keys={{
         j: (table) => {
           table.move(1);
@@ -207,7 +199,7 @@ test("counts every move and jump made in one update", async () => {
 test("jumps to the next match in either direction, continuing from the other end", async () => {
   const screen = await render(
     <TestTable
-      items={["alpha", "error 1", "beta", "error 2"]}
+      rows={["alpha", "error 1", "beta", "error 2"]}
       keys={{
         e: (table) => table.moveToMatch(1, isError),
         "shift+e": (table) => table.moveToMatch(-1, isError),
@@ -231,7 +223,7 @@ test("jumps to the next match in either direction, continuing from the other end
 test("stays put when jumping finds no other match", async () => {
   const screen = await render(
     <TestTable
-      items={["alpha", "beta", "gamma"]}
+      rows={["alpha", "beta", "gamma"]}
       keys={{
         e: (table) => {
           table.moveToMatch(1, () => false);

@@ -11,7 +11,7 @@ import { Region, RegionKeys, useRegions } from "#ui/keys/Region.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
-import { useNavigate, useSearch } from "#ui/router.tsx";
+import { useRoute, useRouter } from "#ui/router.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
 import { Split } from "#ui/Split.tsx";
 import { useTable } from "#ui/table/useTable.ts";
@@ -30,8 +30,8 @@ import { SeriesTable } from "./SeriesTable.tsx";
 const CHART_WINDOWS_MS = [undefined, 15 * MINUTE_MS, 5 * MINUTE_MS, MINUTE_MS] as const;
 
 export function SeriesPage() {
-  const { metric } = useSearch({ from: "/metrics/series" });
-  const navigate = useNavigate();
+  const { metric } = useRoute("series");
+  const router = useRouter();
   const connection = useConnection();
   const [windowMs, setWindowMs] = useState<(typeof CHART_WINDOWS_MS)[number]>();
   const deferredWindowMs = useDeferredValue(windowMs);
@@ -43,14 +43,14 @@ export function SeriesPage() {
   const rows = sortByColumns(series, columns);
   const firstTime = Math.min(...series.map((row) => row.first_time));
 
-  const table = useTable({ data: rows, getRowId: (row) => row.series_id });
+  const table = useTable({ rows: rows, getId: (row) => row.series_id });
   const selected = table.selected;
   const deferredSelected = useDeferredValue(selected);
 
   const seriesId = deferredSelected?.series_id;
   const exemplarsOptions = exemplarsQuery(connection, metric, seriesId ?? "", deferredWindowMs);
   const { data: exemplars = [] } = useQuery({ ...exemplarsOptions, enabled: isDefined(seriesId) });
-  const exemplarTable = useTable({ data: exemplars, getRowId: (exemplar) => exemplar.exemplar_id });
+  const exemplarTable = useTable({ rows: exemplars, getId: (exemplar) => exemplar.exemplar_id });
   const exemplar = exemplarTable.selected;
   const exemplarTrace =
     isDefined(exemplar) && exemplar.is_trace_stored && isDefined(exemplar.trace_id)
@@ -121,10 +121,10 @@ export function SeriesPage() {
             <Key
               name="return"
               onPress={() =>
-                navigate({
-                  to: "/traces/$traceId",
-                  params: { traceId: exemplarTrace.traceId },
-                  search: { spanId: exemplarTrace.spanId ?? undefined },
+                router.push({
+                  page: "trace",
+                  traceId: exemplarTrace.traceId,
+                  spanId: exemplarTrace.spanId ?? undefined,
                 })
               }
             >

@@ -8,20 +8,22 @@ import { FocusScope } from "#ui/keys/Focus.tsx";
 import { Key } from "#ui/keys/KeyHints.tsx";
 
 import { Rows } from "./Rows.tsx";
-import { type Row, useTable } from "./useTable.ts";
+import { type TableState, useTable } from "./useTable.ts";
 
 const SCREEN_SIZE = { width: 20, height: 5 };
 
 const SCROLL_INDICATOR = "█";
 
 interface NumberedRowProps {
-  row: Row<string>;
+  table: TableState<string>;
+  row: string;
+  index: number;
 }
 
-function NumberedRow({ row }: NumberedRowProps) {
+function NumberedRow({ table, row, index }: NumberedRowProps) {
   return (
-    <box onMouseDown={() => row.select()}>
-      <text>{`${row.isSelected ? ">" : " "} ${row.item}`}</text>
+    <box onMouseDown={() => table.select(row)}>
+      <text>{`${table.selectedIndex === index ? ">" : " "} ${row}`}</text>
     </box>
   );
 }
@@ -34,13 +36,13 @@ interface NumberedRowsProps {
 
 function NumberedRows({ count, halfPageKeys = false, renderedRows }: NumberedRowsProps) {
   const rows = Array.from({ length: count }, (_, index) => `row ${index + 1}`);
-  const table = useTable({ data: rows, getRowId: (row) => row });
+  const table = useTable({ rows: rows, getId: (row) => row });
 
   return (
     <Rows table={table} halfPageKeys={halfPageKeys}>
-      {(row) => {
-        renderedRows?.add(row.item);
-        return <NumberedRow row={row} />;
+      {(row, index) => {
+        renderedRows?.add(row);
+        return <NumberedRow table={table} row={row} index={index} />;
       }}
     </Rows>
   );

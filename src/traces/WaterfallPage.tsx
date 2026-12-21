@@ -10,7 +10,7 @@ import { Region, RegionKeys, useRegions } from "#ui/keys/Region.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
-import { useNavigate, useParams, useSearch } from "#ui/router.tsx";
+import { useRoute, useRouter } from "#ui/router.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
 import { SearchInput } from "#ui/search/SearchInput.tsx";
 import { SearchKeys } from "#ui/search/SearchKeys.tsx";
@@ -38,9 +38,8 @@ import { useTraceMark } from "./TraceMarkContext.tsx";
 import { spanContentQuery, spanMatchesQuery, spansQuery } from "./traceQueries.ts";
 
 export function WaterfallPage() {
-  const { traceId } = useParams({ from: "/traces/$traceId" });
-  const { spanId } = useSearch({ from: "/traces/$traceId" });
-  const navigate = useNavigate();
+  const { traceId, spanId } = useRoute("trace");
+  const router = useRouter();
   const connection = useConnection();
   const { marked, mark, unmark } = useTraceMark();
   const search = useSearchField();
@@ -66,17 +65,13 @@ export function WaterfallPage() {
       : (criticalPathSpanIds ?? matchedSpanIds);
 
   const shown = shownSpans(spans, foldedSpanIds);
-  const table = useTable({
-    data: shown,
-    getRowId: (span) => span.span_id,
-    initialSelectedId: spanId,
-  });
+  const table = useTable({ rows: shown, getId: (span) => span.span_id, initialSelectedId: spanId });
   const selected = table.selected;
   const deferredSelected = useDeferredValue(selected);
 
   function selectSpan(spanId: string) {
     setFoldedSpanIds((old) => unfoldTo(spans, old, spanId));
-    table.selectRow(spanId);
+    table.select(spanId);
   }
 
   function selectFirstMatch(candidates: Span[]) {
@@ -98,7 +93,7 @@ export function WaterfallPage() {
   });
   const spanContent = useQuery({ ...spanContentOptions, enabled: isDefined(selectedSpanId) });
   const links = spanContent.data?.links ?? [];
-  const linkTable = useTable({ data: links, getRowId: linkKey });
+  const linkTable = useTable({ rows: links, getId: linkKey });
   const link = linkTable.selected;
 
   const regions = useRegions(links.length > 0 ? ["spans", "links"] : ["spans"]);
@@ -108,11 +103,7 @@ export function WaterfallPage() {
       selectSpan(link.span_id);
       regions.focus("spans");
     } else {
-      navigate({
-        to: "/traces/$traceId",
-        params: { traceId: link.trace_id },
-        search: { spanId: link.span_id },
-      });
+      router.push({ page: "trace", traceId: link.trace_id, spanId: link.span_id });
     }
   }
 
@@ -161,7 +152,7 @@ export function WaterfallPage() {
         <SearchInput search={search} placeholder="span name, service, attribute, or key=value" />
         <SearchKeys search={search} onApply={() => setIsJumping(true)} />
         {search.text === "" && <BackKey />}
-        <Key name="l" onPress={() => navigate({ to: "/logs", search: { traceId } })}>
+        <Key name="l" onPress={() => router.push({ page: "logs", traceId })}>
           logs
         </Key>
         {isDefined(root) && (
@@ -178,9 +169,7 @@ export function WaterfallPage() {
               <Key
                 name="shift+l"
                 description="logs of the selected span"
-                onPress={() =>
-                  navigate({ to: "/logs", search: { traceId, spanId: selected.span_id } })
-                }
+                onPress={() => router.push({ page: "logs", traceId, spanId: selected.span_id })}
               />
               {isDefined(matchedSpanIds) && matchedSpanIds.size > 0 && (
                 <StepKeys

@@ -1,6 +1,6 @@
-import { ServiceName } from "#ui/ServiceName.tsx";
-import { Cell, createColumnHelper, MutedText, Table } from "#ui/table/Table.tsx";
-import type { Table as TableInstance } from "#ui/table/useTable.ts";
+import { serviceColumn } from "#ui/ServiceName.tsx";
+import { Cell, type Column, MutedText, Table } from "#ui/table/Table.tsx";
+import type { TableState } from "#ui/table/useTable.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { collapseWhitespace } from "#utils/text.ts";
 import { formatTime } from "#utils/time.ts";
@@ -8,53 +8,38 @@ import { formatTime } from "#utils/time.ts";
 import type { Log } from "./log.ts";
 import { severityColor } from "./severityColor.ts";
 
-const columnHelper = createColumnHelper<Log>();
-
-const columns = [
-  columnHelper.accessor("time", {
+const columns: Column<Log>[] = [
+  {
+    id: "time",
     header: "Time",
-    size: 12,
-    cell: (info) => {
-      const time = info.getValue();
-      return <Cell muted>{isDefined(time) && formatTime(time)}</Cell>;
-    },
-  }),
-  columnHelper.accessor("severity", {
+    width: 12,
+    cell: (log) => <Cell muted>{isDefined(log.time) && formatTime(log.time)}</Cell>,
+  },
+  {
+    id: "severity",
     header: "Severity",
-    size: 8,
-    cell: ({ getValue, row }) => (
-      <Cell color={severityColor(getValue())}>{getValue() ?? row.item.severity_text}</Cell>
+    width: 8,
+    cell: (log) => (
+      <Cell color={severityColor(log.severity)}>{log.severity ?? log.severity_text}</Cell>
     ),
-  }),
-  columnHelper.accessor("service_name", {
-    header: "Service",
-    size: 18,
-    hideOrder: 2,
-    cell: (info) => {
-      const serviceName = info.getValue();
-      return <Cell muted>{isDefined(serviceName) && <ServiceName name={serviceName} />}</Cell>;
-    },
-  }),
-  columnHelper.accessor("body", {
+  },
+  serviceColumn({ hideOrder: 2, getName: (log) => log.service_name }),
+  {
+    id: "body",
     header: "Body",
-    minSize: 12,
-    grow: 1,
+    width: { grow: 1, min: 12 },
     hideOrder: 1,
-    cell: ({ getValue, row }) => {
-      const body = getValue();
-      const eventName = row.item.event_name;
-      return (
-        <Cell>
-          {isDefined(eventName) && <MutedText>{eventName} </MutedText>}
-          {isDefined(body) && collapseWhitespace(body)}
-        </Cell>
-      );
-    },
-  }),
+    cell: (log) => (
+      <Cell>
+        {isDefined(log.event_name) && <MutedText>{log.event_name} </MutedText>}
+        {isDefined(log.body) && collapseWhitespace(log.body)}
+      </Cell>
+    ),
+  },
 ];
 
 interface LogTableProps {
-  table: TableInstance<Log>;
+  table: TableState<Log>;
 }
 
 export function LogTable({ table }: LogTableProps) {

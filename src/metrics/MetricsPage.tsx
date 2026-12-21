@@ -9,7 +9,7 @@ import { Key, KeyHints, SortKeys } from "#ui/keys/KeyHints.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { Count, PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
-import { useNavigate } from "#ui/router.tsx";
+import { useRouter } from "#ui/router.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
 import { SearchInput } from "#ui/search/SearchInput.tsx";
 import { SearchKeys } from "#ui/search/SearchKeys.tsx";
@@ -26,7 +26,7 @@ import { metricListQuery } from "./metricQueries.ts";
 import { MetricTable } from "./MetricTable.tsx";
 
 export function MetricsPage() {
-  const navigate = useNavigate();
+  const router = useRouter();
   const connection = useConnection();
   const search = useSearchField();
   const [sort, setSort] = useState(BY_NAME);
@@ -37,7 +37,7 @@ export function MetricsPage() {
   const metricList = useSuspenseQuery(metricListQuery(connection, view));
   const { metrics, totalCount } = metricList.data;
 
-  const table = useTable({ data: metrics, getRowId: (metric) => metric.metric_id });
+  const table = useTable({ rows: metrics, getId: (metric) => metric.metric_id });
   const selected = table.selected;
   const deferredSelected = useDeferredValue(selected);
 
@@ -71,10 +71,7 @@ export function MetricsPage() {
         <SearchKeys search={search} />
         {isDefined(selected) && (
           <>
-            <Key
-              name="return"
-              onPress={() => navigate({ to: "/metrics/series", search: { metric: selected } })}
-            >
+            <Key name="return" onPress={() => router.push({ page: "series", metric: selected })}>
               open
             </Key>
             <CopyKey name="y" text={selected.name}>

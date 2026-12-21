@@ -1,7 +1,7 @@
 import { DeltaBar, DeltaScale } from "#ui/DeltaBar.tsx";
-import { ServiceName } from "#ui/ServiceName.tsx";
-import { Cell, createColumnHelper, Table } from "#ui/table/Table.tsx";
-import type { Table as TableInstance } from "#ui/table/useTable.ts";
+import { serviceColumn } from "#ui/ServiceName.tsx";
+import { Cell, type Column, Table } from "#ui/table/Table.tsx";
+import type { TableState } from "#ui/table/useTable.ts";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { indent } from "#utils/text.ts";
@@ -9,8 +9,6 @@ import { formatDuration, formatOffset } from "#utils/time.ts";
 
 import type { Span } from "./span.ts";
 import { selfDelta, type SpanDiff } from "./spanDiff.ts";
-
-const columnHelper = createColumnHelper<SpanDiff>();
 
 function changeText(row: SpanDiff) {
   return row.change === "changed" ? formatOffset(selfDelta(row)) : row.change;
@@ -30,61 +28,54 @@ function SelfTimeCell({ span, selfMs }: SelfTimeCellProps) {
 }
 
 interface SpanDiffTableProps {
-  table: TableInstance<SpanDiff>;
+  table: TableState<SpanDiff>;
   maxDeltaMs: number;
 }
 
 export function SpanDiffTable({ table, maxDeltaMs }: SpanDiffTableProps) {
-  const columns = [
-    columnHelper.accessor("serviceName", {
-      header: "Service",
-      size: 18,
-      hideOrder: 3,
-      cell: (info) => {
-        const serviceName = info.getValue();
-        return <Cell muted>{isDefined(serviceName) && <ServiceName name={serviceName} />}</Cell>;
-      },
-    }),
-    columnHelper.accessor("name", {
+  const columns: Column<SpanDiff>[] = [
+    serviceColumn({ hideOrder: 3, getName: (diff) => diff.serviceName }),
+    {
+      id: "name",
       header: "Name",
-      minSize: 12,
-      grow: 3,
-      cell: ({ getValue, row }) => (
-        <Cell color={isError(row.item) ? THEME.textError : undefined}>
-          {indent(row.item.depth)}
-          {getValue()}
+      width: { grow: 3, min: 12 },
+      cell: (diff) => (
+        <Cell color={isError(diff) ? THEME.textError : undefined}>
+          {indent(diff.depth)}
+          {diff.name}
         </Cell>
       ),
-    }),
-    columnHelper.accessor("beforeSelfMs", {
+    },
+    {
+      id: "beforeSelfMs",
       header: "Self before",
-      size: 11,
+      width: 11,
       align: "right",
       hideOrder: 2,
-      cell: ({ getValue, row }) => <SelfTimeCell span={row.item.before} selfMs={getValue()} />,
-    }),
-    columnHelper.accessor("afterSelfMs", {
+      cell: (diff) => <SelfTimeCell span={diff.before} selfMs={diff.beforeSelfMs} />,
+    },
+    {
+      id: "afterSelfMs",
       header: "Self after",
-      size: 11,
+      width: 11,
       align: "right",
       hideOrder: 2,
-      cell: ({ getValue, row }) => <SelfTimeCell span={row.item.after} selfMs={getValue()} />,
-    }),
-    columnHelper.display({
+      cell: (diff) => <SelfTimeCell span={diff.after} selfMs={diff.afterSelfMs} />,
+    },
+    {
       id: "change",
       header: "Change",
-      size: 9,
+      width: 9,
       align: "right",
-      cell: ({ row }) => <Cell>{changeText(row.item)}</Cell>,
-    }),
-    columnHelper.display({
+      cell: (diff) => <Cell>{changeText(diff)}</Cell>,
+    },
+    {
       id: "bar",
-      header: () => <DeltaScale maxDeltaMs={maxDeltaMs} />,
-      minSize: 8,
-      grow: 2,
+      header: <DeltaScale maxDeltaMs={maxDeltaMs} />,
+      width: { grow: 2, min: 8 },
       hideOrder: 1,
-      cell: ({ row }) => <DeltaBar deltaMs={selfDelta(row.item)} maxDeltaMs={maxDeltaMs} />,
-    }),
+      cell: (diff) => <DeltaBar deltaMs={selfDelta(diff)} maxDeltaMs={maxDeltaMs} />,
+    },
   ];
 
   return <Table table={table} columns={columns} />;
