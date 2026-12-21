@@ -6,7 +6,19 @@ import { isDefined } from "#utils/isDefined.ts";
 import { MINUTE_MS } from "#utils/time.ts";
 
 import pkg from "../package.json" with { type: "json" };
-import { type Options, program } from "./options.ts";
+import { type Options, parseOptions } from "./options.ts";
+
+try {
+  await run(parseOptions());
+} catch (error) {
+  if (!(error instanceof UserError)) {
+    throw error;
+  }
+  for (const line of error.message.split("\n")) {
+    console.error(`otui: ${line}`);
+  }
+  process.exitCode = 1;
+}
 
 async function run(options: Options) {
   await using receiver = await startReceiver({
@@ -30,37 +42,22 @@ async function run(options: Options) {
     );
     console.log(isDefined(mcp) ? `MCP: ${mcp.url}` : "MCP is off; turn it on with --mcp");
     console.log("Press ctrl+c to stop.");
-    await new Promise((resolve) => {
-      process.once("SIGINT", resolve);
-      process.once("SIGTERM", resolve);
+    await stopSignal();
+  } else {
+    const tui = await startTui({
+      connection: await receiver.connect(),
+      httpUrl: receiver.httpUrl,
+      grpcUrl: receiver.grpcUrl,
+      mcpUrl: mcp?.url,
+      onClear: () => receiver.clear(),
     });
-    return;
+    await tui.closed;
   }
+}
 
-  const tui = await startTui({
-    connection: await receiver.connect(),
-    httpUrl: receiver.httpUrl,
-    grpcUrl: receiver.grpcUrl,
-    mcpUrl: mcp?.url,
-    onClear: receiver.clear,
+function stopSignal() {
+  return new Promise<void>((resolve) => {
+    process.once("SIGINT", () => resolve());
+    process.once("SIGTERM", () => resolve());
   });
-  await tui.closed;
-}
-
-const cli = program().parse();
-const options = cli.opts<Options>();
-if (options.httpPort === options.grpcPort) {
-  cli.error("error: --grpc-port must differ from --http-port", { exitCode: 2 });
-}
-
-try {
-  await run(options);
-} catch (error) {
-  if (!(error instanceof UserError)) {
-    throw error;
-  }
-  for (const line of error.message.split("\n")) {
-    console.error(`otui: ${line}`);
-  }
-  process.exitCode = 1;
 }

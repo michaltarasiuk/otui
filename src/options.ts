@@ -84,3 +84,12 @@ export function program() {
         .argParser(parser(flag)),
     );
 }
+
+export function parseOptions() {
+  const cli = program().parse();
+  const options = cli.opts<Options>();
+  if (options.httpPort === options.grpcPort) {
+    cli.error("error: --grpc-port must differ from --http-port", { exitCode: 2 });
+  }
+  return options;
+}
