@@ -8,13 +8,12 @@ import type { TimeRange } from "#telemetry/timeBuckets.ts";
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
 import { Meta } from "#ui/Details.tsx";
 import { HistogramBoundary } from "#ui/histogram/HistogramBoundary.tsx";
-import { RangeKeys } from "#ui/histogram/RangeKeys.tsx";
 import { timeRangeLabel } from "#ui/histogram/timeColumns.ts";
 import { fitsHistogram, TimeHistogram } from "#ui/histogram/TimeHistogram.tsx";
 import { useTimeRange } from "#ui/histogram/useTimeRange.ts";
 import { BackKey } from "#ui/keys/BackKey.tsx";
 import { CopyKey } from "#ui/keys/Clipboard.tsx";
-import { ErrorKeys, Key, KeyHints, StepKeys } from "#ui/keys/KeyHints.tsx";
+import { Key, KeyHints } from "#ui/keys/KeyHints.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { Chip, Count, PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
@@ -135,7 +134,18 @@ export function LogsPage() {
       <KeyHints>
         <SearchInput search={search} placeholder="body, service, trace ID, or key=value" />
         <SearchKeys search={search} />
-        <ErrorKeys table={table} isError={(log) => isError(log)} />
+        {table.rows.some((log) => isError(log)) && (
+          <>
+            <Key name="e" onPress={() => table.moveToMatch(1, (log) => isError(log))}>
+              next error
+            </Key>
+            <Key
+              name="shift+e"
+              description="previous error"
+              onPress={() => table.moveToMatch(-1, (log) => isError(log))}
+            />
+          </>
+        )}
         {isDefined(selectedTrace) && (
           <>
             <Key
@@ -187,17 +197,33 @@ export function LogsPage() {
             )
           ))}
         {isDefined(histogram) && histogram.buckets.length > 0 && (
-          <RangeKeys timeRange={timeRange} filled={histogram.buckets} />
+          <>
+            <Key
+              name="right"
+              description="later range"
+              onPress={() => timeRange.step(histogram.buckets, 1)}
+            >
+              range
+            </Key>
+            <Key
+              name="left"
+              description="earlier range"
+              onPress={() => timeRange.step(histogram.buckets, -1)}
+            />
+          </>
         )}
-        <StepKeys
-          forward="s"
-          backward="shift+s"
-          forwardDescription="raise the minimum severity"
-          backwardDescription="lower the minimum severity"
-          onStep={(step) => setMinSeverity((old) => cycle(MIN_SEVERITIES, old, step))}
+        <Key
+          name="s"
+          description="raise the minimum severity"
+          onPress={() => setMinSeverity((old) => cycle(MIN_SEVERITIES, old, 1))}
         >
           severity
-        </StepKeys>
+        </Key>
+        <Key
+          name="shift+s"
+          description="lower the minimum severity"
+          onPress={() => setMinSeverity((old) => cycle(MIN_SEVERITIES, old, -1))}
+        />
         {isDefined(selected) && <ScrollKeys target={detailsRef} />}
       </KeyHints>
     </box>

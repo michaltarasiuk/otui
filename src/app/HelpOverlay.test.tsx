@@ -54,6 +54,12 @@ test("offers only the search's keys while typing a search", async () => {
   expect(frame.hints).toEndWith("return apply escape clear");
 });
 
+function helpRows(text: string) {
+  return text
+    .split("\n")
+    .map((line) => collapseWhitespace(line.split("│")[1]?.replace("█", "") ?? ""));
+}
+
 test("scrolls the help overlay in a short terminal", async () => {
   const app = await renderApp({ size: { width: 50, height: 12 } });
   await app.openTab("traces");
@@ -62,18 +68,14 @@ test("scrolls the help overlay in a short terminal", async () => {
 
   app.press("?");
 
-  let text = collapseWhitespace((await app.waitForText("Keys")).text);
-  expect(text).toContain("ctrl+l clear telemetry");
-  expect(text).toContain("escape close ctrl+d scroll");
+  const rows = helpRows((await app.waitForText("Keys")).text);
+  const first = rows[rows.indexOf("Keys") + 1] ?? "";
+  expect(first).not.toBe("");
 
   app.press("ctrl+d");
 
-  const frame = await app.waitFor(
-    (frame) => !collapseWhitespace(frame.text).includes("ctrl+l clear telemetry"),
-  );
-  text = collapseWhitespace(frame.text);
-  expect(text).toContain("tab next region");
-  expect(text).toContain("escape close ctrl+d scroll");
+  const frame = await app.waitFor((frame) => !helpRows(frame.text).includes(first));
+  expect(helpRows(frame.text)).toContain("escape close ctrl+d scroll");
 });
 
 test("lists the arrow keys that switch tabs while the tab bar is focused", async () => {

@@ -1,7 +1,6 @@
 import { MouseButton, type TabSelectOption, type TabSelectRenderable } from "@opentui/core";
 import { useEffect, useRef } from "react";
 
-import { useFocus } from "#ui/keys/Focus.tsx";
 import { Key } from "#ui/keys/KeyHints.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -35,11 +34,11 @@ function selectAt(index: number, onSelect: (tab: Tab) => void) {
 
 interface TabBarProps {
   active: Tab;
+  focused: boolean;
   onSelect: (tab: Tab) => void;
 }
 
-export function TabBar({ active, onSelect }: TabBarProps) {
-  const { focused, requestFocus } = useFocus();
+export function TabBar({ active, focused, onSelect }: TabBarProps) {
   const tabsRef = useRef<TabSelectRenderable>(null);
 
   const index = tabIndex(active);
@@ -63,7 +62,6 @@ export function TabBar({ active, onSelect }: TabBarProps) {
       showUnderline={false}
       onMouseDown={(event) => {
         if (event.button === MouseButton.LEFT) {
-          requestFocus();
           selectAt(Math.floor((event.x - event.currentTarget!.x) / TAB_WIDTH), onSelect);
         }
       }}
@@ -81,10 +79,10 @@ export function TabKeys({ active, onSelect }: TabKeysProps) {
 
   return (
     <>
-      <Key name="right" onPress={() => selectAt(index + 1, onSelect)}>
+      <Key name="right" global onPress={() => selectAt(index + 1, onSelect)}>
         next tab
       </Key>
-      <Key name="left" onPress={() => selectAt(index - 1, onSelect)}>
+      <Key name="left" global onPress={() => selectAt(index - 1, onSelect)}>
         previous tab
       </Key>
     </>

@@ -6,8 +6,8 @@ import { useConnection } from "#query/ConnectionContext.ts";
 import { Description } from "#ui/Details.tsx";
 import { ErrorBoundary } from "#ui/ErrorBoundary.tsx";
 import { BackKey } from "#ui/keys/BackKey.tsx";
-import { Key, KeyHints, ListKeys, StepKeys } from "#ui/keys/KeyHints.tsx";
-import { Region, RegionKeys, useRegions } from "#ui/keys/Region.tsx";
+import { Key, KeyHints } from "#ui/keys/KeyHints.tsx";
+import { Region, RegionsContext, useRegions } from "#ui/keys/Region.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
@@ -60,94 +60,107 @@ export function SeriesPage() {
   const regions = useRegions(exemplars.length > 0 ? ["series", "exemplars"] : ["series"]);
 
   return (
-    <box flexGrow={1}>
-      <PageBody>
-        {metricSeries.isError ? (
-          <Placeholder text="Failed to load metric" variant="error" />
-        ) : !isDefined(selected) || !isDefined(deferredSelected) ? (
-          <Placeholder text="This metric is no longer stored" />
-        ) : (
-          <>
-            <PageHeader>
-              <MetricHeader metric={metric} seriesCount={series.length} />
-            </PageHeader>
-            <Split>
-              <Region regions={regions} name="series">
-                <SeriesTable
-                  table={table}
-                  metric={metric}
-                  columns={columns}
-                  now={metricSeries.dataUpdatedAt}
-                />
-              </Region>
-              <SeriesDetails
-                key={deferredSelected.series_id}
-                ref={detailsRef}
-                metric={metric}
-                series={deferredSelected}
-                label={seriesLabel(deferredSelected, columns)}
-                now={metricSeries.dataUpdatedAt}
-                firstTime={firstTime}
-                windowMs={windowMs}
-              >
-                <Region regions={regions} name="exemplars">
-                  <ErrorBoundary
-                    fallback={
-                      <Description color={THEME.textError}>Failed to load exemplars</Description>
-                    }
-                  >
-                    <ExemplarList
-                      metric={metric}
-                      seriesId={deferredSelected.series_id}
-                      windowMs={deferredWindowMs}
-                      table={exemplarTable}
-                    />
-                  </ErrorBoundary>
+    <RegionsContext value={regions}>
+      <box flexGrow={1}>
+        <PageBody>
+          {metricSeries.isError ? (
+            <Placeholder text="Failed to load metric" variant="error" />
+          ) : !isDefined(selected) || !isDefined(deferredSelected) ? (
+            <Placeholder text="This metric is no longer stored" />
+          ) : (
+            <>
+              <PageHeader>
+                <MetricHeader metric={metric} seriesCount={series.length} />
+              </PageHeader>
+              <Split>
+                <Region name="series">
+                  <SeriesTable
+                    table={table}
+                    metric={metric}
+                    columns={columns}
+                    now={metricSeries.dataUpdatedAt}
+                  />
                 </Region>
-              </SeriesDetails>
-            </Split>
-          </>
-        )}
-      </PageBody>
-      <KeyHints>
-        <BackKey />
-        <Region regions={regions} name="exemplars">
-          <ListKeys
-            table={exemplarTable}
-            forwardDescription="next exemplar"
-            backwardDescription="previous exemplar"
-          />
-          {isDefined(exemplarTrace) && (
-            <Key
-              name="return"
-              onPress={() =>
-                router.push({
-                  page: "trace",
-                  traceId: exemplarTrace.traceId,
-                  spanId: exemplarTrace.spanId ?? undefined,
-                })
-              }
-            >
-              open trace
-            </Key>
+                <SeriesDetails
+                  key={deferredSelected.series_id}
+                  ref={detailsRef}
+                  metric={metric}
+                  series={deferredSelected}
+                  label={seriesLabel(deferredSelected, columns)}
+                  now={metricSeries.dataUpdatedAt}
+                  firstTime={firstTime}
+                  windowMs={windowMs}
+                >
+                  <Region name="exemplars">
+                    <ErrorBoundary
+                      fallback={
+                        <Description color={THEME.textError}>Failed to load exemplars</Description>
+                      }
+                    >
+                      <ExemplarList
+                        metric={metric}
+                        seriesId={deferredSelected.series_id}
+                        windowMs={deferredWindowMs}
+                        table={exemplarTable}
+                      />
+                    </ErrorBoundary>
+                  </Region>
+                </SeriesDetails>
+              </Split>
+            </>
           )}
-        </Region>
-        {isDefined(selected) && (
-          <>
-            <StepKeys
-              forward="w"
-              backward="shift+w"
-              forwardDescription="narrow the chart to a shorter window"
-              backwardDescription="widen the chart window"
-              onStep={(step) => setWindowMs((old) => cycle(CHART_WINDOWS_MS, old, step))}
-            >
-              window
-            </StepKeys>
-            <ScrollKeys target={detailsRef} />
-          </>
-        )}
-        <RegionKeys regions={regions} />
-      </KeyHints>
-    </box>
+        </PageBody>
+        <KeyHints>
+          <BackKey />
+          {regions.active === "exemplars" && (
+            <>
+              <Key
+                name="down"
+                alias="j"
+                description="next exemplar"
+                onPress={() => exemplarTable.move(1)}
+              />
+              <Key
+                name="up"
+                alias="k"
+                description="previous exemplar"
+                onPress={() => exemplarTable.move(-1)}
+              />
+              {isDefined(exemplarTrace) && (
+                <Key
+                  name="return"
+                  onPress={() =>
+                    router.push({
+                      page: "trace",
+                      traceId: exemplarTrace.traceId,
+                      spanId: exemplarTrace.spanId ?? undefined,
+                    })
+                  }
+                >
+                  open trace
+                </Key>
+              )}
+            </>
+          )}
+          {isDefined(selected) && (
+            <>
+              <Key
+                name="w"
+                description="narrow the chart to a shorter window"
+                onPress={() => setWindowMs((old) => cycle(CHART_WINDOWS_MS, old, 1))}
+              >
+                window
+              </Key>
+              <Key
+                name="shift+w"
+                description="widen the chart window"
+                onPress={() => setWindowMs((old) => cycle(CHART_WINDOWS_MS, old, -1))}
+              />
+              <ScrollKeys target={detailsRef} />
+            </>
+          )}
+        </KeyHints>
+      </box>
+    </RegionsContext>
   );
 }

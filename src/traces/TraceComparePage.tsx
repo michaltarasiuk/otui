@@ -4,8 +4,8 @@ import { useDeferredValue, useState } from "react";
 import { useConnection } from "#query/ConnectionContext.ts";
 import { BackKey } from "#ui/keys/BackKey.tsx";
 import { CopyKey } from "#ui/keys/Clipboard.tsx";
-import { Key, KeyHints, StepKeys } from "#ui/keys/KeyHints.tsx";
-import { Region, RegionKeys, useRegions } from "#ui/keys/Region.tsx";
+import { Key, KeyHints } from "#ui/keys/KeyHints.tsx";
+import { Region, RegionsContext, useRegions } from "#ui/keys/Region.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
@@ -71,42 +71,42 @@ export function TraceComparePage() {
   }
 
   return (
-    <box flexGrow={1}>
-      <PageBody>
-        {beforeSpans.isError || afterSpans.isError ? (
-          <Placeholder text="Failed to load traces" variant="error" />
-        ) : traceMissing ? (
-          <Placeholder text="A compared trace is no longer stored" />
-        ) : (
-          <>
-            <PageHeader>
-              <TraceCompareHeader
-                beforeId={beforeId}
-                afterId={afterId}
-                root={root}
-                beforeSpans={beforeSpans.data}
-                afterSpans={afterSpans.data}
-              />
-            </PageHeader>
-            <Split>
-              <Region regions={regions} name="spans">
-                {rows.length === 0 ? (
-                  <Placeholder text="No span changed" />
-                ) : (
-                  <SpanDiffTable table={table} maxDeltaMs={maxDeltaMs} />
-                )}
-              </Region>
-              <Region regions={regions} name="operations">
-                <OperationDiffTable table={operationTable} maxDeltaMs={maxDeltaMs} />
-              </Region>
-            </Split>
-          </>
-        )}
-      </PageBody>
-      <KeyHints>
-        <BackKey />
-        <Region regions={regions} name="spans">
-          {!traceMissing && (
+    <RegionsContext value={regions}>
+      <box flexGrow={1}>
+        <PageBody>
+          {beforeSpans.isError || afterSpans.isError ? (
+            <Placeholder text="Failed to load traces" variant="error" />
+          ) : traceMissing ? (
+            <Placeholder text="A compared trace is no longer stored" />
+          ) : (
+            <>
+              <PageHeader>
+                <TraceCompareHeader
+                  beforeId={beforeId}
+                  afterId={afterId}
+                  root={root}
+                  beforeSpans={beforeSpans.data}
+                  afterSpans={afterSpans.data}
+                />
+              </PageHeader>
+              <Split>
+                <Region name="spans">
+                  {rows.length === 0 ? (
+                    <Placeholder text="No span changed" />
+                  ) : (
+                    <SpanDiffTable table={table} maxDeltaMs={maxDeltaMs} />
+                  )}
+                </Region>
+                <Region name="operations">
+                  <OperationDiffTable table={operationTable} maxDeltaMs={maxDeltaMs} />
+                </Region>
+              </Split>
+            </>
+          )}
+        </PageBody>
+        <KeyHints>
+          <BackKey />
+          {regions.active === "spans" && !traceMissing && (
             <>
               {isDefined(selected) && (
                 <Key
@@ -118,15 +118,20 @@ export function TraceComparePage() {
                 </Key>
               )}
               {table.rows.some((row) => isAddedOrRemoved(row)) && (
-                <StepKeys
-                  forward="e"
-                  backward="shift+e"
-                  forwardDescription="next added or removed span"
-                  backwardDescription="previous added or removed span"
-                  onStep={(step) => table.moveToMatch(step, (row) => isAddedOrRemoved(row))}
-                >
-                  added/removed
-                </StepKeys>
+                <>
+                  <Key
+                    name="e"
+                    description="next added or removed span"
+                    onPress={() => table.moveToMatch(1, (row) => isAddedOrRemoved(row))}
+                  >
+                    added/removed
+                  </Key>
+                  <Key
+                    name="shift+e"
+                    description="previous added or removed span"
+                    onPress={() => table.moveToMatch(-1, (row) => isAddedOrRemoved(row))}
+                  />
+                </>
               )}
               <Key
                 name="d"
@@ -137,15 +142,14 @@ export function TraceComparePage() {
               </Key>
             </>
           )}
-        </Region>
-        <Key name="x" description="swap the traces" onPress={() => setSwapped((old) => !old)}>
-          swap
-        </Key>
-        <CopyKey name="y" text={afterId}>
-          copy id
-        </CopyKey>
-        <RegionKeys regions={regions} />
-      </KeyHints>
-    </box>
+          <Key name="x" description="swap the traces" onPress={() => setSwapped((old) => !old)}>
+            swap
+          </Key>
+          <CopyKey name="y" text={afterId}>
+            copy id
+          </CopyKey>
+        </KeyHints>
+      </box>
+    </RegionsContext>
   );
 }

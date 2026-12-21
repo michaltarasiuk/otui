@@ -21,6 +21,7 @@ import { StrictMode } from "react";
 import { QUERY_CLIENT_CONFIG, waitForQueries } from "#query/queryClient.ts";
 import { TerminalSizeProvider } from "#ui/AvailableSizeContext.tsx";
 import { ClipboardContext } from "#ui/keys/Clipboard.tsx";
+import { FocusProvider } from "#ui/keys/Focus.tsx";
 
 import { App } from "./App.tsx";
 
@@ -73,19 +74,21 @@ export async function startTui({ connection, httpUrl, grpcUrl, mcpUrl, onClear }
   createRoot(renderer).render(
     <StrictMode>
       <KeymapProvider keymap={keymap}>
-        <TerminalSizeProvider>
-          <QueryClientProvider client={queryClient}>
-            <ClipboardContext value={(text) => copyToClipboard(clipboard, text)}>
-              <App
-                connection={connection}
-                httpUrl={httpUrl}
-                grpcUrl={grpcUrl}
-                mcpUrl={mcpUrl}
-                onClear={onClear}
-              />
-            </ClipboardContext>
-          </QueryClientProvider>
-        </TerminalSizeProvider>
+        <FocusProvider>
+          <TerminalSizeProvider>
+            <QueryClientProvider client={queryClient}>
+              <ClipboardContext value={(text) => copyToClipboard(clipboard, text)}>
+                <App
+                  connection={connection}
+                  httpUrl={httpUrl}
+                  grpcUrl={grpcUrl}
+                  mcpUrl={mcpUrl}
+                  onClear={onClear}
+                />
+              </ClipboardContext>
+            </QueryClientProvider>
+          </TerminalSizeProvider>
+        </FocusProvider>
       </KeymapProvider>
     </StrictMode>,
   );

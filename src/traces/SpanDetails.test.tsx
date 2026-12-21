@@ -107,6 +107,17 @@ test("opens a linked trace from the links region and comes back", async () => {
   );
 });
 
+test("enters the links region from the tab bar with shift+tab", async () => {
+  const app = await openTrace("operation-d");
+  await app.waitFor((frame) => frame.details.includes("Links"));
+  app.press("shift+tab");
+  await app.waitFor((frame) => frame.hints.includes("right next tab"));
+
+  app.press("shift+tab");
+
+  await app.waitFor((frame) => frame.hints.includes("return open link"));
+});
+
 test("selects a span linked within the same trace", async () => {
   const traceId = fakeTraceId("c");
   const app = await renderPage("traces", {

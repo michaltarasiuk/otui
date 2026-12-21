@@ -1,30 +1,38 @@
-import type { ScrollBoxRenderable } from "@opentui/core";
+import type { KeyEvent, Renderable, ScrollBoxRenderable } from "@opentui/core";
+import type { Keymap } from "@opentui/keymap";
 import { useRef } from "react";
 
 import { Dialog } from "#ui/Dialog.tsx";
 import { Key } from "#ui/keys/KeyHints.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
 import { THEME } from "#ui/theme.ts";
-import { isDefined } from "#utils/isDefined.ts";
 
-import { type HelpEntry, useAppKeymap } from "./AppKeymapContext.tsx";
-
-export function HelpOverlay() {
-  const { help, closeHelp } = useAppKeymap();
-
-  if (!isDefined(help)) {
-    return null;
-  }
-
-  return <Help entries={help} onClose={() => closeHelp()} />;
+export interface HelpEntry {
+  keys: string;
+  description: string;
 }
 
-interface HelpProps {
+export function activeHelp(keymap: Keymap<Renderable, KeyEvent>): HelpEntry[] {
+  const keysByDescription = new Map<string, Set<string>>();
+  const active = keymap.getActiveKeys({ includeMetadata: true });
+  for (const { display, commandAttrs: { desc } = {} } of active) {
+    if (typeof desc === "string") {
+      keysByDescription.getOrInsertComputed(desc, () => new Set()).add(display);
+    }
+  }
+
+  return Array.from(keysByDescription, ([description, keys]) => ({
+    keys: [...keys].join(", "),
+    description,
+  }));
+}
+
+interface HelpOverlayProps {
   entries: HelpEntry[];
   onClose: () => void;
 }
 
-function Help({ entries, onClose }: HelpProps) {
+export function HelpOverlay({ entries, onClose }: HelpOverlayProps) {
   const keysWidth = Math.max(...entries.map(({ keys }) => keys.length));
   const descriptionWidth = Math.max(...entries.map(({ description }) => description.length));
   const scrollRef = useRef<ScrollBoxRenderable>(null);

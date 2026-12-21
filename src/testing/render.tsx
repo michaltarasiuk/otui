@@ -13,6 +13,7 @@ import { StrictMode } from "react";
 
 import { RENDERER_CONFIG } from "#app/tui.tsx";
 import { TerminalSizeProvider } from "#ui/AvailableSizeContext.tsx";
+import { FocusProvider } from "#ui/keys/Focus.tsx";
 import { isDefined } from "#utils/isDefined.ts";
 
 import { Frame } from "./frame.ts";
@@ -45,7 +46,9 @@ export async function mount(node: React.ReactNode, size: Size) {
   root.render(
     <StrictMode>
       <KeymapProvider keymap={keymap}>
-        <TerminalSizeProvider>{node}</TerminalSizeProvider>
+        <FocusProvider>
+          <TerminalSizeProvider>{node}</TerminalSizeProvider>
+        </FocusProvider>
       </KeymapProvider>
     </StrictMode>,
   );
