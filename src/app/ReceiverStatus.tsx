@@ -4,13 +4,10 @@ import { useConnection } from "#query/ConnectionContext.ts";
 import type { ReceiverCounters } from "#receiver/receiverData.ts";
 import { receiverCountersQuery } from "#receiver/receiverQueries.ts";
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
-import { usePause } from "#ui/keys/PauseContext.tsx";
+import { useIsPaused } from "#ui/keys/PauseKey.tsx";
 import { THEME } from "#ui/theme.ts";
 import { formatCount, formatTimeAgo } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
-
-import { useReceiver } from "./ReceiverContext.tsx";
-import { TABS_WIDTH } from "./TabBar.tsx";
 
 const SEPARATOR = " · ";
 const PAUSED = `paused${SEPARATOR}`;
@@ -37,9 +34,14 @@ function fitParts(parts: string[], width: number) {
   return fitted;
 }
 
-export function ReceiverStatus() {
-  const { httpUrl, grpcUrl, mcpUrl } = useReceiver();
-  const { isPaused } = usePause();
+interface ReceiverStatusProps {
+  httpUrl: string;
+  grpcUrl: string;
+  mcpUrl?: string;
+}
+
+export function ReceiverStatus({ httpUrl, grpcUrl, mcpUrl }: ReceiverStatusProps) {
+  const isPaused = useIsPaused();
   const { width } = useAvailableSize();
   const connection = useConnection();
   const { data: counters, isError } = useQuery(receiverCountersQuery(connection, httpUrl));
@@ -54,7 +56,7 @@ export function ReceiverStatus() {
     formatEndpoint("OTLP/gRPC", grpcUrl),
     isDefined(mcpUrl) ? formatEndpoint("MCP", mcpUrl) : undefined,
   ].filter((part) => isDefined(part));
-  const statusWidth = width - TABS_WIDTH - 3 - (isPaused ? PAUSED.length : 0);
+  const statusWidth = width - (isPaused ? PAUSED.length : 0);
 
   return (
     <text fg={THEME.textMuted} wrapMode="none" truncate>

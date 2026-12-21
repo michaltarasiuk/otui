@@ -1,9 +1,9 @@
 import type { DuckDBConnection } from "@duckdb/node-api";
 
+import { ConnectionContext } from "#query/ConnectionContext.ts";
 import { TraceMarkProvider } from "#traces/TraceMarkContext.tsx";
-import { PauseProvider } from "#ui/keys/PauseContext.tsx";
 
-import { ReceiverProvider } from "./ReceiverContext.tsx";
+import { ReceiverStatus } from "./ReceiverStatus.tsx";
 import { Shell } from "./Shell.tsx";
 
 interface AppProps {
@@ -16,18 +16,13 @@ interface AppProps {
 
 export function App({ connection, httpUrl, grpcUrl, mcpUrl, onClear }: AppProps) {
   return (
-    <ReceiverProvider
-      connection={connection}
-      httpUrl={httpUrl}
-      grpcUrl={grpcUrl}
-      mcpUrl={mcpUrl}
-      onClear={onClear}
-    >
-      <PauseProvider>
-        <TraceMarkProvider>
-          <Shell />
-        </TraceMarkProvider>
-      </PauseProvider>
-    </ReceiverProvider>
+    <ConnectionContext value={connection}>
+      <TraceMarkProvider>
+        <Shell
+          status={<ReceiverStatus httpUrl={httpUrl} grpcUrl={grpcUrl} mcpUrl={mcpUrl} />}
+          onClear={onClear}
+        />
+      </TraceMarkProvider>
+    </ConnectionContext>
   );
 }

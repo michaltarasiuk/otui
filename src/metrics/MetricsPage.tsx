@@ -11,8 +11,7 @@ import { Count, PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
 import { useRouter } from "#ui/router.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
-import { SearchInput } from "#ui/search/SearchInput.tsx";
-import { SearchKeys } from "#ui/search/SearchKeys.tsx";
+import { Search } from "#ui/search/Search.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
 import { Split } from "#ui/Split.tsx";
 import { nextSort } from "#ui/table/sort.ts";
@@ -68,8 +67,7 @@ export function MetricsPage() {
         )}
       </PageBody>
       <KeyHints>
-        <SearchInput search={search} placeholder="name, description, service, or key=value" />
-        <SearchKeys search={search} />
+        <Search search={search} placeholder="name, description, service, or key=value" />
         {isDefined(selected) && (
           <>
             <Key name="return" onPress={() => router.push({ page: "series", metric: selected })}>

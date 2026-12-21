@@ -19,8 +19,7 @@ import { Chip, Count, PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
 import { useCanGoBack, useRoute, useRouter } from "#ui/router.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
-import { SearchInput } from "#ui/search/SearchInput.tsx";
-import { SearchKeys } from "#ui/search/SearchKeys.tsx";
+import { Search } from "#ui/search/Search.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
 import { Split } from "#ui/Split.tsx";
 import { useTable } from "#ui/table/useTable.ts";
@@ -131,8 +130,7 @@ export function LogsPage() {
         )}
       </PageBody>
       <KeyHints>
-        <SearchInput search={search} placeholder="body, service, trace ID, or key=value" />
-        <SearchKeys search={search} />
+        <Search search={search} placeholder="body, service, trace ID, or key=value" />
         {table.rows.some((log) => isError(log)) && (
           <>
             <Key name="e" onPress={() => table.moveToMatch(1, (log) => isError(log))}>
