@@ -2,7 +2,7 @@ import type { ScrollBoxRenderable } from "@opentui/core";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
 import { useConnection } from "#query/ConnectionContext.ts";
-import { Description, DetailsHeader, Subtitle, Meta, Info, Title } from "#ui/Details.tsx";
+import { Description, DetailsHeader, Subtitle, Line, Info, Title } from "#ui/Details.tsx";
 import { ErrorBoundary } from "#ui/ErrorBoundary.tsx";
 import { AttributesSection, KeyValueList, ScopeSection } from "#ui/KeyValueList.tsx";
 import { ScrollBox } from "#ui/ScrollBox.tsx";
@@ -28,7 +28,7 @@ function SpanHeader({ span }: SpanHeaderProps) {
         <Title color={span.is_error ? THEME.textError : THEME.text}>{span.name}</Title>
         <Subtitle>{span.span_id}</Subtitle>
       </DetailsHeader>
-      <Meta>
+      <Line>
         {isDefined(span.service_name) && (
           <Info>
             <ServiceName name={span.service_name} />
@@ -40,7 +40,7 @@ function SpanHeader({ span }: SpanHeaderProps) {
         </Info>
         <Info>{formatDuration(span.duration_ms)}</Info>
         {parentMissing && <Info>parent {span.parent_span_id} not received</Info>}
-      </Meta>
+      </Line>
     </>
   );
 }

@@ -3,7 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useDeferredValue, useRef, useState } from "react";
 
 import { useConnection } from "#query/ConnectionContext.ts";
-import { Meta } from "#ui/Details.tsx";
+import { Line } from "#ui/Details.tsx";
 import { CopyKey } from "#ui/keys/Clipboard.tsx";
 import { Key, KeyHints } from "#ui/keys/KeyHints.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
@@ -46,9 +46,9 @@ export function MetricsPage() {
     <box flexGrow={1}>
       <PageBody>
         <PageHeader>
-          <Meta>
+          <Line>
             <Count>{formatShownCount(metrics.length, totalCount, "metric")}</Count>
-          </Meta>
+          </Line>
         </PageHeader>
         {metricList.isError ? (
           <Placeholder text="Failed to load metrics" variant="error" />

@@ -6,7 +6,7 @@ import { useConnection } from "#query/ConnectionContext.ts";
 import { useLiveQuery } from "#query/useLiveQuery.ts";
 import type { TimeRange } from "#telemetry/timeBuckets.ts";
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
-import { Meta } from "#ui/Details.tsx";
+import { Line } from "#ui/Details.tsx";
 import { HistogramBoundary } from "#ui/histogram/HistogramBoundary.tsx";
 import { timeRangeLabel } from "#ui/histogram/timeColumns.ts";
 import { fitsHistogram, TimeHistogram } from "#ui/histogram/TimeHistogram.tsx";
@@ -105,7 +105,7 @@ export function LogsPage() {
     <box flexGrow={1}>
       <PageBody>
         <PageHeader>
-          <Meta>
+          <Line>
             {isDefined(traceId) && <Chip>trace {shortId(traceId)}</Chip>}
             {isDefined(spanId) && <Chip>span {shortId(spanId)}</Chip>}
             {isDefined(minSeverity) && (
@@ -113,7 +113,7 @@ export function LogsPage() {
             )}
             {isDefined(timeRange.selected) && <Chip>{timeRangeLabel(timeRange.selected)}</Chip>}
             <Count>{formatShownCount(logs.length, totalCount, "log")}</Count>
-          </Meta>
+          </Line>
         </PageHeader>
         {fitsHistogram(height, 12) && (
           <HistogramBoundary>
