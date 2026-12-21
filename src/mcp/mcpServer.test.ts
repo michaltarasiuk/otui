@@ -22,7 +22,7 @@ import {
   singleTraceId,
 } from "#testing/fixtures/traces.ts";
 import { startTestMcp } from "#testing/mcp.ts";
-import { StartupError } from "#utils/error.ts";
+import { UserError } from "#utils/error.ts";
 
 import { startMcpServer } from "./mcpServer.ts";
 
@@ -609,6 +609,6 @@ test("names the port when it can't serve on it", async () => {
   const connection = await mcp.receiver.connect();
 
   expect(() => startMcpServer({ connection, port: Number(port), version: "0.0.0" })).toThrow(
-    StartupError,
+    UserError,
   );
 });

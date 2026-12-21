@@ -9,7 +9,7 @@ import {
   originValidationResponse,
 } from "@modelcontextprotocol/server";
 
-import { errorMessage, StartupError } from "#utils/error.ts";
+import { errorMessage, UserError } from "#utils/error.ts";
 import { LOOPBACK_HOST } from "#utils/loopback.ts";
 
 import { registerCompareTracesTool } from "./compareTraces.ts";
@@ -61,7 +61,7 @@ function serve(handler: McpHttpHandler, port: number) {
       fetch: () => new Response("Not found", { status: 404 }),
     });
   } catch (error) {
-    throw new StartupError(
+    throw new UserError(
       `couldn't serve MCP on ${LOOPBACK_HOST}:${port}; pick another port with --mcp-port\n` +
         errorMessage(error),
       { cause: error },

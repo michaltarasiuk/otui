@@ -11,7 +11,7 @@ import { logsRequest, metricsRequest, TEMPORALITY, tracesRequest } from "#testin
 import { freePortPair } from "#testing/freePort.ts";
 import { pollUntil } from "#testing/poll.ts";
 import { startTestReceiver, type TestReceiver } from "#testing/receiver.ts";
-import { StartupError } from "#utils/error.ts";
+import { UserError } from "#utils/error.ts";
 import { LOOPBACK_HOST } from "#utils/loopback.ts";
 
 import { PRUNE_INTERVAL_MS, startReceiver } from "./receiver.ts";
@@ -322,7 +322,7 @@ test("names the ports when it can't listen on them", async () => {
     memoryLimitBytes: MEMORY_LIMIT_BYTES,
   }).catch((error: unknown) => error);
 
-  expect(error).toBeInstanceOf(StartupError);
+  expect(error).toBeInstanceOf(UserError);
   expect(error).toHaveProperty(
     "message",
     expect.stringContaining(
@@ -347,7 +347,7 @@ test("suggests other ports when only the HTTP port is taken", async () => {
     memoryLimitBytes: MEMORY_LIMIT_BYTES,
   }).catch((error: unknown) => error);
 
-  expect(error).toBeInstanceOf(StartupError);
+  expect(error).toBeInstanceOf(UserError);
   expect(error).toHaveProperty("message", expect.stringContaining("--http-port"));
 });
 
@@ -362,7 +362,7 @@ test("reports the ports only when another receiver is using them", async () => {
     memoryLimitBytes: 1024 * 1024,
   }).catch((error: unknown) => error);
 
-  expect(error).toBeInstanceOf(StartupError);
+  expect(error).toBeInstanceOf(UserError);
   expect(error).toHaveProperty(
     "message",
     expect.stringContaining(

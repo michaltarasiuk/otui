@@ -1,5 +1,5 @@
-export class StartupError extends Error {
-  override name = "StartupError";
+export class UserError extends Error {
+  override name = "UserError";
 }
 
 export function errorMessage(error: unknown) {
