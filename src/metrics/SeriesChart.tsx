@@ -6,8 +6,9 @@ import { ErrorBoundary } from "#ui/ErrorBoundary.tsx";
 import { LineChart } from "#ui/LineChart.tsx";
 import { Section } from "#ui/Section.tsx";
 import { THEME } from "#ui/theme.ts";
+import { formatTime } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import { MINUTE_MS, formatTime } from "#utils/time.ts";
+import { MINUTE_MS } from "#utils/time.ts";
 
 import { counterIntervals, distributionIntervals } from "./intervals.ts";
 import { isDelta, type Metric } from "./metric.ts";

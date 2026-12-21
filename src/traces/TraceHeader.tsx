@@ -1,9 +1,8 @@
 import { DetailsHeader, Subtitle, Line, Info, Title } from "#ui/Details.tsx";
 import { ServiceName } from "#ui/ServiceName.tsx";
 import { THEME } from "#ui/theme.ts";
+import { formatCount, formatFilteredCount, formatDuration, formatTime } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import { formatCount, formatShownCount } from "#utils/number.ts";
-import { formatDuration, formatTime } from "#utils/time.ts";
 
 import type { Span } from "./span.ts";
 import { errorCount } from "./spanTree.ts";
@@ -36,7 +35,7 @@ export function TraceHeader({ traceId, root, spans, matchCount, durationMs }: Tr
           </Info>
         )}
         <Info>{formatTime(startTime)}</Info>
-        <Info>{formatShownCount(matchCount ?? spans.length, spans.length, "span")}</Info>
+        <Info>{formatFilteredCount(matchCount ?? spans.length, spans.length, "span")}</Info>
         {errors > 0 && <Info color={THEME.textError}>{formatCount(errors, "error")}</Info>}
         <Info>{formatDuration(durationMs)}</Info>
       </Line>

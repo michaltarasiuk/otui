@@ -1,7 +1,20 @@
 import { isDefined } from "#utils/isDefined.ts";
-import { parseDuration } from "#utils/time.ts";
+import { HOUR_MS, MINUTE_MS, SECOND_MS } from "#utils/time.ts";
 
 import { substringPattern } from "./substringPattern.ts";
+
+const MS_PER_UNIT = { ns: 1e-6, us: 1e-3, µs: 1e-3, ms: 1, s: SECOND_MS, m: MINUTE_MS, h: HOUR_MS };
+
+const durationRe = /^(\d+(?:\.\d+)?)(ns|us|µs|ms|s|m|h)?$/;
+
+export function parseDuration(text: string) {
+  const match = durationRe.exec(text);
+  if (!isDefined(match)) {
+    return undefined;
+  }
+  const [, amount, unit = "ms"] = match;
+  return Number(amount) * MS_PER_UNIT[unit as keyof typeof MS_PER_UNIT];
+}
 
 const OPERATORS = ["=", "!=", ">", ">=", "<", "<="] as const;
 type Operator = (typeof OPERATORS)[number];

@@ -1,6 +1,6 @@
 import { TextAttributes } from "@opentui/core";
 
-import { formatDuration, formatOffset } from "#utils/time.ts";
+import { formatDuration, formatSignedDuration } from "#utils/format.ts";
 
 import { THEME } from "./theme.ts";
 
@@ -44,7 +44,7 @@ export function DeltaScale({ maxDeltaMs }: DeltaScaleProps) {
         0
       </text>
       <text fg={THEME.textMuted} attributes={TextAttributes.BOLD} wrapMode="none" truncate>
-        {formatOffset(maxDeltaMs)}
+        {formatSignedDuration(maxDeltaMs)}
       </text>
     </box>
   );

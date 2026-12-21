@@ -1,7 +1,7 @@
 import { Description, DetailsHeader, Subtitle, Line, Info, Title } from "#ui/Details.tsx";
 import { ServiceName } from "#ui/ServiceName.tsx";
+import { formatCount } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import { formatCount } from "#utils/number.ts";
 
 import { type Metric, temporalityLabel, typeLabel } from "./metric.ts";
 

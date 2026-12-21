@@ -1,10 +1,8 @@
 import { DetailsHeader, Info, Subtitle, Line, Title } from "#ui/Details.tsx";
 import { ServiceName } from "#ui/ServiceName.tsx";
 import { THEME } from "#ui/theme.ts";
+import { formatInteger, shortenId, formatDuration, formatSignedDuration } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import { formatInteger } from "#utils/number.ts";
-import { shortId } from "#utils/text.ts";
-import { formatDuration, formatOffset } from "#utils/time.ts";
 
 import type { Span } from "./span.ts";
 import { errorCount, traceDuration } from "./spanTree.ts";
@@ -34,7 +32,7 @@ export function TraceCompareHeader({
       <DetailsHeader>
         <Title>{root.name}</Title>
         <Subtitle>
-          {shortId(beforeId)} → {shortId(afterId)}
+          {shortenId(beforeId)} → {shortenId(afterId)}
         </Subtitle>
       </DetailsHeader>
       <Line>
@@ -46,7 +44,7 @@ export function TraceCompareHeader({
         <Info color={THEME.text}>
           {formatDuration(beforeMs)} → {formatDuration(afterMs)}
         </Info>
-        <Info>{formatOffset(afterMs - beforeMs)}</Info>
+        <Info>{formatSignedDuration(afterMs - beforeMs)}</Info>
         <Info>
           {formatInteger(beforeSpans.length)} → {formatInteger(afterSpans.length)} spans
         </Info>

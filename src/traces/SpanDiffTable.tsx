@@ -3,15 +3,14 @@ import { serviceColumn } from "#ui/ServiceName.tsx";
 import { Cell, type Column, Table } from "#ui/table/Table.tsx";
 import type { TableState } from "#ui/table/useTable.ts";
 import { THEME } from "#ui/theme.ts";
+import { formatDuration, formatSignedDuration } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import { indent } from "#utils/text.ts";
-import { formatDuration, formatOffset } from "#utils/time.ts";
 
 import type { Span } from "./span.ts";
 import { selfDelta, type SpanDiff } from "./spanDiff.ts";
 
 function changeText(row: SpanDiff) {
-  return row.change === "changed" ? formatOffset(selfDelta(row)) : row.change;
+  return row.change === "changed" ? formatSignedDuration(selfDelta(row)) : row.change;
 }
 
 function isError({ before, after }: SpanDiff) {
@@ -41,7 +40,7 @@ export function SpanDiffTable({ table, maxDeltaMs }: SpanDiffTableProps) {
       width: { grow: 3, min: 12 },
       cell: (diff) => (
         <Cell color={isError(diff) ? THEME.textError : undefined}>
-          {indent(diff.depth)}
+          {"  ".repeat(diff.depth)}
           {diff.name}
         </Cell>
       ),

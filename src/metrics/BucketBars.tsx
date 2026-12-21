@@ -2,7 +2,7 @@ import type { ColorInput } from "@opentui/core";
 
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
 import { THEME } from "#ui/theme.ts";
-import { formatInteger } from "#utils/number.ts";
+import { formatInteger } from "#utils/format.ts";
 
 import { type Bucket, bucketsOf, limitBuckets, type Distribution } from "./distribution.ts";
 import { formatMetricValue } from "./metricValue.ts";

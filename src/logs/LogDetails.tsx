@@ -7,9 +7,8 @@ import { ScrollBox } from "#ui/ScrollBox.tsx";
 import { Section } from "#ui/Section.tsx";
 import { ServiceName } from "#ui/ServiceName.tsx";
 import { THEME } from "#ui/theme.ts";
+import { formatJson, formatTime } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import { formatJson } from "#utils/text.ts";
-import { formatTime } from "#utils/time.ts";
 
 import type { Log } from "./log.ts";
 import { severityColor } from "./severityColor.ts";

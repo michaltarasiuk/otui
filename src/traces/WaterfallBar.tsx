@@ -1,8 +1,8 @@
 import { TextAttributes } from "@opentui/core";
 
 import { serviceColor, THEME } from "#ui/theme.ts";
+import { formatDuration } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import { formatDuration } from "#utils/time.ts";
 
 import type { Span } from "./span.ts";
 

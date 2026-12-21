@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { clampIndex, findIndex, type Step } from "#utils/collection.ts";
 import { isDefined } from "#utils/isDefined.ts";
+import { type Direction, findNext } from "#utils/list.ts";
 import { clamp } from "#utils/number.ts";
 
 interface TableOptions<T> {
@@ -16,12 +16,17 @@ export function useTable<T>({ rows, getId, initialSelectedId }: TableOptions<T>)
   const [selection, setSelection] = useState({ id: initialSelectedId, index: 0 });
 
   function indexOf(id: string | undefined) {
-    return findIndex(rows, (row) => getId(row) === id);
+    const index = rows.findIndex((row) => getId(row) === id);
+    return index === -1 ? undefined : index;
+  }
+
+  function nearestIndex(index: number) {
+    return rows.length === 0 ? undefined : clamp(index, 0, rows.length - 1);
   }
 
   function moveTo(target: (from: number) => number) {
     setSelection((old) => {
-      const from = indexOf(old.id) ?? clampIndex(rows, old.index);
+      const from = indexOf(old.id) ?? nearestIndex(old.index);
       const to = isDefined(from) ? target(from) : undefined;
       const row = isDefined(to) ? rows[to] : undefined;
       return isDefined(to) && isDefined(row) ? { id: getId(row), index: to } : old;
@@ -32,7 +37,7 @@ export function useTable<T>({ rows, getId, initialSelectedId }: TableOptions<T>)
   if (isDefined(index) && index !== selection.index) {
     setSelection({ ...selection, index });
   }
-  const selectedIndex = index ?? clampIndex(rows, selection.index);
+  const selectedIndex = index ?? nearestIndex(selection.index);
 
   return {
     rows,
@@ -41,16 +46,7 @@ export function useTable<T>({ rows, getId, initialSelectedId }: TableOptions<T>)
     selectedIndex,
     select: (id: string) => setSelection((old) => ({ ...old, id })),
     move: (offset: number) => moveTo((from) => clamp(from + offset, 0, rows.length - 1)),
-    moveToMatch: (step: Step, isMatch: (row: T) => boolean) =>
-      moveTo((from) => {
-        for (let distance = 1; distance < rows.length; distance++) {
-          const index = (from + step * distance + rows.length) % rows.length;
-          const row = rows[index];
-          if (isDefined(row) && isMatch(row)) {
-            return index;
-          }
-        }
-        return from;
-      }),
+    moveToMatch: (direction: Direction, isMatch: (row: T) => boolean) =>
+      moveTo((from) => findNext(rows, from, direction, isMatch) ?? from),
   };
 }

@@ -3,9 +3,9 @@ import { createContext, use } from "react";
 
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
 import { useFocus } from "#ui/keys/Focus.tsx";
+import type { Sort } from "#ui/table/sort.ts";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import type { Sort } from "#utils/sort.ts";
 
 import { Rows } from "./Rows.tsx";
 import type { TableState } from "./useTable.ts";

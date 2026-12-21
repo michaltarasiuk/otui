@@ -1,5 +1,5 @@
 import { clamp } from "#utils/number.ts";
-import { compareText } from "#utils/text.ts";
+import { compareNatural } from "#utils/text.ts";
 
 import { type AttributeValues, attributeValues } from "./attributeValues.ts";
 import type { Series } from "./series.ts";
@@ -33,7 +33,7 @@ function hasDifferentValues({ values, count }: AttributeValues, seriesCount: num
 
 function toColumns(source: AttributeSource, attributes: AttributeValues[]) {
   return attributes
-    .toSorted((a, b) => a.values.length - b.values.length || compareText(a.key, b.key))
+    .toSorted((a, b) => a.values.length - b.values.length || compareNatural(a.key, b.key))
     .map(({ key, values }) => ({ key, source, weight: columnWeight(values) }));
 }
 
@@ -55,12 +55,12 @@ export function seriesLabel(series: Series, columns: AttributeColumn[]) {
 export function sortByColumns(series: Series[], columns: AttributeColumn[]) {
   return series.toSorted((a, b) => {
     for (const column of columns) {
-      const order = compareText(cellValue(a, column), cellValue(b, column));
+      const order = compareNatural(cellValue(a, column), cellValue(b, column));
       if (order !== 0) {
         return order;
       }
     }
 
-    return compareText(a.series_id, b.series_id);
+    return compareNatural(a.series_id, b.series_id);
   });
 }

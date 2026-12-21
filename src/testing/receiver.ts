@@ -1,10 +1,9 @@
 import type { DuckDBConnection } from "@duckdb/node-api";
 
 import { startReceiver } from "#receiver/receiver.ts";
-import { LOOPBACK_HOST } from "#utils/loopback.ts";
 
 import type { OtlpRequest } from "./fixtures/otlp.ts";
-import { freePortPair } from "./freePort.ts";
+import { freePortPair, LOOPBACK_HOST } from "./freePort.ts";
 
 function flush(connection: DuckDBConnection, uri: string) {
   return connection.run("SELECT * FROM otlp_flush($uri)", { uri });

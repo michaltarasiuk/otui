@@ -1,6 +1,6 @@
+import { formatDuration, formatBytes } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import { DAY_MS, HOUR_MS, MINUTE_MS, SECOND_MS, formatDuration } from "#utils/time.ts";
-import { formatBytes } from "#utils/units.ts";
+import { DAY_MS, HOUR_MS, MINUTE_MS, SECOND_MS } from "#utils/time.ts";
 
 const MS_PER_UNIT: Record<string, number> = {
   ns: 1e-6,

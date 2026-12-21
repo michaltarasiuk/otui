@@ -1,4 +1,4 @@
-import { cycle } from "./collection.ts";
+import { cycle } from "#utils/list.ts";
 
 export interface Sort<C> {
   column: C;
@@ -8,10 +8,10 @@ export interface Sort<C> {
 export function nextSort<C>(
   columns: readonly [C, ...C[]],
   { column }: Sort<C>,
-  ascending: readonly NoInfer<C>[] = [],
+  ascendingColumns: readonly NoInfer<C>[] = [],
 ): Sort<C> {
   const next = cycle(columns, column, 1);
-  return { column: next, descending: !ascending.includes(next) };
+  return { column: next, descending: !ascendingColumns.includes(next) };
 }
 
 export function sortParams<C>({ column, descending }: Sort<C>) {

@@ -1,17 +1,16 @@
 import { TIME_BUCKET_MS, type TimeBucket, type TimeRange } from "#telemetry/timeBuckets.ts";
+import { formatTime } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import {
-  DAY_MS,
-  HOUR_MS,
-  MINUTE_MS,
-  SECOND_MS,
-  formatDay,
-  formatTime,
-  isSameDay,
-} from "#utils/time.ts";
+import { DAY_MS, HOUR_MS, MINUTE_MS, SECOND_MS } from "#utils/time.ts";
+
+const dayFormatter = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
 
 const LABEL_GAP = 2;
 const LABEL_WIDTHS = { minute: "00:00".length, second: "00:00:00".length };
+
+export function isSameDay(a: number, b: number) {
+  return new Date(a).toDateString() === new Date(b).toDateString();
+}
 
 export const TIME_SCALE_LABEL = `${TIME_BUCKET_MS / SECOND_MS}s per column`;
 
@@ -76,7 +75,7 @@ export function hiddenColumns(filled: TimeBucket[], columns: TimeBucket[]) {
 export function timeRangeLabel({ from, to }: TimeRange, nowMs = Date.now()) {
   const precision = clockPrecision(to - from);
   const time = `${formatTime(from, precision)}–${formatTime(to, precision)}`;
-  return isSameDay(from, nowMs) ? time : `${formatDay(from)} ${time}`;
+  return isSameDay(from, nowMs) ? time : `${dayFormatter.format(from)} ${time}`;
 }
 
 function tickInterval(columnWidth: number) {
@@ -104,7 +103,7 @@ export function timeAxis(columns: TimeBucket[], columnWidth: number, nowMs = Dat
     }
     const tickMs = from + untilTick;
     const time = formatTime(tickMs, precision);
-    const label = isSameDay(tickMs, labeledDayMs) ? time : `${formatDay(tickMs)} ${time}`;
+    const label = isSameDay(tickMs, labeledDayMs) ? time : `${dayFormatter.format(tickMs)} ${time}`;
     const labelStart = position * columnWidth;
     const overlaps = axis !== "" && labelStart < axis.length + LABEL_GAP;
     if (!overlaps && labelStart + label.length <= axisWidth) {

@@ -1,8 +1,7 @@
 import { serviceColumn } from "#ui/ServiceName.tsx";
 import { Cell, type Column, Table } from "#ui/table/Table.tsx";
 import type { TableState } from "#ui/table/useTable.ts";
-import { formatInteger } from "#utils/number.ts";
-import { formatTime } from "#utils/time.ts";
+import { formatInteger, formatTime } from "#utils/format.ts";
 
 import { type Metric, type MetricSort, typeLabel } from "./metric.ts";
 

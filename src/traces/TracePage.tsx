@@ -17,8 +17,8 @@ import { SearchKeys } from "#ui/search/SearchKeys.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
 import { Split } from "#ui/Split.tsx";
 import { useTable } from "#ui/table/useTable.ts";
-import { around, toggle } from "#utils/collection.ts";
 import { isDefined } from "#utils/isDefined.ts";
+import { type Direction, findNext } from "#utils/list.ts";
 
 import { canOpenLink, LinkList, linkKey } from "./LinkList.tsx";
 import { MarkKeys } from "./MarkKeys.tsx";
@@ -74,8 +74,13 @@ export function TracePage() {
     table.select(spanId);
   }
 
-  function selectMatch(candidates: Span[]) {
-    const match = candidates.find((span) => matched?.has(span.span_id) === true);
+  function isMatch(span: Span) {
+    return matched?.has(span.span_id) === true;
+  }
+
+  function selectMatch(from: Span, direction: Direction) {
+    const index = findNext(spans, spans.indexOf(from), direction, isMatch);
+    const match = isDefined(index) ? spans[index] : undefined;
     if (isDefined(match)) {
       selectSpan(match.span_id);
     }
@@ -83,7 +88,11 @@ export function TracePage() {
 
   if (jumping && search.deferredText === search.text && isDefined(selected)) {
     setJumping(false);
-    selectMatch([selected, ...around(spans, selected, 1)]);
+    if (isMatch(selected)) {
+      selectSpan(selected.span_id);
+    } else {
+      selectMatch(selected, 1);
+    }
   }
 
   const selectedSpanId = deferredSelected?.span_id;
@@ -172,13 +181,13 @@ export function TracePage() {
                   />
                   {isDefined(matched) && matched.size > 0 && (
                     <>
-                      <Key name="n" onPress={() => selectMatch(around(spans, selected, 1))}>
+                      <Key name="n" onPress={() => selectMatch(selected, 1)}>
                         next match
                       </Key>
                       <Key
                         name="shift+n"
                         description="previous match"
-                        onPress={() => selectMatch(around(spans, selected, -1))}
+                        onPress={() => selectMatch(selected, -1)}
                       />
                     </>
                   )}
@@ -202,7 +211,9 @@ export function TracePage() {
                           ? "unfold the span's children"
                           : "fold the span's children"
                       }
-                      onPress={() => setFolded((old) => toggle(old, selected.span_id))}
+                      onPress={() =>
+                        setFolded((old) => old.symmetricDifference(new Set([selected.span_id])))
+                      }
                     >
                       {folded.has(selected.span_id) ? "unfold" : "fold"}
                     </Key>

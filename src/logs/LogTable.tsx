@@ -1,9 +1,9 @@
 import { serviceColumn } from "#ui/ServiceName.tsx";
 import { Cell, type Column, MutedText, Table } from "#ui/table/Table.tsx";
 import type { TableState } from "#ui/table/useTable.ts";
+import { formatTime } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { collapseWhitespace } from "#utils/text.ts";
-import { formatTime } from "#utils/time.ts";
 
 import type { Log } from "./log.ts";
 import { severityColor } from "./severityColor.ts";

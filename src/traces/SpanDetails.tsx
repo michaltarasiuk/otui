@@ -9,8 +9,8 @@ import { ScrollBox } from "#ui/ScrollBox.tsx";
 import { Section } from "#ui/Section.tsx";
 import { ServiceName } from "#ui/ServiceName.tsx";
 import { THEME } from "#ui/theme.ts";
+import { formatDuration, formatSignedDuration, formatTime } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import { formatDuration, formatOffset, formatTime } from "#utils/time.ts";
 
 import type { Span, SpanContent } from "./span.ts";
 import { spanContentQuery } from "./traceQueries.ts";
@@ -36,7 +36,7 @@ function SpanHeader({ span }: SpanHeaderProps) {
         )}
         <Info>{span.kind}</Info>
         <Info>
-          {formatTime(span.start_time)} {formatOffset(span.offset_ms)}
+          {formatTime(span.start_time)} {formatSignedDuration(span.offset_ms)}
         </Info>
         <Info>{formatDuration(span.duration_ms)}</Info>
         {parentMissing && <Info>parent {span.parent_span_id} not received</Info>}
@@ -74,7 +74,7 @@ function EventList({ events }: EventListProps) {
         <box key={event.event_id}>
           <text fg={THEME.text}>
             {isDefined(event.offset_ms) && (
-              <span fg={THEME.textMuted}>{formatOffset(event.offset_ms)} </span>
+              <span fg={THEME.textMuted}>{formatSignedDuration(event.offset_ms)} </span>
             )}
             {event.name}
           </text>
