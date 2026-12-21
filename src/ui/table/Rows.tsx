@@ -6,31 +6,29 @@ import { Key } from "#ui/keys/KeyHints.tsx";
 import { THEME } from "#ui/theme.ts";
 import { clamp } from "#utils/number.ts";
 
-import { scrollIndicatorRow } from "./scroll.ts";
-import type { Row, Table } from "./useTable.ts";
+import type { TableState } from "./useTable.ts";
 
 interface RowsProps<T> {
-  table: Table<T>;
+  table: TableState<T>;
   halfPageKeys?: boolean;
-  children: (row: Row<T>) => React.ReactNode;
+  children: (row: T, index: number) => React.ReactNode;
 }
 
 export function Rows<T>({ table, halfPageKeys = false, children }: RowsProps<T>) {
-  const { rows } = table;
-  const selectedIndex = rows.findIndex((row) => row.isSelected);
-  const terminalSize = useTerminalSize();
+  const { rows, getId, selectedIndex = 0 } = table;
+  const terminal = useTerminalSize();
   const ref = useRef<BoxRenderable>(null);
-  const rowCount = rows.length;
-  const [measured, setMeasured] = useState({ height: rowCount, rowCount });
+  const count = rows.length;
+  const [measured, setMeasured] = useState({ height: count, count });
 
-  const isClipped = measured.height < measured.rowCount;
-  const pageSize = isClipped ? measured.height : Math.min(rowCount, terminalSize.height);
-  const maxStartIndex = rowCount - pageSize;
-  const startIndex = clamp(selectedIndex - Math.floor(pageSize / 2), 0, maxStartIndex);
-  const halfPageSize = Math.max(1, Math.floor(pageSize / 2));
+  const isClipped = measured.height < measured.count;
+  const pageSize = isClipped ? measured.height : Math.min(count, terminal.height);
+  const maxStart = count - pageSize;
+  const start = clamp(selectedIndex - Math.floor(pageSize / 2), 0, maxStart);
+  const halfPage = Math.max(1, Math.floor(pageSize / 2));
 
   function measure() {
-    setMeasured({ height: ref.current?.height ?? 0, rowCount });
+    setMeasured({ height: ref.current?.height ?? 0, count });
   }
 
   return (
@@ -45,19 +43,15 @@ export function Rows<T>({ table, halfPageKeys = false, children }: RowsProps<T>)
       <Key name="end" description="last row" onPress={() => table.move(Infinity)} />
       {halfPageKeys && (
         <>
-          <Key
-            name="ctrl+d"
-            description="half page down"
-            onPress={() => table.move(halfPageSize)}
-          />
-          <Key name="ctrl+u" description="half page up" onPress={() => table.move(-halfPageSize)} />
+          <Key name="ctrl+d" description="half page down" onPress={() => table.move(halfPage)} />
+          <Key name="ctrl+u" description="half page up" onPress={() => table.move(-halfPage)} />
         </>
       )}
       <box
         ref={ref}
         flexGrow={1}
         flexBasis={0}
-        maxHeight={rowCount}
+        maxHeight={count}
         overflow="hidden"
         onSizeChange={() => measure()}
         onMouseScroll={({ scroll }) => {
@@ -69,15 +63,15 @@ export function Rows<T>({ table, halfPageKeys = false, children }: RowsProps<T>)
         }}
       >
         <box flexShrink={0} onSizeChange={() => measure()}>
-          {rows.slice(startIndex, startIndex + pageSize).map((row) => (
-            <Fragment key={row.id}>{children(row)}</Fragment>
+          {rows.slice(start, start + pageSize).map((row, offset) => (
+            <Fragment key={getId(row)}>{children(row, start + offset)}</Fragment>
           ))}
         </box>
-        {isClipped && pageSize > 0 && maxStartIndex > 0 && (
+        {isClipped && pageSize > 0 && maxStart > 0 && (
           <text
             position="absolute"
             right={0}
-            top={scrollIndicatorRow(startIndex, pageSize, rowCount)}
+            top={Math.round((start / maxStart) * (pageSize - 1))}
             fg={THEME.textMuted}
           >
             █

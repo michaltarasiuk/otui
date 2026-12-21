@@ -9,7 +9,7 @@ import { Region, RegionKeys, useRegions } from "#ui/keys/Region.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
-import { useNavigate, useParams } from "#ui/router.tsx";
+import { useRoute, useRouter } from "#ui/router.tsx";
 import { Split } from "#ui/Split.tsx";
 import { useTable } from "#ui/table/useTable.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -28,8 +28,8 @@ import { TraceCompareHeader } from "./TraceCompareHeader.tsx";
 import { spansQuery } from "./traceQueries.ts";
 
 export function TraceComparePage() {
-  const { before, after } = useParams({ from: "/traces/$before/vs/$after" });
-  const navigate = useNavigate();
+  const { before, after } = useRoute("compare");
+  const router = useRouter();
   const connection = useConnection();
   const [isSwapped, setIsSwapped] = useState(false);
   const deferredIsSwapped = useDeferredValue(isSwapped);
@@ -45,11 +45,11 @@ export function TraceComparePage() {
 
   const allRows = diffSpans(beforeSpans.data, afterSpans.data);
   const rows = showChangedOnly ? allRows.filter((row) => hasChanged(row)) : allRows;
-  const table = useTable({ data: rows, getRowId: (row) => row.id });
+  const table = useTable({ rows: rows, getId: (row) => row.id });
   const selected = table.selected;
 
   const operations = diffOperations(beforeSpans.data, afterSpans.data);
-  const operationTable = useTable({ data: operations, getRowId: (operation) => operation.id });
+  const operationTable = useTable({ rows: operations, getId: (operation) => operation.id });
 
   const maxDeltaMs = Math.max(
     allRows.reduce((max, row) => Math.max(max, Math.abs(selfDelta(row))), 0),
@@ -59,7 +59,7 @@ export function TraceComparePage() {
   const regions = useRegions(["spans", "operations"]);
 
   function openTrace(traceId: string, spanId: string) {
-    navigate({ to: "/traces/$traceId", params: { traceId }, search: { spanId } });
+    router.push({ page: "trace", traceId, spanId });
   }
 
   function openInSlowerTrace({ before, after }: SpanDiff) {
@@ -117,7 +117,7 @@ export function TraceComparePage() {
                   open
                 </Key>
               )}
-              {table.rows.some((row) => isAddedOrRemoved(row.item)) && (
+              {table.rows.some((row) => isAddedOrRemoved(row)) && (
                 <StepKeys
                   forward="e"
                   backward="shift+e"

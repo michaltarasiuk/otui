@@ -8,7 +8,7 @@ export function BackKey() {
 
   return (
     canGoBack && (
-      <Key name="escape" onPress={() => router.history.back()}>
+      <Key name="escape" onPress={() => router.back()}>
         back
       </Key>
     )

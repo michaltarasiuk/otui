@@ -6,6 +6,7 @@ import { KeysScope } from "#ui/keys/Focus.tsx";
 import { AppKeysContext, Key } from "#ui/keys/KeyHints.tsx";
 import { PauseKey } from "#ui/keys/PauseContext.tsx";
 import { Region, RegionKeys } from "#ui/keys/Region.tsx";
+import { RouterContext } from "#ui/router.tsx";
 import { isDefined } from "#utils/isDefined.ts";
 
 import { useAppKeymap } from "./AppKeymapContext.tsx";
@@ -14,7 +15,7 @@ import { HelpOverlay } from "./HelpOverlay.tsx";
 import { PageOutlet } from "./PageOutlet.tsx";
 import { useReceiver } from "./ReceiverContext.tsx";
 import { ReceiverStatus } from "./ReceiverStatus.tsx";
-import { useRouterStore } from "./router.tsx";
+import { useAppRouter } from "./router.ts";
 import { TabBar, TabKeys } from "./TabBar.tsx";
 import { Header, Window } from "./Window.tsx";
 
@@ -23,8 +24,8 @@ export function Shell() {
   const receiver = useReceiver();
   const { regions, help, openHelp } = useAppKeymap();
   const { unmark } = useTraceMark();
-  const router = useRouterStore();
-  const { tab } = router.state;
+  const { state, router, selectTab, reset } = useAppRouter();
+  const { tab } = state;
   const [clearCount, setClearCount] = useState(0);
 
   async function clearTelemetry() {
@@ -34,7 +35,7 @@ export function Shell() {
       console.error("Failed to clear telemetry", error);
       return;
     }
-    router.reset();
+    reset();
     unmark();
     setClearCount((old) => old + 1);
     await queryClient.resetQueries();
@@ -43,7 +44,7 @@ export function Shell() {
   const appKeys = (
     <>
       <Region regions={regions} name="tabs">
-        <TabKeys active={tab} onSelect={(nextTab) => router.selectTab(nextTab)} />
+        <TabKeys active={tab} onSelect={(nextTab) => selectTab(nextTab)} />
       </Region>
       <PauseKey />
       <RegionKeys regions={regions}>next region</RegionKeys>
@@ -64,13 +65,15 @@ export function Shell() {
       <KeysScope enabled={!isDefined(help)}>
         <Header>
           <Region regions={regions} name="tabs">
-            <TabBar active={tab} onSelect={(nextTab) => router.selectTab(nextTab)} />
+            <TabBar active={tab} onSelect={(nextTab) => selectTab(nextTab)} />
           </Region>
           <ReceiverStatus />
         </Header>
         <Region key={clearCount} regions={regions} name="content">
           <AppKeysContext value={appKeys}>
-            <PageOutlet />
+            <RouterContext value={router}>
+              <PageOutlet state={state} />
+            </RouterContext>
           </AppKeysContext>
         </Region>
       </KeysScope>

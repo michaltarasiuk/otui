@@ -1,7 +1,7 @@
 import { useBindings } from "@opentui/keymap/react";
 import { createContext, type SetStateAction, use, useEffectEvent, useId } from "react";
 
-import type { Table } from "#ui/table/useTable.ts";
+import type { TableState } from "#ui/table/useTable.ts";
 import { THEME } from "#ui/theme.ts";
 import { cycle, type Step } from "#utils/collection.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -112,7 +112,7 @@ export function StepKeys({
 }
 
 interface ListKeysProps<T> {
-  table: Table<T>;
+  table: TableState<T>;
   forwardDescription: string;
   backwardDescription: string;
 }
@@ -170,12 +170,12 @@ export function SortKeys<C>({ columns, ascendingColumns = [], onChange }: SortKe
 }
 
 interface ErrorKeysProps<T> {
-  table: Table<T>;
+  table: TableState<T>;
   isError: (item: T) => boolean;
 }
 
 export function ErrorKeys<T>({ table, isError }: ErrorKeysProps<T>) {
-  if (!table.rows.some((row) => isError(row.item))) {
+  if (!table.rows.some((row) => isError(row))) {
     return null;
   }
 

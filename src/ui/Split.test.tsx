@@ -13,9 +13,9 @@ interface NumberedRowsProps {
 
 function NumberedRows({ count }: NumberedRowsProps) {
   const rows = Array.from({ length: count }, (_, index) => `row ${index + 1}`);
-  const table = useTable({ data: rows, getRowId: (row) => row });
+  const table = useTable({ rows: rows, getId: (row) => row });
 
-  return <Rows table={table}>{(row) => <text>{row.item}</text>}</Rows>;
+  return <Rows table={table}>{(row) => <text>{row}</text>}</Rows>;
 }
 
 function Details() {

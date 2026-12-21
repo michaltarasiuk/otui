@@ -1,54 +1,47 @@
-import { Cell, createColumnHelper, Table } from "#ui/table/Table.tsx";
-import type { Table as TableInstance } from "#ui/table/useTable.ts";
+import { Cell, type Column, Table } from "#ui/table/Table.tsx";
+import type { TableState } from "#ui/table/useTable.ts";
 
 import type { Metric } from "./metric.ts";
 import type { Series } from "./series.ts";
 import { type AttributeColumn, cellValue } from "./seriesColumns.ts";
 import { hasStopped, formatSeriesStats, statLabels } from "./seriesStats.ts";
 
-const columnHelper = createColumnHelper<Series>();
+const NO_ATTRIBUTES_COLUMN: Column<Series> = {
+  id: "none",
+  header: "Attributes",
+  width: { grow: 1 },
+  cell: () => <Cell muted>none</Cell>,
+};
 
 interface SeriesTableProps {
-  table: TableInstance<Series>;
+  table: TableState<Series>;
   metric: Metric;
   columns: AttributeColumn[];
   now: number;
 }
 
 export function SeriesTable({ table, metric, columns, now }: SeriesTableProps) {
-  const attributeColumns = columns.map((column) =>
-    columnHelper.display({
-      id: `${column.source}.${column.key}`,
-      header: column.key,
-      grow: column.weight,
-      cell: ({ row }) => (
-        <Cell muted={hasStopped(row.item, now)}>{cellValue(row.item, column)}</Cell>
-      ),
-    }),
-  );
-  const noAttributesColumn = columnHelper.display({
-    id: "none",
-    header: "Attributes",
-    grow: 1,
-    cell: () => <Cell muted>none</Cell>,
-  });
-  const statColumns = statLabels(metric.type).map((label) =>
-    columnHelper.display({
-      id: label,
-      header: label,
-      size: 10,
-      align: "right",
-      cell: ({ row }) => (
-        <Cell muted={hasStopped(row.item, now)}>{formatSeriesStats(metric, row.item)[label]}</Cell>
-      ),
-    }),
-  );
+  const attributeColumns = columns.map((column): Column<Series> => ({
+    id: `${column.source}.${column.key}`,
+    header: column.key,
+    width: { grow: column.weight },
+    cell: (series) => <Cell muted={hasStopped(series, now)}>{cellValue(series, column)}</Cell>,
+  }));
+  const statColumns = statLabels(metric.type).map((label): Column<Series> => ({
+    id: label,
+    header: label,
+    width: 10,
+    align: "right",
+    cell: (series) => (
+      <Cell muted={hasStopped(series, now)}>{formatSeriesStats(metric, series)[label]}</Cell>
+    ),
+  }));
 
   return (
     <Table
       table={table}
       columns={[
-        ...(attributeColumns.length === 0 ? [noAttributesColumn] : attributeColumns),
+        ...(attributeColumns.length === 0 ? [NO_ATTRIBUTES_COLUMN] : attributeColumns),
         ...statColumns,
       ]}
     />

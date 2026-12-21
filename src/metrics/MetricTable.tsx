@@ -1,57 +1,50 @@
-import { ServiceName } from "#ui/ServiceName.tsx";
-import { Cell, createColumnHelper, Table } from "#ui/table/Table.tsx";
-import type { Table as TableInstance } from "#ui/table/useTable.ts";
-import { isDefined } from "#utils/isDefined.ts";
+import { serviceColumn } from "#ui/ServiceName.tsx";
+import { Cell, type Column, Table } from "#ui/table/Table.tsx";
+import type { TableState } from "#ui/table/useTable.ts";
 import { formatInteger } from "#utils/number.ts";
 import { formatTime } from "#utils/time.ts";
 
 import { type Metric, type MetricSort, typeLabel } from "./metric.ts";
 
-const columnHelper = createColumnHelper<Metric>();
-
-const columns = [
-  columnHelper.accessor("last_time", {
+const columns: Column<Metric>[] = [
+  {
+    id: "last_time",
     header: "Time",
-    size: 12,
-    cell: (info) => <Cell muted>{formatTime(info.getValue())}</Cell>,
-  }),
-  columnHelper.accessor("service_name", {
-    header: "Service",
-    size: 18,
-    hideOrder: 3,
-    cell: (info) => {
-      const serviceName = info.getValue();
-      return <Cell muted>{isDefined(serviceName) && <ServiceName name={serviceName} />}</Cell>;
-    },
-  }),
-  columnHelper.accessor("name", {
+    width: 12,
+    cell: (metric) => <Cell muted>{formatTime(metric.last_time)}</Cell>,
+  },
+  serviceColumn({ hideOrder: 3, getName: (metric) => metric.service_name }),
+  {
+    id: "name",
     header: "Name",
-    minSize: 12,
-    grow: 1,
-    cell: (info) => <Cell>{info.getValue()}</Cell>,
-  }),
-  columnHelper.accessor("type", {
+    width: { grow: 1, min: 12 },
+    cell: (metric) => <Cell>{metric.name}</Cell>,
+  },
+  {
+    id: "type",
     header: "Type",
-    size: 13,
+    width: 13,
     hideOrder: 2,
-    cell: (info) => <Cell muted>{typeLabel(info.getValue())}</Cell>,
-  }),
-  columnHelper.accessor("unit", {
+    cell: (metric) => <Cell muted>{typeLabel(metric.type)}</Cell>,
+  },
+  {
+    id: "unit",
     header: "Unit",
-    size: 10,
+    width: 10,
     hideOrder: 1,
-    cell: (info) => <Cell muted>{info.getValue()}</Cell>,
-  }),
-  columnHelper.accessor("series_count", {
+    cell: (metric) => <Cell muted>{metric.unit}</Cell>,
+  },
+  {
+    id: "series_count",
     header: "Series",
-    size: 8,
+    width: 8,
     align: "right",
-    cell: (info) => <Cell>{formatInteger(info.getValue())}</Cell>,
-  }),
+    cell: (metric) => <Cell>{formatInteger(metric.series_count)}</Cell>,
+  },
 ];
 
 interface MetricTableProps {
-  table: TableInstance<Metric>;
+  table: TableState<Metric>;
   sort: MetricSort;
 }
 

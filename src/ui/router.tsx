@@ -2,25 +2,18 @@ import { createContext, use } from "react";
 
 import { isDefined } from "#utils/isDefined.ts";
 
-export interface Register {}
+export interface RouteRegistry {}
 
-type RegisteredLocation = Register extends { location: infer L extends { to: string } }
-  ? L
-  : { to: string };
-type To = RegisteredLocation["to"];
-type LocationOf<T extends To> = Extract<RegisteredLocation, { to: T }>;
-type ParamsTo = Extract<RegisteredLocation, { params: object }>["to"];
-type SearchTo = { [T in To]: "search" extends keyof LocationOf<T> ? T : never }[To];
-type Params<T extends ParamsTo> = Extract<RegisteredLocation, { to: T; params: object }>["params"];
-type Search<T extends SearchTo> = NonNullable<
-  Extract<RegisteredLocation, { to: T; search?: object }>["search"]
->;
+export type Route = RouteRegistry["route"];
 
-export type NavigateOptions = RegisteredLocation & { replace?: boolean };
+type PageName = Route["page"];
+
+type RouteOf<Name extends PageName> = Extract<Route, { page: Name }>;
 
 export interface Router {
-  navigate: (options: NavigateOptions) => void;
-  history: { back: () => void };
+  push: (route: Route) => void;
+  replace: (route: Route) => void;
+  back: () => void;
 }
 
 export const RouterContext = createContext<Router | undefined>(undefined);
@@ -28,52 +21,39 @@ export const RouterContext = createContext<Router | undefined>(undefined);
 export function useRouter() {
   const router = use(RouterContext);
   if (!isDefined(router)) {
-    throw new Error("useRouter must be used within a RouterProvider");
+    throw new Error("useRouter must be used within a RouterContext");
   }
   return router;
 }
 
-export function useNavigate() {
-  return useRouter().navigate;
-}
-
-interface Match {
-  location: RegisteredLocation;
+interface Page {
+  route: Route;
   canGoBack: boolean;
 }
 
-export const MatchContext = createContext<Match | undefined>(undefined);
+export const PageContext = createContext<Page | undefined>(undefined);
 
-function useMatch() {
-  const match = use(MatchContext);
-  if (!isDefined(match)) {
-    throw new Error("Route hooks must be used within a route's page");
+function usePage() {
+  const page = use(PageContext);
+  if (!isDefined(page)) {
+    throw new Error("Route hooks must be used within a page");
   }
-  return match;
+  return page;
 }
 
-function useLocation<T extends To>(from: T) {
-  const { location } = useMatch();
-  if (location.to !== from) {
-    throw new Error(`Expected the route ${from}, but the page is ${location.to}`);
-  }
-  return location;
+function isRouteOf<Name extends PageName>(route: Route, name: Name): route is RouteOf<Name> {
+  return route.page === name;
 }
 
-export function useParams<T extends ParamsTo>({ from }: { from: T }) {
-  const location = useLocation(from);
-  if (!("params" in location)) {
-    throw new Error(`The route ${from} has no params`);
+export function useRoute<Name extends PageName>(name: Name) {
+  const { route } = usePage();
+  const { page } = route;
+  if (!isRouteOf(route, name)) {
+    throw new Error(`Expected the ${name} page, but the page is ${page}`);
   }
-  return location.params as Params<T>;
-}
-
-export function useSearch<T extends SearchTo>({ from }: { from: T }) {
-  const location = useLocation(from);
-  const search = "search" in location ? location.search : undefined;
-  return (search ?? {}) as Search<T>;
+  return route;
 }
 
 export function useCanGoBack() {
-  return useMatch().canGoBack;
+  return usePage().canGoBack;
 }

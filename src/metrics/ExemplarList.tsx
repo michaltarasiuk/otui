@@ -3,8 +3,8 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useConnection } from "#query/ConnectionContext.ts";
 import { Description } from "#ui/Details.tsx";
 import { Section } from "#ui/Section.tsx";
-import { Cell, createColumnHelper, TableRow } from "#ui/table/Table.tsx";
-import type { Table } from "#ui/table/useTable.ts";
+import { Cell, type Column, TableRow } from "#ui/table/Table.tsx";
+import type { TableState } from "#ui/table/useTable.ts";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { formatTime } from "#utils/time.ts";
@@ -13,8 +13,6 @@ import type { Metric } from "./metric.ts";
 import { exemplarsQuery } from "./metricQueries.ts";
 import { formatMetricValue } from "./metricValue.ts";
 import type { Exemplar } from "./series.ts";
-
-const columnHelper = createColumnHelper<Exemplar>();
 
 function traceLabel({ trace_id, span_id, is_trace_stored }: Exemplar) {
   if (!isDefined(trace_id)) {
@@ -28,7 +26,7 @@ interface ExemplarListProps {
   metric: Metric;
   seriesId: string;
   windowMs: number | undefined;
-  table: Table<Exemplar>;
+  table: TableState<Exemplar>;
 }
 
 export function ExemplarList({ metric, seriesId, windowMs, table }: ExemplarListProps) {
@@ -44,30 +42,38 @@ export function ExemplarList({ metric, seriesId, windowMs, table }: ExemplarList
     return null;
   }
 
-  const columns = [
-    columnHelper.accessor("time", {
+  const columns: Column<Exemplar>[] = [
+    {
+      id: "time",
       header: "Time",
-      size: 12,
-      cell: (info) => <Cell muted>{formatTime(info.getValue())}</Cell>,
-    }),
-    columnHelper.accessor("value", {
+      width: 12,
+      cell: (exemplar) => <Cell muted>{formatTime(exemplar.time)}</Cell>,
+    },
+    {
+      id: "value",
       header: "Value",
-      size: 10,
+      width: 10,
       align: "right",
-      cell: (info) => <Cell>{formatMetricValue(info.getValue(), metric.unit)}</Cell>,
-    }),
-    columnHelper.display({
+      cell: (exemplar) => <Cell>{formatMetricValue(exemplar.value, metric.unit)}</Cell>,
+    },
+    {
       id: "trace",
       header: "Trace",
-      grow: 1,
-      cell: ({ row }) => <Cell muted={!row.item.is_trace_stored}>{traceLabel(row.item)}</Cell>,
-    }),
+      width: { grow: 1 },
+      cell: (exemplar) => <Cell muted={!exemplar.is_trace_stored}>{traceLabel(exemplar)}</Cell>,
+    },
   ];
 
   return (
     <Section title="Exemplars">
-      {table.rows.map((row) => (
-        <TableRow key={row.id} columns={columns} row={row} />
+      {table.rows.map((exemplar, index) => (
+        <TableRow
+          key={table.getId(exemplar)}
+          table={table}
+          columns={columns}
+          row={exemplar}
+          index={index}
+        />
       ))}
     </Section>
   );

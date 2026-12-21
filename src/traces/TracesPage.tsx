@@ -17,7 +17,7 @@ import { ErrorKeys, Key, KeyHints, SortKeys } from "#ui/keys/KeyHints.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { Chip, Count, PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
-import { useNavigate } from "#ui/router.tsx";
+import { useRouter } from "#ui/router.tsx";
 import { SearchInput } from "#ui/search/SearchInput.tsx";
 import { SearchKeys } from "#ui/search/SearchKeys.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
@@ -58,7 +58,7 @@ function TracesHistogram({ filters, selected }: TracesHistogramProps) {
 }
 
 export function TracesPage() {
-  const navigate = useNavigate();
+  const router = useRouter();
   const connection = useConnection();
   const { marked, mark, unmark } = useTraceMark();
   const { height = 0 } = useAvailableSize();
@@ -81,7 +81,7 @@ export function TracesPage() {
 
   const { traces, totalCount } = traceList.data;
 
-  const table = useTable({ data: traces, getRowId: (trace) => trace.trace_id });
+  const table = useTable({ rows: traces, getId: (trace) => trace.trace_id });
   const selected = table.selected;
   const markedTraceId = marked?.traceId;
   const markedDurationOptions = traceDurationQuery(connection, markedTraceId ?? "");
@@ -130,10 +130,10 @@ export function TracesPage() {
             <Key
               name="return"
               onPress={() =>
-                navigate({
-                  to: "/traces/$traceId",
-                  params: { traceId: selected.trace_id },
-                  search: { spanId: selected.operation_span_id ?? undefined },
+                router.push({
+                  page: "trace",
+                  traceId: selected.trace_id,
+                  spanId: selected.operation_span_id ?? undefined,
                 })
               }
             >

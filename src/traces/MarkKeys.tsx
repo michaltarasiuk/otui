@@ -1,5 +1,5 @@
 import { Key } from "#ui/keys/KeyHints.tsx";
-import { useNavigate } from "#ui/router.tsx";
+import { useRouter } from "#ui/router.tsx";
 import { isDefined } from "#utils/isDefined.ts";
 
 import { type MarkedTrace, sameRoot } from "./trace.ts";
@@ -12,7 +12,7 @@ interface MarkKeysProps {
 }
 
 export function MarkKeys({ trace, marked, onMark, onUnmark }: MarkKeysProps) {
-  const navigate = useNavigate();
+  const router = useRouter();
   const isMarked = marked?.traceId === trace.traceId;
 
   return (
@@ -31,10 +31,7 @@ export function MarkKeys({ trace, marked, onMark, onUnmark }: MarkKeysProps) {
           name="v"
           description="compare with the marked trace, which has the same root span"
           onPress={() =>
-            navigate({
-              to: "/traces/$before/vs/$after",
-              params: { before: marked.traceId, after: trace.traceId },
-            })
+            router.push({ page: "compare", before: marked.traceId, after: trace.traceId })
           }
         >
           compare
