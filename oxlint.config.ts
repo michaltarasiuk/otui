@@ -2,6 +2,7 @@ import { defineConfig } from "oxlint";
 
 export default defineConfig({
   plugins: ["typescript", "unicorn", "oxc", "react", "import"],
+  ignorePatterns: [".agents/**", ".claude/skills/**"],
   jsPlugins: ["./oxlint-plugin.ts"],
   options: { denyWarnings: true, reportUnusedDisableDirectives: "warn", typeAware: true },
   settings: { "react-hooks": { additionalEffectHooks: "useBindings" } },

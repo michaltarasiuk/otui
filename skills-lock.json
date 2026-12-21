@@ -1,5 +1,12 @@
 {
   "skills": {
+    "architect": {
+      "commit": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
+      "computedHash": "75d659d5af17927d4d01b95feb82e3f88f5c00cbcc7efb27ccf5b35f8d2a4f27",
+      "skillPath": "harness/pstack/claude-code/skills/architect/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
+    },
     "no-comments": {
       "commit": "ddb8f8d2a0ba1b73f23431b5f03c80a3dfc6a108",
       "computedHash": "1de806dd7db5b65c0d06cda8485be3bc368ae7005c5bb269098bef1fa64b686a",
@@ -14,6 +21,97 @@
       "sourceType": "well-known",
       "sourceUrl": "https://opentui.com",
       "wellKnownDigest": "sha256:d72ca082e14fe016815cbe20d4143a0dfb574f70452f696aeffda4e7c3150cac"
+    },
+    "poteto-mode": {
+      "commit": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
+      "computedHash": "67a77f5d3b134feb7e2b656f6aeaf9414aa924b013f2fb293f8c4aac83ec2385",
+      "skillPath": "harness/pstack/claude-code/skills/poteto-mode/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
+    },
+    "principle-boundary-discipline": {
+      "commit": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
+      "computedHash": "a71373be3a3262d674bc2072f04163be9e1c2c87771068bfd027f757266facee",
+      "skillPath": "harness/pstack/claude-code/skills/principle-boundary-discipline/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
+    },
+    "principle-exhaust-the-design-space": {
+      "commit": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
+      "computedHash": "223970dbf26021ca33726e793017dbbeac919edfbd6873d5e9d5eff2babb9bec",
+      "skillPath": "harness/pstack/claude-code/skills/principle-exhaust-the-design-space/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
+    },
+    "principle-foundational-thinking": {
+      "commit": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
+      "computedHash": "c5428edcaddf914cac196eb49fb4f344103b1feef9eb9ba315213cf128727b2a",
+      "skillPath": "harness/pstack/claude-code/skills/principle-foundational-thinking/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
+    },
+    "principle-laziness-protocol": {
+      "commit": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
+      "computedHash": "23fb5314b8b2bfb6c2b783892e791aca6c59c69313b714eecc11704e4a2d38cb",
+      "skillPath": "harness/pstack/claude-code/skills/principle-laziness-protocol/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
+    },
+    "principle-migrate-callers-then-delete-legacy-apis": {
+      "commit": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
+      "computedHash": "23afe0ad1c7daa04d8dd306be2f132809dfb18fa7b783d85f749fe83b71d8784",
+      "skillPath": "harness/pstack/claude-code/skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
+    },
+    "principle-minimize-reader-load": {
+      "commit": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
+      "computedHash": "97f5f52cf69ce89e0fb1fc9c1e150cf2e7cb75fe6e48b1bee29d62d253bccfed",
+      "skillPath": "harness/pstack/claude-code/skills/principle-minimize-reader-load/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
+    },
+    "principle-model-the-domain": {
+      "commit": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
+      "computedHash": "a9c5c59b7a3a4f9b60c1b462ebedad84c26c6cf3848af995269dc8eae7391157",
+      "skillPath": "harness/pstack/claude-code/skills/principle-model-the-domain/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
+    },
+    "principle-prove-it-works": {
+      "commit": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
+      "computedHash": "e1903c637f60b63a8ded3ca9ec60d132190f0473085581be7fcf1fb8cb18bb49",
+      "skillPath": "harness/pstack/claude-code/skills/principle-prove-it-works/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
+    },
+    "principle-redesign-from-first-principles": {
+      "commit": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
+      "computedHash": "c6b2348402c9c1a4d3b43ab695ad8dbb6a92b19e02e08f6395146ab9b1b61ce9",
+      "skillPath": "harness/pstack/claude-code/skills/principle-redesign-from-first-principles/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
+    },
+    "principle-subtract-before-you-add": {
+      "commit": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
+      "computedHash": "97e61b7e5e8fa4aa1673b1d1d3a5508f5f36cc2f888866caf68992469569171e",
+      "skillPath": "harness/pstack/claude-code/skills/principle-subtract-before-you-add/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
+    },
+    "principle-test-behavior-not-implementation": {
+      "commit": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
+      "computedHash": "b93367ed8c011dcdff2af67197a669d6b2270972f5a2c606d4fd7c6188752417",
+      "skillPath": "harness/pstack/claude-code/skills/principle-test-behavior-not-implementation/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
+    },
+    "principle-type-system-discipline": {
+      "commit": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
+      "computedHash": "f8182ea7c103809db288517b608c868dc304dd5ccc63c0bfb5fb9f7fd9632751",
+      "skillPath": "harness/pstack/claude-code/skills/principle-type-system-discipline/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
     },
     "typescript-best-practices": {
       "commit": "ddb8f8d2a0ba1b73f23431b5f03c80a3dfc6a108",
