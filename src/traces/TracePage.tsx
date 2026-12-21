@@ -37,7 +37,7 @@ import { TraceHeader } from "./TraceHeader.tsx";
 import { useTraceMark } from "./TraceMarkContext.tsx";
 import { spanContentQuery, spanMatchesQuery, spansQuery } from "./traceQueries.ts";
 
-export function WaterfallPage() {
+export function TracePage() {
   const { traceId, spanId } = useRoute("trace");
   const router = useRouter();
   const connection = useConnection();
