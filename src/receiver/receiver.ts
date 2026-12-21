@@ -10,7 +10,7 @@ import {
 import { z } from "zod";
 
 import { installMacros } from "#telemetry/macros.ts";
-import { errorMessage, StartupError } from "#utils/error.ts";
+import { errorMessage, UserError } from "#utils/error.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { SECOND_MS } from "#utils/time.ts";
 
@@ -40,7 +40,7 @@ async function loadOtlp(connection: DuckDBConnection) {
     await connection.run("INSTALL otlp FROM community");
     await connection.run("LOAD otlp");
   } catch (error) {
-    throw new StartupError(
+    throw new UserError(
       "couldn't install DuckDB's otlp extension; " +
         "the first run downloads it, so it needs network access once\n" +
         errorMessage(error),
@@ -80,7 +80,7 @@ async function serveOtlp(connection: DuckDBConnection, { host, httpPort, grpcPor
     const message = addressInUseRe.test(reason)
       ? `couldn't listen on ${ports}; another OTLP receiver may be using them, so pick other ports with --http-port and --grpc-port`
       : `couldn't start the OTLP receiver on ${ports}`;
-    throw new StartupError(`${message}\n${reason}`, { cause: error });
+    throw new UserError(`${message}\n${reason}`, { cause: error });
   }
   const [http, grpc] = OtlpServeRows.parse(reader.getRowObjectsJS());
   return { httpUrl: http.listen_url, grpcUrl: grpc.listen_url };

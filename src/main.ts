@@ -1,7 +1,7 @@
 import { startTui } from "#app/tui.tsx";
 import { startMcpServer } from "#mcp/mcpServer.ts";
 import { startReceiver } from "#receiver/receiver.ts";
-import { StartupError } from "#utils/error.ts";
+import { UserError } from "#utils/error.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { MINUTE_MS } from "#utils/time.ts";
 
@@ -56,7 +56,7 @@ if (options.httpPort === options.grpcPort) {
 try {
   await run(options);
 } catch (error) {
-  if (!(error instanceof StartupError)) {
+  if (!(error instanceof UserError)) {
     throw error;
   }
   for (const line of error.message.split("\n")) {
