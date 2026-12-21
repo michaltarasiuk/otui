@@ -6,7 +6,6 @@ import { SeriesPage } from "#metrics/SeriesPage.tsx";
 import { TraceComparePage } from "#traces/TraceComparePage.tsx";
 import { TracePage } from "#traces/TracePage.tsx";
 import { TracesPage } from "#traces/TracesPage.tsx";
-import { AvailableSizeContext, useAvailableSize } from "#ui/AvailableSizeContext.tsx";
 import { ErrorBoundary } from "#ui/ErrorBoundary.tsx";
 import { PageContext } from "#ui/router.tsx";
 
@@ -29,26 +28,23 @@ interface PageOutletProps {
 export function PageOutlet({ state: latestState }: PageOutletProps) {
   const state = useDeferredValue(latestState);
   const current = currentEntry(state);
-  const { width, height = 0 } = useAvailableSize();
 
   return (
     <box flexGrow={1}>
-      <AvailableSizeContext value={{ width, height: height - 1 }}>
-        <Suspense fallback={<PageLoading />}>
-          {allEntries(state).map(({ entry, canGoBack }) => {
-            const { component: Page, errorText } = PAGES[entry.route.page];
-            return (
-              <Activity key={entry.key} mode={entry === current ? "visible" : "hidden"}>
-                <PageContext value={{ route: entry.route, canGoBack }}>
-                  <ErrorBoundary fallback={<PageError text={errorText} />}>
-                    <Page />
-                  </ErrorBoundary>
-                </PageContext>
-              </Activity>
-            );
-          })}
-        </Suspense>
-      </AvailableSizeContext>
+      <Suspense fallback={<PageLoading />}>
+        {allEntries(state).map(({ entry, canGoBack }) => {
+          const { component: Page, errorText } = PAGES[entry.route.page];
+          return (
+            <Activity key={entry.key} mode={entry === current ? "visible" : "hidden"}>
+              <PageContext value={{ route: entry.route, canGoBack }}>
+                <ErrorBoundary fallback={<PageError text={errorText} />}>
+                  <Page />
+                </ErrorBoundary>
+              </PageContext>
+            </Activity>
+          );
+        })}
+      </Suspense>
     </box>
   );
 }

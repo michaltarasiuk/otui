@@ -12,8 +12,7 @@ import { PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
 import { useRoute, useRouter } from "#ui/router.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
-import { SearchInput } from "#ui/search/SearchInput.tsx";
-import { SearchKeys } from "#ui/search/SearchKeys.tsx";
+import { Search } from "#ui/search/Search.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
 import { Split } from "#ui/Split.tsx";
 import { useTable } from "#ui/table/useTable.ts";
@@ -156,8 +155,11 @@ export function TracePage() {
           )}
         </PageBody>
         <KeyHints>
-          <SearchInput search={search} placeholder="span name, service, attribute, or key=value" />
-          <SearchKeys search={search} onApply={() => setJumping(true)} />
+          <Search
+            search={search}
+            placeholder="span name, service, attribute, or key=value"
+            onApply={() => setJumping(true)}
+          />
           {search.text === "" && <BackKey />}
           <Key name="l" onPress={() => router.push({ page: "logs", traceId })}>
             logs

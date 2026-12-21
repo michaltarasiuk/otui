@@ -17,8 +17,7 @@ import { PageBody } from "#ui/PageBody.tsx";
 import { Chip, Count, PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
 import { useRouter } from "#ui/router.tsx";
-import { SearchInput } from "#ui/search/SearchInput.tsx";
-import { SearchKeys } from "#ui/search/SearchKeys.tsx";
+import { Search } from "#ui/search/Search.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
 import { nextSort } from "#ui/table/sort.ts";
 import { useTable } from "#ui/table/useTable.ts";
@@ -122,8 +121,7 @@ export function TracesPage() {
         )}
       </PageBody>
       <KeyHints>
-        <SearchInput search={search} placeholder="trace name, service, ID, or key=value" />
-        <SearchKeys search={search} />
+        <Search search={search} placeholder="trace name, service, ID, or key=value" />
         {isDefined(selected) && (
           <>
             <Key
