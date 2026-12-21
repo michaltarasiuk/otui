@@ -1,3 +1,5 @@
+import { isDefined } from "#utils/isDefined.ts";
+
 const REPOSITORY = "michaltarasiuk/otui";
 
 const SECTIONS = [
@@ -6,7 +8,7 @@ const SECTIONS = [
 ];
 
 const [tag] = process.argv.slice(2);
-if (tag === undefined) {
+if (!isDefined(tag)) {
   console.error("Usage: bun scripts/release-notes.ts <tag>");
   process.exit(1);
 }
