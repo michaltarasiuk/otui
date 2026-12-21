@@ -33,10 +33,8 @@ export function Rows<T>({ table, halfPageKeys = false, children }: RowsProps<T>)
 
   return (
     <>
-      <Key name="down" description="next row" onPress={() => table.move(1)} />
-      <Key name="j" description="next row" onPress={() => table.move(1)} />
-      <Key name="up" description="previous row" onPress={() => table.move(-1)} />
-      <Key name="k" description="previous row" onPress={() => table.move(-1)} />
+      <Key name="down" alias="j" description="next row" onPress={() => table.move(1)} />
+      <Key name="up" alias="k" description="previous row" onPress={() => table.move(-1)} />
       <Key name="pagedown" description="next page" onPress={() => table.move(pageSize)} />
       <Key name="pageup" description="previous page" onPress={() => table.move(-pageSize)} />
       <Key name="home" description="first row" onPress={() => table.move(-Infinity)} />

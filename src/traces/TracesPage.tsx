@@ -7,13 +7,12 @@ import type { TimeRange } from "#telemetry/timeBuckets.ts";
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
 import { Meta } from "#ui/Details.tsx";
 import { HistogramBoundary } from "#ui/histogram/HistogramBoundary.tsx";
-import { RangeKeys } from "#ui/histogram/RangeKeys.tsx";
 import { timeRangeLabel } from "#ui/histogram/timeColumns.ts";
 import { fitsHistogram, TimeHistogram } from "#ui/histogram/TimeHistogram.tsx";
 import { useTimeRange } from "#ui/histogram/useTimeRange.ts";
 import { BackKey } from "#ui/keys/BackKey.tsx";
 import { CopyKey } from "#ui/keys/Clipboard.tsx";
-import { ErrorKeys, Key, KeyHints, SortKeys } from "#ui/keys/KeyHints.tsx";
+import { Key, KeyHints } from "#ui/keys/KeyHints.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { Chip, Count, PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
@@ -25,6 +24,7 @@ import { useTable } from "#ui/table/useTable.ts";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { formatShownCount } from "#utils/number.ts";
+import { nextSort } from "#utils/sort.ts";
 import { formatDuration } from "#utils/time.ts";
 
 import { MarkKeys } from "./MarkKeys.tsx";
@@ -153,7 +153,18 @@ export function TracesPage() {
             </CopyKey>
           </>
         )}
-        <ErrorKeys table={table} isError={(trace) => hasErrors(trace)} />
+        {table.rows.some((trace) => hasErrors(trace)) && (
+          <>
+            <Key name="e" onPress={() => table.moveToMatch(1, (trace) => hasErrors(trace))}>
+              next error
+            </Key>
+            <Key
+              name="shift+e"
+              description="previous error"
+              onPress={() => table.moveToMatch(-1, (trace) => hasErrors(trace))}
+            />
+          </>
+        )}
         {search.text === "" &&
           (isDefined(timeRange.selected) ? (
             <Key name="escape" onPress={() => timeRange.clear()}>
@@ -163,12 +174,33 @@ export function TracesPage() {
             <BackKey />
           ))}
         {isDefined(histogram) && histogram.buckets.length > 0 && (
-          <RangeKeys timeRange={timeRange} filled={histogram.buckets} />
+          <>
+            <Key
+              name="right"
+              description="later range"
+              onPress={() => timeRange.step(histogram.buckets, 1)}
+            >
+              range
+            </Key>
+            <Key
+              name="left"
+              description="earlier range"
+              onPress={() => timeRange.step(histogram.buckets, -1)}
+            />
+          </>
         )}
         <Key name="s" onPress={() => setErrorsOnly((old) => !old)}>
           status
         </Key>
-        <SortKeys columns={TRACE_SORT_COLUMNS} onChange={(action) => setSort(action)} />
+        <Key name="o" onPress={() => setSort((old) => nextSort(TRACE_SORT_COLUMNS, old))}>
+          sort
+        </Key>
+        <Key
+          name="shift+o"
+          onPress={() => setSort((old) => ({ ...old, descending: !old.descending }))}
+        >
+          reverse
+        </Key>
       </KeyHints>
     </box>
   );

@@ -5,8 +5,8 @@ import { useDeferredValue, useRef, useState } from "react";
 import { useConnection } from "#query/ConnectionContext.ts";
 import { BackKey } from "#ui/keys/BackKey.tsx";
 import { CopyKey } from "#ui/keys/Clipboard.tsx";
-import { ErrorKeys, Key, KeyHints, ListKeys, StepKeys } from "#ui/keys/KeyHints.tsx";
-import { Region, RegionKeys, useRegions } from "#ui/keys/Region.tsx";
+import { Key, KeyHints } from "#ui/keys/KeyHints.tsx";
+import { Region, RegionsContext, useRegions } from "#ui/keys/Region.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
@@ -105,122 +105,149 @@ export function WaterfallPage() {
   }
 
   return (
-    <box flexGrow={1}>
-      <PageBody>
-        {traceSpans.isError || spanMatches.isError ? (
-          <Placeholder text="Failed to load trace" variant="error" />
-        ) : !isDefined(root) || !isDefined(deferredSelected) ? (
-          <Placeholder text="This trace is no longer stored" />
-        ) : (
-          <>
-            <PageHeader>
-              <TraceHeader
-                traceId={traceId}
-                root={root}
-                spans={spans}
-                matchCount={matched?.size}
-                durationMs={durationMs}
-              />
-            </PageHeader>
-            <Split>
-              <Region regions={regions} name="spans">
-                <SpanWaterfall
-                  table={table}
-                  traceDurationMs={durationMs}
-                  hiddenCounts={hiddenCounts(spans, folded)}
-                  highlightedSpanIds={highlighted}
+    <RegionsContext value={regions}>
+      <box flexGrow={1}>
+        <PageBody>
+          {traceSpans.isError || spanMatches.isError ? (
+            <Placeholder text="Failed to load trace" variant="error" />
+          ) : !isDefined(root) || !isDefined(deferredSelected) ? (
+            <Placeholder text="This trace is no longer stored" />
+          ) : (
+            <>
+              <PageHeader>
+                <TraceHeader
+                  traceId={traceId}
+                  root={root}
+                  spans={spans}
+                  matchCount={matched?.size}
+                  durationMs={durationMs}
                 />
-              </Region>
-              <SpanDetails
-                key={deferredSelected.span_id}
-                ref={detailsRef}
-                traceId={traceId}
-                span={deferredSelected}
-              >
-                <Region regions={regions} name="links">
-                  <LinkList traceId={traceId} table={linkTable} />
+              </PageHeader>
+              <Split>
+                <Region name="spans">
+                  <SpanWaterfall
+                    table={table}
+                    traceDurationMs={durationMs}
+                    hiddenCounts={hiddenCounts(spans, folded)}
+                    highlightedSpanIds={highlighted}
+                  />
                 </Region>
-              </SpanDetails>
-            </Split>
-          </>
-        )}
-      </PageBody>
-      <KeyHints>
-        <SearchInput search={search} placeholder="span name, service, attribute, or key=value" />
-        <SearchKeys search={search} onApply={() => setJumping(true)} />
-        {search.text === "" && <BackKey />}
-        <Key name="l" onPress={() => router.push({ page: "logs", traceId })}>
-          logs
-        </Key>
-        {isDefined(root) && (
-          <MarkKeys
-            trace={{ traceId, root: { service_name: root.service_name, name: root.name } }}
-            marked={marked}
-            onMark={mark}
-            onUnmark={unmark}
-          />
-        )}
-        {isDefined(selected) && (
-          <>
-            <Region regions={regions} name="spans">
-              <Key
-                name="shift+l"
-                description="logs of the selected span"
-                onPress={() => router.push({ page: "logs", traceId, spanId: selected.span_id })}
-              />
-              {isDefined(matched) && matched.size > 0 && (
-                <StepKeys
-                  forward="n"
-                  backward="shift+n"
-                  backwardDescription="previous match"
-                  onStep={(step) => selectMatch(around(spans, selected, step))}
+                <SpanDetails
+                  key={deferredSelected.span_id}
+                  ref={detailsRef}
+                  traceId={traceId}
+                  span={deferredSelected}
                 >
-                  next match
-                </StepKeys>
+                  <Region name="links">
+                    <LinkList traceId={traceId} table={linkTable} />
+                  </Region>
+                </SpanDetails>
+              </Split>
+            </>
+          )}
+        </PageBody>
+        <KeyHints>
+          <SearchInput search={search} placeholder="span name, service, attribute, or key=value" />
+          <SearchKeys search={search} onApply={() => setJumping(true)} />
+          {search.text === "" && <BackKey />}
+          <Key name="l" onPress={() => router.push({ page: "logs", traceId })}>
+            logs
+          </Key>
+          {isDefined(root) && (
+            <MarkKeys
+              trace={{ traceId, root: { service_name: root.service_name, name: root.name } }}
+              marked={marked}
+              onMark={mark}
+              onUnmark={unmark}
+            />
+          )}
+          {isDefined(selected) && (
+            <>
+              {regions.active === "spans" && (
+                <>
+                  <Key
+                    name="shift+l"
+                    description="logs of the selected span"
+                    onPress={() => router.push({ page: "logs", traceId, spanId: selected.span_id })}
+                  />
+                  {isDefined(matched) && matched.size > 0 && (
+                    <>
+                      <Key name="n" onPress={() => selectMatch(around(spans, selected, 1))}>
+                        next match
+                      </Key>
+                      <Key
+                        name="shift+n"
+                        description="previous match"
+                        onPress={() => selectMatch(around(spans, selected, -1))}
+                      />
+                    </>
+                  )}
+                  {table.rows.some((span) => span.is_error) && (
+                    <>
+                      <Key name="e" onPress={() => table.moveToMatch(1, (span) => span.is_error)}>
+                        next error
+                      </Key>
+                      <Key
+                        name="shift+e"
+                        description="previous error"
+                        onPress={() => table.moveToMatch(-1, (span) => span.is_error)}
+                      />
+                    </>
+                  )}
+                  {descendantCount(spans, selected) > 0 && (
+                    <Key
+                      name="space"
+                      description={
+                        folded.has(selected.span_id)
+                          ? "unfold the span's children"
+                          : "fold the span's children"
+                      }
+                      onPress={() => setFolded((old) => toggle(old, selected.span_id))}
+                    >
+                      {folded.has(selected.span_id) ? "unfold" : "fold"}
+                    </Key>
+                  )}
+                  <Key
+                    name="c"
+                    description={
+                      showCriticalPath ? "show every span" : "highlight the critical path"
+                    }
+                    onPress={() => setShowCriticalPath((old) => !old)}
+                  >
+                    {showCriticalPath ? "all spans" : "critical"}
+                  </Key>
+                  <CopyKey name="y" text={selected.span_id} description="copy the span's ID">
+                    copy id
+                  </CopyKey>
+                  <CopyKey name="shift+y" text={traceId} description="copy the trace's ID" />
+                </>
               )}
-              <ErrorKeys table={table} isError={(span) => span.is_error} />
-              {descendantCount(spans, selected) > 0 && (
-                <Key
-                  name="space"
-                  description={
-                    folded.has(selected.span_id)
-                      ? "unfold the span's children"
-                      : "fold the span's children"
-                  }
-                  onPress={() => setFolded((old) => toggle(old, selected.span_id))}
-                >
-                  {folded.has(selected.span_id) ? "unfold" : "fold"}
+              <ScrollKeys target={detailsRef} />
+            </>
+          )}
+          {regions.active === "links" && (
+            <>
+              <Key
+                name="down"
+                alias="j"
+                description="next link"
+                onPress={() => linkTable.move(1)}
+              />
+              <Key
+                name="up"
+                alias="k"
+                description="previous link"
+                onPress={() => linkTable.move(-1)}
+              />
+              {isDefined(link) && canOpenLink(link, traceId, spans) && (
+                <Key name="return" onPress={() => openLink(link)}>
+                  open link
                 </Key>
               )}
-              <Key
-                name="c"
-                description={showCriticalPath ? "show every span" : "highlight the critical path"}
-                onPress={() => setShowCriticalPath((old) => !old)}
-              >
-                {showCriticalPath ? "all spans" : "critical"}
-              </Key>
-              <CopyKey name="y" text={selected.span_id} description="copy the span's ID">
-                copy id
-              </CopyKey>
-              <CopyKey name="shift+y" text={traceId} description="copy the trace's ID" />
-            </Region>
-            <ScrollKeys target={detailsRef} />
-          </>
-        )}
-        <Region regions={regions} name="links">
-          <ListKeys
-            table={linkTable}
-            forwardDescription="next link"
-            backwardDescription="previous link"
-          />
-          {isDefined(link) && canOpenLink(link, traceId, spans) && (
-            <Key name="return" onPress={() => openLink(link)}>
-              open link
-            </Key>
+            </>
           )}
-        </Region>
-        <RegionKeys regions={regions} />
-      </KeyHints>
-    </box>
+        </KeyHints>
+      </box>
+    </RegionsContext>
   );
 }

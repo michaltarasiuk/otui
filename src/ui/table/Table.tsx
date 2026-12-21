@@ -3,7 +3,6 @@ import { createContext, use } from "react";
 
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
 import { useFocus } from "#ui/keys/Focus.tsx";
-import { useIsEditing } from "#ui/keys/useIsEditing.ts";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import type { Sort } from "#utils/sort.ts";
@@ -150,8 +149,7 @@ interface TableRowProps<T> {
 }
 
 export function TableRow<T>({ table, columns, row, index }: TableRowProps<T>) {
-  const { focused, requestFocus } = useFocus();
-  const editing = useIsEditing();
+  const { focused, editing, focus } = useFocus();
   const selected = index === table.selectedIndex;
   const highlighted = selected && focused && !editing;
   const text = highlighted ? THEME.textSelected : THEME.text;
@@ -160,7 +158,7 @@ export function TableRow<T>({ table, columns, row, index }: TableRowProps<T>) {
     <RowBox
       backgroundColor={highlighted ? THEME.backgroundSelected : THEME.background}
       onLeftClick={() => {
-        requestFocus();
+        focus();
         table.select(table.getId(row));
       }}
     >

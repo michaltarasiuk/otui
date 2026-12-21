@@ -46,7 +46,7 @@ export function PauseKey() {
   const { isPaused, toggle } = usePause();
 
   return (
-    <Key name="p" onPress={() => toggle()}>
+    <Key name="p" global onPress={() => toggle()}>
       {isPaused ? "resume" : "pause"}
     </Key>
   );

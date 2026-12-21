@@ -1,14 +1,10 @@
-import { useBindings } from "@opentui/keymap/react";
-import { createContext, type SetStateAction, use, useEffectEvent, useId } from "react";
+import { useKeymap } from "@opentui/keymap/react";
+import { createContext, use, useEffect, useEffectEvent, useId } from "react";
 
-import type { TableState } from "#ui/table/useTable.ts";
 import { THEME } from "#ui/theme.ts";
-import { cycle, type Step } from "#utils/collection.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import type { Sort } from "#utils/sort.ts";
 
-import { FocusRoot, useFocus } from "./Focus.tsx";
-import { useIsEditing } from "./useIsEditing.ts";
+import { useFocus } from "./Focus.tsx";
 
 export const AppKeysContext = createContext<React.ReactNode>(undefined);
 
@@ -20,48 +16,50 @@ export function KeyHints({ children }: KeyHintsProps) {
   return (
     <box height={1} flexShrink={0} flexDirection="row" gap={2} paddingX={1} overflow="hidden">
       {children}
-      <FocusRoot>{use(AppKeysContext)}</FocusRoot>
+      {use(AppKeysContext)}
     </box>
   );
 }
 
 interface KeyProps {
   name: string;
-  priority?: number;
+  alias?: string;
   description?: string;
   whileEditing?: boolean;
+  global?: boolean;
   onPress: () => void | Promise<void>;
   children?: string;
 }
 
 export function Key({
   name,
-  priority = 0,
+  alias,
   description,
   whileEditing = false,
+  global = false,
   onPress,
   children,
 }: KeyProps) {
-  const { focused, keysEnabled } = useFocus();
-  const editing = useIsEditing();
-  const command = useId();
+  const keymap = useKeymap();
+  const { focused, editing, enabled } = useFocus();
+  const id = useId();
   const onRun = useEffectEvent(() => onPress());
 
-  const shown = focused && (whileEditing || !editing);
-  const enabled = shown && keysEnabled;
+  const visible = (global || focused) && (whileEditing || !editing);
+  const bound = visible && enabled;
   const desc = description ?? children;
 
-  useBindings(
-    () => ({
-      enabled,
-      priority,
-      commands: [{ name: command, ...(isDefined(desc) ? { desc } : {}), run: () => onRun() }],
-      bindings: [{ key: name, cmd: command }],
-    }),
-    [enabled, priority, command, desc, name],
-  );
+  useEffect(() => {
+    if (!bound) {
+      return;
+    }
+    return keymap.registerLayer({
+      commands: [{ name: id, ...(isDefined(desc) ? { desc } : {}), run: () => onRun() }],
+      bindings: [name, alias].filter((key) => isDefined(key)).map((key) => ({ key, cmd: id })),
+    });
+  }, [keymap, bound, id, desc, name, alias]);
 
-  if (!shown || !isDefined(children)) {
+  if (!visible || !isDefined(children)) {
     return null;
   }
 
@@ -69,124 +67,5 @@ export function Key({
     <text fg={THEME.textMuted} wrapMode="none" flexShrink={0}>
       <span fg={THEME.text}>{name}</span> {children}
     </text>
-  );
-}
-
-interface StepKeysProps {
-  forward: string;
-  backward: string;
-  priority?: number;
-  forwardDescription?: string;
-  backwardDescription: string;
-  onStep: (step: Step) => void;
-  children?: string;
-}
-
-export function StepKeys({
-  forward,
-  backward,
-  priority,
-  forwardDescription,
-  backwardDescription,
-  onStep,
-  children,
-}: StepKeysProps) {
-  return (
-    <>
-      <Key
-        name={forward}
-        priority={priority}
-        description={forwardDescription}
-        onPress={() => onStep(1)}
-      >
-        {children}
-      </Key>
-      <Key
-        name={backward}
-        priority={priority}
-        description={backwardDescription}
-        onPress={() => onStep(-1)}
-      />
-    </>
-  );
-}
-
-interface ListKeysProps<T> {
-  table: TableState<T>;
-  forwardDescription: string;
-  backwardDescription: string;
-}
-
-export function ListKeys<T>({ table, forwardDescription, backwardDescription }: ListKeysProps<T>) {
-  return (
-    <>
-      <StepKeys
-        forward="down"
-        backward="up"
-        forwardDescription={forwardDescription}
-        backwardDescription={backwardDescription}
-        onStep={(step) => table.move(step)}
-      />
-      <StepKeys
-        forward="j"
-        backward="k"
-        forwardDescription={forwardDescription}
-        backwardDescription={backwardDescription}
-        onStep={(step) => table.move(step)}
-      />
-    </>
-  );
-}
-
-function defaultSort<C>(column: C, ascendingColumns: readonly C[]) {
-  return { column, descending: !ascendingColumns.includes(column) };
-}
-
-interface SortKeysProps<C> {
-  columns: readonly [C, ...C[]];
-  ascendingColumns?: readonly NoInfer<C>[];
-  onChange: (action: SetStateAction<Sort<C>>) => void;
-}
-
-export function SortKeys<C>({ columns, ascendingColumns = [], onChange }: SortKeysProps<C>) {
-  return (
-    <>
-      <Key
-        name="o"
-        onPress={() =>
-          onChange(({ column }) => defaultSort(cycle(columns, column, 1), ascendingColumns))
-        }
-      >
-        sort
-      </Key>
-      <Key
-        name="shift+o"
-        onPress={() => onChange((old) => ({ ...old, descending: !old.descending }))}
-      >
-        reverse
-      </Key>
-    </>
-  );
-}
-
-interface ErrorKeysProps<T> {
-  table: TableState<T>;
-  isError: (item: T) => boolean;
-}
-
-export function ErrorKeys<T>({ table, isError }: ErrorKeysProps<T>) {
-  if (!table.rows.some((row) => isError(row))) {
-    return null;
-  }
-
-  return (
-    <StepKeys
-      forward="e"
-      backward="shift+e"
-      backwardDescription="previous error"
-      onStep={(step) => table.moveToMatch(step, (item) => isError(item))}
-    >
-      next error
-    </StepKeys>
   );
 }

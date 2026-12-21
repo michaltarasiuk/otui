@@ -5,7 +5,7 @@ import { useDeferredValue, useRef, useState } from "react";
 import { useConnection } from "#query/ConnectionContext.ts";
 import { Meta } from "#ui/Details.tsx";
 import { CopyKey } from "#ui/keys/Clipboard.tsx";
-import { Key, KeyHints, SortKeys } from "#ui/keys/KeyHints.tsx";
+import { Key, KeyHints } from "#ui/keys/KeyHints.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { Count, PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
@@ -18,6 +18,7 @@ import { Split } from "#ui/Split.tsx";
 import { useTable } from "#ui/table/useTable.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { formatShownCount } from "#utils/number.ts";
+import { nextSort } from "#utils/sort.ts";
 
 import { BY_NAME, METRIC_SORT_COLUMNS } from "./metric.ts";
 import type { MetricListView } from "./metricData.ts";
@@ -79,11 +80,18 @@ export function MetricsPage() {
             </CopyKey>
           </>
         )}
-        <SortKeys
-          columns={METRIC_SORT_COLUMNS}
-          ascendingColumns={["name"]}
-          onChange={(action) => setSort(action)}
-        />
+        <Key
+          name="o"
+          onPress={() => setSort((old) => nextSort(METRIC_SORT_COLUMNS, old, ["name"]))}
+        >
+          sort
+        </Key>
+        <Key
+          name="shift+o"
+          onPress={() => setSort((old) => ({ ...old, descending: !old.descending }))}
+        >
+          reverse
+        </Key>
         {isDefined(selected) && <ScrollKeys target={detailsRef} />}
       </KeyHints>
     </box>

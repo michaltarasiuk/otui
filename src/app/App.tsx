@@ -3,7 +3,6 @@ import type { DuckDBConnection } from "@duckdb/node-api";
 import { TraceMarkProvider } from "#traces/TraceMarkContext.tsx";
 import { PauseProvider } from "#ui/keys/PauseContext.tsx";
 
-import { AppKeymapProvider } from "./AppKeymapContext.tsx";
 import { ReceiverProvider } from "./ReceiverContext.tsx";
 import { Shell } from "./Shell.tsx";
 
@@ -25,11 +24,9 @@ export function App({ connection, httpUrl, grpcUrl, mcpUrl, onClear }: AppProps)
       onClear={onClear}
     >
       <PauseProvider>
-        <AppKeymapProvider>
-          <TraceMarkProvider>
-            <Shell />
-          </TraceMarkProvider>
-        </AppKeymapProvider>
+        <TraceMarkProvider>
+          <Shell />
+        </TraceMarkProvider>
       </PauseProvider>
     </ReceiverProvider>
   );
