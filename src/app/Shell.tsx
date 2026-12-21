@@ -17,7 +17,6 @@ import { ReceiverStatus } from "./ReceiverStatus.tsx";
 import { type AppRegion, RegionKeys } from "./RegionKeys.tsx";
 import { useAppRouter } from "./router.ts";
 import { TabBar, TabKeys } from "./TabBar.tsx";
-import { Header, Window } from "./Window.tsx";
 
 export function Shell() {
   const queryClient = useQueryClient();
@@ -62,9 +61,9 @@ export function Shell() {
   );
 
   return (
-    <Window>
+    <box flexGrow={1}>
       <FocusScope enabled={!isDefined(help)}>
-        <Header>
+        <box height={1} flexDirection="row" justifyContent="space-between" gap={2} paddingRight={1}>
           <TabBar
             active={tab}
             focused={region === "tabs"}
@@ -74,7 +73,7 @@ export function Shell() {
             }}
           />
           <ReceiverStatus />
-        </Header>
+        </box>
         <FocusScope key={clearCount} focused={region === "page"} onFocus={() => setRegion("page")}>
           <AppKeysContext value={appKeys}>
             <RouterContext value={router}>
@@ -85,6 +84,6 @@ export function Shell() {
       </FocusScope>
       {isDefined(help) && <HelpOverlay entries={help} onClose={() => setHelp(undefined)} />}
       <ConsoleKey />
-    </Window>
+    </box>
   );
 }
