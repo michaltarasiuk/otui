@@ -167,16 +167,13 @@ export function TracesPage() {
             />
           </>
         )}
-        <Key name="s" onPress={() => setErrorsOnly((old) => !old)}>
+        <Key name="s" onPress={() => setErrorsOnly((eo) => !eo)}>
           status
         </Key>
-        <Key name="o" onPress={() => setSort((old) => nextSort(TRACE_SORT_COLUMNS, old))}>
+        <Key name="o" onPress={() => setSort((s) => nextSort(TRACE_SORT_COLUMNS, s))}>
           sort
         </Key>
-        <Key
-          name="shift+o"
-          onPress={() => setSort((old) => ({ ...old, descending: !old.descending }))}
-        >
+        <Key name="shift+o" onPress={() => setSort((s) => ({ ...s, descending: !s.descending }))}>
           reverse
         </Key>
       </KeyHints>

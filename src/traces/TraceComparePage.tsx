@@ -136,13 +136,13 @@ export function TraceComparePage() {
               <Key
                 name="d"
                 description={changedOnly ? "show every span" : "show only the spans that changed"}
-                onPress={() => setChangedOnly((old) => !old)}
+                onPress={() => setChangedOnly((co) => !co)}
               >
                 {changedOnly ? "all spans" : "changed"}
               </Key>
             </>
           )}
-          <Key name="x" description="swap the traces" onPress={() => setSwapped((old) => !old)}>
+          <Key name="x" description="swap the traces" onPress={() => setSwapped((s) => !s)}>
             swap
           </Key>
           <CopyKey name="y" text={afterId}>

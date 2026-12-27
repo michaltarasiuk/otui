@@ -69,7 +69,7 @@ export function TracePage() {
   const deferredSelected = useDeferredValue(selected);
 
   function selectSpan(spanId: string) {
-    setFolded((old) => unfoldTo(spans, old, spanId));
+    setFolded((f) => unfoldTo(spans, f, spanId));
     table.select(spanId);
   }
 
@@ -214,7 +214,7 @@ export function TracePage() {
                           : "fold the span's children"
                       }
                       onPress={() =>
-                        setFolded((old) => old.symmetricDifference(new Set([selected.span_id])))
+                        setFolded((f) => f.symmetricDifference(new Set([selected.span_id])))
                       }
                     >
                       {folded.has(selected.span_id) ? "unfold" : "fold"}
@@ -225,7 +225,7 @@ export function TracePage() {
                     description={
                       showCriticalPath ? "show every span" : "highlight the critical path"
                     }
-                    onPress={() => setShowCriticalPath((old) => !old)}
+                    onPress={() => setShowCriticalPath((scp) => !scp)}
                   >
                     {showCriticalPath ? "all spans" : "critical"}
                   </Key>

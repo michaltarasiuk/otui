@@ -133,15 +133,15 @@ export function useAppRouter() {
   const [state, setState] = useState(INITIAL_STATE);
 
   const router: Router = {
-    push: (route) => setState((old) => push(old, route)),
-    replace: (route) => setState((old) => replace(old, route)),
-    back: () => setState((old) => back(old)),
+    push: (route) => setState((s) => push(s, route)),
+    replace: (route) => setState((s) => replace(s, route)),
+    back: () => setState((s) => back(s)),
   };
 
   return {
     state,
     router,
-    selectTab: (tab: Tab) => setState((old) => selectTab(old, tab)),
-    reset: () => setState((old) => ({ ...old, histories: INITIAL_HISTORIES })),
+    selectTab: (tab: Tab) => setState((s) => selectTab(s, tab)),
+    reset: () => setState((s) => ({ ...s, histories: INITIAL_HISTORIES })),
   };
 }

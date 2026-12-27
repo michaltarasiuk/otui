@@ -25,11 +25,11 @@ export function useTable<T>({ rows, getId, initialSelectedId }: TableOptions<T>)
   }
 
   function moveTo(target: (from: number) => number) {
-    setSelection((old) => {
-      const from = indexOf(old.id) ?? nearestIndex(old.index);
+    setSelection((s) => {
+      const from = indexOf(s.id) ?? nearestIndex(s.index);
       const to = isDefined(from) ? target(from) : undefined;
       const row = isDefined(to) ? rows[to] : undefined;
-      return isDefined(to) && isDefined(row) ? { id: getId(row), index: to } : old;
+      return isDefined(to) && isDefined(row) ? { id: getId(row), index: to } : s;
     });
   }
 
@@ -44,7 +44,7 @@ export function useTable<T>({ rows, getId, initialSelectedId }: TableOptions<T>)
     getId,
     selected: isDefined(selectedIndex) ? rows[selectedIndex] : undefined,
     selectedIndex,
-    select: (id: string) => setSelection((old) => ({ ...old, id })),
+    select: (id: string) => setSelection((s) => ({ ...s, id })),
     move: (offset: number) => moveTo((from) => clamp(from + offset, 0, rows.length - 1)),
     moveToMatch: (direction: Direction, isMatch: (row: T) => boolean) =>
       moveTo((from) => findNext(rows, from, direction, isMatch) ?? from),

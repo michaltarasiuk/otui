@@ -147,14 +147,14 @@ export function SeriesPage() {
               <Key
                 name="w"
                 description="narrow the chart to a shorter window"
-                onPress={() => setWindowMs((old) => cycle(CHART_WINDOWS_MS, old, 1))}
+                onPress={() => setWindowMs((wm) => cycle(CHART_WINDOWS_MS, wm, 1))}
               >
                 window
               </Key>
               <Key
                 name="shift+w"
                 description="widen the chart window"
-                onPress={() => setWindowMs((old) => cycle(CHART_WINDOWS_MS, old, -1))}
+                onPress={() => setWindowMs((wm) => cycle(CHART_WINDOWS_MS, wm, -1))}
               />
               <ScrollKeys target={detailsRef} />
             </>

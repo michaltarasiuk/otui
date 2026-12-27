@@ -46,7 +46,7 @@ export function Shell({ status, onClear }: ShellProps) {
     }
     reset();
     unmark();
-    setClearCount((old) => old + 1);
+    setClearCount((cc) => cc + 1);
     await queryClient.resetQueries();
   }
 

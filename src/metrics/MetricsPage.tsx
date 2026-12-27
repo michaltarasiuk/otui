@@ -78,16 +78,10 @@ export function MetricsPage() {
             </CopyKey>
           </>
         )}
-        <Key
-          name="o"
-          onPress={() => setSort((old) => nextSort(METRIC_SORT_COLUMNS, old, ["name"]))}
-        >
+        <Key name="o" onPress={() => setSort((s) => nextSort(METRIC_SORT_COLUMNS, s, ["name"]))}>
           sort
         </Key>
-        <Key
-          name="shift+o"
-          onPress={() => setSort((old) => ({ ...old, descending: !old.descending }))}
-        >
+        <Key name="shift+o" onPress={() => setSort((s) => ({ ...s, descending: !s.descending }))}>
           reverse
         </Key>
         {isDefined(selected) && <ScrollKeys target={detailsRef} />}

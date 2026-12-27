@@ -13,7 +13,7 @@ export function useTimeRange() {
     selected,
     deferredSelected,
     step(filled: TimeRange[], direction: Direction) {
-      setSelected((old) => stepSelection(filled, old, direction));
+      setSelected((s) => stepSelection(filled, s, direction));
     },
     clear() {
       setSelected(undefined);

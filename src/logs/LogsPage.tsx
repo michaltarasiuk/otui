@@ -193,14 +193,14 @@ export function LogsPage() {
         <Key
           name="s"
           description="raise the minimum severity"
-          onPress={() => setMinSeverity((old) => cycle(MIN_SEVERITIES, old, 1))}
+          onPress={() => setMinSeverity((ms) => cycle(MIN_SEVERITIES, ms, 1))}
         >
           severity
         </Key>
         <Key
           name="shift+s"
           description="lower the minimum severity"
-          onPress={() => setMinSeverity((old) => cycle(MIN_SEVERITIES, old, -1))}
+          onPress={() => setMinSeverity((ms) => cycle(MIN_SEVERITIES, ms, -1))}
         />
         {isDefined(selected) && <ScrollKeys target={detailsRef} />}
       </KeyHints>
