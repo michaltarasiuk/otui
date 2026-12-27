@@ -23,7 +23,7 @@ async function loadHistogram(agesMs: number[]) {
   await receiver.send(
     tracesRequest({
       service: "service-a",
-      spans: agesMs.map((ageMs, index) => traceAt(index, now - ageMs)),
+      spans: agesMs.map((ageMs, i) => traceAt(i, now - ageMs)),
     }),
   );
   const connection = await receiver.connect();
@@ -40,11 +40,11 @@ async function loadHistogram(agesMs: number[]) {
 }
 
 function totalCount(buckets: TimeBucket[]) {
-  return buckets.reduce((total, bucket) => total + bucket.count, 0);
+  return buckets.reduce((acc, bucket) => acc + bucket.count, 0);
 }
 
 test("keeps every trace, however far back it goes", async () => {
-  const agesMs = Array.from({ length: 300 }, (_, index) => index * 60 * 1000);
+  const agesMs = Array.from({ length: 300 }, (_, i) => i * 60 * 1000);
 
   const buckets = await loadHistogram(agesMs);
 

@@ -7,7 +7,7 @@ const CHART_WINDOW: ChartWindow = { start: 0, end: 10_000, slotCount: 10 };
 
 function distribution(counts: number[]): Distribution {
   return {
-    count: counts.reduce((total, count) => total + count, 0),
+    count: counts.reduce((acc, count) => acc + count, 0),
     sum: undefined,
     min: 0,
     max: 100,

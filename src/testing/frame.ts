@@ -92,10 +92,10 @@ export class Frame {
   detailsLineOf(text: string) {
     const lines = this.text.split("\n");
     const borderIndex = lines.findIndex((line) => line.startsWith(DETAILS_BORDER));
-    const line = lines
+    const lineIndex = lines
       .slice(borderIndex + 1)
       .findIndex((line) => collapseWhitespace(line).includes(text));
-    return borderIndex === -1 || line === -1 ? -1 : borderIndex + 1 + line;
+    return borderIndex === -1 || lineIndex === -1 ? -1 : borderIndex + 1 + lineIndex;
   }
 
   private rowsAboveBorder(column: string) {

@@ -61,8 +61,8 @@ export function Rows<T>({ table, halfPageKeys = false, children }: RowsProps<T>)
         }}
       >
         <box flexShrink={0} onSizeChange={() => measure()}>
-          {rows.slice(start, start + pageSize).map((row, offset) => (
-            <Fragment key={getId(row)}>{children(row, start + offset)}</Fragment>
+          {rows.slice(start, start + pageSize).map((row, i) => (
+            <Fragment key={getId(row)}>{children(row, start + i)}</Fragment>
           ))}
         </box>
         {clipped && pageSize > 0 && maxStart > 0 && (

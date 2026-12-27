@@ -47,8 +47,8 @@ function round(value: number, digits: number) {
 
 function inUnits(value: number, units: readonly [Unit, ...Unit[]]) {
   const unit =
-    units.findLast((unit, index) => {
-      const smaller = units[index - 1];
+    units.findLast((unit, i) => {
+      const smaller = units[i - 1];
       return (
         !isDefined(smaller) ||
         round(value / smaller.size, smaller.digits) >= unit.size / smaller.size

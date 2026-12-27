@@ -68,7 +68,7 @@ export function currentEntry({ tab, histories }: RouterState) {
 
 export function allEntries({ histories }: RouterState) {
   return [histories.traces, histories.metrics, histories.logs].flatMap(({ past, current }) =>
-    [...past, current].map((entry, index) => ({ entry, canGoBack: index > 0 })),
+    [...past, current].map((entry, i) => ({ entry, canGoBack: i > 0 })),
   );
 }
 
@@ -95,14 +95,14 @@ function replace(state: RouterState, route: AppRoute): RouterState {
 function back(state: RouterState): RouterState {
   const { tab, histories } = state;
   const { past, current } = histories[tab];
-  const previous = past.at(-1);
-  if (!isDefined(previous)) {
+  const prev = past.at(-1);
+  if (!isDefined(prev)) {
     return state;
   }
   return {
     ...state,
     tab: current.returnTo ?? tab,
-    histories: { ...histories, [tab]: { past: past.slice(0, -1), current: previous } },
+    histories: { ...histories, [tab]: { past: past.slice(0, -1), current: prev } },
   };
 }
 

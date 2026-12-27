@@ -201,10 +201,7 @@ test("releases the memory of pruned telemetry", async () => {
   await receiver.send(
     logsRequest({
       service: "service-a",
-      logs: Array.from({ length: 10_000 }, (_, index) => ({
-        time: expiredTime,
-        body: `message-${index}`,
-      })),
+      logs: Array.from({ length: 10_000 }, (_, i) => ({ time: expiredTime, body: `message-${i}` })),
     }),
   );
 

@@ -43,7 +43,7 @@ interface SpanHeaderProps {
 }
 
 function SpanHeader({ span }: SpanHeaderProps) {
-  const parentMissing = span.depth === 0 && isDefined(span.parent_span_id);
+  const isParentMissing = span.depth === 0 && isDefined(span.parent_span_id);
 
   return (
     <>
@@ -62,7 +62,7 @@ function SpanHeader({ span }: SpanHeaderProps) {
           {formatTime(span.start_time)} {formatSignedDuration(span.offset_ms)}
         </Info>
         <Info>{formatDuration(span.duration_ms)}</Info>
-        {parentMissing && <Info>parent {span.parent_span_id} not received</Info>}
+        {isParentMissing && <Info>parent {span.parent_span_id} not received</Info>}
       </Line>
     </>
   );

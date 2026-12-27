@@ -34,8 +34,8 @@ function useCopy() {
 
   async function copy(text: string) {
     try {
-      const didCopy = await copyToClipboard(text);
-      setNotice({ text: didCopy ? "copied" : "copy failed" });
+      const copied = await copyToClipboard(text);
+      setNotice({ text: copied ? "copied" : "copy failed" });
     } catch (error) {
       console.error("Failed to copy to the clipboard", error);
       setNotice({ text: "copy failed" });

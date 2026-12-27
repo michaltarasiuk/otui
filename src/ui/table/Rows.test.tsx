@@ -35,7 +35,7 @@ interface NumberedRowsProps {
 }
 
 function NumberedRows({ count, halfPageKeys = false, renderedRows }: NumberedRowsProps) {
-  const rows = Array.from({ length: count }, (_, index) => `row ${index + 1}`);
+  const rows = Array.from({ length: count }, (_, i) => `row ${i + 1}`);
   const table = useTable({
     rows: rows,
     getId(row) {
@@ -45,9 +45,9 @@ function NumberedRows({ count, halfPageKeys = false, renderedRows }: NumberedRow
 
   return (
     <Rows table={table} halfPageKeys={halfPageKeys}>
-      {(row, index) => {
+      {(row, i) => {
         renderedRows?.add(row);
-        return <NumberedRow table={table} row={row} index={index} />;
+        return <NumberedRow table={table} row={row} index={i} />;
       }}
     </Rows>
   );

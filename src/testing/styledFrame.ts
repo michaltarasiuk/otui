@@ -70,15 +70,15 @@ export class StyledFrame {
   }
 
   get selection() {
-    const line = this.lines.findIndex((line) => line.isSelected);
-    return line === -1 ? undefined : { line, text: this.lines[line]?.text ?? "" };
+    const i = this.lines.findIndex((line) => line.isSelected);
+    return i === -1 ? undefined : { line: i, text: this.lines[i]?.text ?? "" };
   }
 
   nearestLineOf(text: string, from: number) {
     let nearest = this.lines.length;
-    for (const [line, { text: lineText }] of this.lines.entries()) {
-      if (lineText.includes(text) && Math.abs(line - from) < Math.abs(nearest - from)) {
-        nearest = line;
+    for (const [i, line] of this.lines.entries()) {
+      if (line.text.includes(text) && Math.abs(i - from) < Math.abs(nearest - from)) {
+        nearest = i;
       }
     }
     return nearest;

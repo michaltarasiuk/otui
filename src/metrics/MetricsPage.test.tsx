@@ -172,7 +172,7 @@ test("lists a few attribute values and counts the rest", async () => {
 
 test("scrolls the metric panel down and back up", async () => {
   const attributes = Object.fromEntries(
-    Array.from({ length: 30 }, (_, index) => [`attribute.${index + 1}`, "value-a"]),
+    Array.from({ length: 30 }, (_, i) => [`attribute.${i + 1}`, "value-a"]),
   );
   const app = await renderPage("metrics", {
     send: [

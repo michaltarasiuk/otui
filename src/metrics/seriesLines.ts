@@ -81,7 +81,7 @@ export function quantileLines(
 export function gapSlots(times: number[], { start, end, slotCount }: ChartWindow) {
   const spacings = times
     .slice(1)
-    .map((time, index) => time - times[index]!)
+    .map((time, i) => time - times[i]!)
     .sort((a, b) => a - b);
   const medianSpacing = spacings[Math.floor(spacings.length / 2)] ?? 0;
   const slotDuration = (end - start) / slotCount;

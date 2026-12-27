@@ -14,8 +14,8 @@ const DEFAULTS: Options = {
 };
 
 function parse(args: string[], env: Record<string, string> = {}) {
-  const saved = process.env;
-  process.env = { ...saved, ...env };
+  const savedEnv = process.env;
+  process.env = { ...savedEnv, ...env };
   try {
     return program()
       .exitOverride()
@@ -23,7 +23,7 @@ function parse(args: string[], env: Record<string, string> = {}) {
       .parse(args, { from: "user" })
       .opts<Options>();
   } finally {
-    process.env = saved;
+    process.env = savedEnv;
   }
 }
 

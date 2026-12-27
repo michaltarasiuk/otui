@@ -12,7 +12,7 @@ interface NumberedRowsProps {
 }
 
 function NumberedRows({ count }: NumberedRowsProps) {
-  const rows = Array.from({ length: count }, (_, index) => `row ${index + 1}`);
+  const rows = Array.from({ length: count }, (_, i) => `row ${i + 1}`);
   const table = useTable({
     rows: rows,
     getId(row) {

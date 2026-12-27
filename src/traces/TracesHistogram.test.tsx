@@ -183,14 +183,14 @@ test("fits the histogram to the terminal after a resize", async () => {
   await app.waitFor((frame) => axisLine(frame) === MINUTE_TICKS);
 
   app.resize(60, 30);
-  const narrow = await app.waitFor((frame) => axisLine(frame) !== MINUTE_TICKS);
-  expect(axisLine(narrow)).toBe("11:57 11:58 11:59 12:00");
+  const narrowFrame = await app.waitFor((frame) => axisLine(frame) !== MINUTE_TICKS);
+  expect(axisLine(narrowFrame)).toBe("11:57 11:58 11:59 12:00");
 
   app.resize(120, 12);
-  const short = await app.waitFor(
+  const shortFrame = await app.waitFor(
     (frame) => !frame.text.includes("Traces over time") && frame.tableRows.length === 3,
   );
-  expect(short.tableRows).toHaveLength(3);
+  expect(shortFrame.tableRows).toHaveLength(3);
 });
 
 test("keeps a paused histogram when a short terminal grows back", async () => {

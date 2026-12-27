@@ -8,8 +8,8 @@ function Page() {
   return (
     <box flexGrow={1}>
       <PageBody>
-        {Array.from({ length: 20 }, (_, index) => (
-          <text key={index} flexShrink={0}>{`line ${index + 1}`}</text>
+        {Array.from({ length: 20 }, (_, i) => (
+          <text key={i} flexShrink={0}>{`line ${i + 1}`}</text>
         ))}
       </PageBody>
       <text>hints</text>

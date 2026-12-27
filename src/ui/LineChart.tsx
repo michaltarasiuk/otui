@@ -132,7 +132,7 @@ function createPlot(width: number, labelWidth: number, includeZero: boolean, get
   return { labelWidth, columns, lines, gapSlots, range: valueRange(lines, includeZero) };
 }
 
-function widestLabelWidth(range: ValueRange | undefined, formatValue: (value: number) => string) {
+function maxLabelWidth(range: ValueRange | undefined, formatValue: (value: number) => string) {
   if (!isDefined(range)) {
     return MIN_LABEL_WIDTH;
   }
@@ -160,7 +160,7 @@ export function LineChart({
   const { width } = useAvailableSize();
 
   const narrowPlot = createPlot(width, MIN_LABEL_WIDTH, includeZero, getLines);
-  const labelWidth = widestLabelWidth(narrowPlot.range, formatValue);
+  const labelWidth = maxLabelWidth(narrowPlot.range, formatValue);
   const plot =
     labelWidth === MIN_LABEL_WIDTH
       ? narrowPlot
@@ -199,8 +199,8 @@ function Plot({ plot, height, formatValue }: PlotProps) {
   }
 
   const lastRow = height - 1;
-  return plotCells(lines, columns, height, gapSlots, range).map((row, rowIndex) => (
-    <box key={rowIndex} flexDirection="row" gap={1}>
+  return plotCells(lines, columns, height, gapSlots, range).map((row, i) => (
+    <box key={i} flexDirection="row" gap={1}>
       <text
         width={labelWidth}
         flexShrink={0}
@@ -209,12 +209,12 @@ function Plot({ plot, height, formatValue }: PlotProps) {
         wrapMode="none"
         truncate
       >
-        {rowIndex === 0 && formatValue(range.high)}
-        {rowIndex === lastRow && formatValue(range.low)}
+        {i === 0 && formatValue(range.high)}
+        {i === lastRow && formatValue(range.low)}
       </text>
       <text wrapMode="none">
-        {groupByColor(row).map((run, runIndex) => (
-          <span key={runIndex} fg={run.color ?? THEME.textMuted}>
+        {groupByColor(row).map((run, j) => (
+          <span key={j} fg={run.color ?? THEME.textMuted}>
             {run.text}
           </span>
         ))}

@@ -39,9 +39,9 @@ function bindingCode(platformArch: string, library: string) {
     function extract(source, name) {
       const target = join(directory, name);
       if (!existsSync(target)) {
-        const partial = target + "." + process.pid;
-        writeFileSync(partial, readFileSync(source));
-        renameSync(partial, target);
+        const tempFile = target + "." + process.pid;
+        writeFileSync(tempFile, readFileSync(source));
+        renameSync(tempFile, target);
       }
       return target;
     }

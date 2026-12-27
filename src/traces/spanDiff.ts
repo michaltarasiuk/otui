@@ -53,9 +53,9 @@ function spansByDiffId(siblings: Span[], parentId: string) {
   return new Map(
     siblings.map((span) => {
       const key = operationKey(span);
-      const ordinal = countsByKey.get(key) ?? 0;
-      countsByKey.set(key, ordinal + 1);
-      return [`${parentId}/${key}#${ordinal}`, span];
+      const count = countsByKey.get(key) ?? 0;
+      countsByKey.set(key, count + 1);
+      return [`${parentId}/${key}#${count}`, span];
     }),
   );
 }
@@ -159,8 +159,8 @@ export function isAddedOrRemoved({ change }: SpanDiff) {
 }
 
 export function hasChanged(row: SpanDiff) {
-  const longerSelfMs = Math.max(row.beforeSelfMs, row.afterSelfMs);
-  return isAddedOrRemoved(row) || Math.abs(selfDelta(row)) > longerSelfMs * CHANGE_RATIO;
+  const maxSelfMs = Math.max(row.beforeSelfMs, row.afterSelfMs);
+  return isAddedOrRemoved(row) || Math.abs(selfDelta(row)) > maxSelfMs * CHANGE_RATIO;
 }
 
 function addOperationSpan(

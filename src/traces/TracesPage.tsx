@@ -70,9 +70,9 @@ export function TracesPage() {
   const markedTraceId = marked?.traceId;
   const durationOptions = traceDurationQuery(connection, markedTraceId ?? "");
   const markedDuration = useQuery({ ...durationOptions, enabled: isDefined(markedTraceId) });
-  const markedStored = isDefined(markedDuration.data);
+  const isMarkedStored = isDefined(markedDuration.data);
 
-  const filtered =
+  const isFiltered =
     search.deferredText !== "" || deferredErrorsOnly || isDefined(timeRange.deferredSelected);
 
   return (
@@ -101,7 +101,7 @@ export function TracesPage() {
         {traceList.isError ? (
           <Placeholder text="Failed to load traces" variant="error" />
         ) : !isDefined(selected) ? (
-          <Placeholder text={filtered ? "No traces match" : "Waiting for traces..."} />
+          <Placeholder text={isFiltered ? "No traces match" : "Waiting for traces..."} />
         ) : (
           <TraceTable table={table} sort={deferredSort} />
         )}
@@ -127,7 +127,7 @@ export function TracesPage() {
                 traceId: selected.trace_id,
                 root: { service_name: selected.service_name, name: selected.name },
               }}
-              marked={markedStored ? marked : undefined}
+              marked={isMarkedStored ? marked : undefined}
               onMark={mark}
               onUnmark={unmark}
             />
@@ -198,7 +198,7 @@ function TracesHistogram({ filters, selected }: TracesHistogramProps) {
   return (
     <TimeHistogram
       title="Traces over time"
-      filled={buckets}
+      buckets={buckets}
       newestBucketMs={newestBucketMs}
       selected={selected}
     />

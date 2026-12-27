@@ -27,11 +27,11 @@ function formatEndpoint(protocol: string, url: string) {
 }
 
 function fitParts(parts: string[], width: number) {
-  let fitted = parts;
-  while (fitted.length > 1 && fitted.join(SEPARATOR).length > width) {
-    fitted = fitted.slice(0, -1);
+  let visibleParts = parts;
+  while (visibleParts.length > 1 && visibleParts.join(SEPARATOR).length > width) {
+    visibleParts = visibleParts.slice(0, -1);
   }
-  return fitted;
+  return visibleParts;
 }
 
 interface ReceiverStatusProps {

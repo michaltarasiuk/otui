@@ -32,7 +32,7 @@ function columnSize<T>({ width }: Column<T>) {
 }
 
 function fits<T>(columns: readonly Column<T>[], width: number) {
-  const columnsWidth = columns.reduce((sum, column) => sum + minWidth(column), 0);
+  const columnsWidth = columns.reduce((acc, column) => acc + minWidth(column), 0);
   return columnsWidth + (columns.length - 1) * COLUMN_GAP + ROW_PADDING * 2 <= width;
 }
 
@@ -41,10 +41,10 @@ function fitColumns<T>(columns: readonly Column<T>[], width: number) {
     if (!isDefined(hideOrder)) {
       return true;
     }
-    const hiddenNoEarlier = columns.filter(
+    const remaining = columns.filter(
       (column) => !isDefined(column.hideOrder) || column.hideOrder >= hideOrder,
     );
-    return fits(hiddenNoEarlier, width);
+    return fits(remaining, width);
   });
 }
 
@@ -57,15 +57,15 @@ interface TableProps<T> {
 
 export function Table<T>({ table, columns, sort, halfPageKeys }: TableProps<T>) {
   const { width } = useAvailableSize();
-  const visible = fitColumns(columns, width);
+  const visibleColumns = fitColumns(columns, width);
 
   return (
     <>
-      <Columns columns={visible}>
+      <Columns columns={visibleColumns}>
         {(column) => <ColumnHeader column={column} sort={sort} />}
       </Columns>
       <Rows table={table} halfPageKeys={halfPageKeys}>
-        {(row, index) => <TableRow table={table} columns={visible} row={row} index={index} />}
+        {(row, i) => <TableRow table={table} columns={visibleColumns} row={row} index={i} />}
       </Rows>
     </>
   );

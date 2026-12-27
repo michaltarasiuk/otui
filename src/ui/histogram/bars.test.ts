@@ -14,14 +14,14 @@ function bar(count: number, errorCount: number, maxCount: number, height: number
   return barRows(columns, height).map(([row]) => row?.cell);
 }
 
-const EMPTY_CELL = { glyph: " ", foreground: undefined, background: undefined } satisfies BarCell;
+const EMPTY_CELL = { char: " ", foreground: undefined, background: undefined } satisfies BarCell;
 
-function ok(glyph: string) {
-  return { glyph, foreground: "ok", background: undefined } satisfies BarCell;
+function ok(char: string) {
+  return { char, foreground: "ok", background: undefined } satisfies BarCell;
 }
 
-function error(glyph: string) {
-  return { glyph, foreground: "error", background: undefined } satisfies BarCell;
+function error(char: string) {
+  return { char, foreground: "error", background: undefined } satisfies BarCell;
 }
 
 test("overlaps ranges that share more than an edge", () => {
@@ -31,28 +31,28 @@ test("overlaps ranges that share more than an edge", () => {
 });
 
 test("selects the last filled range first, then steps to the nearest one", () => {
-  const filled = [range(0, 1), range(2, 3), range(3, 4)];
+  const ranges = [range(0, 1), range(2, 3), range(3, 4)];
 
-  expect(stepSelection(filled, undefined, 1)).toEqual({ from: 3, to: 4 });
-  expect(stepSelection(filled, undefined, -1)).toEqual({ from: 3, to: 4 });
-  expect(stepSelection(filled, { from: 3, to: 4 }, -1)).toEqual({ from: 2, to: 3 });
-  expect(stepSelection(filled, { from: 2, to: 3 }, -1)).toEqual({ from: 0, to: 1 });
-  expect(stepSelection(filled, { from: 0, to: 1 }, 1)).toEqual({ from: 2, to: 3 });
+  expect(stepSelection(ranges, undefined, 1)).toEqual({ from: 3, to: 4 });
+  expect(stepSelection(ranges, undefined, -1)).toEqual({ from: 3, to: 4 });
+  expect(stepSelection(ranges, { from: 3, to: 4 }, -1)).toEqual({ from: 2, to: 3 });
+  expect(stepSelection(ranges, { from: 2, to: 3 }, -1)).toEqual({ from: 0, to: 1 });
+  expect(stepSelection(ranges, { from: 0, to: 1 }, 1)).toEqual({ from: 2, to: 3 });
 });
 
 test("stays on the first or last filled range at either end", () => {
-  const filled = [range(0, 1), range(1, 2)];
+  const ranges = [range(0, 1), range(1, 2)];
 
-  expect(stepSelection(filled, { from: 0, to: 1 }, -1)).toEqual({ from: 0, to: 1 });
-  expect(stepSelection(filled, { from: 1, to: 2 }, 1)).toEqual({ from: 1, to: 2 });
+  expect(stepSelection(ranges, { from: 0, to: 1 }, -1)).toEqual({ from: 0, to: 1 });
+  expect(stepSelection(ranges, { from: 1, to: 2 }, 1)).toEqual({ from: 1, to: 2 });
 });
 
 test("steps from an empty selection to the nearest range on either side", () => {
-  const filled = [range(0, 1), range(5, 6)];
+  const ranges = [range(0, 1), range(5, 6)];
   const emptyRange = range(2, 3);
 
-  expect(stepSelection(filled, emptyRange, 1)).toEqual({ from: 5, to: 6 });
-  expect(stepSelection(filled, emptyRange, -1)).toEqual({ from: 0, to: 1 });
+  expect(stepSelection(ranges, emptyRange, 1)).toEqual({ from: 5, to: 6 });
+  expect(stepSelection(ranges, emptyRange, -1)).toEqual({ from: 0, to: 1 });
 });
 
 test("selects nothing when no range is filled", () => {
@@ -82,7 +82,7 @@ test("stacks errors under the other traces", () => {
 });
 
 test("splits a full cell between errors below and other traces above", () => {
-  expect(bar(10, 4, 10, 1)).toEqual([{ glyph: "▃", foreground: "error", background: "ok" }]);
+  expect(bar(10, 4, 10, 1)).toEqual([{ char: "▃", foreground: "error", background: "ok" }]);
 });
 
 test("colors a shared top cell as an error so a rare failure stays visible", () => {

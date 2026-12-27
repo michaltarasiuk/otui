@@ -31,17 +31,17 @@ export function TraceComparePage() {
   const { before, after } = useRoute("compare");
   const router = useRouter();
   const connection = useConnection();
-  const [swapped, setSwapped] = useState(false);
-  const deferredSwapped = useDeferredValue(swapped);
+  const [reversed, setReversed] = useState(false);
+  const deferredReversed = useDeferredValue(reversed);
   const [changedOnly, setChangedOnly] = useState(false);
 
-  const [beforeId, afterId] = deferredSwapped ? [after, before] : [before, after];
+  const [beforeId, afterId] = deferredReversed ? [after, before] : [before, after];
 
   const [beforeSpans, afterSpans] = useSuspenseQueries({
     queries: [spansQuery(connection, beforeId), spansQuery(connection, afterId)],
   });
   const [root] = afterSpans.data;
-  const traceMissing = !isDefined(root) || beforeSpans.data.length === 0;
+  const isTraceMissing = !isDefined(root) || beforeSpans.data.length === 0;
 
   const allRows = diffSpans(beforeSpans.data, afterSpans.data);
   const rows = changedOnly ? allRows.filter((row) => hasChanged(row)) : allRows;
@@ -62,8 +62,8 @@ export function TraceComparePage() {
   });
 
   const maxDeltaMs = Math.max(
-    allRows.reduce((max, row) => Math.max(max, Math.abs(selfDelta(row))), 0),
-    operations.reduce((max, operation) => Math.max(max, Math.abs(selfDelta(operation))), 0),
+    allRows.reduce((acc, row) => Math.max(acc, Math.abs(selfDelta(row))), 0),
+    operations.reduce((acc, operation) => Math.max(acc, Math.abs(selfDelta(operation))), 0),
   );
 
   const regions = useRegions(["spans", "operations"]);
@@ -86,7 +86,7 @@ export function TraceComparePage() {
         <PageBody>
           {beforeSpans.isError || afterSpans.isError ? (
             <Placeholder text="Failed to load traces" variant="error" />
-          ) : traceMissing ? (
+          ) : isTraceMissing ? (
             <Placeholder text="A compared trace is no longer stored" />
           ) : (
             <>
@@ -116,7 +116,7 @@ export function TraceComparePage() {
         </PageBody>
         <KeyHints>
           <BackKey />
-          {regions.active === "spans" && !traceMissing && (
+          {regions.active === "spans" && !isTraceMissing && (
             <>
               {isDefined(selected) && (
                 <Key
@@ -152,7 +152,7 @@ export function TraceComparePage() {
               </Key>
             </>
           )}
-          <Key name="x" description="swap the traces" onPress={() => setSwapped((s) => !s)}>
+          <Key name="x" description="swap the traces" onPress={() => setReversed((r) => !r)}>
             swap
           </Key>
           <CopyKey name="y" text={afterId}>

@@ -61,10 +61,7 @@ test("pretty-prints a JSON body", async () => {
 });
 
 test("scrolls the log panel down and back up", async () => {
-  const body = [
-    "message-a",
-    ...Array.from({ length: 40 }, (_, index) => `line-${index + 100}`),
-  ].join("\n");
+  const body = ["message-a", ...Array.from({ length: 40 }, (_, i) => `line-${i + 100}`)].join("\n");
   const app = await renderPage("logs", {
     send: [logsRequest({ service: "service-a", logs: [{ time: at(0), body }] })],
   });

@@ -79,7 +79,7 @@ export function LogsPage() {
       ? { traceId: selected.trace_id, spanId: selected.span_id }
       : undefined;
 
-  const filtered =
+  const isFiltered =
     search.deferredText !== "" ||
     isDefined(deferredMinSeverity) ||
     isDefined(traceId) ||
@@ -107,7 +107,7 @@ export function LogsPage() {
         {logList.isError ? (
           <Placeholder text="Failed to load logs" variant="error" />
         ) : !isDefined(selected) ? (
-          <Placeholder text={filtered ? "No logs match" : "Waiting for logs..."} />
+          <Placeholder text={isFiltered ? "No logs match" : "Waiting for logs..."} />
         ) : (
           <Split>
             <LogTable table={table} />
@@ -225,7 +225,7 @@ function LogsHistogram({ filters, selected }: LogsHistogramProps) {
   return (
     <TimeHistogram
       title="Logs over time"
-      filled={buckets}
+      buckets={buckets}
       newestBucketMs={newestBucketMs}
       selected={selected}
     />

@@ -56,14 +56,8 @@ export function LinkList({ traceId, table }: LinkListProps) {
 
   return (
     <Section title="Links">
-      {table.rows.map((link, index) => (
-        <TableRow
-          key={table.getId(link)}
-          table={table}
-          columns={columns}
-          row={link}
-          index={index}
-        />
+      {table.rows.map((link, i) => (
+        <TableRow key={table.getId(link)} table={table} columns={columns} row={link} index={i} />
       ))}
     </Section>
   );

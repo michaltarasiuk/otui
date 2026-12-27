@@ -61,7 +61,7 @@ test("gives a nearly empty bucket at least one mark", async () => {
 });
 
 test("merges exponential buckets until no more than sixteen remain", async () => {
-  const positive = Array.from({ length: 40 }, (_, index) => ({ index, count: 1 }));
+  const positive = Array.from({ length: 40 }, (_, i) => ({ index: i, count: 1 }));
   const buckets = exponentialBuckets({
     scale: 3,
     zeroCount: 0,

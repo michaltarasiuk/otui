@@ -45,11 +45,11 @@ function createServer(connection: DuckDBConnection, version: string) {
 }
 
 function respond(handler: McpHttpHandler, request: Request) {
-  const rejection =
+  const errorResponse =
     hostHeaderValidationResponse(request, localhostAllowedHostnames()) ??
     originValidationResponse(request, localhostAllowedOrigins());
 
-  return rejection ?? handler.fetch(request);
+  return errorResponse ?? handler.fetch(request);
 }
 
 function serve(handler: McpHttpHandler, port: number) {

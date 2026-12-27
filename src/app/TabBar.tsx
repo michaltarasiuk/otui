@@ -60,9 +60,9 @@ export function TabBar({ active, focused, onSelect }: TabBarProps) {
       selectedBackgroundColor={focused ? THEME.backgroundSelected : THEME.background}
       showDescription={false}
       showUnderline={false}
-      onMouseDown={(event) => {
-        if (event.button === MouseButton.LEFT) {
-          selectAt(Math.floor((event.x - event.currentTarget!.x) / TAB_WIDTH), onSelect);
+      onMouseDown={(e) => {
+        if (e.button === MouseButton.LEFT) {
+          selectAt(Math.floor((e.x - e.currentTarget!.x) / TAB_WIDTH), onSelect);
         }
       }}
     />

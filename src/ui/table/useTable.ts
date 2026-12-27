@@ -22,8 +22,8 @@ export function useTable<T>({ rows, getId, initialSelectedId }: TableOptions<T>)
   const lastIndex = rows.length - 1;
 
   function indexOf({ id, index }: Selection) {
-    const found = rows.findIndex((row) => getId(row) === id);
-    return found === -1 ? clamp(index, 0, lastIndex) : found;
+    const foundIndex = rows.findIndex((row) => getId(row) === id);
+    return foundIndex === -1 ? clamp(index, 0, lastIndex) : foundIndex;
   }
 
   function moveTo(row: T | undefined, s: Selection) {

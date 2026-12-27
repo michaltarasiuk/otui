@@ -72,13 +72,13 @@ export function ExemplarList({ metric, seriesId, windowMs, table }: ExemplarList
 
   return (
     <Section title="Exemplars">
-      {table.rows.map((exemplar, index) => (
+      {table.rows.map((exemplar, i) => (
         <TableRow
           key={table.getId(exemplar)}
           table={table}
           columns={columns}
           row={exemplar}
-          index={index}
+          index={i}
         />
       ))}
     </Section>

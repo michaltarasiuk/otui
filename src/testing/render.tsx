@@ -55,14 +55,14 @@ export async function mount(node: React.ReactNode, size: Size) {
 
   async function waitUntil<T>(
     capture: () => T | undefined | Promise<T | undefined>,
-    matches: (captured: T) => boolean,
+    isMatch: (captured: T) => boolean,
     expected: string,
   ) {
     const deadline = performance.now() + WAIT_TIMEOUT_MS;
     while (performance.now() < deadline) {
       await setup.renderOnce();
       const captured = await capture();
-      if (isDefined(captured) && matches(captured)) {
+      if (isDefined(captured) && isMatch(captured)) {
         await nextTick();
         return captured;
       }
@@ -94,10 +94,10 @@ export async function mount(node: React.ReactNode, size: Size) {
   }
 
   function waitFor(
-    predicate: (frame: Frame) => boolean,
-    expected = `a frame matching ${predicateName(predicate)}`,
+    isMatch: (frame: Frame) => boolean,
+    expected = `a frame matching ${functionName(isMatch)}`,
   ) {
-    return waitUntil(() => new Frame(setup.captureCharFrame()), predicate, expected);
+    return waitUntil(() => new Frame(setup.captureCharFrame()), isMatch, expected);
   }
 
   function waitForText(text: string) {
@@ -161,8 +161,8 @@ export async function mount(node: React.ReactNode, size: Size) {
   return { screen, unmount };
 }
 
-function predicateName(predicate: (frame: Frame) => boolean) {
-  return predicate.name === "" ? predicate.toString() : predicate.name;
+function functionName(isMatch: (frame: Frame) => boolean) {
+  return isMatch.name === "" ? isMatch.toString() : isMatch.name;
 }
 
 function nextTick() {

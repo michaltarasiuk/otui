@@ -22,8 +22,8 @@ const MAX_LISTED_VALUES = 3;
 
 function listValues(values: string[]) {
   const listed = values.slice(0, MAX_LISTED_VALUES).join(", ");
-  const unlistedCount = values.length - MAX_LISTED_VALUES;
-  return unlistedCount > 0 ? `${listed} and ${formatInteger(unlistedCount)} more` : listed;
+  const hiddenCount = values.length - MAX_LISTED_VALUES;
+  return hiddenCount > 0 ? `${listed} and ${formatInteger(hiddenCount)} more` : listed;
 }
 
 function summarizeAttributes(attributeSets: Attributes[]) {
@@ -32,7 +32,7 @@ function summarizeAttributes(attributeSets: Attributes[]) {
     .map(({ key, values }) => ({ key, value: listValues(values) }));
 }
 
-function uniqScopes(series: Series[]) {
+function uniqueScopes(series: Series[]) {
   const scopes = new Map<string, { id: string; name: string; version: string | null }>();
 
   for (const { scope_id, scope_name, scope_version } of series) {
@@ -78,7 +78,7 @@ function SeriesAttributes({ metric }: SeriesAttributesProps) {
   const resourceAttributes = summarizeAttributes(
     series.map(({ resource_attributes }) => resource_attributes),
   );
-  const scopes = uniqScopes(series);
+  const scopes = uniqueScopes(series);
 
   return (
     <>

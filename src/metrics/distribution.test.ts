@@ -12,19 +12,19 @@ import {
   subtractDistributions,
 } from "./distribution.ts";
 
-type Extremes = Partial<Pick<Distribution, "sum" | "min" | "max">>;
+type Stats = Partial<Pick<Distribution, "sum" | "min" | "max">>;
 
 function sumCounts(counts: number[]) {
-  return counts.reduce((total, count) => total + count, 0);
+  return counts.reduce((acc, count) => acc + count, 0);
 }
 
-function explicit(bounds: number[], counts: number[], extremes: Extremes = {}): Distribution {
+function explicit(bounds: number[], counts: number[], stats: Stats = {}): Distribution {
   return {
     count: sumCounts(counts),
     sum: undefined,
     min: undefined,
     max: undefined,
-    ...extremes,
+    ...stats,
     buckets: explicitBuckets(bounds, counts),
   };
 }
@@ -36,12 +36,8 @@ function exponential(
     negative = {},
     zeroCount = 0,
     zeroThreshold = 0,
-    ...extremes
-  }: Extremes & {
-    negative?: Record<number, number>;
-    zeroCount?: number;
-    zeroThreshold?: number;
-  } = {},
+    ...stats
+  }: Stats & { negative?: Record<number, number>; zeroCount?: number; zeroThreshold?: number } = {},
 ): Distribution {
   function indexedCounts(counts: Record<number, number>) {
     return Object.entries(counts).map(([index, count]) => ({ index: Number(index), count }));
@@ -52,7 +48,7 @@ function exponential(
     sum: undefined,
     min: undefined,
     max: undefined,
-    ...extremes,
+    ...stats,
     buckets: exponentialBuckets({
       scale,
       zeroCount,
@@ -200,7 +196,7 @@ describe("hasNegativeCounts", () => {
 describe("limitBuckets", () => {
   function sameCounts(first: number, last: number, count: number) {
     return Object.fromEntries(
-      Array.from({ length: last - first + 1 }, (_, offset) => [first + offset, count]),
+      Array.from({ length: last - first + 1 }, (_, i) => [first + i, count]),
     );
   }
 
@@ -228,7 +224,7 @@ describe("limitBuckets", () => {
   });
 
   test("keeps explicit buckets as they are", () => {
-    const bounds = Array.from({ length: 30 }, (_, index) => index + 1);
+    const bounds = Array.from({ length: 30 }, (_, i) => i + 1);
     const distribution = explicit(
       bounds,
       Array.from({ length: bounds.length + 1 }, () => 1),

@@ -58,7 +58,7 @@ export function registerGetSpanTool(server: McpServer, connection: DuckDBConnect
         readSpans(connection, trace_id),
         readSpanContent(connection, { traceId: trace_id, spanId: span_id }),
       ]);
-      const span = spans.find((candidate) => candidate.span_id === span_id);
+      const span = spans.find((item) => item.span_id === span_id);
 
       if (!isDefined(span) || !isDefined(content)) {
         throw new Error(

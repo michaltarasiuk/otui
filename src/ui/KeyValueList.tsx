@@ -10,8 +10,8 @@ interface KeyValueListProps {
 }
 
 export function KeyValueList({ entries }: KeyValueListProps) {
-  const longestKey = Math.max(...entries.map(({ key }) => Bun.stringWidth(key)));
-  const keyWidth = Math.min(32, longestKey);
+  const maxKeyWidth = Math.max(...entries.map(({ key }) => Bun.stringWidth(key)));
+  const keyWidth = Math.min(32, maxKeyWidth);
 
   return entries.map(({ key, value }) => (
     <box key={key} flexDirection="row" gap={2}>

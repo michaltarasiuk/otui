@@ -86,10 +86,10 @@ test("switches tabs and selects rows with the mouse", async () => {
     send: [
       tracesRequest({
         service: "service-a",
-        spans: ["1", "2"].map((digit, index) => ({
+        spans: ["1", "2"].map((digit, i) => ({
           name: `operation-${digit}`,
-          start: at(index),
-          end: at(index + 10),
+          start: at(i),
+          end: at(i + 10),
         })),
       }),
     ],

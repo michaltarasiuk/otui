@@ -17,10 +17,7 @@ interface TraceHeaderProps {
 
 export function TraceHeader({ traceId, root, spans, matchCount, durationMs }: TraceHeaderProps) {
   const errors = errorCount(spans);
-  const startTime = spans.reduce(
-    (start, span) => Math.min(start, span.start_time),
-    root.start_time,
-  );
+  const startTime = spans.reduce((acc, span) => Math.min(acc, span.start_time), root.start_time);
 
   return (
     <>

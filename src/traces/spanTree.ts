@@ -8,7 +8,7 @@ function spanEnd(span: Span) {
 }
 
 export function traceDuration(spans: Span[]) {
-  return spans.reduce((end, span) => Math.max(end, spanEnd(span)), 0);
+  return spans.reduce((acc, span) => Math.max(acc, spanEnd(span)), 0);
 }
 
 export function errorCount(spans: Span[]) {
@@ -23,17 +23,17 @@ export function selfTimes(spans: Span[]) {
       const childrenByStart = (children.get(span.span_id) ?? []).toSorted(
         (a, b) => a.offset_ms - b.offset_ms,
       );
-      let coveredUntil = span.offset_ms;
-      let coveredMs = 0;
+      let lastEnd = span.offset_ms;
+      let childrenMs = 0;
       for (const child of childrenByStart) {
-        const from = Math.max(child.offset_ms, coveredUntil);
+        const from = Math.max(child.offset_ms, lastEnd);
         const to = Math.min(spanEnd(child), end);
         if (to > from) {
-          coveredMs += to - from;
-          coveredUntil = to;
+          childrenMs += to - from;
+          lastEnd = to;
         }
       }
-      return [span.span_id, span.duration_ms - coveredMs];
+      return [span.span_id, span.duration_ms - childrenMs];
     }),
   );
 }

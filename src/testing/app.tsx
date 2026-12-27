@@ -72,7 +72,7 @@ export async function renderApp({
     return screen.waitFor(
       (frame) =>
         frame.tableRows.length === texts.length &&
-        frame.tableRows.every((row, index) => row.includes(texts[index]!)),
+        frame.tableRows.every((row, i) => row.includes(texts[i]!)),
       `rows containing ${texts.join(", ")}`,
     );
   }

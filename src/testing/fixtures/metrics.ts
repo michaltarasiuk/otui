@@ -7,10 +7,10 @@ import { failedChildSpanId, failedTraceId } from "./traces.ts";
 export const DETAILS_SIZE = { width: 120, height: 45 };
 
 function counterPoints(attributeValue: string, totals: number[]) {
-  return totals.map((total, index) => ({
+  return totals.map((total, i) => ({
     attributes: { "attribute.a": attributeValue },
     start: atSecond(0),
-    time: atSecond(10 * (index + 1)),
+    time: atSecond(10 * (i + 1)),
     value: total,
   }));
 }

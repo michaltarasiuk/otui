@@ -57,9 +57,9 @@ function distributionLines(
   const lines = quantileLines(intervals, quantiles, window);
   const endTimes = intervals.map((interval) => interval.end);
   return {
-    lines: PERCENTILES.map((percentile, index) => ({
+    lines: PERCENTILES.map((percentile, i) => ({
       color: percentileColor(color, percentile),
-      values: lines[index] ?? [],
+      values: lines[i] ?? [],
     })),
     gapSlots: gapSlots(endTimes, window),
   };

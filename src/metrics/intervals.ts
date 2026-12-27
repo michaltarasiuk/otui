@@ -27,8 +27,8 @@ function intervalsOf<T extends TimedPoint, U>(
 ) {
   const intervals: Interval<U>[] = [];
 
-  for (const [index, point] of points.entries()) {
-    const prevPoint = points[index - 1];
+  for (const [i, point] of points.entries()) {
+    const prevPoint = points[i - 1];
     const end = point.time;
     if (!delta) {
       if (!isDefined(prevPoint)) {

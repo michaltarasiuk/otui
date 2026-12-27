@@ -39,7 +39,7 @@ function clockPrecision(intervalMs: number) {
 }
 
 export function timeColumns(
-  filled: TimeBucket[],
+  buckets: TimeBucket[],
   newestBucketMs: number,
   columnCount: number,
   selected: TimeRange | undefined,
@@ -48,18 +48,18 @@ export function timeColumns(
     (selected?.from ?? newestBucketMs) + Math.floor(columnCount / 2) * TIME_BUCKET_MS;
   const end = Math.min(newestBucketMs, centeredEnd);
   const start = end - (columnCount - 1) * TIME_BUCKET_MS;
-  const columnsByStart = new Map(filled.map((column) => [column.from, column]));
+  const bucketsByStart = new Map(buckets.map((bucket) => [bucket.from, bucket]));
 
-  return Array.from({ length: columnCount }, (_, offset) => {
-    const from = start + offset * TIME_BUCKET_MS;
+  return Array.from({ length: columnCount }, (_, i) => {
+    const from = start + i * TIME_BUCKET_MS;
     return (
-      columnsByStart.get(from) ??
+      bucketsByStart.get(from) ??
       ({ from, to: from + TIME_BUCKET_MS, count: 0, errorCount: 0 } satisfies TimeBucket)
     );
   });
 }
 
-export function hiddenColumns(filled: TimeBucket[], columns: TimeBucket[]) {
+export function hiddenColumns(buckets: TimeBucket[], columns: TimeBucket[]) {
   const first = columns.at(0);
   const last = columns.at(-1);
   if (!isDefined(first) || !isDefined(last)) {
@@ -67,8 +67,8 @@ export function hiddenColumns(filled: TimeBucket[], columns: TimeBucket[]) {
   }
 
   return {
-    earlier: filled.some((column) => column.to <= first.from),
-    later: filled.some((column) => column.from >= last.to),
+    earlier: buckets.some((bucket) => bucket.to <= first.from),
+    later: buckets.some((bucket) => bucket.from >= last.to),
   };
 }
 
@@ -95,7 +95,7 @@ export function timeAxis(columns: TimeBucket[], columnWidth: number, nowMs = Dat
   let axis = "";
   let labeledDayMs = nowMs;
 
-  for (const [position, { from }] of columns.entries()) {
+  for (const [i, { from }] of columns.entries()) {
     const localFrom = from - new Date(from).getTimezoneOffset() * MINUTE_MS;
     const untilTick = (interval - (localFrom % interval)) % interval;
     if (untilTick >= TIME_BUCKET_MS) {
@@ -104,7 +104,7 @@ export function timeAxis(columns: TimeBucket[], columnWidth: number, nowMs = Dat
     const tickMs = from + untilTick;
     const time = formatTime(tickMs, precision);
     const label = isSameDay(tickMs, labeledDayMs) ? time : `${dayFormatter.format(tickMs)} ${time}`;
-    const labelStart = position * columnWidth;
+    const labelStart = i * columnWidth;
     const overlaps = axis !== "" && labelStart < axis.length + LABEL_GAP;
     if (!overlaps && labelStart + label.length <= axisWidth) {
       axis = axis.padEnd(labelStart) + label;

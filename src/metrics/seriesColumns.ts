@@ -27,8 +27,8 @@ export type AttributeColumn = ReturnType<typeof attributeColumns>[number];
 
 function hasDifferentValues({ values, count }: AttributeValues, seriesCount: number) {
   const hasManyValues = values.length > 1;
-  const sometimesMissing = count < seriesCount;
-  return hasManyValues || sometimesMissing;
+  const hasMissingValues = count < seriesCount;
+  return hasManyValues || hasMissingValues;
 }
 
 function toColumns(source: AttributeSource, attributes: AttributeValues[]) {
@@ -38,12 +38,12 @@ function toColumns(source: AttributeSource, attributes: AttributeValues[]) {
 }
 
 function columnWeight(values: string[]) {
-  const longest = Math.max(...values.map((value) => value.length));
-  return clamp(longest, 8, 32);
+  const maxLength = Math.max(...values.map((value) => value.length));
+  return clamp(maxLength, 8, 32);
 }
 
 export function cellValue(series: Series, { key, source }: AttributeColumn) {
-  const attribute = series[source].find((candidate) => candidate.key === key);
+  const attribute = series[source].find((item) => item.key === key);
   return attribute?.value ?? "";
 }
 

@@ -27,10 +27,10 @@ import { UserError } from "#utils/error.ts";
 import { startMcpServer } from "./mcpServer.ts";
 
 function metricWithSeries(count: number) {
-  const gauge = Array.from({ length: count }, (_, index) => ({
+  const gauge = Array.from({ length: count }, (_, i) => ({
     time: new Date(),
-    value: index,
-    attributes: { "attribute.a": `value-${index}` },
+    value: i,
+    attributes: { "attribute.a": `value-${i}` },
   }));
   return metricsRequest({ service: "service-a", metrics: [{ name: "metric.a", gauge }] });
 }
@@ -97,8 +97,8 @@ test("lists no more traces than the limit", async () => {
 
 test("lists up to 200 traces", async () => {
   const time = new Date();
-  const spans = Array.from({ length: 201 }, (_, index) => ({
-    traceId: fakeTraceId((index + 1).toString(16).padStart(4, "0")),
+  const spans = Array.from({ length: 201 }, (_, i) => ({
+    traceId: fakeTraceId((i + 1).toString(16).padStart(4, "0")),
     name: "operation-a",
     start: time,
     end: time,
@@ -416,9 +416,9 @@ test("leaves out a counter's rate until it has one", async () => {
 });
 
 test("finds a metric by its exact name among many that contain it", async () => {
-  const otherMetrics = Array.from({ length: 600 }, (_, index) => ({
-    name: `metric.a.${index}`,
-    gauge: [{ time: new Date(), value: index }],
+  const otherMetrics = Array.from({ length: 600 }, (_, i) => ({
+    name: `metric.a.${i}`,
+    gauge: [{ time: new Date(), value: i }],
   }));
   const exactMetric = { name: "metric.a", gauge: [{ time: new Date(), value: 7 }] };
   const mcp = await startTestMcp({
@@ -587,19 +587,19 @@ test("refuses requests from other hosts and origins", async () => {
     accept: "application/json, text/event-stream",
   };
 
-  const foreignOrigin = await fetch(mcp.url, {
+  const wrongOrigin = await fetch(mcp.url, {
     method: "POST",
     headers: { ...headers, origin: "http://evil.example" },
     body: JSON.stringify(ping),
   });
-  const foreignHost = await fetch(mcp.url, {
+  const wrongHost = await fetch(mcp.url, {
     method: "POST",
     headers: { ...headers, host: "evil.example" },
     body: JSON.stringify(ping),
   });
 
-  expect(foreignOrigin.status).toBe(403);
-  expect(foreignHost.status).toBe(403);
+  expect(wrongOrigin.status).toBe(403);
+  expect(wrongHost.status).toBe(403);
 });
 
 test("names the port when it can't serve on it", async () => {

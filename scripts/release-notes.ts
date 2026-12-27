@@ -13,10 +13,10 @@ if (!isDefined(tag)) {
   process.exit(1);
 }
 
-const previousTag = (
+const prevTag = (
   await Bun.$`git describe --tags --abbrev=0 ${`${tag}^`}`.nothrow().quiet().text()
 ).trim();
-const commitRange = previousTag === "" ? tag : `${previousTag}..${tag}`;
+const commitRange = prevTag === "" ? tag : `${prevTag}..${tag}`;
 const subjects = (await Bun.$`git log --reverse --format=%s ${commitRange}`.text())
   .trim()
   .split("\n");
@@ -30,8 +30,8 @@ const sections = SECTIONS.flatMap(({ type, heading }) => {
 });
 
 const changelog =
-  previousTag === ""
+  prevTag === ""
     ? []
-    : [`**Full Changelog**: https://github.com/${REPOSITORY}/compare/${previousTag}...${tag}`];
+    : [`**Full Changelog**: https://github.com/${REPOSITORY}/compare/${prevTag}...${tag}`];
 
 console.log([...sections, ...changelog].join("\n\n"));

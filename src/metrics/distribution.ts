@@ -97,7 +97,7 @@ function combineCounts(a: Map<number, number>, b: Map<number, number>, sign: 1 |
   return combined;
 }
 
-function haveSameBounds(a: ExplicitBuckets, b: ExplicitBuckets) {
+function sameBounds(a: ExplicitBuckets, b: ExplicitBuckets) {
   return a.bounds.length === b.bounds.length && a.bounds.every((bound, i) => bound === b.bounds[i]);
 }
 
@@ -107,7 +107,7 @@ function combineBuckets(
   sign: 1 | -1,
 ) {
   if (a.kind === "explicit" && b.kind === "explicit") {
-    if (!haveSameBounds(a, b)) {
+    if (!sameBounds(a, b)) {
       return undefined;
     }
     const counts = a.counts.map((count, i) => count + sign * (b.counts[i] ?? 0));
@@ -186,7 +186,7 @@ function allIndexes(counts: Map<number, number>) {
   }
   const indexes = [...counts.keys()];
   const first = Math.min(...indexes);
-  return Array.from({ length: Math.max(...indexes) - first + 1 }, (_, offset) => first + offset);
+  return Array.from({ length: Math.max(...indexes) - first + 1 }, (_, i) => first + i);
 }
 
 export function limitBuckets(distribution: Distribution, maxBuckets: number) {
@@ -229,7 +229,7 @@ export function bucketsOf({ buckets }: Distribution) {
 
 export function quantile(distribution: Distribution, q: number) {
   const buckets = bucketsOf(distribution);
-  const total = buckets.reduce((sum, bucket) => sum + bucket.count, 0);
+  const total = buckets.reduce((acc, bucket) => acc + bucket.count, 0);
   if (total <= 0) {
     return undefined;
   }

@@ -9,7 +9,7 @@ const EIGHTHS_PER_CELL = LOWER_BLOCKS.length;
 type Segment = "ok" | "error";
 
 export interface BarCell {
-  glyph: string;
+  char: string;
   foreground?: Segment;
   background?: Segment;
 }
@@ -19,17 +19,17 @@ export function overlaps(a: TimeRange, b: TimeRange) {
 }
 
 export function stepSelection(
-  filled: TimeRange[],
+  ranges: TimeRange[],
   selected: TimeRange | undefined,
   direction: Direction,
 ) {
   let next: TimeRange | undefined;
   if (!isDefined(selected)) {
-    next = filled.at(-1);
+    next = ranges.at(-1);
   } else if (direction === 1) {
-    next = filled.find((range) => range.from >= selected.to);
+    next = ranges.find((range) => range.from >= selected.to);
   } else {
-    next = filled.findLast((range) => range.to <= selected.from);
+    next = ranges.findLast((range) => range.to <= selected.from);
   }
   return isDefined(next) ? { from: next.from, to: next.to } : selected;
 }
@@ -42,26 +42,22 @@ function barCell(row: number, totalEighths: number, errorEighths: number): BarCe
   const cellBottom = row * EIGHTHS_PER_CELL;
   const cellEighths = Math.min(totalEighths - cellBottom, EIGHTHS_PER_CELL);
   if (cellEighths <= 0) {
-    return { glyph: " ", foreground: undefined, background: undefined };
+    return { char: " ", foreground: undefined, background: undefined };
   }
 
   const cellErrorEighths = clamp(errorEighths - cellBottom, 0, EIGHTHS_PER_CELL);
-  const glyph = LOWER_BLOCKS[cellEighths - 1] ?? " ";
+  const char = LOWER_BLOCKS[cellEighths - 1] ?? " ";
 
   if (cellEighths < EIGHTHS_PER_CELL) {
-    return { glyph, foreground: cellErrorEighths > 0 ? "error" : "ok", background: undefined };
+    return { char, foreground: cellErrorEighths > 0 ? "error" : "ok", background: undefined };
   }
   if (cellErrorEighths === 0) {
-    return { glyph, foreground: "ok", background: undefined };
+    return { char, foreground: "ok", background: undefined };
   }
   if (cellErrorEighths === EIGHTHS_PER_CELL) {
-    return { glyph, foreground: "error", background: undefined };
+    return { char, foreground: "error", background: undefined };
   }
-  return {
-    glyph: LOWER_BLOCKS[cellErrorEighths - 1] ?? " ",
-    foreground: "error",
-    background: "ok",
-  };
+  return { char: LOWER_BLOCKS[cellErrorEighths - 1] ?? " ", foreground: "error", background: "ok" };
 }
 
 export function barRows(columns: TimeBucket[], height: number) {

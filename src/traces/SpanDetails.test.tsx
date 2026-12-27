@@ -226,7 +226,7 @@ test("loads a span's details again after they failed to load", async () => {
 
 test("scrolls the span panel down and back up", async () => {
   const attributes = Object.fromEntries(
-    Array.from({ length: 30 }, (_, index) => [`attribute.${index + 1}`, "value-a"]),
+    Array.from({ length: 30 }, (_, i) => [`attribute.${i + 1}`, "value-a"]),
   );
   const app = await renderPage("traces", {
     send: [

@@ -29,8 +29,8 @@ function span(
 }
 
 function repeatedSpans(parentId: string, count: number, durationMs: number) {
-  return Array.from({ length: count }, (_, index) =>
-    span(`${parentId}-q${index}`, parentId, 1, "operation-d", 10 + index, durationMs),
+  return Array.from({ length: count }, (_, i) =>
+    span(`${parentId}-q${i}`, parentId, 1, "operation-d", 10 + i, durationMs),
   );
 }
 
@@ -109,9 +109,9 @@ test("keeps each row's ID when the traces swap sides", () => {
   const after = [span("b", null, 0, "operation-a", 0, 200), ...repeatedSpans("b", 3, 5)];
 
   const ids = diffSpans(before, after).map((row) => row.id);
-  const swapped = diffSpans(after, before).map((row) => row.id);
+  const reversed = diffSpans(after, before).map((row) => row.id);
 
-  expect(swapped).toEqual(ids);
+  expect(reversed).toEqual(ids);
   expect(new Set(ids).size).toBe(ids.length);
 });
 
