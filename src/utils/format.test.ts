@@ -61,13 +61,13 @@ test("formatTimeAgo rounds down to whole seconds, minutes, or hours", () => {
 test("formatTime shows a 24-hour time down to the given precision", () => {
   const afternoon = Date.parse("2026-10-28T13:05:09.007Z");
   const midnight = Date.parse("2026-10-28T00:00:00.000Z");
-  const lastMoment = Date.parse("2026-10-28T23:59:59.999Z");
+  const endOfDay = Date.parse("2026-10-28T23:59:59.999Z");
 
   expect(formatTime(afternoon)).toBe("13:05:09.007");
   expect(formatTime(afternoon, "second")).toBe("13:05:09");
   expect(formatTime(afternoon, "minute")).toBe("13:05");
   expect(formatTime(midnight, "minute")).toBe("00:00");
-  expect(formatTime(lastMoment)).toBe("23:59:59.999");
+  expect(formatTime(endOfDay)).toBe("23:59:59.999");
 });
 
 test("formatFilteredCount names the total only when some are hidden", () => {

@@ -88,16 +88,16 @@ describe("bucketsOf", () => {
 });
 
 describe("quantile", () => {
-  const latencies = explicit([10, 20, 50], [0, 4, 4, 2], { min: 12, max: 80 });
+  const distribution = explicit([10, 20, 50], [0, 4, 4, 2], { min: 12, max: 80 });
 
   test("interpolates inside the bucket that holds the rank", () => {
-    expect(quantile(latencies, 0.5)).toBe(27.5);
-    expect(quantile(latencies, 0.95)).toBe(72.5);
+    expect(quantile(distribution, 0.5)).toBe(27.5);
+    expect(quantile(distribution, 0.95)).toBe(72.5);
   });
 
   test("keeps quantiles between the recorded min and max", () => {
-    expect(quantile(latencies, 0)).toBe(12);
-    expect(quantile(latencies, 1)).toBe(80);
+    expect(quantile(distribution, 0)).toBe(12);
+    expect(quantile(distribution, 1)).toBe(80);
   });
 
   test("uses the finite edge of an unbounded bucket without a recorded extreme", () => {

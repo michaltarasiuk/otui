@@ -219,11 +219,11 @@ function spanLink({ attributes, ...link }: SpanLinkFixture) {
 
 function span(service: string, fixture: SpanFixture) {
   const { traceId, spanId, start, end, attributes, events, links, ...fields } = fixture;
-  const identity = { service, name: fixture.name, start, end };
+  const idFields = { service, name: fixture.name, start, end };
   return {
     ...fields,
-    traceId: traceId ?? idFromSpan({ ...identity, id: "trace" }, TRACE_ID_LENGTH),
-    spanId: spanId ?? idFromSpan(identity, SPAN_ID_LENGTH),
+    traceId: traceId ?? idFromSpan({ ...idFields, id: "trace" }, TRACE_ID_LENGTH),
+    spanId: spanId ?? idFromSpan(idFields, SPAN_ID_LENGTH),
     startTimeUnixNano: unixNano(start),
     endTimeUnixNano: unixNano(end),
     attributes: keyValues(attributes),

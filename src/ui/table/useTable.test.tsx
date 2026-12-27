@@ -48,137 +48,141 @@ function isError(row: string) {
 
 test("starts on the initially selected row", async () => {
   const screen = await render(
-    <TestTable rows={["alpha", "beta", "gamma"]} initialSelectedId="gamma" keys={{}} />,
+    <TestTable
+      rows={["operation-a", "operation-b", "operation-c"]}
+      initialSelectedId="operation-c"
+      keys={{}}
+    />,
     SCREEN_SIZE,
   );
 
-  await screen.waitFor(hasSelected("gamma (2)"));
+  await screen.waitFor(hasSelected("operation-c (2)"));
 });
 
 test("follows the selected row when the list is reordered", async () => {
   const screen = await render(
     <TestTable
-      rows={["alpha", "beta", "gamma"]}
+      rows={["operation-a", "operation-b", "operation-c"]}
       keys={{
         j(table) {
           table.move(1);
         },
         r(_, setRows) {
-          setRows(["gamma", "alpha", "beta"]);
+          setRows(["operation-c", "operation-a", "operation-b"]);
         },
       }}
     />,
     SCREEN_SIZE,
   );
-  await screen.waitFor(hasSelected("alpha (0)"));
+  await screen.waitFor(hasSelected("operation-a (0)"));
   screen.press("j");
-  await screen.waitFor(hasSelected("beta (1)"));
+  await screen.waitFor(hasSelected("operation-b (1)"));
 
   screen.press("r");
 
-  await screen.waitFor(hasSelected("beta (2)"));
+  await screen.waitFor(hasSelected("operation-b (2)"));
 });
 
 test("selects a row that joins the list in the same update", async () => {
   const screen = await render(
     <TestTable
-      rows={["alpha", "beta"]}
+      rows={["operation-a", "operation-b"]}
       keys={{
         d(table, setRows) {
-          setRows([...table.rows, "delta"]);
-          table.select("delta");
+          setRows([...table.rows, "operation-d"]);
+          table.select("operation-d");
         },
       }}
     />,
     SCREEN_SIZE,
   );
-  await screen.waitFor(hasSelected("alpha (0)"));
+  await screen.waitFor(hasSelected("operation-a (0)"));
 
   screen.press("d");
 
-  await screen.waitFor(hasSelected("delta (2)"));
+  await screen.waitFor(hasSelected("operation-d (2)"));
 });
 
 test("falls back to the row in its place while the selected one is gone and returns to it", async () => {
   const screen = await render(
     <TestTable
-      rows={["alpha", "beta", "gamma"]}
+      rows={["operation-a", "operation-b", "operation-c"]}
       keys={{
         j(table) {
           table.move(1);
         },
         x(_, setRows) {
-          setRows(["alpha", "gamma"]);
+          setRows(["operation-a", "operation-c"]);
         },
         y(_, setRows) {
-          setRows(["alpha", "beta", "gamma"]);
+          setRows(["operation-a", "operation-b", "operation-c"]);
         },
       }}
     />,
     SCREEN_SIZE,
   );
-  await screen.waitFor(hasSelected("alpha (0)"));
+  await screen.waitFor(hasSelected("operation-a (0)"));
   screen.press("j");
-  await screen.waitFor(hasSelected("beta (1)"));
+  await screen.waitFor(hasSelected("operation-b (1)"));
 
   screen.press("x");
-  await screen.waitFor(hasSelected("gamma (1)"));
+  await screen.waitFor(hasSelected("operation-c (1)"));
   screen.press("y");
 
-  await screen.waitFor(hasSelected("beta (1)"));
+  await screen.waitFor(hasSelected("operation-b (1)"));
 });
 
 test("falls back to where the selected row last was after rows arrive above it", async () => {
   const screen = await render(
     <TestTable
-      rows={["alpha", "beta", "gamma"]}
+      rows={["operation-a", "operation-b", "operation-c"]}
       keys={{
         j(table) {
           table.move(1);
         },
         a(_, setRows) {
-          setRows(["delta", "epsilon", "alpha", "beta", "gamma"]);
+          setRows(["operation-d", "operation-e", "operation-a", "operation-b", "operation-c"]);
         },
         x(_, setRows) {
-          setRows(["delta", "epsilon", "alpha", "gamma"]);
+          setRows(["operation-d", "operation-e", "operation-a", "operation-c"]);
         },
       }}
     />,
     SCREEN_SIZE,
   );
-  await screen.waitFor(hasSelected("alpha (0)"));
+  await screen.waitFor(hasSelected("operation-a (0)"));
   screen.press("j");
-  await screen.waitFor(hasSelected("beta (1)"));
+  await screen.waitFor(hasSelected("operation-b (1)"));
   screen.press("a");
-  await screen.waitFor(hasSelected("beta (3)"));
+  await screen.waitFor(hasSelected("operation-b (3)"));
 
   screen.press("x");
 
-  await screen.waitFor(hasSelected("gamma (3)"));
+  await screen.waitFor(hasSelected("operation-c (3)"));
 });
 
 test("falls back to the last row when the list gets shorter than the selected place", async () => {
   const screen = await render(
     <TestTable
-      rows={["alpha", "beta", "gamma"]}
+      rows={["operation-a", "operation-b", "operation-c"]}
       keys={{
         end(table) {
           table.move(2);
         },
         x(_, setRows) {
-          setRows(["alpha"]);
+          setRows(["operation-a"]);
         },
       }}
     />,
     SCREEN_SIZE,
   );
-  await screen.waitFor(hasSelected("alpha (0)"));
+  await screen.waitFor(hasSelected("operation-a (0)"));
   screen.press("end");
-  await screen.waitFor(hasSelected("gamma (2)"));
+  await screen.waitFor(hasSelected("operation-c (2)"));
 
   screen.press("x");
 
-  await screen.waitFor(hasSelected("alpha (0)"));
+  await screen.waitFor(hasSelected("operation-a (0)"));
 });
 
 test("selects nothing in an empty list and the first row once rows arrive", async () => {
@@ -193,7 +197,7 @@ test("selects nothing in an empty list and the first row once rows arrive", asyn
           table.moveToMatch(1, () => true);
         },
         a(_, setRows) {
-          setRows(["alpha", "beta"]);
+          setRows(["operation-a", "operation-b"]);
         },
       }}
     />,
@@ -205,13 +209,13 @@ test("selects nothing in an empty list and the first row once rows arrive", asyn
 
   screen.press("a");
 
-  await screen.waitFor(hasSelected("alpha (0)"));
+  await screen.waitFor(hasSelected("operation-a (0)"));
 });
 
 test("counts every move and jump made in one update", async () => {
   const screen = await render(
     <TestTable
-      rows={["alpha", "error 1", "beta", "error 2", "gamma"]}
+      rows={["operation-a", "error 1", "operation-b", "error 2", "operation-c"]}
       keys={{
         j(table) {
           table.move(1);
@@ -225,10 +229,10 @@ test("counts every move and jump made in one update", async () => {
     />,
     SCREEN_SIZE,
   );
-  await screen.waitFor(hasSelected("alpha (0)"));
+  await screen.waitFor(hasSelected("operation-a (0)"));
 
   screen.press("j");
-  await screen.waitFor(hasSelected("beta (2)"));
+  await screen.waitFor(hasSelected("operation-b (2)"));
   screen.press("e");
 
   await screen.waitFor(hasSelected("error 1 (1)"));
@@ -237,7 +241,7 @@ test("counts every move and jump made in one update", async () => {
 test("jumps to the next match in either direction, continuing from the other end", async () => {
   const screen = await render(
     <TestTable
-      rows={["alpha", "error 1", "beta", "error 2"]}
+      rows={["operation-a", "error 1", "operation-b", "error 2"]}
       keys={{
         e(table) {
           table.moveToMatch(1, isError);
@@ -249,7 +253,7 @@ test("jumps to the next match in either direction, continuing from the other end
     />,
     SCREEN_SIZE,
   );
-  await screen.waitFor(hasSelected("alpha (0)"));
+  await screen.waitFor(hasSelected("operation-a (0)"));
 
   screen.press("e");
   await screen.waitFor(hasSelected("error 1 (1)"));
@@ -265,7 +269,7 @@ test("jumps to the next match in either direction, continuing from the other end
 test("stays put when jumping finds no other match", async () => {
   const screen = await render(
     <TestTable
-      rows={["alpha", "beta", "gamma"]}
+      rows={["operation-a", "operation-b", "operation-c"]}
       keys={{
         e(table) {
           table.moveToMatch(1, () => false);
@@ -275,9 +279,9 @@ test("stays put when jumping finds no other match", async () => {
     />,
     SCREEN_SIZE,
   );
-  await screen.waitFor(hasSelected("alpha (0)"));
+  await screen.waitFor(hasSelected("operation-a (0)"));
 
   screen.press("e");
 
-  await screen.waitFor(hasSelected("beta (1)"));
+  await screen.waitFor(hasSelected("operation-b (1)"));
 });

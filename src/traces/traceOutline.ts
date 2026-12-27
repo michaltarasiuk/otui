@@ -24,16 +24,16 @@ function keptSpans(spans: Span[], criticalIds: ReadonlySet<string>, maxSpans: nu
   if (spans.length <= maxSpans) {
     return spans;
   }
-  const kept = new Set(criticalIds);
+  const keptIds = new Set(criticalIds);
   for (const span of spans) {
     if (span.is_error) {
-      kept.add(span.span_id);
+      keptIds.add(span.span_id);
       for (const id of ancestorIds(spans, span.span_id)) {
-        kept.add(id);
+        keptIds.add(id);
       }
     }
   }
-  return spans.filter((span) => kept.has(span.span_id));
+  return spans.filter((span) => keptIds.has(span.span_id));
 }
 
 export function traceOutline(traceId: string, spans: Span[], maxSpans: number) {

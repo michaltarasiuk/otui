@@ -135,8 +135,8 @@ test("has no axis without columns", () => {
 });
 
 test("isSameDay compares calendar days, not 24-hour spans", () => {
-  const lastMoment = Date.parse("2026-10-28T23:59:59.999Z");
+  const endOfDay = Date.parse("2026-10-28T23:59:59.999Z");
 
-  expect(isSameDay(Date.parse("2026-10-28T00:00:00.000Z"), lastMoment)).toBe(true);
-  expect(isSameDay(lastMoment, lastMoment + 1)).toBe(false);
+  expect(isSameDay(Date.parse("2026-10-28T00:00:00.000Z"), endOfDay)).toBe(true);
+  expect(isSameDay(endOfDay, endOfDay + 1)).toBe(false);
 });

@@ -53,12 +53,12 @@ export function hiddenCounts(spans: Span[], foldedSpanIds: ReadonlySet<string>) 
 
 export function shownSpans(spans: Span[], foldedSpanIds: ReadonlySet<string>) {
   const shown: Span[] = [];
-  let hiddenBelowDepth: number | undefined;
+  let foldedDepth: number | undefined;
   for (const span of spans) {
-    if (isDefined(hiddenBelowDepth) && span.depth > hiddenBelowDepth) {
+    if (isDefined(foldedDepth) && span.depth > foldedDepth) {
       continue;
     }
-    hiddenBelowDepth = foldedSpanIds.has(span.span_id) ? span.depth : undefined;
+    foldedDepth = foldedSpanIds.has(span.span_id) ? span.depth : undefined;
     shown.push(span);
   }
   return shown;

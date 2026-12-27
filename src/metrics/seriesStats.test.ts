@@ -4,7 +4,7 @@ import type { Metric, MetricType } from "./metric.ts";
 import { HistogramSeries, NumberSeries } from "./series.ts";
 import { hasStopped, formatSeriesStats, seriesSummary } from "./seriesStats.ts";
 
-const seriesIdentity = {
+const seriesFields = {
   series_id: "1",
   scope_id: "1",
   scope_name: null,
@@ -42,7 +42,7 @@ function point(seconds: number, value: number, startSeconds = 0) {
 describe("formatSeriesStats", () => {
   test("shows a gauge's last, lowest, and highest values in its unit", () => {
     const series = NumberSeries.parse({
-      ...seriesIdentity,
+      ...seriesFields,
       stats: { value: 1536, min: 512, max: 2048, latest_points: [] },
     });
 
@@ -55,7 +55,7 @@ describe("formatSeriesStats", () => {
 
   test("shows a cumulative counter's rate over the last export", () => {
     const series = NumberSeries.parse({
-      ...seriesIdentity,
+      ...seriesFields,
       stats: { value: 150, min: 100, max: 150, latest_points: [point(20, 150), point(10, 100)] },
     });
 
@@ -67,7 +67,7 @@ describe("formatSeriesStats", () => {
 
   test("shows a delta counter's rate from its last point", () => {
     const series = NumberSeries.parse({
-      ...seriesIdentity,
+      ...seriesFields,
       stats: { value: 70, min: 30, max: 70, latest_points: [point(20, 40, 10), point(10, 30)] },
     });
 
@@ -79,7 +79,7 @@ describe("formatSeriesStats", () => {
 
   test("leaves the rate blank before a cumulative counter's second export", () => {
     const series = NumberSeries.parse({
-      ...seriesIdentity,
+      ...seriesFields,
       stats: { value: 100, min: 100, max: 100, latest_points: [point(10, 100)] },
     });
 
@@ -91,7 +91,7 @@ describe("formatSeriesStats", () => {
 
   test("shows a histogram's count, percentiles, and max", () => {
     const series = HistogramSeries.parse({
-      ...seriesIdentity,
+      ...seriesFields,
       stats: {
         count: 10,
         sum: null,
@@ -113,7 +113,7 @@ describe("formatSeriesStats", () => {
 
   test("leaves percentiles blank when the buckets cannot place them", () => {
     const series = HistogramSeries.parse({
-      ...seriesIdentity,
+      ...seriesFields,
       stats: { count: 5, sum: null, min: null, max: null, bounds: [], bucket_counts: [5] },
     });
 
@@ -130,7 +130,7 @@ describe("formatSeriesStats", () => {
 describe("seriesSummary", () => {
   test("gives a counter's latest rate per second and its total", () => {
     const series = NumberSeries.parse({
-      ...seriesIdentity,
+      ...seriesFields,
       stats: { value: 150, min: 100, max: 150, latest_points: [point(20, 150), point(10, 100)] },
     });
 
@@ -142,7 +142,7 @@ describe("seriesSummary", () => {
 
   test("gives a histogram's count, sum, extremes, and percentiles", () => {
     const series = HistogramSeries.parse({
-      ...seriesIdentity,
+      ...seriesFields,
       stats: {
         count: 10,
         sum: 400,
@@ -167,7 +167,7 @@ describe("seriesSummary", () => {
 
 describe("hasStopped", () => {
   const series = NumberSeries.parse({
-    ...seriesIdentity,
+    ...seriesFields,
     last_time: new Date(30_000),
     spacing_ms: 10_000,
     stats: { value: 1, min: 1, max: 1, latest_points: [] },
