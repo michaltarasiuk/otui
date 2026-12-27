@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 
 import type { DuckDBConnection } from "@duckdb/node-api";
+import getPort from "get-port";
 import { z } from "zod";
 
 import { fakeTimers } from "#testing/clock.ts";
@@ -14,8 +15,7 @@ import {
   createTracesRequest,
 } from "#testing/fixtures/otlp.ts";
 import { pollUntil } from "#testing/poll.ts";
-import { getRandomPort, LOCALHOST } from "#testing/port.ts";
-import { startTestReceiver, type TestReceiver } from "#testing/receiver.ts";
+import { LOCALHOST, startTestReceiver, type TestReceiver } from "#testing/receiver.ts";
 import { UserError } from "#utils/error.ts";
 
 import { CLEANUP_INTERVAL_MS, startReceiver } from "./receiver.ts";
@@ -349,7 +349,7 @@ test("suggests other ports when only the HTTP port is taken", async () => {
   const error = await startReceiver({
     host: LOCALHOST,
     httpPort: server.port!,
-    grpcPort: getRandomPort(),
+    grpcPort: await getPort({ host: LOCALHOST }),
     retentionMs: RETENTION_MS,
     memoryLimitBytes: MEMORY_LIMIT_BYTES,
   }).catch((error: unknown) => error);
@@ -359,8 +359,8 @@ test("suggests other ports when only the HTTP port is taken", async () => {
 });
 
 test("reports the ports only when another receiver is using them", async () => {
-  const httpPort = getRandomPort();
-  const grpcPort = getRandomPort();
+  const httpPort = await getPort({ host: LOCALHOST });
+  const grpcPort = await getPort({ host: LOCALHOST });
 
   const error = await startReceiver({
     host: LOCALHOST,
