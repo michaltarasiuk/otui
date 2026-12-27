@@ -1,4 +1,4 @@
-import { DetailsHeader, Subtitle, Line, Info, Title } from "#ui/Details.tsx";
+import { DetailsHeader, Subtitle, InfoRow, InfoText, Title } from "#ui/Details.tsx";
 import { ServiceName } from "#ui/ServiceName.tsx";
 import { THEME } from "#ui/theme.ts";
 import { formatCount, formatFilteredCount, formatDuration, formatTime } from "#utils/format.ts";
@@ -25,17 +25,19 @@ export function TraceHeader({ traceId, root, spans, matchCount, durationMs }: Tr
         <Title>{root.name}</Title>
         <Subtitle>{traceId}</Subtitle>
       </DetailsHeader>
-      <Line>
+      <InfoRow>
         {isDefined(root.service_name) && (
-          <Info>
+          <InfoText>
             <ServiceName name={root.service_name} />
-          </Info>
+          </InfoText>
         )}
-        <Info>{formatTime(startTime)}</Info>
-        <Info>{formatFilteredCount(matchCount ?? spans.length, spans.length, "span")}</Info>
-        {errorCount > 0 && <Info color={THEME.textError}>{formatCount(errorCount, "error")}</Info>}
-        <Info>{formatDuration(durationMs)}</Info>
-      </Line>
+        <InfoText>{formatTime(startTime)}</InfoText>
+        <InfoText>{formatFilteredCount(matchCount ?? spans.length, spans.length, "span")}</InfoText>
+        {errorCount > 0 && (
+          <InfoText color={THEME.textError}>{formatCount(errorCount, "error")}</InfoText>
+        )}
+        <InfoText>{formatDuration(durationMs)}</InfoText>
+      </InfoRow>
     </>
   );
 }

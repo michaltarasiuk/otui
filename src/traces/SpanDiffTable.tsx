@@ -9,8 +9,8 @@ import { isDefined } from "#utils/isDefined.ts";
 import type { Span } from "./span.ts";
 import { getSelfDelta, type SpanDiff } from "./spanDiff.ts";
 
-function getChangeText(row: SpanDiff) {
-  return row.change === "changed" ? formatSignedDuration(getSelfDelta(row)) : row.change;
+function getChangeText(diff: SpanDiff) {
+  return diff.change === "changed" ? formatSignedDuration(getSelfDelta(diff)) : diff.change;
 }
 
 function isError({ before, after }: SpanDiff) {

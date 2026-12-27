@@ -26,12 +26,12 @@ import { type Percentile, PERCENTILES, QUANTILES } from "./seriesStats.ts";
 
 const MIN_WINDOW_MS = MINUTE_MS;
 
-const black = RGBA.fromHex("#000000");
-const white = RGBA.fromHex("#FFFFFF");
+const BLACK = RGBA.fromHex("#000000");
+const WHITE = RGBA.fromHex("#FFFFFF");
 const PERCENTILE_SHADES = {
-  p50: { mixWith: black, amount: 0.4 },
-  p95: { mixWith: black, amount: 0 },
-  p99: { mixWith: white, amount: 0.5 },
+  p50: { mixWith: BLACK, amount: 0.4 },
+  p95: { mixWith: BLACK, amount: 0 },
+  p99: { mixWith: WHITE, amount: 0.5 },
 } satisfies Record<Percentile, { mixWith: RGBA; amount: number }>;
 
 function getPercentileColor(color: string, percentile: Percentile) {

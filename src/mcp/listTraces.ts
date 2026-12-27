@@ -6,7 +6,7 @@ import { TRACE_SORT_COLUMNS } from "#traces/trace.ts";
 import { readTraces, type TraceFilters } from "#traces/traceData.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
-import { Limit, Search } from "./list.ts";
+import { Limit, Search } from "./inputs.ts";
 import { READ_ONLY, createJsonResult } from "./tool.ts";
 
 const Input = z.strictObject({

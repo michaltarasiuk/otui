@@ -7,7 +7,7 @@ import { SEVERITY_LEVELS } from "#logs/severity.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
 import { AttributeObject, toAttributeObject } from "./attributes.ts";
-import { Limit, Search } from "./list.ts";
+import { Limit, Search } from "./inputs.ts";
 import { READ_ONLY, createJsonResult } from "./tool.ts";
 
 const Input = z.strictObject({

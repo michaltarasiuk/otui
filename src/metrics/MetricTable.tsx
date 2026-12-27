@@ -5,7 +5,7 @@ import { formatInteger, formatTime } from "#utils/format.ts";
 
 import { type Metric, type MetricSort, getTypeLabel } from "./metric.ts";
 
-const columns: Column<Metric>[] = [
+const COLUMNS: Column<Metric>[] = [
   {
     id: "last_time",
     header: "Time",
@@ -63,5 +63,5 @@ interface MetricTableProps {
 }
 
 export function MetricTable({ table, sort }: MetricTableProps) {
-  return <Table table={table} columns={columns} sort={sort} />;
+  return <Table table={table} columns={COLUMNS} sort={sort} />;
 }

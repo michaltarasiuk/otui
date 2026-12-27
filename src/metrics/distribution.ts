@@ -180,7 +180,7 @@ export function subtractDistributions(a: Distribution, b: Distribution) {
   };
 }
 
-function getAllIndexes(counts: Map<number, number>) {
+function getIndexRange(counts: Map<number, number>) {
   if (counts.size === 0) {
     return [];
   }
@@ -194,7 +194,7 @@ export function limitBuckets(distribution: Distribution, maxBuckets: number) {
 
   while (
     buckets.kind === "exponential" &&
-    getAllIndexes(buckets.positive).length + getAllIndexes(buckets.negative).length > maxBuckets
+    getIndexRange(buckets.positive).length + getIndexRange(buckets.negative).length > maxBuckets
   ) {
     buckets = toScale(buckets, buckets.scale - 1);
   }
@@ -211,7 +211,7 @@ export function toBuckets({ buckets }: Distribution) {
   }
   const base = 2 ** (2 ** -buckets.scale);
   return [
-    ...getAllIndexes(buckets.negative)
+    ...getIndexRange(buckets.negative)
       .toReversed()
       .map((index) => ({
         lower: -(base ** (index + 1)),
@@ -219,7 +219,7 @@ export function toBuckets({ buckets }: Distribution) {
         count: buckets.negative.get(index) ?? 0,
       })),
     { lower: -buckets.zeroThreshold, upper: buckets.zeroThreshold, count: buckets.zeroCount },
-    ...getAllIndexes(buckets.positive).map((index) => ({
+    ...getIndexRange(buckets.positive).map((index) => ({
       lower: base ** index,
       upper: base ** (index + 1),
       count: buckets.positive.get(index) ?? 0,

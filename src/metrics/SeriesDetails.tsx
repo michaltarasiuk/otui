@@ -1,6 +1,6 @@
 import type { ScrollBoxRenderable } from "@opentui/core";
 
-import { DetailsHeader, Subtitle, Line, Stat, Title } from "#ui/Details.tsx";
+import { DetailsHeader, Subtitle, InfoRow, Stat, Title } from "#ui/Details.tsx";
 import { AttributesSection, ScopeSection } from "#ui/KeyValueList.tsx";
 import { ScrollBox } from "#ui/ScrollBox.tsx";
 import { Section } from "#ui/Section.tsx";
@@ -19,7 +19,7 @@ interface SeriesDetailsProps {
   metric: Metric;
   series: Series;
   label: string;
-  now: number;
+  nowMs: number;
   firstTime: number;
   windowMs?: number;
   children: React.ReactNode;
@@ -30,7 +30,7 @@ export function SeriesDetails({
   metric,
   series,
   label,
-  now,
+  nowMs,
   firstTime,
   windowMs,
   children,
@@ -41,7 +41,7 @@ export function SeriesDetails({
 
   return (
     <>
-      <SeriesHeader metric={metric} series={series} label={label} now={now} />
+      <SeriesHeader metric={metric} series={series} label={label} nowMs={nowMs} />
       <ScrollBox ref={ref}>
         <SeriesChart
           metric={metric}
@@ -72,10 +72,10 @@ interface SeriesHeaderProps {
   metric: Metric;
   series: Series;
   label: string;
-  now: number;
+  nowMs: number;
 }
 
-function SeriesHeader({ metric, series, label, now }: SeriesHeaderProps) {
+function SeriesHeader({ metric, series, label, nowMs }: SeriesHeaderProps) {
   const stats = formatSeriesStats(metric, series);
 
   return (
@@ -83,17 +83,17 @@ function SeriesHeader({ metric, series, label, now }: SeriesHeaderProps) {
       <DetailsHeader>
         <Title>{label}</Title>
         <Subtitle>
-          {hasStopped(series, now) && `stopped ${formatTimeAgo(now - series.last_time)} · `}
+          {hasStopped(series, nowMs) && `stopped ${formatTimeAgo(nowMs - series.last_time)} · `}
           {formatTime(series.last_time)}
         </Subtitle>
       </DetailsHeader>
-      <Line>
+      <InfoRow>
         {getStatLabels(metric.type).map((statLabel) => (
           <Stat key={statLabel} label={statLabel.toLowerCase()}>
             {stats[statLabel]}
           </Stat>
         ))}
-      </Line>
+      </InfoRow>
     </>
   );
 }

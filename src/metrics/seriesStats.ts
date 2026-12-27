@@ -97,6 +97,6 @@ export function formatSeriesStats(
   };
 }
 
-export function hasStopped({ last_time, gap_ms }: Series, now: number) {
-  return isDefined(gap_ms) && now - last_time > MAX_MISSED_EXPORTS * gap_ms;
+export function hasStopped({ last_time, gap_ms }: Series, nowMs: number) {
+  return isDefined(gap_ms) && nowMs - last_time > MAX_MISSED_EXPORTS * gap_ms;
 }

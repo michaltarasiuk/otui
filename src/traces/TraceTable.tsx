@@ -6,7 +6,7 @@ import { formatDuration, formatTime } from "#utils/format.ts";
 
 import type { Trace, TraceSort } from "./trace.ts";
 
-const columns: Column<Trace>[] = [
+const COLUMNS: Column<Trace>[] = [
   {
     id: "start_time",
     header: "Time",
@@ -67,5 +67,5 @@ interface TraceTableProps {
 }
 
 export function TraceTable({ table, sort }: TraceTableProps) {
-  return <Table table={table} columns={columns} sort={sort} halfPageKeys />;
+  return <Table table={table} columns={COLUMNS} sort={sort} halfPageKeys />;
 }

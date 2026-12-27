@@ -46,11 +46,11 @@ export function Subtitle({ children }: SubtitleProps) {
   );
 }
 
-interface LineProps {
+interface InfoRowProps {
   children: React.ReactNode;
 }
 
-export function Line({ children }: LineProps) {
+export function InfoRow({ children }: InfoRowProps) {
   return (
     <box flexDirection="row" gap={2} overflow="hidden">
       {children}
@@ -58,12 +58,12 @@ export function Line({ children }: LineProps) {
   );
 }
 
-interface InfoProps {
+interface InfoTextProps {
   color?: ColorInput;
   children: React.ReactNode;
 }
 
-export function Info({ color = THEME.textMuted, children }: InfoProps) {
+export function InfoText({ color = THEME.textMuted, children }: InfoTextProps) {
   return (
     <text fg={color} wrapMode="none" flexShrink={0}>
       {children}

@@ -24,7 +24,7 @@ const BYTES_PER_UNIT: Record<string, number> = {
   TiBy: 1024 ** 4,
 };
 
-const emptyUnits = new Set(["", "1"]);
+const EMPTY_UNITS = new Set(["", "1"]);
 const bracesUnitRe = /^\{[^}]*\}$/;
 const PER_SECOND = "/s";
 
@@ -64,7 +64,7 @@ export function formatMetricValue(value: number, unit: string): string {
   if (isDefined(bytesPerUnit)) {
     return formatBytes(value * bytesPerUnit);
   }
-  if (emptyUnits.has(unit) || bracesUnitRe.test(unit)) {
+  if (EMPTY_UNITS.has(unit) || bracesUnitRe.test(unit)) {
     return formatNumber(value);
   }
   if (unit === "%") {

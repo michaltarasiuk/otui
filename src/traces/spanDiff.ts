@@ -48,7 +48,7 @@ function getChildren(children: Map<string | null, Span[]>, parent: Span | undefi
   return isDefined(parent) ? (children.get(parent.span_id) ?? []) : [];
 }
 
-function getSpansById(siblings: Span[], parentId: string) {
+function getSpansByPath(siblings: Span[], parentId: string) {
   const countsByKey = new Map<string, number>();
   return new Map(
     siblings.map((span) => {
@@ -73,17 +73,17 @@ function createSpanTree(spans: Span[]): SpanTree {
   return { selfTimes: getSelfTimes(spans), children: groupByParent(spans) };
 }
 
-function pairSpans(beforeById: Map<string, Span>, afterById: Map<string, Span>) {
+function pairSpans(beforeByPath: Map<string, Span>, afterByPath: Map<string, Span>) {
   const pairs = new Map<string, SpanPair>();
-  for (const [id, after] of afterById) {
-    const before = beforeById.get(id);
+  for (const [id, after] of afterByPath) {
+    const before = beforeByPath.get(id);
     pairs.set(
       id,
       isDefined(before) ? { change: "changed", before, after } : { change: "added", before, after },
     );
   }
-  for (const [id, before] of beforeById) {
-    if (!afterById.has(id)) {
+  for (const [id, before] of beforeByPath) {
+    if (!afterByPath.has(id)) {
       pairs.set(id, { change: "removed", before, after: undefined });
     }
   }
@@ -107,10 +107,13 @@ function diffSiblings({
   parentId,
   depth,
 }: DiffOptions): SpanDiff[] {
-  const pairs = pairSpans(getSpansById(beforeSpans, parentId), getSpansById(afterSpans, parentId));
+  const pairs = pairSpans(
+    getSpansByPath(beforeSpans, parentId),
+    getSpansByPath(afterSpans, parentId),
+  );
   const siblings = [...pairs].map(([id, pair]) => {
     const span = pair.change === "removed" ? pair.before : pair.after;
-    const row: SpanDiff = {
+    const diff: SpanDiff = {
       ...pair,
       id,
       depth,
@@ -119,18 +122,18 @@ function diffSiblings({
       beforeSelfMs: getSelfTime(before.selfTimes, pair.before),
       afterSelfMs: getSelfTime(after.selfTimes, pair.after),
     };
-    return { row, offsetMs: span.offset_ms };
+    return { diff, offsetMs: span.offset_ms };
   });
   return siblings
     .toSorted((a, b) => a.offsetMs - b.offsetMs)
-    .flatMap(({ row }) => [
-      row,
+    .flatMap(({ diff }) => [
+      diff,
       ...diffSiblings({
         before,
         after,
-        beforeSpans: getChildren(before.children, row.before),
-        afterSpans: getChildren(after.children, row.after),
-        parentId: row.id,
+        beforeSpans: getChildren(before.children, diff.before),
+        afterSpans: getChildren(after.children, diff.after),
+        parentId: diff.id,
         depth: depth + 1,
       }),
     ]);
@@ -155,9 +158,9 @@ export function isAddedOrRemoved({ change }: SpanDiff) {
   return change !== "changed";
 }
 
-export function hasChanged(row: SpanDiff) {
-  const maxSelfMs = Math.max(row.beforeSelfMs, row.afterSelfMs);
-  return isAddedOrRemoved(row) || Math.abs(getSelfDelta(row)) > maxSelfMs * CHANGE_RATIO;
+export function hasChanged(diff: SpanDiff) {
+  const maxSelfMs = Math.max(diff.beforeSelfMs, diff.afterSelfMs);
+  return isAddedOrRemoved(diff) || Math.abs(getSelfDelta(diff)) > maxSelfMs * CHANGE_RATIO;
 }
 
 function addOperationSpan(

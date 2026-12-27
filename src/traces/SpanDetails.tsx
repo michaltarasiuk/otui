@@ -2,7 +2,7 @@ import type { ScrollBoxRenderable } from "@opentui/core";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
 import { useConnection } from "#query/ConnectionContext.ts";
-import { Description, DetailsHeader, Subtitle, Line, Info, Title } from "#ui/Details.tsx";
+import { Description, DetailsHeader, Subtitle, InfoRow, InfoText, Title } from "#ui/Details.tsx";
 import { AttributesSection, KeyValueList, ScopeSection } from "#ui/KeyValueList.tsx";
 import { QueryErrorBoundary } from "#ui/QueryErrorBoundary.tsx";
 import { ScrollBox } from "#ui/ScrollBox.tsx";
@@ -51,19 +51,19 @@ function SpanHeader({ span }: SpanHeaderProps) {
         <Title color={span.is_error ? THEME.textError : THEME.text}>{span.name}</Title>
         <Subtitle>{span.span_id}</Subtitle>
       </DetailsHeader>
-      <Line>
+      <InfoRow>
         {isDefined(span.service_name) && (
-          <Info>
+          <InfoText>
             <ServiceName name={span.service_name} />
-          </Info>
+          </InfoText>
         )}
-        <Info>{span.kind}</Info>
-        <Info>
+        <InfoText>{span.kind}</InfoText>
+        <InfoText>
           {formatTime(span.start_time)} {formatSignedDuration(span.offset_ms)}
-        </Info>
-        <Info>{formatDuration(span.duration_ms)}</Info>
-        {isParentMissing && <Info>parent {span.parent_span_id} not received</Info>}
-      </Line>
+        </InfoText>
+        <InfoText>{formatDuration(span.duration_ms)}</InfoText>
+        {isParentMissing && <InfoText>parent {span.parent_span_id} not received</InfoText>}
+      </InfoRow>
     </>
   );
 }

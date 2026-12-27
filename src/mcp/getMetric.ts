@@ -9,7 +9,7 @@ import { getSeriesSummary } from "#metrics/seriesStats.ts";
 import { compareText } from "#utils/text.ts";
 
 import { AttributeObject, toAttributeObject } from "./attributes.ts";
-import { Limit } from "./list.ts";
+import { Limit } from "./inputs.ts";
 import { READ_ONLY, createJsonResult } from "./tool.ts";
 
 const Stat = z.number().nullish();

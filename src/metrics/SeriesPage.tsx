@@ -90,7 +90,7 @@ export function SeriesPage() {
                     table={table}
                     metric={metric}
                     columns={columns}
-                    now={metricSeries.dataUpdatedAt}
+                    nowMs={metricSeries.dataUpdatedAt}
                   />
                 </Region>
                 <SeriesDetails
@@ -99,7 +99,7 @@ export function SeriesPage() {
                   metric={metric}
                   series={deferredSelected}
                   label={getSeriesLabel(deferredSelected, columns)}
-                  now={metricSeries.dataUpdatedAt}
+                  nowMs={metricSeries.dataUpdatedAt}
                   firstTime={firstTime}
                   windowMs={windowMs}
                 >

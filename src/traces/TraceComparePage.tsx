@@ -32,10 +32,10 @@ export function TraceComparePage() {
   const router = useRouter();
   const connection = useConnection();
   const [isReversed, setIsReversed] = useState(false);
-  const deferredReversed = useDeferredValue(isReversed);
+  const deferredIsReversed = useDeferredValue(isReversed);
   const [changedOnly, setChangedOnly] = useState(false);
 
-  const [beforeId, afterId] = deferredReversed ? [after, before] : [before, after];
+  const [beforeId, afterId] = deferredIsReversed ? [after, before] : [before, after];
 
   const [beforeSpans, afterSpans] = useSuspenseQueries({
     queries: [spansOptions(connection, beforeId), spansOptions(connection, afterId)],
@@ -43,12 +43,12 @@ export function TraceComparePage() {
   const [root] = afterSpans.data;
   const isTraceMissing = !isDefined(root) || beforeSpans.data.length === 0;
 
-  const allRows = diffSpans(beforeSpans.data, afterSpans.data);
-  const rows = changedOnly ? allRows.filter((row) => hasChanged(row)) : allRows;
+  const allDiffs = diffSpans(beforeSpans.data, afterSpans.data);
+  const diffs = changedOnly ? allDiffs.filter((diff) => hasChanged(diff)) : allDiffs;
   const table = useTable({
-    rows,
-    getId(row) {
-      return row.id;
+    rows: diffs,
+    getId(diff) {
+      return diff.id;
     },
   });
   const selected = table.selected;
@@ -62,7 +62,7 @@ export function TraceComparePage() {
   });
 
   const maxDeltaMs = Math.max(
-    allRows.reduce((acc, row) => Math.max(acc, Math.abs(getSelfDelta(row))), 0),
+    allDiffs.reduce((acc, diff) => Math.max(acc, Math.abs(getSelfDelta(diff))), 0),
     operations.reduce((acc, operation) => Math.max(acc, Math.abs(getSelfDelta(operation))), 0),
   );
 
@@ -101,7 +101,7 @@ export function TraceComparePage() {
               </PageHeader>
               <Split>
                 <Region name="spans">
-                  {rows.length === 0 ? (
+                  {diffs.length === 0 ? (
                     <Placeholder text="No span changed" />
                   ) : (
                     <SpanDiffTable table={table} maxDeltaMs={maxDeltaMs} />
@@ -127,19 +127,19 @@ export function TraceComparePage() {
                   open
                 </Key>
               )}
-              {table.rows.some((row) => isAddedOrRemoved(row)) && (
+              {table.rows.some((diff) => isAddedOrRemoved(diff)) && (
                 <>
                   <Key
                     name="e"
                     description="next added or removed span"
-                    onPress={() => table.moveToMatch(1, (row) => isAddedOrRemoved(row))}
+                    onPress={() => table.moveToMatch(1, (diff) => isAddedOrRemoved(diff))}
                   >
                     added/removed
                   </Key>
                   <Key
                     name="shift+e"
                     description="previous added or removed span"
-                    onPress={() => table.moveToMatch(-1, (row) => isAddedOrRemoved(row))}
+                    onPress={() => table.moveToMatch(-1, (diff) => isAddedOrRemoved(diff))}
                   />
                 </>
               )}

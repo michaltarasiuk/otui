@@ -5,7 +5,7 @@ import { z } from "zod";
 import { BY_NAME, METRIC_TYPES, getTemporalityLabel } from "#metrics/metric.ts";
 import { readMetrics } from "#metrics/metricData.ts";
 
-import { Limit, Search } from "./list.ts";
+import { Limit, Search } from "./inputs.ts";
 import { READ_ONLY, createJsonResult } from "./tool.ts";
 
 const Input = z.strictObject({ search: Search, limit: Limit });

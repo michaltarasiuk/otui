@@ -125,7 +125,7 @@ async function getStoredBytes(connection: DuckDBConnection) {
   return z.number().parse(reader.value(0, 0));
 }
 
-async function getOldestCutoff(connection: DuckDBConnection, share: number) {
+async function getMemoryCutoff(connection: DuckDBConnection, share: number) {
   const times = Object.entries(TABLE_TIME_COLUMNS)
     .map(([table, timeColumn]) => `SELECT ${timeColumn} AS time FROM ${table}`)
     .join(" UNION ALL ");
@@ -143,7 +143,7 @@ async function deleteOldest(connection: DuckDBConnection, memoryLimitBytes: numb
   }
 
   const targetBytes = TARGET_MEMORY_SHARE * memoryLimitBytes;
-  await deleteBefore(connection, await getOldestCutoff(connection, 1 - targetBytes / bytes));
+  await deleteBefore(connection, await getMemoryCutoff(connection, 1 - targetBytes / bytes));
 }
 
 interface CleanupLimits {
@@ -196,14 +196,14 @@ export async function startReceiver({
 
   let deletePromise: Promise<void> | undefined;
 
-  function startDeleting(task: () => Promise<void>) {
+  function runDelete(task: () => Promise<void>) {
     deletePromise = task().finally(() => {
       deletePromise = undefined;
     });
     return deletePromise;
   }
 
-  async function waitForDeleting() {
+  async function waitForDelete() {
     while (isDefined(deletePromise)) {
       await Promise.allSettled([deletePromise]);
     }
@@ -211,19 +211,19 @@ export async function startReceiver({
 
   const cleanupTimer = setInterval(() => {
     if (!isDefined(deletePromise)) {
-      void startDeleting(() => cleanUp(receiverConnection, { retentionMs, memoryLimitBytes }));
+      void runDelete(() => cleanUp(receiverConnection, { retentionMs, memoryLimitBytes }));
     }
   }, CLEANUP_INTERVAL_MS);
   cleanupTimer.unref();
 
   async function clear() {
-    await waitForDeleting();
-    await startDeleting(() => deleteAll(receiverConnection));
+    await waitForDelete();
+    await runDelete(() => deleteAll(receiverConnection));
   }
 
   async function close() {
     clearInterval(cleanupTimer);
-    await waitForDeleting();
+    await waitForDelete();
 
     await receiverConnection.run("SELECT * FROM otlp_stop()");
 

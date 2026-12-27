@@ -19,16 +19,16 @@ interface SeriesTableProps {
   table: TableState<Series>;
   metric: Metric;
   columns: AttributeColumn[];
-  now: number;
+  nowMs: number;
 }
 
-export function SeriesTable({ table, metric, columns, now }: SeriesTableProps) {
+export function SeriesTable({ table, metric, columns, nowMs }: SeriesTableProps) {
   const attributeColumns = columns.map((column): Column<Series> => ({
     id: `${column.source}.${column.key}`,
     header: column.key,
     width: { grow: column.weight },
     cell(series) {
-      return <Cell muted={hasStopped(series, now)}>{getCellValue(series, column)}</Cell>;
+      return <Cell muted={hasStopped(series, nowMs)}>{getCellValue(series, column)}</Cell>;
     },
   }));
   const statColumns = getStatLabels(metric.type).map((label): Column<Series> => ({
@@ -38,7 +38,7 @@ export function SeriesTable({ table, metric, columns, now }: SeriesTableProps) {
     align: "right",
     cell(series) {
       return (
-        <Cell muted={hasStopped(series, now)}>{formatSeriesStats(metric, series)[label]}</Cell>
+        <Cell muted={hasStopped(series, nowMs)}>{formatSeriesStats(metric, series)[label]}</Cell>
       );
     },
   }));

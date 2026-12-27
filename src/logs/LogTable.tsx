@@ -8,7 +8,7 @@ import { toOneLine } from "#utils/text.ts";
 import type { Log } from "./log.ts";
 import { getSeverityColor } from "./severityColor.ts";
 
-const columns: Column<Log>[] = [
+const COLUMNS: Column<Log>[] = [
   {
     id: "time",
     header: "Time",
@@ -54,5 +54,5 @@ interface LogTableProps {
 }
 
 export function LogTable({ table }: LogTableProps) {
-  return <Table table={table} columns={columns} />;
+  return <Table table={table} columns={COLUMNS} />;
 }

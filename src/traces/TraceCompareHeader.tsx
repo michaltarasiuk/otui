@@ -1,4 +1,4 @@
-import { DetailsHeader, Info, Subtitle, Line, Title } from "#ui/Details.tsx";
+import { DetailsHeader, InfoText, Subtitle, InfoRow, Title } from "#ui/Details.tsx";
 import { ServiceName } from "#ui/ServiceName.tsx";
 import { THEME } from "#ui/theme.ts";
 import { formatInteger, shortenId, formatDuration, formatSignedDuration } from "#utils/format.ts";
@@ -35,25 +35,25 @@ export function TraceCompareHeader({
           {shortenId(beforeId)} → {shortenId(afterId)}
         </Subtitle>
       </DetailsHeader>
-      <Line>
+      <InfoRow>
         {isDefined(root.service_name) && (
-          <Info>
+          <InfoText>
             <ServiceName name={root.service_name} />
-          </Info>
+          </InfoText>
         )}
-        <Info color={THEME.text}>
+        <InfoText color={THEME.text}>
           {formatDuration(beforeMs)} → {formatDuration(afterMs)}
-        </Info>
-        <Info>{formatSignedDuration(afterMs - beforeMs)}</Info>
-        <Info>
+        </InfoText>
+        <InfoText>{formatSignedDuration(afterMs - beforeMs)}</InfoText>
+        <InfoText>
           {formatInteger(beforeSpans.length)} → {formatInteger(afterSpans.length)} spans
-        </Info>
+        </InfoText>
         {beforeErrorCount + afterErrorCount > 0 && (
-          <Info color={THEME.textError}>
+          <InfoText color={THEME.textError}>
             {formatInteger(beforeErrorCount)} → {formatInteger(afterErrorCount)} errors
-          </Info>
+          </InfoText>
         )}
-      </Line>
+      </InfoRow>
     </>
   );
 }
