@@ -6,6 +6,7 @@ import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
 import { useFocus } from "#ui/keys/Focus.tsx";
 import type { Sort } from "#ui/table/sort.ts";
 import { THEME } from "#ui/theme.ts";
+import { isDefined } from "#utils/isDefined.ts";
 
 import { Rows } from "./Rows.tsx";
 import type { TableState } from "./useTable.ts";
@@ -36,9 +37,14 @@ function fits<T>(columns: readonly Column<T>[], width: number) {
 }
 
 function fitColumns<T>(columns: readonly Column<T>[], width: number) {
-  return columns.filter(({ hideOrder = Infinity }) => {
-    const hiddenNoEarlier = columns.filter((column) => (column.hideOrder ?? Infinity) >= hideOrder);
-    return hideOrder === Infinity || fits(hiddenNoEarlier, width);
+  return columns.filter(({ hideOrder }) => {
+    if (!isDefined(hideOrder)) {
+      return true;
+    }
+    const hiddenNoEarlier = columns.filter(
+      (column) => !isDefined(column.hideOrder) || column.hideOrder >= hideOrder,
+    );
+    return fits(hiddenNoEarlier, width);
   });
 }
 
