@@ -54,7 +54,15 @@ export function Key({
       return;
     }
     return keymap.registerLayer({
-      commands: [{ name: id, ...(isDefined(desc) ? { desc } : {}), run: () => onRun() }],
+      commands: [
+        {
+          name: id,
+          ...(isDefined(desc) ? { desc } : {}),
+          run() {
+            return onRun();
+          },
+        },
+      ],
       bindings: [name, alias].filter((key) => isDefined(key)).map((key) => ({ key, cmd: id })),
     });
   }, [keymap, bound, id, desc, name, alias]);

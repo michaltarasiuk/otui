@@ -49,7 +49,9 @@ async function run(options: Options) {
       httpUrl: receiver.httpUrl,
       grpcUrl: receiver.grpcUrl,
       mcpUrl: mcp?.url,
-      onClear: () => receiver.clear(),
+      onClear() {
+        return receiver.clear();
+      },
     });
     await tui.closed;
   }

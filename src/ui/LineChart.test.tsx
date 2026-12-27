@@ -67,7 +67,9 @@ test("joins the line across missing values within the gap slots", async () => {
 
 test("widens the label column to fit a long label", async () => {
   const chart = await renderChart([line([0, 30, 60, 92.4])], {
-    formatValue: (value) => `${value.toFixed(1)} KiB/s`,
+    formatValue(value) {
+      return `${value.toFixed(1)} KiB/s`;
+    },
   });
 
   expect(chart.rows.slice(0, 3)).toEqual([

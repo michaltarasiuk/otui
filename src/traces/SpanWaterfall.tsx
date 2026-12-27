@@ -33,12 +33,17 @@ export function SpanWaterfall({
   highlightedSpanIds,
 }: SpanWaterfallProps) {
   const columns: Column<Span>[] = [
-    serviceColumn({ hideOrder: 2, getName: (span) => span.service_name }),
+    serviceColumn({
+      hideOrder: 2,
+      getName(span) {
+        return span.service_name;
+      },
+    }),
     {
       id: "name",
       header: "Name",
       width: { grow: 2, min: 12 },
-      cell: (span) => {
+      cell(span) {
         const hiddenCount = hiddenCounts.get(span.span_id);
         return (
           <Cell color={nameColor(span, highlightedSpanIds)}>
@@ -54,20 +59,24 @@ export function SpanWaterfall({
       header: "Duration",
       width: 8,
       align: "right",
-      cell: (span) => <Cell>{formatDuration(span.duration_ms)}</Cell>,
+      cell(span) {
+        return <Cell>{formatDuration(span.duration_ms)}</Cell>;
+      },
     },
     {
       id: "timeline",
       header: <WaterfallScale durationMs={traceDurationMs} />,
       width: { grow: 3, min: 18 },
       hideOrder: 1,
-      cell: (span) => (
-        <WaterfallBar
-          span={span}
-          traceDurationMs={traceDurationMs}
-          muted={isMuted(span, highlightedSpanIds)}
-        />
-      ),
+      cell(span) {
+        return (
+          <WaterfallBar
+            span={span}
+            traceDurationMs={traceDurationMs}
+            muted={isMuted(span, highlightedSpanIds)}
+          />
+        );
+      },
     },
   ];
 

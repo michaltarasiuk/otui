@@ -13,12 +13,19 @@ interface OperationDiffTableProps {
 
 export function OperationDiffTable({ table, maxDeltaMs }: OperationDiffTableProps) {
   const columns: Column<OperationDiff>[] = [
-    serviceColumn({ hideOrder: 4, getName: (operation) => operation.serviceName }),
+    serviceColumn({
+      hideOrder: 4,
+      getName(operation) {
+        return operation.serviceName;
+      },
+    }),
     {
       id: "name",
       header: "Operation",
       width: { grow: 3, min: 12 },
-      cell: (operation) => <Cell>{operation.name}</Cell>,
+      cell(operation) {
+        return <Cell>{operation.name}</Cell>;
+      },
     },
     {
       id: "spans",
@@ -26,11 +33,13 @@ export function OperationDiffTable({ table, maxDeltaMs }: OperationDiffTableProp
       width: 11,
       align: "right",
       hideOrder: 3,
-      cell: (operation) => (
-        <Cell muted>
-          {operation.beforeCount} → {operation.afterCount}
-        </Cell>
-      ),
+      cell(operation) {
+        return (
+          <Cell muted>
+            {operation.beforeCount} → {operation.afterCount}
+          </Cell>
+        );
+      },
     },
     {
       id: "beforeSelfMs",
@@ -38,7 +47,9 @@ export function OperationDiffTable({ table, maxDeltaMs }: OperationDiffTableProp
       width: 11,
       align: "right",
       hideOrder: 2,
-      cell: (operation) => <Cell>{formatDuration(operation.beforeSelfMs)}</Cell>,
+      cell(operation) {
+        return <Cell>{formatDuration(operation.beforeSelfMs)}</Cell>;
+      },
     },
     {
       id: "afterSelfMs",
@@ -46,21 +57,27 @@ export function OperationDiffTable({ table, maxDeltaMs }: OperationDiffTableProp
       width: 11,
       align: "right",
       hideOrder: 2,
-      cell: (operation) => <Cell>{formatDuration(operation.afterSelfMs)}</Cell>,
+      cell(operation) {
+        return <Cell>{formatDuration(operation.afterSelfMs)}</Cell>;
+      },
     },
     {
       id: "change",
       header: "Change",
       width: 9,
       align: "right",
-      cell: (operation) => <Cell>{formatSignedDuration(selfDelta(operation))}</Cell>,
+      cell(operation) {
+        return <Cell>{formatSignedDuration(selfDelta(operation))}</Cell>;
+      },
     },
     {
       id: "bar",
       header: <DeltaScale maxDeltaMs={maxDeltaMs} />,
       width: { grow: 2, min: 8 },
       hideOrder: 1,
-      cell: (operation) => <DeltaBar deltaMs={selfDelta(operation)} maxDeltaMs={maxDeltaMs} />,
+      cell(operation) {
+        return <DeltaBar deltaMs={selfDelta(operation)} maxDeltaMs={maxDeltaMs} />;
+      },
     },
   ];
 

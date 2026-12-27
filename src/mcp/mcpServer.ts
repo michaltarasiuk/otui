@@ -58,8 +58,14 @@ function serve(handler: McpHttpHandler, port: number) {
       hostname: LOOPBACK_HOST,
       port,
       idleTimeout: 0,
-      routes: { [MCP_PATH]: (request) => respond(handler, request) },
-      fetch: () => new Response("Not found", { status: 404 }),
+      routes: {
+        [MCP_PATH](request) {
+          return respond(handler, request);
+        },
+      },
+      fetch() {
+        return new Response("Not found", { status: 404 });
+      },
     });
   } catch (error) {
     throw new UserError(

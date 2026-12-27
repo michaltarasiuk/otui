@@ -335,7 +335,9 @@ test("suggests other ports when only the HTTP port is taken", async () => {
   using _server = Bun.serve({
     hostname: LOOPBACK_HOST,
     port: httpPort,
-    fetch: () => new Response(),
+    fetch() {
+      return new Response();
+    },
   });
 
   const error = await startReceiver({

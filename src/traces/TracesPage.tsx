@@ -60,7 +60,12 @@ export function TracesPage() {
 
   const { traces, totalCount } = traceList.data;
 
-  const table = useTable({ rows: traces, getId: (trace) => trace.trace_id });
+  const table = useTable({
+    rows: traces,
+    getId(trace) {
+      return trace.trace_id;
+    },
+  });
   const selected = table.selected;
   const markedTraceId = marked?.traceId;
   const durationOptions = traceDurationQuery(connection, markedTraceId ?? "");

@@ -24,17 +24,24 @@ interface SpanDiffTableProps {
 
 export function SpanDiffTable({ table, maxDeltaMs }: SpanDiffTableProps) {
   const columns: Column<SpanDiff>[] = [
-    serviceColumn({ hideOrder: 3, getName: (diff) => diff.serviceName }),
+    serviceColumn({
+      hideOrder: 3,
+      getName(diff) {
+        return diff.serviceName;
+      },
+    }),
     {
       id: "name",
       header: "Name",
       width: { grow: 3, min: 12 },
-      cell: (diff) => (
-        <Cell color={isError(diff) ? THEME.textError : undefined}>
-          {"  ".repeat(diff.depth)}
-          {diff.name}
-        </Cell>
-      ),
+      cell(diff) {
+        return (
+          <Cell color={isError(diff) ? THEME.textError : undefined}>
+            {"  ".repeat(diff.depth)}
+            {diff.name}
+          </Cell>
+        );
+      },
     },
     {
       id: "beforeSelfMs",
@@ -42,7 +49,9 @@ export function SpanDiffTable({ table, maxDeltaMs }: SpanDiffTableProps) {
       width: 11,
       align: "right",
       hideOrder: 2,
-      cell: (diff) => <SelfTimeCell span={diff.before} selfMs={diff.beforeSelfMs} />,
+      cell(diff) {
+        return <SelfTimeCell span={diff.before} selfMs={diff.beforeSelfMs} />;
+      },
     },
     {
       id: "afterSelfMs",
@@ -50,21 +59,27 @@ export function SpanDiffTable({ table, maxDeltaMs }: SpanDiffTableProps) {
       width: 11,
       align: "right",
       hideOrder: 2,
-      cell: (diff) => <SelfTimeCell span={diff.after} selfMs={diff.afterSelfMs} />,
+      cell(diff) {
+        return <SelfTimeCell span={diff.after} selfMs={diff.afterSelfMs} />;
+      },
     },
     {
       id: "change",
       header: "Change",
       width: 9,
       align: "right",
-      cell: (diff) => <Cell>{changeText(diff)}</Cell>,
+      cell(diff) {
+        return <Cell>{changeText(diff)}</Cell>;
+      },
     },
     {
       id: "bar",
       header: <DeltaScale maxDeltaMs={maxDeltaMs} />,
       width: { grow: 2, min: 8 },
       hideOrder: 1,
-      cell: (diff) => <DeltaBar deltaMs={selfDelta(diff)} maxDeltaMs={maxDeltaMs} />,
+      cell(diff) {
+        return <DeltaBar deltaMs={selfDelta(diff)} maxDeltaMs={maxDeltaMs} />;
+      },
     },
   ];
 

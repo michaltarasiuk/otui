@@ -31,7 +31,7 @@ export function FocusProvider({ children }: FocusProviderProps) {
   const editing = useSyncExternalStore(subscribe, () => isDefined(renderer.currentFocusedEditor));
 
   return (
-    <FocusContext value={{ focused: true, editing, enabled: true, focus: () => {} }}>
+    <FocusContext value={{ focused: true, editing, enabled: true, focus() {} }}>
       {children}
     </FocusContext>
   );
@@ -61,7 +61,7 @@ export function FocusScope({ focused = true, enabled = true, onFocus, children }
         focused: parent.focused && focused,
         editing: parent.editing,
         enabled: parent.enabled && enabled,
-        focus: () => {
+        focus() {
           parent.focus();
           onFocus?.();
         },

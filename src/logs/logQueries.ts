@@ -14,7 +14,7 @@ const LOG_LIMIT = 500;
 export function logListQuery(connection: DuckDBConnection, view: LogListView) {
   return queryOptions({
     queryKey: ["logs", "list", view],
-    queryFn: async () => {
+    async queryFn() {
       const [logs, totalCount] = await Promise.all([
         readLogs(connection, view, LOG_LIMIT),
         readLogCount(connection),
@@ -27,6 +27,8 @@ export function logListQuery(connection: DuckDBConnection, view: LogListView) {
 export function logHistogramQuery(connection: DuckDBConnection, filters: LogFilters) {
   return queryOptions({
     queryKey: ["logs", "histogram", filters],
-    queryFn: () => readLogHistogram(connection, filters),
+    queryFn() {
+      return readLogHistogram(connection, filters);
+    },
   });
 }

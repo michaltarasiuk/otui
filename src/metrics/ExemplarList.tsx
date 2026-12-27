@@ -47,20 +47,26 @@ export function ExemplarList({ metric, seriesId, windowMs, table }: ExemplarList
       id: "time",
       header: "Time",
       width: 12,
-      cell: (exemplar) => <Cell muted>{formatTime(exemplar.time)}</Cell>,
+      cell(exemplar) {
+        return <Cell muted>{formatTime(exemplar.time)}</Cell>;
+      },
     },
     {
       id: "value",
       header: "Value",
       width: 10,
       align: "right",
-      cell: (exemplar) => <Cell>{formatMetricValue(exemplar.value, metric.unit)}</Cell>,
+      cell(exemplar) {
+        return <Cell>{formatMetricValue(exemplar.value, metric.unit)}</Cell>;
+      },
     },
     {
       id: "trace",
       header: "Trace",
       width: { grow: 1 },
-      cell: (exemplar) => <Cell muted={!exemplar.is_trace_stored}>{traceLabel(exemplar)}</Cell>,
+      cell(exemplar) {
+        return <Cell muted={!exemplar.is_trace_stored}>{traceLabel(exemplar)}</Cell>;
+      },
     },
   ];
 

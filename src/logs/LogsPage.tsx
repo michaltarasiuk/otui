@@ -67,7 +67,12 @@ export function LogsPage() {
 
   const { logs, totalCount } = logList.data;
 
-  const table = useTable({ rows: logs, getId: (log) => log.log_id });
+  const table = useTable({
+    rows: logs,
+    getId(log) {
+      return log.log_id;
+    },
+  });
   const selected = table.selected;
   const selectedTrace =
     isDefined(selected) && isDefined(selected.trace_id)

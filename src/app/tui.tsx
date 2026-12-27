@@ -40,8 +40,9 @@ function createQueryClient() {
   return new QueryClient({
     ...QUERY_CLIENT_CONFIG,
     queryCache: new QueryCache({
-      onError: (error, query) =>
-        console.error(`Query ${JSON.stringify(query.queryKey)} failed`, error),
+      onError(error, query) {
+        console.error(`Query ${JSON.stringify(query.queryKey)} failed`, error);
+      },
     }),
   });
 }

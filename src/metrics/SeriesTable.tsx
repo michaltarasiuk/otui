@@ -10,7 +10,9 @@ const NO_ATTRIBUTES_COLUMN: Column<Series> = {
   id: "none",
   header: "Attributes",
   width: { grow: 1 },
-  cell: () => <Cell muted>none</Cell>,
+  cell() {
+    return <Cell muted>none</Cell>;
+  },
 };
 
 interface SeriesTableProps {
@@ -25,16 +27,20 @@ export function SeriesTable({ table, metric, columns, now }: SeriesTableProps) {
     id: `${column.source}.${column.key}`,
     header: column.key,
     width: { grow: column.weight },
-    cell: (series) => <Cell muted={hasStopped(series, now)}>{cellValue(series, column)}</Cell>,
+    cell(series) {
+      return <Cell muted={hasStopped(series, now)}>{cellValue(series, column)}</Cell>;
+    },
   }));
   const statColumns = statLabels(metric.type).map((label): Column<Series> => ({
     id: label,
     header: label,
     width: 10,
     align: "right",
-    cell: (series) => (
-      <Cell muted={hasStopped(series, now)}>{formatSeriesStats(metric, series)[label]}</Cell>
-    ),
+    cell(series) {
+      return (
+        <Cell muted={hasStopped(series, now)}>{formatSeriesStats(metric, series)[label]}</Cell>
+      );
+    },
   }));
 
   return (

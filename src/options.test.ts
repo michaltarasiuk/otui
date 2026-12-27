@@ -19,7 +19,7 @@ function parse(args: string[], env: Record<string, string> = {}) {
   try {
     return program()
       .exitOverride()
-      .configureOutput({ writeOut: () => {}, writeErr: () => {} })
+      .configureOutput({ writeOut() {}, writeErr() {} })
       .parse(args, { from: "user" })
       .opts<Options>();
   } finally {

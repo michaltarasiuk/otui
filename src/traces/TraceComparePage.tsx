@@ -45,11 +45,21 @@ export function TraceComparePage() {
 
   const allRows = diffSpans(beforeSpans.data, afterSpans.data);
   const rows = changedOnly ? allRows.filter((row) => hasChanged(row)) : allRows;
-  const table = useTable({ rows: rows, getId: (row) => row.id });
+  const table = useTable({
+    rows: rows,
+    getId(row) {
+      return row.id;
+    },
+  });
   const selected = table.selected;
 
   const operations = diffOperations(beforeSpans.data, afterSpans.data);
-  const operationTable = useTable({ rows: operations, getId: (operation) => operation.id });
+  const operationTable = useTable({
+    rows: operations,
+    getId(operation) {
+      return operation.id;
+    },
+  });
 
   const maxDeltaMs = Math.max(
     allRows.reduce((max, row) => Math.max(max, Math.abs(selfDelta(row))), 0),

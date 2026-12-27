@@ -36,7 +36,12 @@ interface NumberedRowsProps {
 
 function NumberedRows({ count, halfPageKeys = false, renderedRows }: NumberedRowsProps) {
   const rows = Array.from({ length: count }, (_, index) => `row ${index + 1}`);
-  const table = useTable({ rows: rows, getId: (row) => row });
+  const table = useTable({
+    rows: rows,
+    getId(row) {
+      return row;
+    },
+  });
 
   return (
     <Rows table={table} halfPageKeys={halfPageKeys}>

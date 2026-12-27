@@ -39,16 +39,18 @@ export function LinkList({ traceId, table }: LinkListProps) {
       id: "link",
       header: "Link",
       width: { grow: 1 },
-      cell: (link) => (
-        <>
-          <Cell muted={!link.is_trace_stored}>{linkLabel(link, traceId)}</Cell>
-          {link.attributes.length > 0 && (
-            <box paddingLeft={2}>
-              <KeyValueList entries={link.attributes} />
-            </box>
-          )}
-        </>
-      ),
+      cell(link) {
+        return (
+          <>
+            <Cell muted={!link.is_trace_stored}>{linkLabel(link, traceId)}</Cell>
+            {link.attributes.length > 0 && (
+              <box paddingLeft={2}>
+                <KeyValueList entries={link.attributes} />
+              </box>
+            )}
+          </>
+        );
+      },
     },
   ];
 

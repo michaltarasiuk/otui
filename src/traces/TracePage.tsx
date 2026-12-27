@@ -64,7 +64,13 @@ export function TracePage() {
       : (criticalIds ?? matched);
 
   const shown = shownSpans(spans, folded);
-  const table = useTable({ rows: shown, getId: (span) => span.span_id, initialSelectedId: spanId });
+  const table = useTable({
+    rows: shown,
+    getId(span) {
+      return span.span_id;
+    },
+    initialSelectedId: spanId,
+  });
   const selected = table.selected;
   const deferredSelected = useDeferredValue(selected);
 

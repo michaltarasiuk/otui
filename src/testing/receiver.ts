@@ -50,11 +50,19 @@ export async function startTestReceiver({
   return {
     httpUrl: receiver.httpUrl,
     grpcUrl: receiver.grpcUrl,
-    connect: () => receiver.connect(),
-    run: (...args: Parameters<DuckDBConnection["run"]>) => connection.run(...args),
-    clear: () => receiver.clear(),
+    connect() {
+      return receiver.connect();
+    },
+    run(...args: Parameters<DuckDBConnection["run"]>) {
+      return connection.run(...args);
+    },
+    clear() {
+      return receiver.clear();
+    },
     send,
-    [Symbol.asyncDispose]: () => receiver[Symbol.asyncDispose](),
+    [Symbol.asyncDispose]() {
+      return receiver[Symbol.asyncDispose]();
+    },
   };
 }
 export type TestReceiver = Awaited<ReturnType<typeof startTestReceiver>>;

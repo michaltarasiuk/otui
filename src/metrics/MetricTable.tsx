@@ -10,35 +10,50 @@ const columns: Column<Metric>[] = [
     id: "last_time",
     header: "Time",
     width: 12,
-    cell: (metric) => <Cell muted>{formatTime(metric.last_time)}</Cell>,
+    cell(metric) {
+      return <Cell muted>{formatTime(metric.last_time)}</Cell>;
+    },
   },
-  serviceColumn({ hideOrder: 3, getName: (metric) => metric.service_name }),
+  serviceColumn({
+    hideOrder: 3,
+    getName(metric) {
+      return metric.service_name;
+    },
+  }),
   {
     id: "name",
     header: "Name",
     width: { grow: 1, min: 12 },
-    cell: (metric) => <Cell>{metric.name}</Cell>,
+    cell(metric) {
+      return <Cell>{metric.name}</Cell>;
+    },
   },
   {
     id: "type",
     header: "Type",
     width: 13,
     hideOrder: 2,
-    cell: (metric) => <Cell muted>{typeLabel(metric.type)}</Cell>,
+    cell(metric) {
+      return <Cell muted>{typeLabel(metric.type)}</Cell>;
+    },
   },
   {
     id: "unit",
     header: "Unit",
     width: 10,
     hideOrder: 1,
-    cell: (metric) => <Cell muted>{metric.unit}</Cell>,
+    cell(metric) {
+      return <Cell muted>{metric.unit}</Cell>;
+    },
   },
   {
     id: "series_count",
     header: "Series",
     width: 8,
     align: "right",
-    cell: (metric) => <Cell>{formatInteger(metric.series_count)}</Cell>,
+    cell(metric) {
+      return <Cell>{formatInteger(metric.series_count)}</Cell>;
+    },
   },
 ];
 

@@ -26,7 +26,7 @@ export function serviceColumn<T>({ hideOrder, getName }: ServiceColumnOptions<T>
     header: "Service",
     width: 18,
     hideOrder,
-    cell: (item) => {
+    cell(item) {
       const name = getName(item);
       return <Cell muted>{isDefined(name) && <ServiceName name={name} />}</Cell>;
     },

@@ -29,7 +29,15 @@ export function TraceMarkProvider({ children }: TraceMarkProviderProps) {
 
   return (
     <TraceMarkContext
-      value={{ marked, mark: (trace) => setMarked(trace), unmark: () => setMarked(undefined) }}
+      value={{
+        marked,
+        mark(trace) {
+          setMarked(trace);
+        },
+        unmark() {
+          setMarked(undefined);
+        },
+      }}
     >
       {children}
     </TraceMarkContext>

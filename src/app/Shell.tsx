@@ -31,7 +31,8 @@ export function Shell({ status, onClear }: ShellProps) {
   const keymap = useKeymap();
   const { width, height } = useTerminalSize();
   const { unmark } = useTraceMark();
-  const { state, router, selectTab, reset } = useAppRouter();
+  const appRouter = useAppRouter();
+  const { state, router } = appRouter;
   const { tab } = state;
   const [region, setRegion] = useState<AppRegion>("tabs");
   const [help, setHelp] = useState<HelpEntry[]>();
@@ -44,7 +45,7 @@ export function Shell({ status, onClear }: ShellProps) {
       console.error("Failed to clear telemetry", error);
       return;
     }
-    reset();
+    appRouter.reset();
     unmark();
     setClearCount((cc) => cc + 1);
     await queryClient.resetQueries();
@@ -52,7 +53,7 @@ export function Shell({ status, onClear }: ShellProps) {
 
   const appKeys = (
     <>
-      {region === "tabs" && <TabKeys active={tab} onSelect={(next) => selectTab(next)} />}
+      {region === "tabs" && <TabKeys active={tab} onSelect={(next) => appRouter.selectTab(next)} />}
       <PauseKey />
       <RegionKeys region={region} onChange={(next) => setRegion(next)} />
       <Key name="?" global onPress={() => setHelp(activeHelp(keymap))}>
@@ -83,7 +84,7 @@ export function Shell({ status, onClear }: ShellProps) {
             focused={region === "tabs"}
             onSelect={(next) => {
               setRegion("tabs");
-              selectTab(next);
+              appRouter.selectTab(next);
             }}
           />
           <AvailableSizeContext value={{ width: width - TABS_WIDTH - STATUS_GAP - STATUS_PADDING }}>

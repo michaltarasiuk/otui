@@ -37,7 +37,12 @@ export function MetricsPage() {
   const metricList = useSuspenseQuery(metricListQuery(connection, view));
   const { metrics, totalCount } = metricList.data;
 
-  const table = useTable({ rows: metrics, getId: (metric) => metric.metric_id });
+  const table = useTable({
+    rows: metrics,
+    getId(metric) {
+      return metric.metric_id;
+    },
+  });
   const selected = table.selected;
   const deferredSelected = useDeferredValue(selected);
 

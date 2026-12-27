@@ -20,7 +20,13 @@ interface TestTableProps {
 
 function TestTable({ rows: initialRows, initialSelectedId, keys }: TestTableProps) {
   const [rows, setRows] = useState(initialRows);
-  const table = useTable({ rows, getId: (row) => row, initialSelectedId });
+  const table = useTable({
+    rows,
+    getId(row) {
+      return row;
+    },
+    initialSelectedId,
+  });
 
   return (
     <>
@@ -53,7 +59,14 @@ test("follows the selected row when the list is reordered", async () => {
   const screen = await render(
     <TestTable
       rows={["alpha", "beta", "gamma"]}
-      keys={{ j: (table) => table.move(1), r: (_, setRows) => setRows(["gamma", "alpha", "beta"]) }}
+      keys={{
+        j(table) {
+          table.move(1);
+        },
+        r(_, setRows) {
+          setRows(["gamma", "alpha", "beta"]);
+        },
+      }}
     />,
     SCREEN_SIZE,
   );
@@ -71,7 +84,7 @@ test("selects a row that joins the list in the same update", async () => {
     <TestTable
       rows={["alpha", "beta"]}
       keys={{
-        d: (table, setRows) => {
+        d(table, setRows) {
           setRows([...table.rows, "delta"]);
           table.select("delta");
         },
@@ -91,9 +104,15 @@ test("falls back to the row in its place while the selected one is gone and retu
     <TestTable
       rows={["alpha", "beta", "gamma"]}
       keys={{
-        j: (table) => table.move(1),
-        x: (_, setRows) => setRows(["alpha", "gamma"]),
-        y: (_, setRows) => setRows(["alpha", "beta", "gamma"]),
+        j(table) {
+          table.move(1);
+        },
+        x(_, setRows) {
+          setRows(["alpha", "gamma"]);
+        },
+        y(_, setRows) {
+          setRows(["alpha", "beta", "gamma"]);
+        },
       }}
     />,
     SCREEN_SIZE,
@@ -114,9 +133,15 @@ test("falls back to where the selected row last was after rows arrive above it",
     <TestTable
       rows={["alpha", "beta", "gamma"]}
       keys={{
-        j: (table) => table.move(1),
-        a: (_, setRows) => setRows(["delta", "epsilon", "alpha", "beta", "gamma"]),
-        x: (_, setRows) => setRows(["delta", "epsilon", "alpha", "gamma"]),
+        j(table) {
+          table.move(1);
+        },
+        a(_, setRows) {
+          setRows(["delta", "epsilon", "alpha", "beta", "gamma"]);
+        },
+        x(_, setRows) {
+          setRows(["delta", "epsilon", "alpha", "gamma"]);
+        },
       }}
     />,
     SCREEN_SIZE,
@@ -136,7 +161,14 @@ test("falls back to the last row when the list gets shorter than the selected pl
   const screen = await render(
     <TestTable
       rows={["alpha", "beta", "gamma"]}
-      keys={{ end: (table) => table.move(2), x: (_, setRows) => setRows(["alpha"]) }}
+      keys={{
+        end(table) {
+          table.move(2);
+        },
+        x(_, setRows) {
+          setRows(["alpha"]);
+        },
+      }}
     />,
     SCREEN_SIZE,
   );
@@ -154,9 +186,15 @@ test("selects nothing in an empty list and the first row once rows arrive", asyn
     <TestTable
       rows={[]}
       keys={{
-        j: (table) => table.move(1),
-        e: (table) => table.moveToMatch(1, () => true),
-        a: (_, setRows) => setRows(["alpha", "beta"]),
+        j(table) {
+          table.move(1);
+        },
+        e(table) {
+          table.moveToMatch(1, () => true);
+        },
+        a(_, setRows) {
+          setRows(["alpha", "beta"]);
+        },
       }}
     />,
     SCREEN_SIZE,
@@ -175,11 +213,11 @@ test("counts every move and jump made in one update", async () => {
     <TestTable
       rows={["alpha", "error 1", "beta", "error 2", "gamma"]}
       keys={{
-        j: (table) => {
+        j(table) {
           table.move(1);
           table.move(1);
         },
-        e: (table) => {
+        e(table) {
           table.moveToMatch(1, isError);
           table.moveToMatch(1, isError);
         },
@@ -201,8 +239,12 @@ test("jumps to the next match in either direction, continuing from the other end
     <TestTable
       rows={["alpha", "error 1", "beta", "error 2"]}
       keys={{
-        e: (table) => table.moveToMatch(1, isError),
-        "shift+e": (table) => table.moveToMatch(-1, isError),
+        e(table) {
+          table.moveToMatch(1, isError);
+        },
+        "shift+e"(table) {
+          table.moveToMatch(-1, isError);
+        },
       }}
     />,
     SCREEN_SIZE,
@@ -225,7 +267,7 @@ test("stays put when jumping finds no other match", async () => {
     <TestTable
       rows={["alpha", "beta", "gamma"]}
       keys={{
-        e: (table) => {
+        e(table) {
           table.moveToMatch(1, () => false);
           table.move(1);
         },

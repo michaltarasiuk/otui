@@ -6,6 +6,8 @@ import { readReceiverCounters } from "./receiverData.ts";
 export function receiverCountersQuery(connection: DuckDBConnection, listenUrl: string) {
   return queryOptions({
     queryKey: ["receiver", listenUrl],
-    queryFn: async () => (await readReceiverCounters(connection, listenUrl)) ?? null,
+    async queryFn() {
+      return (await readReceiverCounters(connection, listenUrl)) ?? null;
+    },
   });
 }

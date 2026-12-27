@@ -11,15 +11,24 @@ const columns: Column<Trace>[] = [
     id: "start_time",
     header: "Time",
     width: 12,
-    cell: (trace) => <Cell muted>{formatTime(trace.start_time)}</Cell>,
+    cell(trace) {
+      return <Cell muted>{formatTime(trace.start_time)}</Cell>;
+    },
   },
-  serviceColumn({ hideOrder: 4, getName: (trace) => trace.service_name }),
+  serviceColumn({
+    hideOrder: 4,
+    getName(trace) {
+      return trace.service_name;
+    },
+  }),
   {
     id: "name",
     header: "Name",
     width: { grow: 1, min: 12 },
     hideOrder: 1,
-    cell: (trace) => <Cell>{trace.name}</Cell>,
+    cell(trace) {
+      return <Cell>{trace.name}</Cell>;
+    },
   },
   {
     id: "span_count",
@@ -27,7 +36,9 @@ const columns: Column<Trace>[] = [
     width: 7,
     align: "right",
     hideOrder: 2,
-    cell: (trace) => <Cell muted>{trace.span_count}</Cell>,
+    cell(trace) {
+      return <Cell muted>{trace.span_count}</Cell>;
+    },
   },
   {
     id: "error_count",
@@ -35,16 +46,18 @@ const columns: Column<Trace>[] = [
     width: 8,
     align: "right",
     hideOrder: 3,
-    cell: (trace) => (
-      <Cell color={THEME.textError}>{trace.error_count > 0 && trace.error_count}</Cell>
-    ),
+    cell(trace) {
+      return <Cell color={THEME.textError}>{trace.error_count > 0 && trace.error_count}</Cell>;
+    },
   },
   {
     id: "duration_ms",
     header: "Duration",
     width: 10,
     align: "right",
-    cell: (trace) => <Cell>{formatDuration(trace.duration_ms)}</Cell>,
+    cell(trace) {
+      return <Cell>{formatDuration(trace.duration_ms)}</Cell>;
+    },
   },
 ];
 

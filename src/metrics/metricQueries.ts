@@ -18,7 +18,7 @@ const METRIC_LIMIT = 500;
 export function metricListQuery(connection: DuckDBConnection, view: MetricListView) {
   return queryOptions({
     queryKey: ["metrics", "list", view],
-    queryFn: async () => {
+    async queryFn() {
       const [metrics, totalCount] = await Promise.all([
         readMetrics(connection, view, METRIC_LIMIT),
         readMetricCount(connection),
@@ -35,14 +35,18 @@ function windowStart(windowMs: number | undefined) {
 export function seriesQuery(connection: DuckDBConnection, metric: Metric, windowMs?: number) {
   return queryOptions({
     queryKey: ["metrics", metric.metric_id, "series", { windowMs }],
-    queryFn: () => readSeries(connection, metric, windowStart(windowMs)),
+    queryFn() {
+      return readSeries(connection, metric, windowStart(windowMs));
+    },
   });
 }
 
 export function seriesPointsQuery(connection: DuckDBConnection, metric: Metric, seriesId: string) {
   return queryOptions({
     queryKey: ["metrics", metric.metric_id, "series", seriesId, "points"],
-    queryFn: () => readSeriesPoints(connection, metric, seriesId),
+    queryFn() {
+      return readSeriesPoints(connection, metric, seriesId);
+    },
   });
 }
 
@@ -54,6 +58,8 @@ export function exemplarsQuery(
 ) {
   return queryOptions({
     queryKey: ["metrics", metric.metric_id, "series", seriesId, "exemplars", { windowMs }],
-    queryFn: () => readExemplars(connection, metric, seriesId, windowStart(windowMs)),
+    queryFn() {
+      return readExemplars(connection, metric, seriesId, windowStart(windowMs));
+    },
   });
 }

@@ -20,9 +20,13 @@ export function useRegions<const T extends string>(names: readonly [T, ...T[]]):
 
   return {
     active,
-    focus: setName,
-    enter: (direction) => setName(direction > 0 ? names[0] : (names.at(-1) ?? names[0])),
-    move: (direction) => {
+    focus(name) {
+      setName(name);
+    },
+    enter(direction) {
+      setName(direction > 0 ? names[0] : (names.at(-1) ?? names[0]));
+    },
+    move(direction) {
       const next = names[names.indexOf(active) + direction];
       if (isDefined(next)) {
         setName(next);

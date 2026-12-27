@@ -22,7 +22,7 @@ const TRACE_LIMIT = 500;
 export function traceListQuery(connection: DuckDBConnection, view: TraceListView) {
   return queryOptions({
     queryKey: ["traces", "list", view],
-    queryFn: async () => {
+    async queryFn() {
       const [traces, totalCount] = await Promise.all([
         readTraces(connection, view, TRACE_LIMIT),
         readTraceCount(connection),
@@ -35,14 +35,18 @@ export function traceListQuery(connection: DuckDBConnection, view: TraceListView
 export function traceHistogramQuery(connection: DuckDBConnection, filters: TraceFilters) {
   return queryOptions({
     queryKey: ["traces", "histogram", filters],
-    queryFn: () => readTraceHistogram(connection, filters),
+    queryFn() {
+      return readTraceHistogram(connection, filters);
+    },
   });
 }
 
 export function spansQuery(connection: DuckDBConnection, traceId: string) {
   return queryOptions({
     queryKey: ["traces", traceId, "spans"],
-    queryFn: () => readSpans(connection, traceId),
+    queryFn() {
+      return readSpans(connection, traceId);
+    },
   });
 }
 
@@ -53,7 +57,9 @@ export function traceDurationQuery(connection: DuckDBConnection, traceId: string
 export function spanMatchesQuery(connection: DuckDBConnection, traceId: string, search: string) {
   return queryOptions({
     queryKey: ["traces", traceId, "matches", search],
-    queryFn: () => (search.trim() === "" ? null : readSpanMatches(connection, traceId, search)),
+    queryFn() {
+      return search.trim() === "" ? null : readSpanMatches(connection, traceId, search);
+    },
     select: matchedSpanIds,
   });
 }
@@ -61,7 +67,9 @@ export function spanMatchesQuery(connection: DuckDBConnection, traceId: string, 
 export function spanContentQuery(connection: DuckDBConnection, { traceId, spanId }: SpanIds) {
   return queryOptions({
     queryKey: ["traces", traceId, "content", spanId],
-    queryFn: async () => (await readSpanContent(connection, { traceId, spanId })) ?? null,
+    async queryFn() {
+      return (await readSpanContent(connection, { traceId, spanId })) ?? null;
+    },
   });
 }
 

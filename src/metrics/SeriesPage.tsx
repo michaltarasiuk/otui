@@ -43,14 +43,24 @@ export function SeriesPage() {
   const rows = sortByColumns(series, columns);
   const firstTime = Math.min(...series.map((row) => row.first_time));
 
-  const table = useTable({ rows: rows, getId: (row) => row.series_id });
+  const table = useTable({
+    rows: rows,
+    getId(row) {
+      return row.series_id;
+    },
+  });
   const selected = table.selected;
   const deferredSelected = useDeferredValue(selected);
 
   const seriesId = deferredSelected?.series_id;
   const exemplarsOptions = exemplarsQuery(connection, metric, seriesId ?? "", deferredWindowMs);
   const { data: exemplars = [] } = useQuery({ ...exemplarsOptions, enabled: isDefined(seriesId) });
-  const exemplarTable = useTable({ rows: exemplars, getId: (exemplar) => exemplar.exemplar_id });
+  const exemplarTable = useTable({
+    rows: exemplars,
+    getId(exemplar) {
+      return exemplar.exemplar_id;
+    },
+  });
   const exemplar = exemplarTable.selected;
   const exemplarTrace =
     isDefined(exemplar) && exemplar.is_trace_stored && isDefined(exemplar.trace_id)
