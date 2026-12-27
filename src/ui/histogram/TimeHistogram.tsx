@@ -6,7 +6,7 @@ import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
 import { getBarRows, isOverlapping } from "./bars.ts";
-import { getHiddenSides, TIME_SCALE_LABEL, getTimeAxis, getTimeColumns } from "./timeColumns.ts";
+import { getHiddenSides, TIME_SCALE_LABEL, formatTimeAxis, getTimeColumns } from "./timeColumns.ts";
 
 export const HISTOGRAM_COLUMN_WIDTH = 2;
 export const HISTOGRAM_HEIGHT = 6;
@@ -85,7 +85,7 @@ export function TimeHistogram({ title, buckets, newestBucketMs, selected }: Time
         </text>
       ))}
       <text fg={THEME.textMuted} wrapMode="none">
-        {getTimeAxis(columns, HISTOGRAM_COLUMN_WIDTH)}
+        {formatTimeAxis(columns, HISTOGRAM_COLUMN_WIDTH)}
       </text>
     </box>
   );

@@ -1,11 +1,11 @@
 import { expect, test } from "bun:test";
 
-import { cycle, findNext, last, takeWhile, toRotated } from "./list.ts";
+import { cycle, findNext, getLast, takeWhile, toRotated } from "./list.ts";
 
 const VIEWS = ["traces", "metrics", "logs"] as const;
 
 test("last gives the final item", () => {
-  expect(last(VIEWS)).toBe("logs");
+  expect(getLast(VIEWS)).toBe("logs");
 });
 
 test("toRotated moves the items before the start to the end", () => {

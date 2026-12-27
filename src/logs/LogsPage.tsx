@@ -3,11 +3,11 @@ import { usePrefetchQuery, useQuery, useSuspenseQuery } from "@tanstack/react-qu
 import { useDeferredValue, useRef, useState } from "react";
 
 import { useConnection } from "#query/ConnectionContext.ts";
-import { useLiveQuery } from "#query/useLiveQuery.ts";
+import { useQueryData } from "#query/useQueryData.ts";
 import type { TimeRange } from "#telemetry/timeBuckets.ts";
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
-import { InfoRow } from "#ui/Details.tsx";
-import { HistogramBoundary } from "#ui/histogram/HistogramBoundary.tsx";
+import { FilterBar, Badge, ResultCount } from "#ui/FilterBar.tsx";
+import { HistogramErrorBoundary } from "#ui/histogram/HistogramErrorBoundary.tsx";
 import { formatTimeRange } from "#ui/histogram/timeColumns.ts";
 import { canFitHistogram, TimeHistogram } from "#ui/histogram/TimeHistogram.tsx";
 import { useTimeRange } from "#ui/histogram/useTimeRange.ts";
@@ -15,13 +15,12 @@ import { BackKey } from "#ui/keys/BackKey.tsx";
 import { CopyKey } from "#ui/keys/Clipboard.tsx";
 import { Key, KeyHints } from "#ui/keys/KeyHints.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
-import { Chip, Count, PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
 import { useCanGoBack, useRoute, useRouter } from "#ui/router.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
 import { Search } from "#ui/search/Search.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
-import { Split } from "#ui/Split.tsx";
+import { SplitPane } from "#ui/SplitPane.tsx";
 import { useTable } from "#ui/table/useTable.ts";
 import { formatFilteredCount, shortenId } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -88,31 +87,29 @@ export function LogsPage() {
   return (
     <box flexGrow={1}>
       <PageBody>
-        <PageHeader>
-          <InfoRow>
-            {isDefined(traceId) && <Chip>trace {shortenId(traceId)}</Chip>}
-            {isDefined(spanId) && <Chip>span {shortenId(spanId)}</Chip>}
-            {isDefined(minSeverity) && (
-              <Chip color={getSeverityColor(minSeverity)}>≥ {minSeverity}</Chip>
-            )}
-            {isDefined(timeRange.selected) && <Chip>{formatTimeRange(timeRange.selected)}</Chip>}
-            <Count>{formatFilteredCount(logs.length, totalCount, "log")}</Count>
-          </InfoRow>
-        </PageHeader>
+        <FilterBar>
+          {isDefined(traceId) && <Badge>trace {shortenId(traceId)}</Badge>}
+          {isDefined(spanId) && <Badge>span {shortenId(spanId)}</Badge>}
+          {isDefined(minSeverity) && (
+            <Badge color={getSeverityColor(minSeverity)}>≥ {minSeverity}</Badge>
+          )}
+          {isDefined(timeRange.selected) && <Badge>{formatTimeRange(timeRange.selected)}</Badge>}
+          <ResultCount>{formatFilteredCount(logs.length, totalCount, "log")}</ResultCount>
+        </FilterBar>
         {canFitHistogram(height, 12) && (
-          <HistogramBoundary>
+          <HistogramErrorBoundary>
             <LogsHistogram filters={filters} selected={timeRange.selected} />
-          </HistogramBoundary>
+          </HistogramErrorBoundary>
         )}
         {logList.isError ? (
           <Placeholder text="Failed to load logs" variant="error" />
         ) : !isDefined(selected) ? (
           <Placeholder text={isFiltered ? "No logs match" : "Waiting for logs..."} />
         ) : (
-          <Split>
+          <SplitPane>
             <LogTable table={table} />
             <LogDetails key={selected.log_id} ref={detailsRef} log={selected} />
-          </Split>
+          </SplitPane>
         )}
       </PageBody>
       <KeyHints>
@@ -220,7 +217,7 @@ interface LogsHistogramProps {
 
 function LogsHistogram({ filters, selected }: LogsHistogramProps) {
   const connection = useConnection();
-  const { buckets, newestBucketMs } = useLiveQuery(logHistogramOptions(connection, filters));
+  const { buckets, newestBucketMs } = useQueryData(logHistogramOptions(connection, filters));
 
   return (
     <TimeHistogram

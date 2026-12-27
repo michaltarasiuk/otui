@@ -1,5 +1,6 @@
-import { DetailsHeader, InfoText, Subtitle, InfoRow, Title } from "#ui/Details.tsx";
+import { Header } from "#ui/Header.tsx";
 import { ServiceName } from "#ui/ServiceName.tsx";
+import { Text } from "#ui/Text.tsx";
 import { THEME } from "#ui/theme.ts";
 import { formatInteger, shortenId, formatDuration, formatSignedDuration } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -28,32 +29,24 @@ export function TraceCompareHeader({
   const afterErrorCount = getErrorCount(afterSpans);
 
   return (
-    <>
-      <DetailsHeader>
-        <Title>{root.name}</Title>
-        <Subtitle>
-          {shortenId(beforeId)} → {shortenId(afterId)}
-        </Subtitle>
-      </DetailsHeader>
-      <InfoRow>
-        {isDefined(root.service_name) && (
-          <InfoText>
-            <ServiceName name={root.service_name} />
-          </InfoText>
-        )}
-        <InfoText color={THEME.text}>
-          {formatDuration(beforeMs)} → {formatDuration(afterMs)}
-        </InfoText>
-        <InfoText>{formatSignedDuration(afterMs - beforeMs)}</InfoText>
-        <InfoText>
-          {formatInteger(beforeSpans.length)} → {formatInteger(afterSpans.length)} spans
-        </InfoText>
-        {beforeErrorCount + afterErrorCount > 0 && (
-          <InfoText color={THEME.textError}>
-            {formatInteger(beforeErrorCount)} → {formatInteger(afterErrorCount)} errors
-          </InfoText>
-        )}
-      </InfoRow>
-    </>
+    <Header title={root.name} subtitle={`${shortenId(beforeId)} → ${shortenId(afterId)}`}>
+      {isDefined(root.service_name) && (
+        <Text>
+          <ServiceName name={root.service_name} />
+        </Text>
+      )}
+      <Text color={THEME.text}>
+        {formatDuration(beforeMs)} → {formatDuration(afterMs)}
+      </Text>
+      <Text>{formatSignedDuration(afterMs - beforeMs)}</Text>
+      <Text>
+        {formatInteger(beforeSpans.length)} → {formatInteger(afterSpans.length)} spans
+      </Text>
+      {beforeErrorCount + afterErrorCount > 0 && (
+        <Text color={THEME.textError}>
+          {formatInteger(beforeErrorCount)} → {formatInteger(afterErrorCount)} errors
+        </Text>
+      )}
+    </Header>
   );
 }

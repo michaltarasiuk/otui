@@ -3,17 +3,16 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useDeferredValue, useRef, useState } from "react";
 
 import { useConnection } from "#query/ConnectionContext.ts";
-import { InfoRow } from "#ui/Details.tsx";
+import { ResultCount, FilterBar } from "#ui/FilterBar.tsx";
 import { CopyKey } from "#ui/keys/Clipboard.tsx";
 import { Key, KeyHints } from "#ui/keys/KeyHints.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
-import { Count, PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
 import { useRouter } from "#ui/router.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
 import { Search } from "#ui/search/Search.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
-import { Split } from "#ui/Split.tsx";
+import { SplitPane } from "#ui/SplitPane.tsx";
 import { getNextSort } from "#ui/table/sort.ts";
 import { useTable } from "#ui/table/useTable.ts";
 import { formatFilteredCount } from "#utils/format.ts";
@@ -49,11 +48,9 @@ export function MetricsPage() {
   return (
     <box flexGrow={1}>
       <PageBody>
-        <PageHeader>
-          <InfoRow>
-            <Count>{formatFilteredCount(metrics.length, totalCount, "metric")}</Count>
-          </InfoRow>
-        </PageHeader>
+        <FilterBar>
+          <ResultCount>{formatFilteredCount(metrics.length, totalCount, "metric")}</ResultCount>
+        </FilterBar>
         {metricList.isError ? (
           <Placeholder text="Failed to load metrics" variant="error" />
         ) : !isDefined(selected) || !isDefined(deferredSelected) ? (
@@ -61,14 +58,14 @@ export function MetricsPage() {
             text={search.deferredText !== "" ? "No metrics match" : "Waiting for metrics..."}
           />
         ) : (
-          <Split>
+          <SplitPane>
             <MetricTable table={table} sort={deferredSort} />
             <MetricDetails
               key={deferredSelected.metric_id}
               ref={detailsRef}
               metric={deferredSelected}
             />
-          </Split>
+          </SplitPane>
         )}
       </PageBody>
       <KeyHints>

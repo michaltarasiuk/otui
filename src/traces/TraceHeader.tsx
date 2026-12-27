@@ -1,5 +1,6 @@
-import { DetailsHeader, Subtitle, InfoRow, InfoText, Title } from "#ui/Details.tsx";
+import { Header } from "#ui/Header.tsx";
 import { ServiceName } from "#ui/ServiceName.tsx";
+import { Text } from "#ui/Text.tsx";
 import { THEME } from "#ui/theme.ts";
 import { formatCount, formatFilteredCount, formatDuration, formatTime } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -20,24 +21,16 @@ export function TraceHeader({ traceId, root, spans, matchCount, durationMs }: Tr
   const startTime = spans.reduce((acc, span) => Math.min(acc, span.start_time), root.start_time);
 
   return (
-    <>
-      <DetailsHeader>
-        <Title>{root.name}</Title>
-        <Subtitle>{traceId}</Subtitle>
-      </DetailsHeader>
-      <InfoRow>
-        {isDefined(root.service_name) && (
-          <InfoText>
-            <ServiceName name={root.service_name} />
-          </InfoText>
-        )}
-        <InfoText>{formatTime(startTime)}</InfoText>
-        <InfoText>{formatFilteredCount(matchCount ?? spans.length, spans.length, "span")}</InfoText>
-        {errorCount > 0 && (
-          <InfoText color={THEME.textError}>{formatCount(errorCount, "error")}</InfoText>
-        )}
-        <InfoText>{formatDuration(durationMs)}</InfoText>
-      </InfoRow>
-    </>
+    <Header title={root.name} subtitle={traceId}>
+      {isDefined(root.service_name) && (
+        <Text>
+          <ServiceName name={root.service_name} />
+        </Text>
+      )}
+      <Text>{formatTime(startTime)}</Text>
+      <Text>{formatFilteredCount(matchCount ?? spans.length, spans.length, "span")}</Text>
+      {errorCount > 0 && <Text color={THEME.textError}>{formatCount(errorCount, "error")}</Text>}
+      <Text>{formatDuration(durationMs)}</Text>
+    </Header>
   );
 }

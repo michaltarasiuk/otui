@@ -1,7 +1,7 @@
 import { createContext, use, useState } from "react";
 
 import { isDefined } from "#utils/isDefined.ts";
-import { type Direction, last } from "#utils/list.ts";
+import { type Direction, getLast } from "#utils/list.ts";
 
 import { FocusScope } from "./Focus.tsx";
 
@@ -24,7 +24,7 @@ export function useRegions<const T extends string>(names: readonly [T, ...T[]]):
       setName(name);
     },
     enter(direction) {
-      setName(direction === 1 ? names[0] : last(names));
+      setName(direction === 1 ? names[0] : getLast(names));
     },
     move(direction) {
       const next = names[names.indexOf(active) + direction];

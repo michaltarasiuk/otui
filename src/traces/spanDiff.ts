@@ -44,8 +44,8 @@ function groupByParent(spans: Span[]) {
   );
 }
 
-function getChildren(children: Map<string | null, Span[]>, parent: Span | undefined) {
-  return isDefined(parent) ? (children.get(parent.span_id) ?? []) : [];
+function getChildren(childrenByParentId: Map<string | null, Span[]>, parent: Span | undefined) {
+  return isDefined(parent) ? (childrenByParentId.get(parent.span_id) ?? []) : [];
 }
 
 function getSpansByPath(siblings: Span[], parentId: string) {
@@ -66,11 +66,11 @@ function getSelfTime(times: Map<string, number>, span: Span | undefined) {
 
 interface SpanTree {
   selfTimes: Map<string, number>;
-  children: Map<string | null, Span[]>;
+  childrenByParentId: Map<string | null, Span[]>;
 }
 
 function createSpanTree(spans: Span[]): SpanTree {
-  return { selfTimes: getSelfTimes(spans), children: groupByParent(spans) };
+  return { selfTimes: getSelfTimes(spans), childrenByParentId: groupByParent(spans) };
 }
 
 function pairSpans(beforeByPath: Map<string, Span>, afterByPath: Map<string, Span>) {
@@ -131,8 +131,8 @@ function diffSiblings({
       ...diffSiblings({
         before,
         after,
-        beforeSpans: getChildren(before.children, diff.before),
-        afterSpans: getChildren(after.children, diff.after),
+        beforeSpans: getChildren(before.childrenByParentId, diff.before),
+        afterSpans: getChildren(after.childrenByParentId, diff.after),
         parentId: diff.id,
         depth: depth + 1,
       }),

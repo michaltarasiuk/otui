@@ -16,11 +16,11 @@ export function getErrorCount(spans: Span[]) {
 }
 
 export function getSelfTimes(spans: Span[]) {
-  const children = Map.groupBy(spans, (span) => span.parent_span_id);
+  const childrenByParentId = Map.groupBy(spans, (span) => span.parent_span_id);
   return new Map(
     spans.map((span) => {
       const end = getSpanEnd(span);
-      const childrenByStart = (children.get(span.span_id) ?? []).toSorted(
+      const childrenByStart = (childrenByParentId.get(span.span_id) ?? []).toSorted(
         (a, b) => a.offset_ms - b.offset_ms,
       );
       let lastEnd = span.offset_ms;
@@ -83,29 +83,29 @@ export function unfoldParents(spans: Span[], foldedSpanIds: ReadonlySet<string>,
 
 function addCriticalPath(
   criticalSpanIds: Set<string>,
-  children: Map<string | null, Span[]>,
+  childrenByParentId: Map<string | null, Span[]>,
   span: Span,
   maxEnd: number,
 ) {
   criticalSpanIds.add(span.span_id);
   let end = Math.min(getSpanEnd(span), maxEnd);
-  const childrenByEnd = (children.get(span.span_id) ?? []).toSorted(
+  const childrenByEnd = (childrenByParentId.get(span.span_id) ?? []).toSorted(
     (a, b) => getSpanEnd(b) - getSpanEnd(a),
   );
   for (const child of childrenByEnd) {
     if (child.offset_ms < end) {
-      addCriticalPath(criticalSpanIds, children, child, end);
+      addCriticalPath(criticalSpanIds, childrenByParentId, child, end);
       end = child.offset_ms;
     }
   }
 }
 
 export function getCriticalSpanIds(spans: Span[]) {
-  const children = Map.groupBy(spans, (span) => span.parent_span_id);
+  const childrenByParentId = Map.groupBy(spans, (span) => span.parent_span_id);
   const criticalSpanIds = new Set<string>();
   const [root] = spans;
   if (isDefined(root)) {
-    addCriticalPath(criticalSpanIds, children, root, getSpanEnd(root));
+    addCriticalPath(criticalSpanIds, childrenByParentId, root, getSpanEnd(root));
   }
   return criticalSpanIds;
 }

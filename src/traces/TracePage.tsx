@@ -14,7 +14,7 @@ import { useRoute, useRouter } from "#ui/router.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
 import { Search } from "#ui/search/Search.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
-import { Split } from "#ui/Split.tsx";
+import { SplitPane } from "#ui/SplitPane.tsx";
 import { useTable } from "#ui/table/useTable.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { type Direction, findNext } from "#utils/list.ts";
@@ -84,7 +84,7 @@ export function TracePage() {
   }
 
   function selectMatch(from: Span, direction: Direction) {
-    const match = findNext(spans, spans.indexOf(from), direction, isMatch);
+    const match = findNext(spans, spans.indexOf(from), direction, (span) => isMatch(span));
     if (isDefined(match)) {
       selectSpan(match.span_id);
     }
@@ -105,7 +105,12 @@ export function TracePage() {
     enabled: isDefined(selectedSpanId),
   });
   const links = spanContent.data?.links ?? [];
-  const linkTable = useTable({ rows: links, getId: getLinkKey });
+  const linkTable = useTable({
+    rows: links,
+    getId(link) {
+      return getLinkKey(link);
+    },
+  });
   const link = linkTable.selected;
 
   const regions = useRegions(links.length > 0 ? ["spans", "links"] : ["spans"]);
@@ -138,7 +143,7 @@ export function TracePage() {
                   durationMs={durationMs}
                 />
               </PageHeader>
-              <Split>
+              <SplitPane>
                 <Region name="spans">
                   <SpanWaterfall
                     table={table}
@@ -157,7 +162,7 @@ export function TracePage() {
                     <LinkList traceId={traceId} table={linkTable} />
                   </Region>
                 </SpanDetails>
-              </Split>
+              </SplitPane>
             </>
           )}
         </PageBody>
@@ -175,8 +180,8 @@ export function TracePage() {
             <MarkKeys
               trace={{ traceId, root: { service_name: root.service_name, name: root.name } }}
               marked={marked}
-              onMark={mark}
-              onUnmark={unmark}
+              onMark={(trace) => mark(trace)}
+              onUnmark={() => unmark()}
             />
           )}
           {isDefined(selected) && (

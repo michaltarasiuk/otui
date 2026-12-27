@@ -10,7 +10,7 @@ import { PageBody } from "#ui/PageBody.tsx";
 import { PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
 import { useRoute, useRouter } from "#ui/router.tsx";
-import { Split } from "#ui/Split.tsx";
+import { SplitPane } from "#ui/SplitPane.tsx";
 import { useTable } from "#ui/table/useTable.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
@@ -99,7 +99,7 @@ export function TraceComparePage() {
                   afterSpans={afterSpans.data}
                 />
               </PageHeader>
-              <Split>
+              <SplitPane>
                 <Region name="spans">
                   {diffs.length === 0 ? (
                     <Placeholder text="No span changed" />
@@ -110,7 +110,7 @@ export function TraceComparePage() {
                 <Region name="operations">
                   <OperationDiffTable table={operationTable} maxDeltaMs={maxDeltaMs} />
                 </Region>
-              </Split>
+              </SplitPane>
             </>
           )}
         </PageBody>

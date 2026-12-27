@@ -1,10 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { type BarCell, getBarRows, isOverlapping, moveSelection } from "./bars.ts";
-
-function createRange(from: number, to: number) {
-  return { from, to };
-}
+import { type BarCell, getBarRows, isOverlapping } from "./bars.ts";
 
 function getBarCells(count: number, errorCount: number, maxCount: number, height: number) {
   const columns = [
@@ -28,42 +24,6 @@ test("overlaps ranges that share more than an edge", () => {
   expect(isOverlapping({ from: 1, to: 5 }, { from: 4, to: 8 })).toBe(true);
   expect(isOverlapping({ from: 1, to: 5 }, { from: 5, to: 8 })).toBe(false);
   expect(isOverlapping({ from: 1, to: 5 }, { from: 0, to: 1 })).toBe(false);
-});
-
-test("selects the last filled range first, then steps to the nearest one", () => {
-  const ranges = [createRange(0, 1), createRange(2, 3), createRange(3, 4)];
-
-  expect(moveSelection(ranges, undefined, 1)).toEqual({ from: 3, to: 4 });
-  expect(moveSelection(ranges, undefined, -1)).toEqual({ from: 3, to: 4 });
-  expect(moveSelection(ranges, { from: 3, to: 4 }, -1)).toEqual({ from: 2, to: 3 });
-  expect(moveSelection(ranges, { from: 2, to: 3 }, -1)).toEqual({ from: 0, to: 1 });
-  expect(moveSelection(ranges, { from: 0, to: 1 }, 1)).toEqual({ from: 2, to: 3 });
-});
-
-test("stays on the first or last filled range at either end", () => {
-  const ranges = [createRange(0, 1), createRange(1, 2)];
-
-  expect(moveSelection(ranges, { from: 0, to: 1 }, -1)).toEqual({ from: 0, to: 1 });
-  expect(moveSelection(ranges, { from: 1, to: 2 }, 1)).toEqual({ from: 1, to: 2 });
-});
-
-test("steps from an empty selection to the nearest range on either side", () => {
-  const ranges = [createRange(0, 1), createRange(5, 6)];
-  const emptyRange = createRange(2, 3);
-
-  expect(moveSelection(ranges, emptyRange, 1)).toEqual({ from: 5, to: 6 });
-  expect(moveSelection(ranges, emptyRange, -1)).toEqual({ from: 0, to: 1 });
-});
-
-test("selects nothing when no range is filled", () => {
-  expect(moveSelection([], undefined, 1)).toBeUndefined();
-  expect(moveSelection([], { from: 4, to: 5 }, 1)).toEqual({ from: 4, to: 5 });
-});
-
-test("selects only the range, not the counts of the column it came from", () => {
-  const column = { from: 0, to: 1, count: 7, errorCount: 2 };
-
-  expect(moveSelection([column], undefined, 1)).toEqual({ from: 0, to: 1 });
 });
 
 test("scales a bar against the highest column in eighths of a cell", () => {

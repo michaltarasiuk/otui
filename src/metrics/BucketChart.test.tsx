@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import { render } from "#testing/render.tsx";
 import { toOneLine } from "#utils/text.ts";
 
-import { BucketBars } from "./BucketBars.tsx";
+import { BucketChart } from "./BucketChart.tsx";
 import {
   type Distribution,
   createExplicitBuckets,
@@ -19,7 +19,7 @@ function createDistribution(buckets: Distribution["buckets"]): Distribution {
 
 async function renderBars(distribution: Distribution, unit: string) {
   const screen = await render(
-    <BucketBars distribution={distribution} unit={unit} color="#00FF00" />,
+    <BucketChart distribution={distribution} unit={unit} color="#00FF00" />,
     { width: MAX_BAR_LENGTH + LABEL_AND_COUNT_WIDTH, height: 20 },
   );
   const frame = await screen.waitForText("■".repeat(MAX_BAR_LENGTH));

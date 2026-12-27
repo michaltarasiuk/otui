@@ -11,7 +11,7 @@ import { RouterContext } from "#ui/router.tsx";
 import { isDefined } from "#utils/isDefined.ts";
 
 import { ConsoleKey } from "./ConsoleKey.tsx";
-import { getHelpEntries, type HelpEntry, HelpOverlay } from "./HelpOverlay.tsx";
+import { getHelpEntries, type HelpEntry, HelpDialog } from "./HelpDialog.tsx";
 import { PageOutlet } from "./PageOutlet.tsx";
 import { type AppRegion, RegionKeys } from "./RegionKeys.tsx";
 import { useAppRouter } from "./router.ts";
@@ -102,7 +102,7 @@ export function Shell({ status, onClear }: ShellProps) {
         </FocusScope>
       </FocusScope>
       {isDefined(helpEntries) && (
-        <HelpOverlay entries={helpEntries} onClose={() => setHelpEntries(undefined)} />
+        <HelpDialog entries={helpEntries} onClose={() => setHelpEntries(undefined)} />
       )}
       <ConsoleKey />
     </box>

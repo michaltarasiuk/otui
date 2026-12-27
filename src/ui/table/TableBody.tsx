@@ -8,13 +8,13 @@ import { clamp } from "#utils/number.ts";
 
 import type { TableState } from "./useTable.ts";
 
-interface RowsProps<T> {
+interface TableBodyProps<T> {
   table: TableState<T>;
   halfPageKeys?: boolean;
   children: (row: T, index: number) => React.ReactNode;
 }
 
-export function Rows<T>({ table, halfPageKeys = false, children }: RowsProps<T>) {
+export function TableBody<T>({ table, halfPageKeys = false, children }: TableBodyProps<T>) {
   const { rows, getId, selectedIndex } = table;
   const terminal = useTerminalSize();
   const ref = useRef<BoxRenderable>(null);

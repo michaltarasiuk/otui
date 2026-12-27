@@ -3,8 +3,8 @@ import { expect, test } from "bun:test";
 import { render } from "#testing/render.tsx";
 
 import { useAvailableSize } from "./AvailableSizeContext.tsx";
-import { Split } from "./Split.tsx";
-import { Rows } from "./table/Rows.tsx";
+import { SplitPane } from "./SplitPane.tsx";
+import { TableBody } from "./table/TableBody.tsx";
 import { useTable } from "./table/useTable.ts";
 
 interface NumberedRowsProps {
@@ -20,7 +20,7 @@ function NumberedRows({ count }: NumberedRowsProps) {
     },
   });
 
-  return <Rows table={table}>{(row) => <text>{row}</text>}</Rows>;
+  return <TableBody table={table}>{(row) => <text>{row}</text>}</TableBody>;
 }
 
 function Details() {
@@ -31,10 +31,10 @@ function Details() {
 
 test("gives the top only the rows it has and the rest to the details", async () => {
   const screen = await render(
-    <Split>
+    <SplitPane>
       <NumberedRows count={2} />
       <Details />
-    </Split>,
+    </SplitPane>,
     { width: 20, height: 10 },
   );
 
@@ -45,10 +45,10 @@ test("gives the top only the rows it has and the rest to the details", async () 
 
 test("caps the top at half the height when it has more rows", async () => {
   const screen = await render(
-    <Split>
+    <SplitPane>
       <NumberedRows count={50} />
       <Details />
-    </Split>,
+    </SplitPane>,
     { width: 20, height: 10 },
   );
 
@@ -59,10 +59,10 @@ test("caps the top at half the height when it has more rows", async () => {
 
 test("keeps the details in a tiny terminal", async () => {
   const screen = await render(
-    <Split>
+    <SplitPane>
       <NumberedRows count={50} />
       <Details />
-    </Split>,
+    </SplitPane>,
     { width: 12, height: 4 },
   );
 

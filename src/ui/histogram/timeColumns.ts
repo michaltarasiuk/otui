@@ -88,7 +88,7 @@ function getTickInterval(columnWidth: number) {
   );
 }
 
-export function getTimeAxis(columns: TimeBucket[], columnWidth: number, nowMs = Date.now()) {
+export function formatTimeAxis(columns: TimeBucket[], columnWidth: number, nowMs = Date.now()) {
   const interval = getTickInterval(columnWidth);
   const precision = getTimePrecision(interval);
   const axisWidth = columns.length * columnWidth;

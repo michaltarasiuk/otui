@@ -8,7 +8,7 @@ import type { Sort } from "#ui/table/sort.ts";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
-import { Rows } from "./Rows.tsx";
+import { TableBody } from "./TableBody.tsx";
 import type { TableState } from "./useTable.ts";
 
 const COLUMN_GAP = 2;
@@ -61,12 +61,10 @@ export function Table<T>({ table, columns, sort, halfPageKeys }: TableProps<T>) 
 
   return (
     <>
-      <Columns columns={visibleColumns}>
-        {(column) => <ColumnHeader column={column} sort={sort} />}
-      </Columns>
-      <Rows table={table} halfPageKeys={halfPageKeys}>
+      <Row columns={visibleColumns}>{(column) => <ColumnHeader column={column} sort={sort} />}</Row>
+      <TableBody table={table} halfPageKeys={halfPageKeys}>
         {(row, i) => <TableRow table={table} columns={visibleColumns} row={row} index={i} />}
-      </Rows>
+      </TableBody>
     </>
   );
 }
@@ -93,12 +91,12 @@ function ColumnHeader<T>({ column: { id, header, align }, sort }: ColumnHeaderPr
   );
 }
 
-interface ColumnsProps<T> extends Omit<BoxProps, "children"> {
+interface RowProps<T> extends Omit<BoxProps, "children"> {
   columns: readonly Column<T>[];
   children: (column: Column<T>) => React.ReactNode;
 }
 
-function Columns<T>({ columns, children, ...props }: ColumnsProps<T>) {
+function Row<T>({ columns, children, ...props }: RowProps<T>) {
   return (
     <box flexDirection="row" gap={COLUMN_GAP} paddingX={ROW_PADDING} {...props}>
       {columns.map((column) => (
@@ -136,7 +134,7 @@ export function TableRow<T>({ table, columns, row, index }: TableRowProps<T>) {
 
   return (
     <RowColorsContext value={{ text, muted: isSelected ? text : THEME.textMuted }}>
-      <Columns
+      <Row
         columns={columns}
         backgroundColor={isHighlighted ? THEME.backgroundSelected : THEME.background}
         onMouseDown={({ button }) => {
@@ -147,7 +145,7 @@ export function TableRow<T>({ table, columns, row, index }: TableRowProps<T>) {
         }}
       >
         {(column) => column.cell(row)}
-      </Columns>
+      </Row>
     </RowColorsContext>
   );
 }

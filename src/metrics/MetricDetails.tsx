@@ -3,11 +3,11 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 
 import { useConnection } from "#query/ConnectionContext.ts";
 import type { Attributes } from "#telemetry/attributes.ts";
-import { Description, ScopeName } from "#ui/Details.tsx";
-import { AttributesSection } from "#ui/KeyValueList.tsx";
+import { AttributesSection, ScopeName } from "#ui/KeyValueList.tsx";
 import { QueryErrorBoundary } from "#ui/QueryErrorBoundary.tsx";
 import { ScrollBox } from "#ui/ScrollBox.tsx";
 import { Section } from "#ui/Section.tsx";
+import { Paragraph } from "#ui/Text.tsx";
 import { THEME } from "#ui/theme.ts";
 import { formatInteger } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -55,18 +55,18 @@ export function MetricDetails({ ref, metric }: MetricDetailsProps) {
       <MetricHeader metric={metric} seriesCount={metric.series_count} />
       <ScrollBox ref={ref}>
         <QueryErrorBoundary fallback={<SeriesError />}>
-          <SeriesAttributes metric={metric} />
+          <MetricSections metric={metric} />
         </QueryErrorBoundary>
       </ScrollBox>
     </>
   );
 }
 
-interface SeriesAttributesProps {
+interface MetricSectionsProps {
   metric: Metric;
 }
 
-function SeriesAttributes({ metric }: SeriesAttributesProps) {
+function MetricSections({ metric }: MetricSectionsProps) {
   const connection = useConnection();
   const { data: series, isError } = useSuspenseQuery(seriesOptions(connection, metric));
 
@@ -96,5 +96,5 @@ function SeriesAttributes({ metric }: SeriesAttributesProps) {
 }
 
 function SeriesError() {
-  return <Description color={THEME.textError}>Failed to load series</Description>;
+  return <Paragraph color={THEME.textError}>Failed to load series</Paragraph>;
 }

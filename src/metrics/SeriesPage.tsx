@@ -3,7 +3,6 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useDeferredValue, useRef, useState } from "react";
 
 import { useConnection } from "#query/ConnectionContext.ts";
-import { Description } from "#ui/Details.tsx";
 import { BackKey } from "#ui/keys/BackKey.tsx";
 import { Key, KeyHints } from "#ui/keys/KeyHints.tsx";
 import { Region, RegionsContext, useRegions } from "#ui/keys/Region.tsx";
@@ -13,8 +12,9 @@ import { Placeholder } from "#ui/Placeholder.tsx";
 import { QueryErrorBoundary } from "#ui/QueryErrorBoundary.tsx";
 import { useRoute, useRouter } from "#ui/router.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
-import { Split } from "#ui/Split.tsx";
+import { SplitPane } from "#ui/SplitPane.tsx";
 import { useTable } from "#ui/table/useTable.ts";
+import { Paragraph } from "#ui/Text.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { cycle } from "#utils/list.ts";
@@ -84,7 +84,7 @@ export function SeriesPage() {
               <PageHeader>
                 <MetricHeader metric={metric} seriesCount={series.length} />
               </PageHeader>
-              <Split>
+              <SplitPane>
                 <Region name="series">
                   <SeriesTable
                     table={table}
@@ -106,7 +106,7 @@ export function SeriesPage() {
                   <Region name="exemplars">
                     <QueryErrorBoundary
                       fallback={
-                        <Description color={THEME.textError}>Failed to load exemplars</Description>
+                        <Paragraph color={THEME.textError}>Failed to load exemplars</Paragraph>
                       }
                     >
                       <ExemplarList
@@ -118,7 +118,7 @@ export function SeriesPage() {
                     </QueryErrorBoundary>
                   </Region>
                 </SeriesDetails>
-              </Split>
+              </SplitPane>
             </>
           )}
         </PageBody>

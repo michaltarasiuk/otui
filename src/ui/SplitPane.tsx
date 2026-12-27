@@ -1,11 +1,11 @@
 import { AvailableSizeContext, useAvailableSize } from "./AvailableSizeContext.tsx";
 import { THEME } from "./theme.ts";
 
-interface SplitProps {
+interface SplitPaneProps {
   children: [React.ReactNode, React.ReactNode];
 }
 
-export function Split({ children: [top, bottom] }: SplitProps) {
+export function SplitPane({ children: [top, bottom] }: SplitPaneProps) {
   const { width } = useAvailableSize();
 
   return (

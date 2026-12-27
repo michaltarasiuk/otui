@@ -5,7 +5,7 @@ import { Placeholder } from "#ui/Placeholder.tsx";
 import { useRetry } from "#ui/QueryErrorBoundary.tsx";
 
 export function PageLoading() {
-  return <Fallback text="Loading..." />;
+  return <PageFallback text="Loading..." />;
 }
 
 interface PageErrorProps {
@@ -16,20 +16,20 @@ export function PageError({ text }: PageErrorProps) {
   const retry = useRetry();
 
   return (
-    <Fallback text={text} variant="error">
+    <PageFallback text={text} variant="error">
       <Key name="r" onPress={() => retry()}>
         retry
       </Key>
       <BackKey />
-    </Fallback>
+    </PageFallback>
   );
 }
 
-interface FallbackProps extends React.ComponentProps<typeof Placeholder> {
+interface PageFallbackProps extends React.ComponentProps<typeof Placeholder> {
   children?: React.ReactNode;
 }
 
-function Fallback({ children, ...placeholder }: FallbackProps) {
+function PageFallback({ children, ...placeholder }: PageFallbackProps) {
   return (
     <box flexGrow={1} paddingTop={1}>
       <PageBody>

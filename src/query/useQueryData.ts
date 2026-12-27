@@ -6,7 +6,7 @@ import {
 
 import { isDefined } from "#utils/isDefined.ts";
 
-export function useLiveQuery<T, K extends QueryKey>(
+export function useQueryData<T, K extends QueryKey>(
   options: UseSuspenseQueryOptions<T, Error, T, K>,
 ) {
   const result = useSuspenseQuery(options);

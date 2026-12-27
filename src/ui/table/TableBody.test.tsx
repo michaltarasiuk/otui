@@ -7,7 +7,7 @@ import { render } from "#testing/render.tsx";
 import { FocusScope } from "#ui/keys/Focus.tsx";
 import { Key } from "#ui/keys/KeyHints.tsx";
 
-import { Rows } from "./Rows.tsx";
+import { TableBody } from "./TableBody.tsx";
 import { type TableState, useTable } from "./useTable.ts";
 
 const SCREEN_SIZE = { width: 20, height: 5 };
@@ -44,12 +44,12 @@ function NumberedRows({ count, halfPageKeys = false, renderedRows }: NumberedRow
   });
 
   return (
-    <Rows table={table} halfPageKeys={halfPageKeys}>
+    <TableBody table={table} halfPageKeys={halfPageKeys}>
       {(row, i) => {
         renderedRows?.add(row);
         return <NumberedRow table={table} row={row} index={i} />;
       }}
-    </Rows>
+    </TableBody>
   );
 }
 

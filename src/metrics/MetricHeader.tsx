@@ -1,5 +1,6 @@
-import { Description, DetailsHeader, Subtitle, InfoRow, InfoText, Title } from "#ui/Details.tsx";
+import { Header } from "#ui/Header.tsx";
 import { ServiceName } from "#ui/ServiceName.tsx";
+import { Paragraph, Text } from "#ui/Text.tsx";
 import { formatCount } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
@@ -15,21 +16,17 @@ export function MetricHeader({ metric, seriesCount }: MetricHeaderProps) {
 
   return (
     <>
-      <DetailsHeader>
-        <Title>{metric.name}</Title>
-        <Subtitle>{getTypeLabel(metric.type)}</Subtitle>
-      </DetailsHeader>
-      <InfoRow>
+      <Header title={metric.name} subtitle={getTypeLabel(metric.type)}>
         {isDefined(metric.service_name) && (
-          <InfoText>
+          <Text>
             <ServiceName name={metric.service_name} />
-          </InfoText>
+          </Text>
         )}
-        {metric.unit !== "" && <InfoText>unit {metric.unit}</InfoText>}
-        {isDefined(temporality) && <InfoText>{temporality}</InfoText>}
-        <InfoText>{formatCount(seriesCount, "series", "series")}</InfoText>
-      </InfoRow>
-      {metric.description !== "" && <Description>{metric.description}</Description>}
+        {metric.unit !== "" && <Text>unit {metric.unit}</Text>}
+        {isDefined(temporality) && <Text>{temporality}</Text>}
+        <Text>{formatCount(seriesCount, "series", "series")}</Text>
+      </Header>
+      {metric.description !== "" && <Paragraph>{metric.description}</Paragraph>}
     </>
   );
 }

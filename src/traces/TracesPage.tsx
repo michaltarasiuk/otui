@@ -2,11 +2,11 @@ import { usePrefetchQuery, useQuery, useSuspenseQuery } from "@tanstack/react-qu
 import { useDeferredValue, useState } from "react";
 
 import { useConnection } from "#query/ConnectionContext.ts";
-import { useLiveQuery } from "#query/useLiveQuery.ts";
+import { useQueryData } from "#query/useQueryData.ts";
 import type { TimeRange } from "#telemetry/timeBuckets.ts";
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
-import { InfoRow } from "#ui/Details.tsx";
-import { HistogramBoundary } from "#ui/histogram/HistogramBoundary.tsx";
+import { FilterBar, Badge, ResultCount } from "#ui/FilterBar.tsx";
+import { HistogramErrorBoundary } from "#ui/histogram/HistogramErrorBoundary.tsx";
 import { formatTimeRange } from "#ui/histogram/timeColumns.ts";
 import { canFitHistogram, TimeHistogram } from "#ui/histogram/TimeHistogram.tsx";
 import { useTimeRange } from "#ui/histogram/useTimeRange.ts";
@@ -14,7 +14,6 @@ import { BackKey } from "#ui/keys/BackKey.tsx";
 import { CopyKey } from "#ui/keys/Clipboard.tsx";
 import { Key, KeyHints } from "#ui/keys/KeyHints.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
-import { Chip, Count, PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
 import { useRouter } from "#ui/router.tsx";
 import { Search } from "#ui/search/Search.tsx";
@@ -80,25 +79,23 @@ export function TracesPage() {
   return (
     <box flexGrow={1}>
       <PageBody>
-        <PageHeader>
-          <InfoRow>
-            {errorsOnly && <Chip color={THEME.textError}>errors only</Chip>}
-            {isDefined(timeRange.selected) && <Chip>{formatTimeRange(timeRange.selected)}</Chip>}
-            {isDefined(marked) && (
-              <Chip>
-                vs {marked.root.name}
-                {markedDuration.isError
-                  ? " (failed to load)"
-                  : isDefined(markedDuration.data) && ` ${formatDuration(markedDuration.data)}`}
-              </Chip>
-            )}
-            <Count>{formatFilteredCount(traces.length, totalCount, "trace")}</Count>
-          </InfoRow>
-        </PageHeader>
+        <FilterBar>
+          {errorsOnly && <Badge color={THEME.textError}>errors only</Badge>}
+          {isDefined(timeRange.selected) && <Badge>{formatTimeRange(timeRange.selected)}</Badge>}
+          {isDefined(marked) && (
+            <Badge>
+              vs {marked.root.name}
+              {markedDuration.isError
+                ? " (failed to load)"
+                : isDefined(markedDuration.data) && ` ${formatDuration(markedDuration.data)}`}
+            </Badge>
+          )}
+          <ResultCount>{formatFilteredCount(traces.length, totalCount, "trace")}</ResultCount>
+        </FilterBar>
         {canFitHistogram(height, 6) && (
-          <HistogramBoundary>
+          <HistogramErrorBoundary>
             <TracesHistogram filters={filters} selected={timeRange.selected} />
-          </HistogramBoundary>
+          </HistogramErrorBoundary>
         )}
         {traceList.isError ? (
           <Placeholder text="Failed to load traces" variant="error" />
@@ -130,8 +127,8 @@ export function TracesPage() {
                 root: { service_name: selected.service_name, name: selected.name },
               }}
               marked={isMarkedStored ? marked : undefined}
-              onMark={mark}
-              onUnmark={unmark}
+              onMark={(trace) => mark(trace)}
+              onUnmark={() => unmark()}
             />
             <CopyKey name="y" text={selected.trace_id}>
               copy id
@@ -195,7 +192,7 @@ interface TracesHistogramProps {
 
 function TracesHistogram({ filters, selected }: TracesHistogramProps) {
   const connection = useConnection();
-  const { buckets, newestBucketMs } = useLiveQuery(traceHistogramOptions(connection, filters));
+  const { buckets, newestBucketMs } = useQueryData(traceHistogramOptions(connection, filters));
 
   return (
     <TimeHistogram

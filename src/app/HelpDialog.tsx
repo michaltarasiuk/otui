@@ -27,12 +27,12 @@ export function getHelpEntries(keymap: Keymap<Renderable, KeyEvent>): HelpEntry[
   }));
 }
 
-interface HelpOverlayProps {
+interface HelpDialogProps {
   entries: HelpEntry[];
   onClose: () => void;
 }
 
-export function HelpOverlay({ entries, onClose }: HelpOverlayProps) {
+export function HelpDialog({ entries, onClose }: HelpDialogProps) {
   const keysWidth = Math.max(...entries.map(({ keys }) => keys.length));
   const descriptionWidth = Math.max(...entries.map(({ description }) => description.length));
   const scrollRef = useRef<ScrollBoxRenderable>(null);

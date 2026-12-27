@@ -26,13 +26,13 @@ function getBarLength(count: number, maxCount: number, maxBarLength: number) {
   return count > 0 ? Math.max(1, Math.round((count / maxCount) * maxBarLength)) : 0;
 }
 
-interface BucketBarsProps {
+interface BucketChartProps {
   distribution: Distribution;
   unit: string;
   color: ColorInput;
 }
 
-export function BucketBars({ distribution, unit, color }: BucketBarsProps) {
+export function BucketChart({ distribution, unit, color }: BucketChartProps) {
   const { width } = useAvailableSize();
 
   const buckets = trimEmptyBuckets(toBuckets(limitBuckets(distribution, 16)));

@@ -2,12 +2,13 @@ import type { ScrollBoxRenderable } from "@opentui/core";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
 import { useConnection } from "#query/ConnectionContext.ts";
-import { Description, DetailsHeader, Subtitle, InfoRow, InfoText, Title } from "#ui/Details.tsx";
+import { Header } from "#ui/Header.tsx";
 import { AttributesSection, KeyValueList, ScopeSection } from "#ui/KeyValueList.tsx";
 import { QueryErrorBoundary } from "#ui/QueryErrorBoundary.tsx";
 import { ScrollBox } from "#ui/ScrollBox.tsx";
 import { Section } from "#ui/Section.tsx";
 import { ServiceName } from "#ui/ServiceName.tsx";
+import { Paragraph, Text } from "#ui/Text.tsx";
 import { THEME } from "#ui/theme.ts";
 import { formatDuration, formatSignedDuration, formatTime } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -46,25 +47,23 @@ function SpanHeader({ span }: SpanHeaderProps) {
   const isParentMissing = span.depth === 0 && isDefined(span.parent_span_id);
 
   return (
-    <>
-      <DetailsHeader>
-        <Title color={span.is_error ? THEME.textError : THEME.text}>{span.name}</Title>
-        <Subtitle>{span.span_id}</Subtitle>
-      </DetailsHeader>
-      <InfoRow>
-        {isDefined(span.service_name) && (
-          <InfoText>
-            <ServiceName name={span.service_name} />
-          </InfoText>
-        )}
-        <InfoText>{span.kind}</InfoText>
-        <InfoText>
-          {formatTime(span.start_time)} {formatSignedDuration(span.offset_ms)}
-        </InfoText>
-        <InfoText>{formatDuration(span.duration_ms)}</InfoText>
-        {isParentMissing && <InfoText>parent {span.parent_span_id} not received</InfoText>}
-      </InfoRow>
-    </>
+    <Header
+      title={span.name}
+      titleColor={span.is_error ? THEME.textError : THEME.text}
+      subtitle={span.span_id}
+    >
+      {isDefined(span.service_name) && (
+        <Text>
+          <ServiceName name={span.service_name} />
+        </Text>
+      )}
+      <Text>{span.kind}</Text>
+      <Text>
+        {formatTime(span.start_time)} {formatSignedDuration(span.offset_ms)}
+      </Text>
+      <Text>{formatDuration(span.duration_ms)}</Text>
+      {isParentMissing && <Text>parent {span.parent_span_id} not received</Text>}
+    </Header>
   );
 }
 
@@ -77,9 +76,9 @@ function SpanStatus({ span }: SpanStatusProps) {
     return null;
   }
   return (
-    <Description color={span.is_error ? THEME.textError : THEME.textMuted}>
+    <Paragraph color={span.is_error ? THEME.textError : THEME.textMuted}>
       {span.status_message}
-    </Description>
+    </Paragraph>
   );
 }
 
@@ -99,7 +98,7 @@ function SpanSections({ traceId, spanId, children }: SpanSectionsProps) {
     return <SpanDetailsError />;
   }
   if (!isDefined(content)) {
-    return <Description>This span is no longer stored</Description>;
+    return <Paragraph>This span is no longer stored</Paragraph>;
   }
 
   return (
@@ -147,5 +146,5 @@ function EventList({ events }: EventListProps) {
 }
 
 function SpanDetailsError() {
-  return <Description color={THEME.textError}>Failed to load span details</Description>;
+  return <Paragraph color={THEME.textError}>Failed to load span details</Paragraph>;
 }

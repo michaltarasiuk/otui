@@ -1,14 +1,15 @@
 import type { ScrollBoxRenderable } from "@opentui/core";
 
-import { DetailsHeader, Subtitle, InfoRow, Stat, Title } from "#ui/Details.tsx";
+import { Header } from "#ui/Header.tsx";
 import { AttributesSection, ScopeSection } from "#ui/KeyValueList.tsx";
 import { ScrollBox } from "#ui/ScrollBox.tsx";
 import { Section } from "#ui/Section.tsx";
+import { Stat } from "#ui/Text.tsx";
 import { getServiceColor, THEME } from "#ui/theme.ts";
 import { formatTimeAgo, formatTime } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
-import { BucketBars } from "./BucketBars.tsx";
+import { BucketChart } from "./BucketChart.tsx";
 import type { Metric } from "./metric.ts";
 import type { Series } from "./series.ts";
 import { SeriesChart } from "./SeriesChart.tsx";
@@ -52,7 +53,11 @@ export function SeriesDetails({
         />
         {series.stats.kind === "distribution" && series.stats.distribution.count > 0 && (
           <Section title="Buckets">
-            <BucketBars distribution={series.stats.distribution} unit={metric.unit} color={color} />
+            <BucketChart
+              distribution={series.stats.distribution}
+              unit={metric.unit}
+              color={color}
+            />
           </Section>
         )}
         {children}
@@ -79,21 +84,20 @@ function SeriesHeader({ metric, series, label, nowMs }: SeriesHeaderProps) {
   const stats = formatSeriesStats(metric, series);
 
   return (
-    <>
-      <DetailsHeader>
-        <Title>{label}</Title>
-        <Subtitle>
+    <Header
+      title={label}
+      subtitle={
+        <>
           {hasStopped(series, nowMs) && `stopped ${formatTimeAgo(nowMs - series.last_time)} · `}
           {formatTime(series.last_time)}
-        </Subtitle>
-      </DetailsHeader>
-      <InfoRow>
-        {getStatLabels(metric.type).map((statLabel) => (
-          <Stat key={statLabel} label={statLabel.toLowerCase()}>
-            {stats[statLabel]}
-          </Stat>
-        ))}
-      </InfoRow>
-    </>
+        </>
+      }
+    >
+      {getStatLabels(metric.type).map((statLabel) => (
+        <Stat key={statLabel} label={statLabel.toLowerCase()}>
+          {stats[statLabel]}
+        </Stat>
+      ))}
+    </Header>
   );
 }

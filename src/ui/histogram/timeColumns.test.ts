@@ -7,7 +7,7 @@ import { DAY_MS, HOUR_MS, SECOND_MS } from "#utils/time.ts";
 import {
   getHiddenSides,
   isSameDay,
-  getTimeAxis,
+  formatTimeAxis,
   getTimeColumns,
   formatTimeRange,
 } from "./timeColumns.ts";
@@ -98,7 +98,7 @@ test("labels a range with the times it starts and ends, to the second under a mi
 test("labels the axis to the minute at round times, far enough apart to read", () => {
   const columns = createEmptyColumns(NOON_MS - 30 * SECOND_MS, 20);
 
-  expect(getTimeAxis(columns, 2, NOON_MS)).toBe(
+  expect(formatTimeAxis(columns, 2, NOON_MS)).toBe(
     `${" ".repeat(6)}12:00${" ".repeat(7)}12:01${" ".repeat(7)}12:02`,
   );
 });
@@ -106,7 +106,7 @@ test("labels the axis to the minute at round times, far enough apart to read", (
 test("widens the tick interval when the columns are narrower", () => {
   const columns = createEmptyColumns(NOON_MS - 30 * SECOND_MS, 60);
 
-  expect(getTimeAxis(columns, 1, NOON_MS).trim().split(/\s+/)).toEqual([
+  expect(formatTimeAxis(columns, 1, NOON_MS).trim().split(/\s+/)).toEqual([
     "12:00",
     "12:02",
     "12:04",
@@ -126,7 +126,7 @@ test("dates a range that isn't today", () => {
 test("dates the first label of an axis that isn't today, and skips the tick it covers", () => {
   const columns = createEmptyColumns(NOON_MS - DAY_MS - 30 * SECOND_MS, 20);
 
-  expect(getTimeAxis(columns, 2, NOON_MS)).toBe(
+  expect(formatTimeAxis(columns, 2, NOON_MS)).toBe(
     `${" ".repeat(6)}Oct 27 12:00${" ".repeat(12)}12:02`,
   );
 });
@@ -135,7 +135,7 @@ test("dates the first label after midnight", () => {
   const midnight = NOON_MS + 12 * HOUR_MS;
   const columns = createEmptyColumns(midnight - 90 * SECOND_MS, 30);
 
-  expect(getTimeAxis(columns, 2, NOON_MS)).toBe(
+  expect(formatTimeAxis(columns, 2, NOON_MS)).toBe(
     `${" ".repeat(6)}23:59${" ".repeat(7)}Oct 29 00:00${" ".repeat(12)}00:02${" ".repeat(7)}00:03`,
   );
 });
@@ -143,11 +143,11 @@ test("dates the first label after midnight", () => {
 test("skips a tick whose label would run past the last column", () => {
   const columns = createEmptyColumns(NOON_MS - 20 * SECOND_MS, 4);
 
-  expect(getTimeAxis(columns, 2)).toBe("");
+  expect(formatTimeAxis(columns, 2)).toBe("");
 });
 
 test("has no axis without columns", () => {
-  expect(getTimeAxis([], 2)).toBe("");
+  expect(formatTimeAxis([], 2)).toBe("");
 });
 
 test("isSameDay compares calendar days, not 24-hour spans", () => {
