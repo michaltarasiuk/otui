@@ -2,10 +2,10 @@ import type { DuckDBConnection } from "@duckdb/node-api";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { traceOutline } from "#traces/traceOutline.ts";
+import { formatTraceOutline } from "#traces/traceOutline.ts";
 
 import { readTrace } from "./readTrace.ts";
-import { READ_ONLY, toolResultText } from "./tool.ts";
+import { READ_ONLY, createTextResult } from "./tool.ts";
 
 const MAX_SPANS = 200;
 
@@ -28,7 +28,7 @@ export function registerGetTraceTool(server: McpServer, connection: DuckDBConnec
     async ({ trace_id }) => {
       const { spans } = await readTrace(connection, trace_id);
 
-      return toolResultText(traceOutline(trace_id, spans, MAX_SPANS));
+      return createTextResult(formatTraceOutline(trace_id, spans, MAX_SPANS));
     },
   );
 }

@@ -8,7 +8,7 @@ import {
   slowNestedTraceId,
   slowNestedTraces,
 } from "#testing/fixtures/traces.ts";
-import { hex, type StyledLine } from "#testing/styledFrame.ts";
+import { toHex, type StyledLine } from "#testing/styledFrame.ts";
 import { THEME } from "#ui/theme.ts";
 
 const WIDE_SCREEN = { size: { width: 140, height: 30 } };
@@ -103,8 +103,8 @@ test("keeps the change scale on one line in a narrow terminal", async () => {
   expect(frame.lines[headerIndex + 1]).toStartWith("• service-a");
 });
 
-function barColors(line: StyledLine) {
-  return line.spans.filter((span) => span.text.trim() === "").map((span) => hex(span.bg));
+function getBarColors(line: StyledLine) {
+  return line.spans.filter((span) => span.text.trim() === "").map((span) => toHex(span.bg));
 }
 
 test("grows the bar in red when a span got slower and in blue when it got faster", async () => {
@@ -112,14 +112,14 @@ test("grows the bar in red when a span got slower and in blue when it got faster
   await app.waitFor((frame) => frame.spanDiffRows.length === 4);
 
   let frame = await app.captureStyles();
-  expect(barColors(frame.line(`operation-b `))).toContain(THEME.textError);
-  expect(barColors(frame.line(`operation-b `))).not.toContain(THEME.bar);
+  expect(getBarColors(frame.line(`operation-b `))).toContain(THEME.textError);
+  expect(getBarColors(frame.line(`operation-b `))).not.toContain(THEME.bar);
 
   app.press("x");
   await app.waitFor((frame) => frame.lines.includes("operation-a 66666666 → 11111111"));
   frame = await app.captureStyles();
-  expect(barColors(frame.line(`operation-b `))).toContain(THEME.bar);
-  expect(barColors(frame.line(`operation-b `))).not.toContain(THEME.textError);
+  expect(getBarColors(frame.line(`operation-b `))).toContain(THEME.bar);
+  expect(getBarColors(frame.line(`operation-b `))).not.toContain(THEME.textError);
 });
 
 test("offers to compare only traces with the same root span", async () => {

@@ -4,7 +4,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { isDefined } from "#utils/isDefined.ts";
 
 import type { Span } from "./span.ts";
-import { traceDuration } from "./spanTree.ts";
+import { getTraceDuration } from "./spanTree.ts";
 import {
   readSpanContent,
   readSpanMatches,
@@ -51,7 +51,7 @@ export function spansQuery(connection: DuckDBConnection, traceId: string) {
 }
 
 export function traceDurationQuery(connection: DuckDBConnection, traceId: string) {
-  return queryOptions({ ...spansQuery(connection, traceId), select: storedDuration });
+  return queryOptions({ ...spansQuery(connection, traceId), select: getStoredDuration });
 }
 
 export function spanMatchesQuery(connection: DuckDBConnection, traceId: string, search: string) {
@@ -60,7 +60,7 @@ export function spanMatchesQuery(connection: DuckDBConnection, traceId: string, 
     queryFn() {
       return search.trim() === "" ? null : readSpanMatches(connection, traceId, search);
     },
-    select: matchedSpanIds,
+    select: getMatchedSpanIds,
   });
 }
 
@@ -73,10 +73,10 @@ export function spanContentQuery(connection: DuckDBConnection, { traceId, spanId
   });
 }
 
-function storedDuration(spans: Span[]) {
-  return spans.length > 0 ? traceDuration(spans) : undefined;
+function getStoredDuration(spans: Span[]) {
+  return spans.length > 0 ? getTraceDuration(spans) : undefined;
 }
 
-function matchedSpanIds(spanIds: string[] | null) {
+function getMatchedSpanIds(spanIds: string[] | null) {
   return isDefined(spanIds) ? new Set(spanIds) : undefined;
 }

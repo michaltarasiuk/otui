@@ -3,7 +3,7 @@ import { beforeEach, expect, test } from "bun:test";
 import { renderPage } from "#testing/app.tsx";
 import { atSecond, fakeClock } from "#testing/clock.ts";
 import { otlpMetrics, renderMetricList } from "#testing/fixtures/metrics.ts";
-import { metricsRequest } from "#testing/fixtures/otlp.ts";
+import { createMetricsRequest } from "#testing/fixtures/otlp.ts";
 import type { Key } from "#testing/key.ts";
 
 beforeEach(() => {
@@ -87,7 +87,7 @@ test("searches names, descriptions, attribute values, and key=value pairs", asyn
 });
 
 test("searches attribute values as written, not as JSON", async () => {
-  const quotedMetric = metricsRequest({
+  const quotedMetric = createMetricsRequest({
     service: "service-g",
     metrics: [
       {
@@ -148,7 +148,7 @@ test("lists a few attribute values and counts the rest", async () => {
   const values = ["0", "1", "2", "3", "4"];
   const app = await renderPage("metrics", {
     send: [
-      metricsRequest({
+      createMetricsRequest({
         service: "service-a",
         metrics: [
           {
@@ -176,7 +176,7 @@ test("scrolls the metric panel down and back up", async () => {
   );
   const app = await renderPage("metrics", {
     send: [
-      metricsRequest({
+      createMetricsRequest({
         service: "service-a",
         metrics: [{ name: "metric.a", gauge: [{ attributes, time: atSecond(10), value: 1 }] }],
       }),

@@ -4,7 +4,7 @@ import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
 import { THEME } from "#ui/theme.ts";
 import { formatInteger } from "#utils/format.ts";
 
-import { type Bucket, bucketsOf, limitBuckets, type Distribution } from "./distribution.ts";
+import { type Bucket, toBuckets, limitBuckets, type Distribution } from "./distribution.ts";
 import { formatMetricValue } from "./metricValue.ts";
 
 const LABEL_COLUMN_WIDTH = 11;
@@ -16,13 +16,13 @@ function trimEmptyBuckets(buckets: Bucket[]) {
   return first === -1 ? [] : buckets.slice(first, last + 1);
 }
 
-function bucketLabel({ lower, upper }: Bucket, unit: string) {
+function getBucketLabel({ lower, upper }: Bucket, unit: string) {
   return upper === Infinity
     ? `> ${formatMetricValue(lower, unit)}`
     : `≤ ${formatMetricValue(upper, unit)}`;
 }
 
-function barLength(count: number, maxCount: number, maxBarLength: number) {
+function getBarLength(count: number, maxCount: number, maxBarLength: number) {
   return count > 0 ? Math.max(1, Math.round((count / maxCount) * maxBarLength)) : 0;
 }
 
@@ -35,7 +35,7 @@ interface BucketBarsProps {
 export function BucketBars({ distribution, unit, color }: BucketBarsProps) {
   const { width } = useAvailableSize();
 
-  const buckets = trimEmptyBuckets(bucketsOf(limitBuckets(distribution, 16)));
+  const buckets = trimEmptyBuckets(toBuckets(limitBuckets(distribution, 16)));
   const maxCount = Math.max(...buckets.map((bucket) => bucket.count));
   const maxBarLength = Math.max(0, width - LABEL_COLUMN_WIDTH - COUNT_COLUMN_WIDTH - 4);
 
@@ -50,10 +50,10 @@ export function BucketBars({ distribution, unit, color }: BucketBarsProps) {
             wrapMode="none"
             truncate
           >
-            {bucketLabel(bucket, unit)}
+            {getBucketLabel(bucket, unit)}
           </text>
           <text flexGrow={1} fg={color} wrapMode="none">
-            {"■".repeat(barLength(bucket.count, maxCount, maxBarLength))}
+            {"■".repeat(getBarLength(bucket.count, maxCount, maxBarLength))}
           </text>
           <text width={COUNT_COLUMN_WIDTH} flexShrink={0} textAlign="right" fg={THEME.text}>
             {formatInteger(bucket.count)}

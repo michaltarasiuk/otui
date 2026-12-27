@@ -1,7 +1,7 @@
 import { isDefined } from "#utils/isDefined.ts";
 import { HOUR_MS, MINUTE_MS, SECOND_MS } from "#utils/time.ts";
 
-import { substringPattern } from "./substringPattern.ts";
+import { getSearchPattern } from "./searchPattern.ts";
 
 const MS_PER_UNIT = { ns: 1e-6, us: 1e-3, µs: 1e-3, ms: 1, s: SECOND_MS, m: MINUTE_MS, h: HOUR_MS };
 
@@ -19,7 +19,7 @@ export function parseDuration(text: string) {
 const OPERATORS = ["=", "!=", ">", ">=", "<", "<="] as const;
 type Operator = (typeof OPERATORS)[number];
 
-const filterTermRe = /^([^\s=!<>]+)(!=|>=|<=|=|>|<)(\S*)$/;
+const filterRe = /^([^\s=!<>]+)(!=|>=|<=|=|>|<)(\S*)$/;
 
 interface Filter {
   key: string;
@@ -32,7 +32,7 @@ function isOperator(text: string): text is Operator {
   return OPERATORS.some((operator) => operator === text);
 }
 
-function isOrdered(operator: Operator) {
+function isNumberOperator(operator: Operator) {
   return operator !== "=" && operator !== "!=";
 }
 
@@ -45,12 +45,12 @@ function parseNumber(key: string, value: string) {
 }
 
 function parseFilter(term: string): Filter | undefined {
-  const match = filterTermRe.exec(term);
+  const match = filterRe.exec(term);
   const [, key, operator, value] = match ?? [];
   if (!isDefined(key) || !isDefined(operator) || !isOperator(operator) || !isDefined(value)) {
     return undefined;
   }
-  if (!isOrdered(operator)) {
+  if (!isNumberOperator(operator)) {
     return { key, operator, value, number: null };
   }
   const number = parseNumber(key, value);
@@ -73,7 +73,7 @@ export function parseSearch(search: string) {
   return { text: words.join(" "), filters };
 }
 
-export function searchParams(search: string) {
+export function getSearchParams(search: string) {
   const { text, filters } = parseSearch(search);
-  return { pattern: substringPattern(text), filters: JSON.stringify(filters) };
+  return { pattern: getSearchPattern(text), filters: JSON.stringify(filters) };
 }

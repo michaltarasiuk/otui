@@ -1,13 +1,13 @@
 import type { DuckDBConnection } from "@duckdb/node-api";
 
 import { readRows, readTotalCount } from "#telemetry/rows.ts";
-import { searchParams } from "#telemetry/search.ts";
+import { getSearchParams } from "#telemetry/search.ts";
 import {
-  bucketParams,
-  bucketStart,
+  getBucketParams,
+  getBucketStart,
   TimeBucket,
   type TimeRange,
-  timeRangeParams,
+  getTimeRangeParams,
 } from "#telemetry/timeBuckets.ts";
 import spanContent from "#traces/sql/spanContent.sql" with { type: "text" };
 import spanMatches from "#traces/sql/spanMatches.sql" with { type: "text" };
@@ -15,7 +15,7 @@ import traceCount from "#traces/sql/traceCount.sql" with { type: "text" };
 import traceHistogram from "#traces/sql/traceHistogram.sql" with { type: "text" };
 import traceList from "#traces/sql/traceList.sql" with { type: "text" };
 import traceSpans from "#traces/sql/traceSpans.sql" with { type: "text" };
-import { sortParams } from "#ui/table/sort.ts";
+import { getSortParams } from "#ui/table/sort.ts";
 
 import { Span, SpanContent } from "./span.ts";
 import { Trace, type TraceSort } from "./trace.ts";
@@ -34,9 +34,9 @@ export interface TraceListView {
   sort: TraceSort;
 }
 
-function filterParams({ search, errorsOnly, service }: TraceFilters) {
+function getFilterParams({ search, errorsOnly, service }: TraceFilters) {
   return {
-    ...searchParams(search),
+    ...getSearchParams(search),
     errorsOnly,
     serviceName: service?.name ?? null,
     operationName: service?.operation ?? null,
@@ -49,9 +49,9 @@ export function readTraces(
   limit: number,
 ) {
   const params = {
-    ...filterParams(filters),
-    ...timeRangeParams(timeRange),
-    ...sortParams(sort),
+    ...getFilterParams(filters),
+    ...getTimeRangeParams(timeRange),
+    ...getSortParams(sort),
     limit,
   };
   return readRows(connection, traceList, params, Trace);
@@ -62,8 +62,8 @@ export function readTraceCount(connection: DuckDBConnection) {
 }
 
 export async function readTraceHistogram(connection: DuckDBConnection, filters: TraceFilters) {
-  const newestBucketMs = bucketStart(Date.now());
-  const params = { ...filterParams(filters), ...bucketParams(newestBucketMs) };
+  const newestBucketMs = getBucketStart(Date.now());
+  const params = { ...getFilterParams(filters), ...getBucketParams(newestBucketMs) };
   const buckets = await readRows(connection, traceHistogram, params, TimeBucket);
   return { buckets, newestBucketMs };
 }
@@ -77,7 +77,7 @@ export async function readSpanMatches(
   traceId: string,
   search: string,
 ) {
-  const params = { traceId, ...searchParams(search) };
+  const params = { traceId, ...getSearchParams(search) };
   const matches = await readRows(connection, spanMatches, params, SpanMatch);
   return matches.map((match) => match.span_id);
 }

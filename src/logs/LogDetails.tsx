@@ -11,7 +11,7 @@ import { formatJson, formatTime } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
 import type { Log } from "./log.ts";
-import { severityColor } from "./severityColor.ts";
+import { getSeverityColor } from "./severityColor.ts";
 
 interface LogDetailsProps {
   ref: React.Ref<ScrollBoxRenderable>;
@@ -73,7 +73,7 @@ interface SeverityLabelProps {
 
 function SeverityLabel({ severity, children }: SeverityLabelProps) {
   return (
-    <text fg={severityColor(severity)} attributes={TextAttributes.BOLD} flexShrink={0}>
+    <text fg={getSeverityColor(severity)} attributes={TextAttributes.BOLD} flexShrink={0}>
       {children}
     </text>
   );

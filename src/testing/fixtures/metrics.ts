@@ -1,12 +1,12 @@
 import { type AppOptions, renderPage } from "#testing/app.tsx";
 import { atSecond } from "#testing/clock.ts";
 
-import { metricsRequest, TEMPORALITY } from "./otlp.ts";
+import { createMetricsRequest, TEMPORALITY } from "./otlp.ts";
 import { failedChildSpanId, failedTraceId } from "./traces.ts";
 
 export const DETAILS_SIZE = { width: 120, height: 45 };
 
-function counterPoints(attributeValue: string, totals: number[]) {
+function createCounterPoints(attributeValue: string, totals: number[]) {
   return totals.map((total, i) => ({
     attributes: { "attribute.a": attributeValue },
     start: atSecond(0),
@@ -15,7 +15,7 @@ function counterPoints(attributeValue: string, totals: number[]) {
   }));
 }
 
-export const otlpMetrics = metricsRequest(
+export const otlpMetrics = createMetricsRequest(
   {
     service: "service-a",
     scope: { name: "scope-a" },
@@ -70,8 +70,8 @@ export const otlpMetrics = metricsRequest(
         monotonic: true,
         temporality: TEMPORALITY.cumulative,
         sum: [
-          ...counterPoints("value-a", [100, 150, 250]),
-          ...counterPoints("value-b", [20, 30, 50]),
+          ...createCounterPoints("value-a", [100, 150, 250]),
+          ...createCounterPoints("value-b", [20, 30, 50]),
         ],
       },
     ],

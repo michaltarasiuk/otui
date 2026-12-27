@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { metricsRequest, TEMPORALITY } from "#testing/fixtures/otlp.ts";
+import { createMetricsRequest, TEMPORALITY } from "#testing/fixtures/otlp.ts";
 import { startTestReceiver, type TestReceiver } from "#testing/receiver.ts";
 import { SECOND_MS } from "#utils/time.ts";
 
@@ -22,7 +22,7 @@ async function readStats(receiver: TestReceiver, name: string, windowStartMs?: n
 test("totals a cumulative counter across a reset as a delta counter totals the same increases", async () => {
   await using receiver = await startTestReceiver();
   await receiver.send(
-    metricsRequest({
+    createMetricsRequest({
       service: "service-a",
       metrics: [
         {
@@ -58,7 +58,7 @@ test("totals a cumulative counter across a reset as a delta counter totals the s
 test("counts a cumulative counter that falls without a new start time as a reset", async () => {
   await using receiver = await startTestReceiver();
   await receiver.send(
-    metricsRequest({
+    createMetricsRequest({
       service: "service-a",
       metrics: [
         {
@@ -80,7 +80,7 @@ test("counts a cumulative counter that falls without a new start time as a reset
 test("keeps an updowncounter's total as its last value", async () => {
   await using receiver = await startTestReceiver();
   await receiver.send(
-    metricsRequest({
+    createMetricsRequest({
       service: "service-a",
       metrics: [
         {
@@ -102,7 +102,7 @@ test("keeps an updowncounter's total as its last value", async () => {
 test("counts a cumulative histogram across a reset as a delta histogram counts the same observations", async () => {
   await using receiver = await startTestReceiver();
   await receiver.send(
-    metricsRequest({
+    createMetricsRequest({
       service: "service-a",
       metrics: [
         {
@@ -137,7 +137,7 @@ test("counts a cumulative histogram across a reset as a delta histogram counts t
 test("counts a cumulative exponential histogram across a reset as a delta one counts the same observations", async () => {
   await using receiver = await startTestReceiver();
   await receiver.send(
-    metricsRequest({
+    createMetricsRequest({
       service: "service-a",
       metrics: [
         {
@@ -218,7 +218,7 @@ test("counts a cumulative exponential histogram across a reset as a delta one co
 test("totals a counter's increases and a gauge's values within the window", async () => {
   await using receiver = await startTestReceiver();
   await receiver.send(
-    metricsRequest({
+    createMetricsRequest({
       service: "service-a",
       metrics: [
         {
@@ -266,7 +266,7 @@ test("totals a counter's increases and a gauge's values within the window", asyn
 test("keeps a counter's latest rate and lists its series when no point falls in the window", async () => {
   await using receiver = await startTestReceiver();
   await receiver.send(
-    metricsRequest({
+    createMetricsRequest({
       service: "service-a",
       metrics: [
         {
@@ -294,7 +294,7 @@ test("keeps a counter's latest rate and lists its series when no point falls in 
 test("counts a histogram's observations within the window", async () => {
   await using receiver = await startTestReceiver();
   await receiver.send(
-    metricsRequest({
+    createMetricsRequest({
       service: "service-a",
       metrics: [
         {
@@ -330,7 +330,7 @@ test("counts a histogram's observations within the window", async () => {
 test("counts an exponential histogram's observations within the window", async () => {
   await using receiver = await startTestReceiver();
   await receiver.send(
-    metricsRequest({
+    createMetricsRequest({
       service: "service-a",
       metrics: [
         {
@@ -374,7 +374,7 @@ test("counts an exponential histogram's observations within the window", async (
 test("leaves a histogram with no observations in the window empty", async () => {
   await using receiver = await startTestReceiver();
   await receiver.send(
-    metricsRequest({
+    createMetricsRequest({
       service: "service-a",
       metrics: [
         {
@@ -413,7 +413,7 @@ test("leaves a histogram with no observations in the window empty", async () => 
 test("lists only the exemplars recorded within the window", async () => {
   await using receiver = await startTestReceiver();
   await receiver.send(
-    metricsRequest({
+    createMetricsRequest({
       service: "service-a",
       metrics: [
         {
@@ -443,7 +443,7 @@ test("lists only the exemplars recorded within the window", async () => {
 test("gives each series the median time between its points", async () => {
   await using receiver = await startTestReceiver();
   await receiver.send(
-    metricsRequest({
+    createMetricsRequest({
       service: "service-a",
       metrics: [
         {
@@ -481,13 +481,13 @@ test("gives each series the median time between its points", async () => {
   );
   const connection = await receiver.connect();
 
-  async function readSpacing(name: string) {
+  async function readGap(name: string) {
     const [metric] = await readMetricsByName(connection, name, undefined);
     const [series] = await readSeries(connection, metric!);
-    return series?.spacing_ms;
+    return series?.gap_ms;
   }
 
-  expect(await readSpacing("metric.a")).toBe(10 * SECOND_MS);
-  expect(await readSpacing("metric.b")).toBe(5 * SECOND_MS);
-  expect(await readSpacing("metric.c")).toBeNull();
+  expect(await readGap("metric.a")).toBe(10 * SECOND_MS);
+  expect(await readGap("metric.b")).toBe(5 * SECOND_MS);
+  expect(await readGap("metric.c")).toBeNull();
 });

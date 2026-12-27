@@ -14,6 +14,6 @@ export const THEME = {
   serviceColors: ["#3987E5", "#D95926", "#199E70", "#C98500", "#D55181", "#008300", "#9085E9"],
 } as const;
 
-export function serviceColor(serviceName: string) {
+export function getServiceColor(serviceName: string) {
   return THEME.serviceColors[Bun.hash.crc32(serviceName) % THEME.serviceColors.length]!;
 }

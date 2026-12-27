@@ -1,5 +1,5 @@
 import { DeltaBar, DeltaScale } from "#ui/DeltaBar.tsx";
-import { serviceColumn } from "#ui/ServiceName.tsx";
+import { createServiceColumn } from "#ui/ServiceName.tsx";
 import { Cell, type Column, Table } from "#ui/table/Table.tsx";
 import type { TableState } from "#ui/table/useTable.ts";
 import { THEME } from "#ui/theme.ts";
@@ -7,10 +7,10 @@ import { formatDuration, formatSignedDuration } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
 import type { Span } from "./span.ts";
-import { selfDelta, type SpanDiff } from "./spanDiff.ts";
+import { getSelfDelta, type SpanDiff } from "./spanDiff.ts";
 
-function changeText(row: SpanDiff) {
-  return row.change === "changed" ? formatSignedDuration(selfDelta(row)) : row.change;
+function getChangeText(row: SpanDiff) {
+  return row.change === "changed" ? formatSignedDuration(getSelfDelta(row)) : row.change;
 }
 
 function isError({ before, after }: SpanDiff) {
@@ -24,7 +24,7 @@ interface SpanDiffTableProps {
 
 export function SpanDiffTable({ table, maxDeltaMs }: SpanDiffTableProps) {
   const columns: Column<SpanDiff>[] = [
-    serviceColumn({
+    createServiceColumn({
       hideOrder: 3,
       getName(diff) {
         return diff.serviceName;
@@ -69,7 +69,7 @@ export function SpanDiffTable({ table, maxDeltaMs }: SpanDiffTableProps) {
       width: 9,
       align: "right",
       cell(diff) {
-        return <Cell>{changeText(diff)}</Cell>;
+        return <Cell>{getChangeText(diff)}</Cell>;
       },
     },
     {
@@ -78,7 +78,7 @@ export function SpanDiffTable({ table, maxDeltaMs }: SpanDiffTableProps) {
       width: { grow: 2, min: 8 },
       hideOrder: 1,
       cell(diff) {
-        return <DeltaBar deltaMs={selfDelta(diff)} maxDeltaMs={maxDeltaMs} />;
+        return <DeltaBar deltaMs={getSelfDelta(diff)} maxDeltaMs={maxDeltaMs} />;
       },
     },
   ];

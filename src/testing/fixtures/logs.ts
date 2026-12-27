@@ -1,10 +1,10 @@
 import { type AppOptions, renderPage } from "#testing/app.tsx";
 import { at } from "#testing/clock.ts";
 
-import { logsRequest, SEVERITY_NUMBER, tracesRequest } from "./otlp.ts";
+import { createLogsRequest, SEVERITY_NUMBER, createTracesRequest } from "./otlp.ts";
 import { failedChildSpanId, failedRootSpanId, failedTraceId } from "./traces.ts";
 
-export const otlpLogs = logsRequest(
+export const otlpLogs = createLogsRequest(
   {
     service: "service-c",
     attributes: { "resource.a": "value-a" },
@@ -72,7 +72,7 @@ export const otlpLogs = logsRequest(
   },
 );
 
-export const failedTrace = tracesRequest(
+export const failedTrace = createTracesRequest(
   {
     service: "service-c",
     spans: [

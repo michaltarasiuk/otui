@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { type Options, program } from "./options.ts";
+import { type Options, createProgram } from "./options.ts";
 
 const DEFAULTS: Options = {
   host: "127.0.0.1",
@@ -17,7 +17,7 @@ function parse(args: string[], env: Record<string, string> = {}) {
   const savedEnv = process.env;
   process.env = { ...savedEnv, ...env };
   try {
-    return program()
+    return createProgram()
       .exitOverride()
       .configureOutput({ writeOut() {}, writeErr() {} })
       .parse(args, { from: "user" })

@@ -20,7 +20,7 @@ import {
   diffSpans,
   hasChanged,
   isAddedOrRemoved,
-  selfDelta,
+  getSelfDelta,
   type SpanDiff,
 } from "./spanDiff.ts";
 import { SpanDiffTable } from "./SpanDiffTable.tsx";
@@ -46,7 +46,7 @@ export function TraceComparePage() {
   const allRows = diffSpans(beforeSpans.data, afterSpans.data);
   const rows = changedOnly ? allRows.filter((row) => hasChanged(row)) : allRows;
   const table = useTable({
-    rows: rows,
+    rows,
     getId(row) {
       return row.id;
     },
@@ -62,8 +62,8 @@ export function TraceComparePage() {
   });
 
   const maxDeltaMs = Math.max(
-    allRows.reduce((acc, row) => Math.max(acc, Math.abs(selfDelta(row))), 0),
-    operations.reduce((acc, operation) => Math.max(acc, Math.abs(selfDelta(operation))), 0),
+    allRows.reduce((acc, row) => Math.max(acc, Math.abs(getSelfDelta(row))), 0),
+    operations.reduce((acc, operation) => Math.max(acc, Math.abs(getSelfDelta(operation))), 0),
   );
 
   const regions = useRegions(["spans", "operations"]);

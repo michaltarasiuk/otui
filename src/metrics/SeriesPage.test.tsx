@@ -3,7 +3,7 @@ import { beforeEach, expect, test } from "bun:test";
 import { renderPage } from "#testing/app.tsx";
 import { atSecond, fakeClock } from "#testing/clock.ts";
 import { DETAILS_SIZE, openMetric, renderMetricList } from "#testing/fixtures/metrics.ts";
-import { metricsRequest, TEMPORALITY } from "#testing/fixtures/otlp.ts";
+import { createMetricsRequest, TEMPORALITY } from "#testing/fixtures/otlp.ts";
 import { failedChildSpanId, failedTraceId, otlpTraces } from "#testing/fixtures/traces.ts";
 import { chartDotsRe } from "#testing/frame.ts";
 import { DEFAULT_COLOR } from "#testing/styledFrame.ts";
@@ -148,7 +148,7 @@ test("waits for a second export before plotting a counter's rate", async () => {
   const app = await renderPage("metrics", {
     size: DETAILS_SIZE,
     send: [
-      metricsRequest({
+      createMetricsRequest({
         service: "service-a",
         metrics: [
           {
@@ -173,7 +173,7 @@ test("lists the scope's attributes under its name", async () => {
   const app = await renderPage("metrics", {
     size: DETAILS_SIZE,
     send: [
-      metricsRequest({
+      createMetricsRequest({
         service: "service-a",
         scope: { name: "scope-a", version: "1.0.0", attributes: { "attribute.s": "value-s" } },
         metrics: [{ name: "metric.a", gauge: [{ time: atSecond(10), value: 5 }] }],
@@ -201,7 +201,7 @@ test("adds up a delta updowncounter's changes", async () => {
   const app = await renderPage("metrics", {
     size: DETAILS_SIZE,
     send: [
-      metricsRequest({
+      createMetricsRequest({
         service: "service-a",
         metrics: [
           {
@@ -234,7 +234,7 @@ test("opens a delta histogram that exports no buckets", async () => {
   const app = await renderPage("metrics", {
     size: DETAILS_SIZE,
     send: [
-      metricsRequest({
+      createMetricsRequest({
         service: "service-a",
         metrics: [
           {
@@ -355,7 +355,7 @@ test("narrows the stats, buckets, and exemplars to the chart window", async () =
 
 test("mutes the series that stopped reporting", async () => {
   fakeClock(atSecond(75));
-  const activeSeries = metricsRequest({
+  const activeSeries = createMetricsRequest({
     service: "service-b",
     scope: { name: "scope-c", version: "1.0.0" },
     metrics: [

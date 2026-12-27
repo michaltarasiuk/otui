@@ -15,7 +15,7 @@ import { QUERY_CLIENT_CONFIG, waitForQueries } from "#query/queryClient.ts";
 import { ClipboardContext } from "#ui/keys/Clipboard.tsx";
 import { isDefined } from "#utils/isDefined.ts";
 
-import { silenceConsoleError } from "./console.ts";
+import { hideConsoleErrors } from "./console.ts";
 import type { OtlpRequest } from "./fixtures/otlp.ts";
 import { startTestReceiver } from "./receiver.ts";
 import { mount, type TestScreen } from "./render.tsx";
@@ -40,7 +40,7 @@ export async function renderApp({
   await receiver.send(...send);
   const connection = await receiver.connect();
   if (isDefined(failOnce)) {
-    silenceConsoleError();
+    hideConsoleErrors();
     resources.use(failFirstRun(connection, failOnce));
   }
 
@@ -66,7 +66,7 @@ export async function renderApp({
   );
   resources.defer(() => focusManager.setFocused(undefined));
   resources.defer(unmount);
-  resources.defer(() => settleQueries(queryClient));
+  resources.defer(() => waitForIdleQueries(queryClient));
 
   function waitForRows(texts: string[]) {
     return screen.waitFor(
@@ -94,12 +94,12 @@ export async function renderApp({
   }
 
   function failRuns(sql: string) {
-    silenceConsoleError();
+    hideConsoleErrors();
     return failEveryRun(connection, sql);
   }
 
-  async function settle() {
-    await settleQueries(queryClient);
+  async function waitForIdle() {
+    await waitForIdleQueries(queryClient);
     return screen.captureFrame();
   }
 
@@ -112,7 +112,7 @@ export async function renderApp({
     openTab,
     search,
     failRuns,
-    settle,
+    waitForIdle,
   };
 }
 
@@ -158,7 +158,7 @@ function failEveryRun(connection: DuckDBConnection, sql: string) {
   );
 }
 
-async function settleQueries(queryClient: QueryClient) {
+async function waitForIdleQueries(queryClient: QueryClient) {
   while (queryClient.isFetching() > 0) {
     await waitForQueries(queryClient);
     await new Promise((resolve) => setImmediate(resolve));

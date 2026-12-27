@@ -19,17 +19,17 @@ import { useTable } from "#ui/table/useTable.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { type Direction, findNext } from "#utils/list.ts";
 
-import { canOpenLink, LinkList, linkKey } from "./LinkList.tsx";
+import { canOpenLink, LinkList, getLinkKey } from "./LinkList.tsx";
 import { MarkKeys } from "./MarkKeys.tsx";
 import type { Span, SpanLink } from "./span.ts";
 import { SpanDetails } from "./SpanDetails.tsx";
 import {
-  criticalPath,
-  descendantCount,
+  getCriticalPath,
+  getNestedCount,
   unfoldTo,
-  hiddenCounts,
-  traceDuration,
-  shownSpans,
+  getHiddenCounts,
+  getTraceDuration,
+  getShownSpans,
 } from "./spanTree.ts";
 import { SpanWaterfall } from "./SpanWaterfall.tsx";
 import { TraceHeader } from "./TraceHeader.tsx";
@@ -56,14 +56,14 @@ export function TracePage() {
   const { data: spans } = traceSpans;
   const { data: matched } = spanMatches;
   const [root] = spans;
-  const durationMs = traceDuration(spans);
-  const criticalIds = showCriticalPath ? criticalPath(spans) : undefined;
+  const durationMs = getTraceDuration(spans);
+  const criticalIds = showCriticalPath ? getCriticalPath(spans) : undefined;
   const highlighted =
     isDefined(criticalIds) && isDefined(matched)
       ? criticalIds.intersection(matched)
       : (criticalIds ?? matched);
 
-  const shown = shownSpans(spans, folded);
+  const shown = getShownSpans(spans, folded);
   const table = useTable({
     rows: shown,
     getId(span) {
@@ -103,7 +103,7 @@ export function TracePage() {
   const contentOptions = spanContentQuery(connection, { traceId, spanId: selectedSpanId ?? "" });
   const spanContent = useQuery({ ...contentOptions, enabled: isDefined(selectedSpanId) });
   const links = spanContent.data?.links ?? [];
-  const linkTable = useTable({ rows: links, getId: linkKey });
+  const linkTable = useTable({ rows: links, getId: getLinkKey });
   const link = linkTable.selected;
 
   const regions = useRegions(links.length > 0 ? ["spans", "links"] : ["spans"]);
@@ -141,7 +141,7 @@ export function TracePage() {
                   <SpanWaterfall
                     table={table}
                     traceDurationMs={durationMs}
-                    hiddenCounts={hiddenCounts(spans, folded)}
+                    hiddenCounts={getHiddenCounts(spans, folded)}
                     highlightedSpanIds={highlighted}
                   />
                 </Region>
@@ -210,7 +210,7 @@ export function TracePage() {
                       />
                     </>
                   )}
-                  {descendantCount(spans, selected) > 0 && (
+                  {getNestedCount(spans, selected) > 0 && (
                     <Key
                       name="space"
                       description={

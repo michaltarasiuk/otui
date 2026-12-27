@@ -1,10 +1,14 @@
 import { expect, test } from "bun:test";
 
 import { render } from "#testing/render.tsx";
-import { collapseWhitespace } from "#utils/text.ts";
+import { toOneLine } from "#utils/text.ts";
 
 import { BucketBars } from "./BucketBars.tsx";
-import { type Distribution, explicitBuckets, exponentialBuckets } from "./distribution.ts";
+import {
+  type Distribution,
+  createExplicitBuckets,
+  createExponentialBuckets,
+} from "./distribution.ts";
 
 const MAX_BAR_LENGTH = 20;
 const LABEL_AND_COUNT_WIDTH = 24;
@@ -30,7 +34,7 @@ async function renderBars(distribution: Distribution, unit: string) {
 
 test("scales each bar to the largest bucket and drops empty buckets at the edges", async () => {
   const bars = await renderBars(
-    createDistribution(explicitBuckets([10, 50, 100, 500], [0, 1, 4, 2, 0])),
+    createDistribution(createExplicitBuckets([10, 50, 100, 500], [0, 1, 4, 2, 0])),
     "ms",
   );
 
@@ -42,7 +46,10 @@ test("scales each bar to the largest bucket and drops empty buckets at the edges
 });
 
 test("keeps empty buckets between others and labels the overflow bucket by its lower bound", async () => {
-  const bars = await renderBars(createDistribution(explicitBuckets([10, 50], [3, 0, 6])), "ms");
+  const bars = await renderBars(
+    createDistribution(createExplicitBuckets([10, 50], [3, 0, 6])),
+    "ms",
+  );
 
   expect(bars.rows).toEqual([
     "≤ 10.0ms     ■■■■■■■■■■                    3",
@@ -52,7 +59,7 @@ test("keeps empty buckets between others and labels the overflow bucket by its l
 });
 
 test("gives a nearly empty bucket at least one mark", async () => {
-  const bars = await renderBars(createDistribution(explicitBuckets([10], [1, 1000])), "ms");
+  const bars = await renderBars(createDistribution(createExplicitBuckets([10], [1, 1000])), "ms");
 
   expect(bars.rows).toEqual([
     "≤ 10.0ms     ■                             1",
@@ -62,7 +69,7 @@ test("gives a nearly empty bucket at least one mark", async () => {
 
 test("merges exponential buckets until no more than sixteen remain", async () => {
   const positive = Array.from({ length: 40 }, (_, i) => ({ index: i, count: 1 }));
-  const buckets = exponentialBuckets({
+  const buckets = createExponentialBuckets({
     scale: 3,
     zeroCount: 0,
     zeroThreshold: 0,
@@ -71,7 +78,7 @@ test("merges exponential buckets until no more than sixteen remain", async () =>
   });
   const bars = await renderBars(createDistribution(buckets), "");
 
-  expect(bars.rows.map((row) => collapseWhitespace(row.replace(/■+/, "")))).toEqual([
+  expect(bars.rows.map((row) => toOneLine(row.replace(/■+/, "")))).toEqual([
     "≤ 1.41 4",
     "≤ 2 4",
     "≤ 2.83 4",

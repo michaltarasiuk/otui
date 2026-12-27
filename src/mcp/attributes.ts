@@ -4,6 +4,6 @@ import type { Attributes } from "#telemetry/attributes.ts";
 
 export const AttributeObject = z.record(z.string(), z.string().nullable());
 
-export function attributeObject(attributes: Attributes) {
+export function toAttributeObject(attributes: Attributes) {
   return Object.fromEntries(attributes.map(({ key, value }) => [key, value]));
 }

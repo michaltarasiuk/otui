@@ -3,7 +3,7 @@ import type { CapturedFrame, CapturedSpan, RGBA } from "@opentui/core";
 import { TABS } from "#app/TabBar.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import { collapseWhitespace } from "#utils/text.ts";
+import { toOneLine } from "#utils/text.ts";
 
 interface TabStyle {
   highlighted: boolean;
@@ -12,7 +12,7 @@ interface TabStyle {
 
 export const DEFAULT_COLOR = "default";
 
-export function hex(color: RGBA) {
+export function toHex(color: RGBA) {
   if (color.intent === "default") {
     return DEFAULT_COLOR;
   }
@@ -29,23 +29,23 @@ export class StyledLine {
   }
 
   get text() {
-    return collapseWhitespace(this.spans.map((span) => span.text).join(""));
+    return toOneLine(this.spans.map((span) => span.text).join(""));
   }
 
   get isSelected() {
     return this.spans.some(
-      (span) => span.text.trim() !== "" && hex(span.bg) === THEME.backgroundSelected,
+      (span) => span.text.trim() !== "" && toHex(span.bg) === THEME.backgroundSelected,
     );
   }
 
   fg(text: string) {
     const span = this.spanStartingWith(text);
-    return isDefined(span) ? hex(span.fg) : undefined;
+    return isDefined(span) ? toHex(span.fg) : undefined;
   }
 
   bg(text: string) {
     const span = this.spanStartingWith(text);
-    return isDefined(span) ? hex(span.bg) : undefined;
+    return isDefined(span) ? toHex(span.bg) : undefined;
   }
 
   private spanStartingWith(text: string) {
@@ -92,8 +92,8 @@ export class StyledFrame {
         continue;
       }
       styles[name] = {
-        highlighted: hex(span.bg) === THEME.backgroundSelected,
-        fg: hex(span.fg) === THEME.textMuted ? "muted" : "text",
+        highlighted: toHex(span.bg) === THEME.backgroundSelected,
+        fg: toHex(span.fg) === THEME.textMuted ? "muted" : "text",
       };
     }
     return styles;

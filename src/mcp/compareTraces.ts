@@ -2,12 +2,12 @@ import type { DuckDBConnection } from "@duckdb/node-api";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { diffOperations, diffSpans, hasChanged, selfDelta } from "#traces/spanDiff.ts";
-import { errorCount, traceDuration } from "#traces/spanTree.ts";
-import { sameRoot } from "#traces/trace.ts";
+import { diffOperations, diffSpans, hasChanged, getSelfDelta } from "#traces/spanDiff.ts";
+import { getErrorCount, getTraceDuration } from "#traces/spanTree.ts";
+import { hasSameRoot } from "#traces/trace.ts";
 
 import { readTrace } from "./readTrace.ts";
-import { READ_ONLY, toolResultJson } from "./tool.ts";
+import { READ_ONLY, createJsonResult } from "./tool.ts";
 
 const MAX_ROWS = 50;
 
@@ -74,7 +74,7 @@ export function registerCompareTracesTool(server: McpServer, connection: DuckDBC
         readTrace(connection, after_trace_id),
       ]);
 
-      if (!sameRoot(before.root, after.root)) {
+      if (!hasSameRoot(before.root, after.root)) {
         throw new Error(
           "The traces start with different root spans, so they can't be compared. " +
             "list_traces with service and operation finds traces with the same root span.",
@@ -84,18 +84,18 @@ export function registerCompareTracesTool(server: McpServer, connection: DuckDBC
       const changedSpans = diffSpans(before.spans, after.spans).filter((diff) => hasChanged(diff));
       const operations = diffOperations(before.spans, after.spans);
 
-      return toolResultJson({
+      return createJsonResult({
         before: {
           trace_id: before_trace_id,
-          duration_ms: traceDuration(before.spans),
+          duration_ms: getTraceDuration(before.spans),
           span_count: before.spans.length,
-          error_count: errorCount(before.spans),
+          error_count: getErrorCount(before.spans),
         },
         after: {
           trace_id: after_trace_id,
-          duration_ms: traceDuration(after.spans),
+          duration_ms: getTraceDuration(after.spans),
           span_count: after.spans.length,
-          error_count: errorCount(after.spans),
+          error_count: getErrorCount(after.spans),
         },
         changed_spans: changedSpans
           .slice(0, MAX_ROWS)
@@ -108,7 +108,7 @@ export function registerCompareTracesTool(server: McpServer, connection: DuckDBC
             after_span_id: diff.after?.span_id ?? null,
             before_self_ms: diff.beforeSelfMs,
             after_self_ms: diff.afterSelfMs,
-            self_delta_ms: selfDelta(diff),
+            self_delta_ms: getSelfDelta(diff),
           })),
         changed_spans_hidden: Math.max(changedSpans.length - MAX_ROWS, 0),
         operations: operations

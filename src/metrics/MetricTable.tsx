@@ -1,9 +1,9 @@
-import { serviceColumn } from "#ui/ServiceName.tsx";
+import { createServiceColumn } from "#ui/ServiceName.tsx";
 import { Cell, type Column, Table } from "#ui/table/Table.tsx";
 import type { TableState } from "#ui/table/useTable.ts";
 import { formatInteger, formatTime } from "#utils/format.ts";
 
-import { type Metric, type MetricSort, typeLabel } from "./metric.ts";
+import { type Metric, type MetricSort, getTypeLabel } from "./metric.ts";
 
 const columns: Column<Metric>[] = [
   {
@@ -14,7 +14,7 @@ const columns: Column<Metric>[] = [
       return <Cell muted>{formatTime(metric.last_time)}</Cell>;
     },
   },
-  serviceColumn({
+  createServiceColumn({
     hideOrder: 3,
     getName(metric) {
       return metric.service_name;
@@ -34,7 +34,7 @@ const columns: Column<Metric>[] = [
     width: 13,
     hideOrder: 2,
     cell(metric) {
-      return <Cell muted>{typeLabel(metric.type)}</Cell>;
+      return <Cell muted>{getTypeLabel(metric.type)}</Cell>;
     },
   },
   {

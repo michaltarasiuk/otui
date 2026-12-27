@@ -1,4 +1,4 @@
-import { serviceColumn } from "#ui/ServiceName.tsx";
+import { createServiceColumn } from "#ui/ServiceName.tsx";
 import { Cell, type Column, MutedText, Table } from "#ui/table/Table.tsx";
 import type { TableState } from "#ui/table/useTable.ts";
 import { THEME } from "#ui/theme.ts";
@@ -12,7 +12,7 @@ function isMuted(span: Span, highlighted: ReadonlySet<string> | undefined) {
   return isDefined(highlighted) && !highlighted.has(span.span_id);
 }
 
-function nameColor(span: Span, highlighted: ReadonlySet<string> | undefined) {
+function getNameColor(span: Span, highlighted: ReadonlySet<string> | undefined) {
   if (isMuted(span, highlighted)) {
     return THEME.textMuted;
   }
@@ -33,7 +33,7 @@ export function SpanWaterfall({
   highlightedSpanIds,
 }: SpanWaterfallProps) {
   const columns: Column<Span>[] = [
-    serviceColumn({
+    createServiceColumn({
       hideOrder: 2,
       getName(span) {
         return span.service_name;
@@ -46,7 +46,7 @@ export function SpanWaterfall({
       cell(span) {
         const hiddenCount = hiddenCounts.get(span.span_id);
         return (
-          <Cell color={nameColor(span, highlightedSpanIds)}>
+          <Cell color={getNameColor(span, highlightedSpanIds)}>
             {"  ".repeat(span.depth)}
             {span.name}
             {isDefined(hiddenCount) && <MutedText> +{hiddenCount}</MutedText>}

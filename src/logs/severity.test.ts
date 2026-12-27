@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { lowestSeverityNumber, severityLevel } from "./severity.ts";
+import { getMinSeverityNumber, getSeverityLevel } from "./severity.ts";
 
 test.each([
   [1, "TRACE"],
@@ -13,18 +13,18 @@ test.each([
   [21, "FATAL"],
   [24, "FATAL"],
 ] as const)("reads severity number %d as %s", (severityNumber, level) => {
-  expect(severityLevel(severityNumber)).toBe(level);
+  expect(getSeverityLevel(severityNumber)).toBe(level);
 });
 
 test("has no level for an unset or out-of-range severity number", () => {
-  expect(severityLevel(null)).toBeUndefined();
-  expect(severityLevel(0)).toBeUndefined();
-  expect(severityLevel(25)).toBeUndefined();
+  expect(getSeverityLevel(null)).toBeUndefined();
+  expect(getSeverityLevel(0)).toBeUndefined();
+  expect(getSeverityLevel(25)).toBeUndefined();
 });
 
 test("starts each level at its lowest severity number", () => {
-  expect(lowestSeverityNumber("TRACE")).toBe(1);
-  expect(lowestSeverityNumber("INFO")).toBe(9);
-  expect(lowestSeverityNumber("ERROR")).toBe(17);
-  expect(severityLevel(lowestSeverityNumber("FATAL"))).toBe("FATAL");
+  expect(getMinSeverityNumber("TRACE")).toBe(1);
+  expect(getMinSeverityNumber("INFO")).toBe(9);
+  expect(getMinSeverityNumber("ERROR")).toBe(17);
+  expect(getSeverityLevel(getMinSeverityNumber("FATAL"))).toBe("FATAL");
 });

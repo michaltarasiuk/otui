@@ -2,7 +2,7 @@ import { Key } from "#ui/keys/KeyHints.tsx";
 import { useRouter } from "#ui/router.tsx";
 import { isDefined } from "#utils/isDefined.ts";
 
-import { type MarkedTrace, sameRoot } from "./trace.ts";
+import { type MarkedTrace, hasSameRoot } from "./trace.ts";
 
 interface MarkKeysProps {
   trace: MarkedTrace;
@@ -26,7 +26,7 @@ export function MarkKeys({ trace, marked, onMark, onUnmark }: MarkKeysProps) {
       >
         {isMarked ? "unmark" : "mark"}
       </Key>
-      {isDefined(marked) && !isMarked && sameRoot(marked.root, trace.root) && (
+      {isDefined(marked) && !isMarked && hasSameRoot(marked.root, trace.root) && (
         <Key
           name="v"
           description="compare with the marked trace, which has the same root span"

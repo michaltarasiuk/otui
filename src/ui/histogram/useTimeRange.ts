@@ -3,7 +3,7 @@ import { useDeferredValue, useState } from "react";
 import type { TimeRange } from "#telemetry/timeBuckets.ts";
 import type { Direction } from "#utils/list.ts";
 
-import { stepSelection } from "./bars.ts";
+import { moveSelection } from "./bars.ts";
 
 export function useTimeRange() {
   const [selected, setSelected] = useState<TimeRange | undefined>(undefined);
@@ -13,7 +13,7 @@ export function useTimeRange() {
     selected,
     deferredSelected,
     step(ranges: TimeRange[], direction: Direction) {
-      setSelected((s) => stepSelection(ranges, s, direction));
+      setSelected((s) => moveSelection(ranges, s, direction));
     },
     clear() {
       setSelected(undefined);

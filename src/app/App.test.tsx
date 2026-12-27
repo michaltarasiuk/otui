@@ -10,14 +10,14 @@ import { otlpLogs } from "#testing/fixtures/logs.ts";
 import {
   fakeSpanId,
   fakeTraceId,
-  logsRequest,
+  createLogsRequest,
   STATUS_CODE,
-  tracesRequest,
+  createTracesRequest,
 } from "#testing/fixtures/otlp.ts";
 import { failedTraceId, nestedTraceId, openTrace, otlpTraces } from "#testing/fixtures/traces.ts";
 import traceList from "#traces/sql/traceList.sql" with { type: "text" };
 
-function queriesRun(runAndReadAll: Mock<DuckDBConnection["runAndReadAll"]>) {
+function getQueriesRun(runAndReadAll: Mock<DuckDBConnection["runAndReadAll"]>) {
   return runAndReadAll.mock.calls.map(([sql]) => sql);
 }
 
@@ -25,13 +25,13 @@ test("queries only the view on screen", async () => {
   using runAndReadAll = spyOn(DuckDBConnection.prototype, "runAndReadAll");
   const app = await renderApp();
 
-  await app.waitFor(() => queriesRun(runAndReadAll).includes(traceList));
-  expect(queriesRun(runAndReadAll)).not.toContain(metricList);
-  expect(queriesRun(runAndReadAll)).not.toContain(logList);
+  await app.waitFor(() => getQueriesRun(runAndReadAll).includes(traceList));
+  expect(getQueriesRun(runAndReadAll)).not.toContain(metricList);
+  expect(getQueriesRun(runAndReadAll)).not.toContain(logList);
 
   app.press("right");
-  await app.waitFor(() => queriesRun(runAndReadAll).includes(metricList));
-  expect(queriesRun(runAndReadAll)).not.toContain(logList);
+  await app.waitFor(() => getQueriesRun(runAndReadAll).includes(metricList));
+  expect(getQueriesRun(runAndReadAll)).not.toContain(logList);
 });
 
 test("pauses from the tab bar before the view has focus", async () => {
@@ -48,7 +48,7 @@ test("hints the jump to the next error only when a trace has errors", async () =
   const app = await renderApp({
     size: { width: 160, height: 10 },
     send: [
-      tracesRequest({
+      createTracesRequest({
         service: "service-a",
         spans: [
           { name: "operation-a", start: at(0), end: at(10), status: { code: STATUS_CODE.error } },
@@ -70,11 +70,11 @@ test("follows to the traces tab when a log opens its trace", async () => {
   const spanId = fakeSpanId("2a");
   const app = await renderApp({
     send: [
-      tracesRequest({
+      createTracesRequest({
         service: "service-a",
         spans: [{ traceId, spanId, name: "operation-a", start: at(0), end: at(10) }],
       }),
-      logsRequest({
+      createLogsRequest({
         service: "service-a",
         logs: [{ time: at(5), body: "message-a", traceId, spanId }],
       }),
@@ -99,11 +99,14 @@ test("forgets where a trace was opened from after switching tabs", async () => {
   const traceId = fakeTraceId("2");
   const app = await renderApp({
     send: [
-      tracesRequest({
+      createTracesRequest({
         service: "service-a",
         spans: [{ traceId, name: "operation-a", start: at(0), end: at(10) }],
       }),
-      logsRequest({ service: "service-a", logs: [{ time: at(5), body: "message-a", traceId }] }),
+      createLogsRequest({
+        service: "service-a",
+        logs: [{ time: at(5), body: "message-a", traceId }],
+      }),
     ],
   });
   await app.openTab("logs");
@@ -153,7 +156,7 @@ test("goes back to the trace a link was opened from after switching tabs", async
 test("clears the telemetry with ctrl+l and starts the current tab over", async () => {
   const app = await renderApp({
     send: [
-      tracesRequest({
+      createTracesRequest({
         service: "service-a",
         spans: [{ name: "operation-a", start: at(0), end: at(10) }],
       }),

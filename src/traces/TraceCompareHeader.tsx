@@ -5,7 +5,7 @@ import { formatInteger, shortenId, formatDuration, formatSignedDuration } from "
 import { isDefined } from "#utils/isDefined.ts";
 
 import type { Span } from "./span.ts";
-import { errorCount, traceDuration } from "./spanTree.ts";
+import { getErrorCount, getTraceDuration } from "./spanTree.ts";
 
 interface TraceCompareHeaderProps {
   beforeId: string;
@@ -22,10 +22,10 @@ export function TraceCompareHeader({
   beforeSpans,
   afterSpans,
 }: TraceCompareHeaderProps) {
-  const beforeMs = traceDuration(beforeSpans);
-  const afterMs = traceDuration(afterSpans);
-  const beforeErrorCount = errorCount(beforeSpans);
-  const afterErrorCount = errorCount(afterSpans);
+  const beforeMs = getTraceDuration(beforeSpans);
+  const afterMs = getTraceDuration(afterSpans);
+  const beforeErrorCount = getErrorCount(beforeSpans);
+  const afterErrorCount = getErrorCount(afterSpans);
 
   return (
     <>

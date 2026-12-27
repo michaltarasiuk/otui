@@ -12,7 +12,7 @@ export interface HelpEntry {
   description: string;
 }
 
-export function activeHelp(keymap: Keymap<Renderable, KeyEvent>): HelpEntry[] {
+export function getHelpEntries(keymap: Keymap<Renderable, KeyEvent>): HelpEntry[] {
   const keysByDescription = new Map<string, Set<string>>();
   const active = keymap.getActiveKeys({ includeMetadata: true });
   for (const { display, commandAttrs: { desc } = {} } of active) {

@@ -56,13 +56,13 @@ const importDirection = defineRule({
     const fromLayer = layerByFolder.get(from);
     const isTestFile = /\.test\.tsx?$/.test(context.filename);
 
-    const check = (specifier: string, node: Ranged) => {
-      if (isDefined(fromLayer) && specifier.startsWith("../")) {
+    const check = (importPath: string, node: Ranged) => {
+      if (isDefined(fromLayer) && importPath.startsWith("../")) {
         context.report({ node, messageId: "relative" });
         return;
       }
 
-      const to = /^#([^/]+)\//.exec(specifier)?.[1];
+      const to = /^#([^/]+)\//.exec(importPath)?.[1];
       if (!isDefined(to) || to === from) {
         return;
       }

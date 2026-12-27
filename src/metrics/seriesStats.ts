@@ -1,12 +1,12 @@
 import { formatInteger } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
-import { type Distribution, quantile } from "./distribution.ts";
-import { latestRate } from "./intervals.ts";
+import { type Distribution, getQuantile } from "./distribution.ts";
+import { getLatestRate } from "./intervals.ts";
 import type { Metric, MetricType } from "./metric.ts";
 import { formatMetricRate, formatMetricValue } from "./metricValue.ts";
 import type { Series } from "./series.ts";
-import { MISSED_EXPORTS_BEFORE_GAP } from "./seriesLines.ts";
+import { MAX_MISSED_EXPORTS } from "./seriesLines.ts";
 
 type NumberStats = Extract<Series["stats"], { kind: "number" }>;
 
@@ -17,7 +17,7 @@ export const QUANTILES = { p50: 0.5, p95: 0.95, p99: 0.99 } satisfies Record<Per
 
 type StatLabel = "Last" | "Min" | "Max" | "Rate" | "Total" | "Count" | Percentile;
 
-export function statLabels(type: MetricType): StatLabel[] {
+export function getStatLabels(type: MetricType): StatLabel[] {
   switch (type) {
     case "gauge":
     case "updowncounter":
@@ -32,36 +32,36 @@ export function statLabels(type: MetricType): StatLabel[] {
 
 const PERCENTILE_DIGITS = 6;
 
-function percentile(distribution: Distribution, q: number) {
-  const value = quantile(distribution, q);
+function getPercentile(distribution: Distribution, q: number) {
+  const value = getQuantile(distribution, q);
   return isDefined(value) ? Number(value.toPrecision(PERCENTILE_DIGITS)) : value;
 }
 
-function distributionSummary(distribution: Distribution) {
+function getDistributionSummary(distribution: Distribution) {
   return {
     count: distribution.count,
     sum: distribution.sum,
     min: distribution.min,
     max: distribution.max,
-    p50: percentile(distribution, QUANTILES.p50),
-    p95: percentile(distribution, QUANTILES.p95),
-    p99: percentile(distribution, QUANTILES.p99),
+    p50: getPercentile(distribution, QUANTILES.p50),
+    p95: getPercentile(distribution, QUANTILES.p95),
+    p99: getPercentile(distribution, QUANTILES.p99),
   };
 }
 
-function counterSummary(metric: Metric, stats: NumberStats) {
-  return { rate_per_second: latestRate(metric, stats.latestPoints), total: stats.value };
+function getCounterSummary(metric: Metric, stats: NumberStats) {
+  return { rate_per_second: getLatestRate(metric, stats.latestPoints), total: stats.value };
 }
 
-function valueSummary(stats: NumberStats) {
+function getValueSummary(stats: NumberStats) {
   return { last: stats.value, min: stats.min, max: stats.max };
 }
 
-export function seriesSummary(metric: Metric, { stats }: Series) {
+export function getSeriesSummary(metric: Metric, { stats }: Series) {
   if (stats.kind === "distribution") {
-    return distributionSummary(stats.distribution);
+    return getDistributionSummary(stats.distribution);
   }
-  return metric.type === "counter" ? counterSummary(metric, stats) : valueSummary(stats);
+  return metric.type === "counter" ? getCounterSummary(metric, stats) : getValueSummary(stats);
 }
 
 function formatStat(value: number | undefined, unit: string) {
@@ -73,7 +73,7 @@ export function formatSeriesStats(
   { stats }: Series,
 ): Partial<Record<StatLabel, string>> {
   if (stats.kind === "distribution") {
-    const summary = distributionSummary(stats.distribution);
+    const summary = getDistributionSummary(stats.distribution);
     return {
       Count: formatInteger(summary.count),
       p50: formatStat(summary.p50, metric.unit),
@@ -83,13 +83,13 @@ export function formatSeriesStats(
     };
   }
   if (metric.type === "counter") {
-    const { rate_per_second: rate, total } = counterSummary(metric, stats);
+    const { rate_per_second: rate, total } = getCounterSummary(metric, stats);
     return {
       Rate: isDefined(rate) ? formatMetricRate(rate, metric.unit) : "",
       Total: formatStat(total, metric.unit),
     };
   }
-  const { last, min, max } = valueSummary(stats);
+  const { last, min, max } = getValueSummary(stats);
   return {
     Last: formatStat(last, metric.unit),
     Min: formatStat(min, metric.unit),
@@ -97,6 +97,6 @@ export function formatSeriesStats(
   };
 }
 
-export function hasStopped({ last_time, spacing_ms }: Series, now: number) {
-  return isDefined(spacing_ms) && now - last_time > MISSED_EXPORTS_BEFORE_GAP * spacing_ms;
+export function hasStopped({ last_time, gap_ms }: Series, now: number) {
+  return isDefined(gap_ms) && now - last_time > MAX_MISSED_EXPORTS * gap_ms;
 }

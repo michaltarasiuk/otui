@@ -23,16 +23,16 @@ export interface Column<T> {
   cell: (row: T) => React.ReactNode;
 }
 
-function minWidth<T>({ width }: Column<T>) {
+function getMinWidth<T>({ width }: Column<T>) {
   return typeof width === "number" ? width : (width.min ?? 0);
 }
 
-function columnSize<T>({ width }: Column<T>) {
+function getColumnSize<T>({ width }: Column<T>) {
   return typeof width === "number" ? { width } : { flexGrow: width.grow, flexBasis: 0 };
 }
 
 function fits<T>(columns: readonly Column<T>[], width: number) {
-  const columnsWidth = columns.reduce((acc, column) => acc + minWidth(column), 0);
+  const columnsWidth = columns.reduce((acc, column) => acc + getMinWidth(column), 0);
   return columnsWidth + (columns.length - 1) * COLUMN_GAP + ROW_PADDING * 2 <= width;
 }
 
@@ -76,7 +76,7 @@ interface ColumnHeaderProps<T> {
   sort?: Sort<string>;
 }
 
-function withSortArrow(header: string, align: Column<unknown>["align"], sort: Sort<string>) {
+function addSortArrow(header: string, align: Column<unknown>["align"], sort: Sort<string>) {
   const arrow = sort.descending ? "▾" : "▴";
   return align === "right" ? `${arrow} ${header}` : `${header} ${arrow}`;
 }
@@ -88,7 +88,7 @@ function ColumnHeader<T>({ column: { id, header, align }, sort }: ColumnHeaderPr
 
   return (
     <text wrapMode="none" truncate fg={THEME.textMuted} attributes={TextAttributes.BOLD}>
-      {sort?.column === id ? withSortArrow(header, align, sort) : header}
+      {sort?.column === id ? addSortArrow(header, align, sort) : header}
     </text>
   );
 }
@@ -104,7 +104,7 @@ function Columns<T>({ columns, children, ...props }: ColumnsProps<T>) {
       {columns.map((column) => (
         <box
           key={column.id}
-          {...columnSize(column)}
+          {...getColumnSize(column)}
           alignItems={column.align === "right" ? "flex-end" : "stretch"}
         >
           {children(column)}

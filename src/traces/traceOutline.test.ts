@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import type { Span } from "./span.ts";
-import { traceOutline } from "./traceOutline.ts";
+import { formatTraceOutline } from "./traceOutline.ts";
 
 const SPAN: Span = {
   span_id: "span-a",
@@ -18,7 +18,7 @@ const SPAN: Span = {
 };
 
 test("keeps a span's status message on the span's line", () => {
-  const lines = traceOutline("trace-a", [SPAN], 200).split("\n");
+  const lines = formatTraceOutline("trace-a", [SPAN], 200).split("\n");
 
   expect(lines).toHaveLength(3);
   expect(lines[2]).toEndWith("span-a ERROR: error-a at line-a at line-b");

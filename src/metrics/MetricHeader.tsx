@@ -3,7 +3,7 @@ import { ServiceName } from "#ui/ServiceName.tsx";
 import { formatCount } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
-import { type Metric, temporalityLabel, typeLabel } from "./metric.ts";
+import { type Metric, getTemporalityLabel, getTypeLabel } from "./metric.ts";
 
 interface MetricHeaderProps {
   metric: Metric;
@@ -11,13 +11,13 @@ interface MetricHeaderProps {
 }
 
 export function MetricHeader({ metric, seriesCount }: MetricHeaderProps) {
-  const temporality = temporalityLabel(metric);
+  const temporality = getTemporalityLabel(metric);
 
   return (
     <>
       <DetailsHeader>
         <Title>{metric.name}</Title>
-        <Subtitle>{typeLabel(metric.type)}</Subtitle>
+        <Subtitle>{getTypeLabel(metric.type)}</Subtitle>
       </DetailsHeader>
       <Line>
         {isDefined(metric.service_name) && (

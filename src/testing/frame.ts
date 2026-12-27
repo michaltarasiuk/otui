@@ -1,4 +1,4 @@
-import { collapseWhitespace } from "#utils/text.ts";
+import { toOneLine } from "#utils/text.ts";
 
 const DETAILS_BORDER = "─";
 const scrollbarRe = /[▀-▟]/g;
@@ -7,10 +7,10 @@ const chartTitleRe = /^\w+ over time /;
 
 export const chartDotsRe = /[⠁-⣿]/;
 
-function textLines(text: string) {
+function getTextLines(text: string) {
   return text
     .split("\n")
-    .map((line) => collapseWhitespace(line))
+    .map((line) => toOneLine(line))
     .filter((line) => line !== "");
 }
 
@@ -20,7 +20,7 @@ export class Frame {
 
   constructor(text: string) {
     this.text = text;
-    this.lines = textLines(text);
+    this.lines = getTextLines(text);
   }
 
   get tabBar() {
@@ -54,7 +54,7 @@ export class Frame {
   }
 
   get details() {
-    const lines = textLines(this.text.replaceAll(scrollbarRe, ""));
+    const lines = getTextLines(this.text.replaceAll(scrollbarRe, ""));
     const borderIndex = lines.findIndex((line) => line.startsWith(DETAILS_BORDER));
     return borderIndex === -1 ? [] : lines.slice(borderIndex + 1, -1);
   }
@@ -64,7 +64,7 @@ export class Frame {
   }
 
   get spanDiffRows() {
-    return this.rowsAboveBorder("Change").map((line) => collapseWhitespace(line));
+    return this.rowsAboveBorder("Change").map((line) => toOneLine(line));
   }
 
   get hasChart() {
@@ -86,7 +86,7 @@ export class Frame {
   }
 
   lineOf(text: string) {
-    return this.text.split("\n").findIndex((line) => collapseWhitespace(line).includes(text));
+    return this.text.split("\n").findIndex((line) => toOneLine(line).includes(text));
   }
 
   detailsLineOf(text: string) {
@@ -94,7 +94,7 @@ export class Frame {
     const borderIndex = lines.findIndex((line) => line.startsWith(DETAILS_BORDER));
     const lineIndex = lines
       .slice(borderIndex + 1)
-      .findIndex((line) => collapseWhitespace(line).includes(text));
+      .findIndex((line) => toOneLine(line).includes(text));
     return borderIndex === -1 || lineIndex === -1 ? -1 : borderIndex + 1 + lineIndex;
   }
 

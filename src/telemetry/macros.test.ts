@@ -5,7 +5,7 @@ import { DuckDBInstance } from "@duckdb/node-api";
 import { Attributes } from "./attributes.ts";
 import { installMacros } from "./macros.ts";
 
-async function attributeEntries(attributes: string | null) {
+async function readAttributeEntries(attributes: string | null) {
   const instance = await DuckDBInstance.create(":memory:");
   const connection = await instance.connect();
   try {
@@ -22,7 +22,7 @@ async function attributeEntries(attributes: string | null) {
 }
 
 test("attribute_entries shows a string as is and every other value as its JSON", async () => {
-  const entries = await attributeEntries(
+  const entries = await readAttributeEntries(
     JSON.stringify({
       "attribute.a": "value-a",
       "attribute.b": "",
@@ -48,7 +48,7 @@ test("attribute_entries shows a string as is and every other value as its JSON",
 });
 
 test("attribute_entries keeps numbers as written", async () => {
-  const entries = await attributeEntries(
+  const entries = await readAttributeEntries(
     '{"attribute.a":9007199254740993,"attribute.b":-9223372036854775808,"attribute.c":2.0,"attribute.d":3.14159}',
   );
 
@@ -63,13 +63,13 @@ test("attribute_entries keeps numbers as written", async () => {
 test("attribute_entries keeps a long string whole", async () => {
   const longValue = "a".repeat(10 * 1024);
 
-  const entries = await attributeEntries(JSON.stringify({ "attribute.a": longValue }));
+  const entries = await readAttributeEntries(JSON.stringify({ "attribute.a": longValue }));
 
   expect(entries).toEqual([{ key: "attribute.a", value: longValue }]);
 });
 
 test("attribute_entries sorts the keys", async () => {
-  const entries = await attributeEntries(
+  const entries = await readAttributeEntries(
     '{"attribute.c":"value-c","attribute.a":"value-a","attribute.b":"value-b"}',
   );
 
@@ -77,6 +77,6 @@ test("attribute_entries sorts the keys", async () => {
 });
 
 test("attribute_entries has no entries for an empty object or no attributes", async () => {
-  expect(await attributeEntries("{}")).toEqual([]);
-  expect(await attributeEntries(null)).toEqual([]);
+  expect(await readAttributeEntries("{}")).toEqual([]);
+  expect(await readAttributeEntries(null)).toEqual([]);
 });

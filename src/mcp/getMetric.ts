@@ -5,12 +5,12 @@ import { z } from "zod";
 import { type Metric, METRIC_TYPES } from "#metrics/metric.ts";
 import { readMetricsByName, readSeries } from "#metrics/metricData.ts";
 import type { Series } from "#metrics/series.ts";
-import { seriesSummary } from "#metrics/seriesStats.ts";
-import { compareNatural } from "#utils/text.ts";
+import { getSeriesSummary } from "#metrics/seriesStats.ts";
+import { compareText } from "#utils/text.ts";
 
-import { AttributeObject, attributeObject } from "./attributes.ts";
+import { AttributeObject, toAttributeObject } from "./attributes.ts";
 import { Limit } from "./list.ts";
-import { READ_ONLY, toolResultJson } from "./tool.ts";
+import { READ_ONLY, createJsonResult } from "./tool.ts";
 
 const Stat = z.number().nullish();
 
@@ -55,8 +55,8 @@ const Output = z.object({
 
 function compareSeries(a: Series, b: Series) {
   return (
-    compareNatural(JSON.stringify(a.attributes), JSON.stringify(b.attributes)) ||
-    compareNatural(a.series_id, b.series_id)
+    compareText(JSON.stringify(a.attributes), JSON.stringify(b.attributes)) ||
+    compareText(a.series_id, b.series_id)
   );
 }
 
@@ -70,11 +70,11 @@ async function readMetricDetails(connection: DuckDBConnection, metric: Metric, l
     unit: metric.unit,
     service: metric.service_name,
     series: shown.map((row) => ({
-      attributes: attributeObject(row.attributes),
+      attributes: toAttributeObject(row.attributes),
       service: row.resource_attributes.find(({ key }) => key === "service.name")?.value ?? null,
       first_time: new Date(row.first_time).toISOString(),
       last_time: new Date(row.last_time).toISOString(),
-      ...seriesSummary(metric, row),
+      ...getSeriesSummary(metric, row),
     })),
     series_hidden: series.length - shown.length,
   };
@@ -104,7 +104,7 @@ export function registerGetMetricTool(server: McpServer, connection: DuckDBConne
       const details = await Promise.all(
         metrics.map((metric) => readMetricDetails(connection, metric, limit)),
       );
-      return toolResultJson({ metrics: details });
+      return createJsonResult({ metrics: details });
     },
   );
 }

@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import pkg from "../package.json" with { type: "json" };
 
-function parser<T>(schema: z.ZodType<T>) {
+function createParser<T>(schema: z.ZodType<T>) {
   return (text: string) => {
     const { success, data, error } = schema.safeParse(text);
     if (success) {
@@ -29,7 +29,7 @@ export interface Options {
   headless: boolean;
 }
 
-export function program() {
+export function createProgram() {
   return new Command("otui")
     .description("A terminal app for viewing OpenTelemetry traces, metrics, and logs.")
     .version(pkg.version, "-v, --version")
@@ -37,56 +37,56 @@ export function program() {
       new Option("--host <address>", "address OTLP listens on")
         .env("OTUI_HOST")
         .default("127.0.0.1")
-        .argParser(parser(host)),
+        .argParser(createParser(host)),
     )
     .addOption(
       new Option("--http-port <port>", "port for OTLP/HTTP")
         .env("OTUI_HTTP_PORT")
         .default(4318)
-        .argParser(parser(port)),
+        .argParser(createParser(port)),
     )
     .addOption(
       new Option("--grpc-port <port>", "port for OTLP/gRPC")
         .env("OTUI_GRPC_PORT")
         .default(4317)
-        .argParser(parser(port)),
+        .argParser(createParser(port)),
     )
     .addOption(
       new Option("--retention <minutes>", "how long telemetry is kept")
         .env("OTUI_RETENTION_MINUTES")
         .default(60)
-        .argParser(parser(positive)),
+        .argParser(createParser(positive)),
     )
     .addOption(
       new Option("--memory-limit <MiB>", "memory for telemetry")
         .env("OTUI_MEMORY_LIMIT_MB")
         .default(1024)
-        .argParser(parser(positive)),
+        .argParser(createParser(positive)),
     )
     .addOption(
       new Option("--mcp [enabled]", "serve MCP tools that read telemetry on 127.0.0.1")
         .env("OTUI_MCP")
         .default(false)
         .preset("true")
-        .argParser(parser(flag)),
+        .argParser(createParser(flag)),
     )
     .addOption(
       new Option("--mcp-port <port>", "port for MCP")
         .env("OTUI_MCP_PORT")
         .default(4320)
-        .argParser(parser(port)),
+        .argParser(createParser(port)),
     )
     .addOption(
       new Option("--headless [enabled]", "run without the terminal UI")
         .env("OTUI_HEADLESS")
         .default(false)
         .preset("true")
-        .argParser(parser(flag)),
+        .argParser(createParser(flag)),
     );
 }
 
 export function parseOptions() {
-  const cli = program().parse();
+  const cli = createProgram().parse();
   const options = cli.opts<Options>();
   if (options.httpPort === options.grpcPort) {
     cli.error("error: --grpc-port must differ from --http-port", { exitCode: 2 });

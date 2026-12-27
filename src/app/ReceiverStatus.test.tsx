@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 
 import { renderApp } from "#testing/app.tsx";
 import { at } from "#testing/clock.ts";
-import { logsRequest } from "#testing/fixtures/otlp.ts";
+import { createLogsRequest } from "#testing/fixtures/otlp.ts";
 
 test("shows where the receiver listens beside the tabs", async () => {
   const app = await renderApp();
@@ -22,7 +22,7 @@ test("counts the items received and says when the last arrived", async () => {
   await app.waitForText("nothing received yet");
 
   await app.receiver.send(
-    logsRequest({
+    createLogsRequest({
       service: "service-a",
       logs: [
         { time: at(0), body: "message-a" },

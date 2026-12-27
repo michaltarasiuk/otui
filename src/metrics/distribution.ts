@@ -34,7 +34,7 @@ interface IndexedCount {
   count: number;
 }
 
-export function explicitBuckets(bounds: number[], counts: number[]) {
+export function createExplicitBuckets(bounds: number[], counts: number[]) {
   return { kind: "explicit", bounds, counts } satisfies ExplicitBuckets;
 }
 
@@ -46,7 +46,7 @@ interface ExponentialCounts {
   negative: IndexedCount[];
 }
 
-export function exponentialBuckets({
+export function createExponentialBuckets({
   scale,
   zeroCount,
   zeroThreshold,
@@ -63,27 +63,27 @@ export function exponentialBuckets({
   } satisfies ExponentialBuckets;
 }
 
-function downscale(counts: Map<number, number>, steps: number) {
+function lowerScale(counts: Map<number, number>, steps: number) {
   if (steps === 0) {
     return counts;
   }
-  const downscaled = new Map<number, number>();
+  const merged = new Map<number, number>();
 
   for (const [index, count] of counts) {
     const targetIndex = index >> steps;
-    downscaled.set(targetIndex, (downscaled.get(targetIndex) ?? 0) + count);
+    merged.set(targetIndex, (merged.get(targetIndex) ?? 0) + count);
   }
 
-  return downscaled;
+  return merged;
 }
 
-function rescale(buckets: ExponentialBuckets, scale: number) {
+function toScale(buckets: ExponentialBuckets, scale: number) {
   const steps = buckets.scale - scale;
   return {
     ...buckets,
     scale,
-    positive: downscale(buckets.positive, steps),
-    negative: downscale(buckets.negative, steps),
+    positive: lowerScale(buckets.positive, steps),
+    negative: lowerScale(buckets.negative, steps),
   };
 }
 
@@ -97,7 +97,7 @@ function combineCounts(a: Map<number, number>, b: Map<number, number>, sign: 1 |
   return combined;
 }
 
-function sameBounds(a: ExplicitBuckets, b: ExplicitBuckets) {
+function hasSameBounds(a: ExplicitBuckets, b: ExplicitBuckets) {
   return a.bounds.length === b.bounds.length && a.bounds.every((bound, i) => bound === b.bounds[i]);
 }
 
@@ -107,23 +107,23 @@ function combineBuckets(
   sign: 1 | -1,
 ) {
   if (a.kind === "explicit" && b.kind === "explicit") {
-    if (!sameBounds(a, b)) {
+    if (!hasSameBounds(a, b)) {
       return undefined;
     }
     const counts = a.counts.map((count, i) => count + sign * (b.counts[i] ?? 0));
-    return explicitBuckets(a.bounds, counts);
+    return createExplicitBuckets(a.bounds, counts);
   }
   if (a.kind === "exponential" && b.kind === "exponential") {
     const scale = Math.min(a.scale, b.scale);
-    const rescaledA = rescale(a, scale);
-    const rescaledB = rescale(b, scale);
+    const scaledA = toScale(a, scale);
+    const scaledB = toScale(b, scale);
     return {
       kind: "exponential",
       scale,
       zeroCount: a.zeroCount + sign * b.zeroCount,
       zeroThreshold: Math.max(a.zeroThreshold, b.zeroThreshold),
-      positive: combineCounts(rescaledA.positive, rescaledB.positive, sign),
-      negative: combineCounts(rescaledA.negative, rescaledB.negative, sign),
+      positive: combineCounts(scaledA.positive, scaledB.positive, sign),
+      negative: combineCounts(scaledA.negative, scaledB.negative, sign),
     } satisfies ExponentialBuckets;
   }
   return undefined;
@@ -144,7 +144,7 @@ export function hasNegativeCounts({ count, buckets }: Distribution) {
   );
 }
 
-function combineIfDefined(
+function combineValues(
   a: number | undefined,
   b: number | undefined,
   combine: (a: number, b: number) => number,
@@ -159,9 +159,9 @@ export function addDistributions(a: Distribution, b: Distribution) {
   }
   return {
     count: a.count + b.count,
-    sum: combineIfDefined(a.sum, b.sum, (x, y) => x + y),
-    min: combineIfDefined(a.min, b.min, (x, y) => Math.min(x, y)),
-    max: combineIfDefined(a.max, b.max, (x, y) => Math.max(x, y)),
+    sum: combineValues(a.sum, b.sum, (x, y) => x + y),
+    min: combineValues(a.min, b.min, (x, y) => Math.min(x, y)),
+    max: combineValues(a.max, b.max, (x, y) => Math.max(x, y)),
     buckets,
   };
 }
@@ -173,14 +173,14 @@ export function subtractDistributions(a: Distribution, b: Distribution) {
   }
   return {
     count: a.count - b.count,
-    sum: combineIfDefined(a.sum, b.sum, (x, y) => x - y),
+    sum: combineValues(a.sum, b.sum, (x, y) => x - y),
     min: undefined,
     max: undefined,
     buckets,
   };
 }
 
-function allIndexes(counts: Map<number, number>) {
+function getAllIndexes(counts: Map<number, number>) {
   if (counts.size === 0) {
     return [];
   }
@@ -194,14 +194,14 @@ export function limitBuckets(distribution: Distribution, maxBuckets: number) {
 
   while (
     buckets.kind === "exponential" &&
-    allIndexes(buckets.positive).length + allIndexes(buckets.negative).length > maxBuckets
+    getAllIndexes(buckets.positive).length + getAllIndexes(buckets.negative).length > maxBuckets
   ) {
-    buckets = rescale(buckets, buckets.scale - 1);
+    buckets = toScale(buckets, buckets.scale - 1);
   }
   return { ...distribution, buckets };
 }
 
-export function bucketsOf({ buckets }: Distribution) {
+export function toBuckets({ buckets }: Distribution) {
   if (buckets.kind === "explicit") {
     return buckets.counts.map((count, i) => ({
       lower: buckets.bounds[i - 1] ?? -Infinity,
@@ -211,7 +211,7 @@ export function bucketsOf({ buckets }: Distribution) {
   }
   const base = 2 ** (2 ** -buckets.scale);
   return [
-    ...allIndexes(buckets.negative)
+    ...getAllIndexes(buckets.negative)
       .toReversed()
       .map((index) => ({
         lower: -(base ** (index + 1)),
@@ -219,7 +219,7 @@ export function bucketsOf({ buckets }: Distribution) {
         count: buckets.negative.get(index) ?? 0,
       })),
     { lower: -buckets.zeroThreshold, upper: buckets.zeroThreshold, count: buckets.zeroCount },
-    ...allIndexes(buckets.positive).map((index) => ({
+    ...getAllIndexes(buckets.positive).map((index) => ({
       lower: base ** index,
       upper: base ** (index + 1),
       count: buckets.positive.get(index) ?? 0,
@@ -227,8 +227,8 @@ export function bucketsOf({ buckets }: Distribution) {
   ];
 }
 
-export function quantile(distribution: Distribution, q: number) {
-  const buckets = bucketsOf(distribution);
+export function getQuantile(distribution: Distribution, q: number) {
+  const buckets = toBuckets(distribution);
   const total = buckets.reduce((acc, bucket) => acc + bucket.count, 0);
   if (total <= 0) {
     return undefined;

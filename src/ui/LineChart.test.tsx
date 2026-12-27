@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 
 import { chartDotsRe } from "#testing/frame.ts";
 import { render } from "#testing/render.tsx";
-import { hex } from "#testing/styledFrame.ts";
+import { toHex } from "#testing/styledFrame.ts";
 
 import { LineChart } from "./LineChart.tsx";
 
@@ -13,7 +13,7 @@ interface ChartLine {
 
 async function renderChart(
   lines: ChartLine[],
-  { gapSlots = 1, includeZero = false, formatValue = (value: number) => value.toFixed(1) } = {},
+  { maxGap = 1, includeZero = false, formatValue = (value: number) => value.toFixed(1) } = {},
 ) {
   const screen = await render(
     <LineChart
@@ -24,7 +24,7 @@ async function renderChart(
       formatValue={formatValue}
       getLines={(slotCount) => ({
         lines: lines.map(({ color, values }) => ({ color, values: values.slice(0, slotCount) })),
-        gapSlots,
+        maxGap,
       })}
     />,
     { width: 20, height: 4 },
@@ -53,14 +53,14 @@ test("draws a line in braille between labels for its highest and lowest values",
   ]);
 });
 
-test("breaks the line where values are missing for more than the gap slots", async () => {
-  const chart = await renderChart([line(valuesWithGap)], { gapSlots: 2, includeZero: true });
+test("breaks the line where values are missing for more than the max gap", async () => {
+  const chart = await renderChart([line(valuesWithGap)], { maxGap: 2, includeZero: true });
 
   expect(chart.rows.slice(0, 2)).toEqual(["      3.0       ⠉⠉", "      0.0 ⠒⠒"]);
 });
 
-test("joins the line across missing values within the gap slots", async () => {
-  const chart = await renderChart([line(valuesWithGap)], { gapSlots: 10, includeZero: true });
+test("joins the line across missing values within the max gap", async () => {
+  const chart = await renderChart([line(valuesWithGap)], { maxGap: 10, includeZero: true });
 
   expect(chart.rows.slice(0, 2)).toEqual(["      3.0    ⣀⡤⠖⠋⠉", "      0.0 ⠒⠒⠋⠁"]);
 });
@@ -110,7 +110,7 @@ test("colors each line's dots", async () => {
 
   const dotColors = (await chart.captureStyles()).lines
     .flatMap(({ spans }) => spans.filter((span) => chartDotsRe.test(span.text)))
-    .map((span) => hex(span.fg));
+    .map((span) => toHex(span.fg));
 
   expect(dotColors).toEqual(["#FF0000", "#0000FF"]);
 });

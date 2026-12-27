@@ -1,12 +1,12 @@
-import { serviceColumn } from "#ui/ServiceName.tsx";
+import { createServiceColumn } from "#ui/ServiceName.tsx";
 import { Cell, type Column, MutedText, Table } from "#ui/table/Table.tsx";
 import type { TableState } from "#ui/table/useTable.ts";
 import { formatTime } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
-import { collapseWhitespace } from "#utils/text.ts";
+import { toOneLine } from "#utils/text.ts";
 
 import type { Log } from "./log.ts";
-import { severityColor } from "./severityColor.ts";
+import { getSeverityColor } from "./severityColor.ts";
 
 const columns: Column<Log>[] = [
   {
@@ -22,10 +22,12 @@ const columns: Column<Log>[] = [
     header: "Severity",
     width: 8,
     cell(log) {
-      return <Cell color={severityColor(log.severity)}>{log.severity ?? log.severity_text}</Cell>;
+      return (
+        <Cell color={getSeverityColor(log.severity)}>{log.severity ?? log.severity_text}</Cell>
+      );
     },
   },
-  serviceColumn({
+  createServiceColumn({
     hideOrder: 2,
     getName(log) {
       return log.service_name;
@@ -40,7 +42,7 @@ const columns: Column<Log>[] = [
       return (
         <Cell>
           {isDefined(log.event_name) && <MutedText>{log.event_name} </MutedText>}
-          {isDefined(log.body) && collapseWhitespace(log.body)}
+          {isDefined(log.body) && toOneLine(log.body)}
         </Cell>
       );
     },

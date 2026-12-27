@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 
 import { renderApp } from "#testing/app.tsx";
 import { at } from "#testing/clock.ts";
-import { tracesRequest } from "#testing/fixtures/otlp.ts";
+import { createTracesRequest } from "#testing/fixtures/otlp.ts";
 import { THEME } from "#ui/theme.ts";
 
 test("starts on the traces tab with the tab bar focused", async () => {
@@ -84,7 +84,7 @@ test("keeps showing the current tab while the view has focus", async () => {
 test("switches tabs and selects rows with the mouse", async () => {
   const app = await renderApp({
     send: [
-      tracesRequest({
+      createTracesRequest({
         service: "service-a",
         spans: ["1", "2"].map((digit, i) => ({
           name: `operation-${digit}`,

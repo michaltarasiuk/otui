@@ -3,23 +3,23 @@ import { takeWhile } from "#utils/list.ts";
 
 import type { Span } from "./span.ts";
 
-function spanEnd(span: Span) {
+function getSpanEnd(span: Span) {
   return span.offset_ms + span.duration_ms;
 }
 
-export function traceDuration(spans: Span[]) {
-  return spans.reduce((acc, span) => Math.max(acc, spanEnd(span)), 0);
+export function getTraceDuration(spans: Span[]) {
+  return spans.reduce((acc, span) => Math.max(acc, getSpanEnd(span)), 0);
 }
 
-export function errorCount(spans: Span[]) {
+export function getErrorCount(spans: Span[]) {
   return spans.filter((span) => span.is_error).length;
 }
 
-export function selfTimes(spans: Span[]) {
+export function getSelfTimes(spans: Span[]) {
   const children = Map.groupBy(spans, (span) => span.parent_span_id);
   return new Map(
     spans.map((span) => {
-      const end = spanEnd(span);
+      const end = getSpanEnd(span);
       const childrenByStart = (children.get(span.span_id) ?? []).toSorted(
         (a, b) => a.offset_ms - b.offset_ms,
       );
@@ -27,7 +27,7 @@ export function selfTimes(spans: Span[]) {
       let childrenMs = 0;
       for (const child of childrenByStart) {
         const from = Math.max(child.offset_ms, lastEnd);
-        const to = Math.min(spanEnd(child), end);
+        const to = Math.min(getSpanEnd(child), end);
         if (to > from) {
           childrenMs += to - from;
           lastEnd = to;
@@ -38,20 +38,20 @@ export function selfTimes(spans: Span[]) {
   );
 }
 
-export function descendantCount(spans: Span[], span: Span) {
+export function getNestedCount(spans: Span[], span: Span) {
   const laterSpans = spans.slice(spans.indexOf(span) + 1);
   return takeWhile(laterSpans, (other) => other.depth > span.depth).length;
 }
 
-export function hiddenCounts(spans: Span[], foldedSpanIds: ReadonlySet<string>) {
+export function getHiddenCounts(spans: Span[], foldedSpanIds: ReadonlySet<string>) {
   return new Map(
     spans
       .filter((span) => foldedSpanIds.has(span.span_id))
-      .map((span) => [span.span_id, descendantCount(spans, span)]),
+      .map((span) => [span.span_id, getNestedCount(spans, span)]),
   );
 }
 
-export function shownSpans(spans: Span[], foldedSpanIds: ReadonlySet<string>) {
+export function getShownSpans(spans: Span[], foldedSpanIds: ReadonlySet<string>) {
   const shown: Span[] = [];
   let foldedDepth: number | undefined;
   for (const span of spans) {
@@ -64,7 +64,7 @@ export function shownSpans(spans: Span[], foldedSpanIds: ReadonlySet<string>) {
   return shown;
 }
 
-export function ancestorIds(spans: Span[], spanId: string) {
+export function getParentIds(spans: Span[], spanId: string) {
   const spansById = new Map(spans.map((span) => [span.span_id, span]));
   const ids: string[] = [];
   let span = spansById.get(spanId);
@@ -78,19 +78,19 @@ export function ancestorIds(spans: Span[], spanId: string) {
 }
 
 export function unfoldTo(spans: Span[], foldedSpanIds: ReadonlySet<string>, spanId: string) {
-  return foldedSpanIds.difference(new Set(ancestorIds(spans, spanId)));
+  return foldedSpanIds.difference(new Set(getParentIds(spans, spanId)));
 }
 
 function addCriticalPath(
   criticalIds: Set<string>,
   children: Map<string | null, Span[]>,
   span: Span,
-  endLimit: number,
+  maxEnd: number,
 ) {
   criticalIds.add(span.span_id);
-  let end = Math.min(spanEnd(span), endLimit);
+  let end = Math.min(getSpanEnd(span), maxEnd);
   const childrenByEnd = (children.get(span.span_id) ?? []).toSorted(
-    (a, b) => spanEnd(b) - spanEnd(a),
+    (a, b) => getSpanEnd(b) - getSpanEnd(a),
   );
   for (const child of childrenByEnd) {
     if (child.offset_ms < end) {
@@ -100,12 +100,12 @@ function addCriticalPath(
   }
 }
 
-export function criticalPath(spans: Span[]) {
+export function getCriticalPath(spans: Span[]) {
   const children = Map.groupBy(spans, (span) => span.parent_span_id);
   const criticalIds = new Set<string>();
   const [root] = spans;
   if (isDefined(root)) {
-    addCriticalPath(criticalIds, children, root, spanEnd(root));
+    addCriticalPath(criticalIds, children, root, getSpanEnd(root));
   }
   return criticalIds;
 }

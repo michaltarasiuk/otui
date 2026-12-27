@@ -7,7 +7,7 @@ import type { TimeRange } from "#telemetry/timeBuckets.ts";
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
 import { Line } from "#ui/Details.tsx";
 import { HistogramBoundary } from "#ui/histogram/HistogramBoundary.tsx";
-import { timeRangeLabel } from "#ui/histogram/timeColumns.ts";
+import { formatTimeRange } from "#ui/histogram/timeColumns.ts";
 import { fitsHistogram, TimeHistogram } from "#ui/histogram/TimeHistogram.tsx";
 import { useTimeRange } from "#ui/histogram/useTimeRange.ts";
 import { BackKey } from "#ui/keys/BackKey.tsx";
@@ -19,7 +19,7 @@ import { Placeholder } from "#ui/Placeholder.tsx";
 import { useRouter } from "#ui/router.tsx";
 import { Search } from "#ui/search/Search.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
-import { nextSort } from "#ui/table/sort.ts";
+import { getNextSort } from "#ui/table/sort.ts";
 import { useTable } from "#ui/table/useTable.ts";
 import { THEME } from "#ui/theme.ts";
 import { formatFilteredCount, formatDuration } from "#utils/format.ts";
@@ -81,7 +81,7 @@ export function TracesPage() {
         <PageHeader>
           <Line>
             {errorsOnly && <Chip color={THEME.textError}>errors only</Chip>}
-            {isDefined(timeRange.selected) && <Chip>{timeRangeLabel(timeRange.selected)}</Chip>}
+            {isDefined(timeRange.selected) && <Chip>{formatTimeRange(timeRange.selected)}</Chip>}
             {isDefined(marked) && (
               <Chip>
                 vs {marked.root.name}
@@ -175,7 +175,7 @@ export function TracesPage() {
         <Key name="s" onPress={() => setErrorsOnly((eo) => !eo)}>
           status
         </Key>
-        <Key name="o" onPress={() => setSort((s) => nextSort(TRACE_SORT_COLUMNS, s))}>
+        <Key name="o" onPress={() => setSort((s) => getNextSort(TRACE_SORT_COLUMNS, s))}>
           sort
         </Key>
         <Key name="shift+o" onPress={() => setSort((s) => ({ ...s, descending: !s.descending }))}>

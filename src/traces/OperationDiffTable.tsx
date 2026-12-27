@@ -1,10 +1,10 @@
 import { DeltaBar, DeltaScale } from "#ui/DeltaBar.tsx";
-import { serviceColumn } from "#ui/ServiceName.tsx";
+import { createServiceColumn } from "#ui/ServiceName.tsx";
 import { Cell, type Column, Table } from "#ui/table/Table.tsx";
 import type { TableState } from "#ui/table/useTable.ts";
 import { formatDuration, formatSignedDuration } from "#utils/format.ts";
 
-import { type OperationDiff, selfDelta } from "./spanDiff.ts";
+import { type OperationDiff, getSelfDelta } from "./spanDiff.ts";
 
 interface OperationDiffTableProps {
   table: TableState<OperationDiff>;
@@ -13,7 +13,7 @@ interface OperationDiffTableProps {
 
 export function OperationDiffTable({ table, maxDeltaMs }: OperationDiffTableProps) {
   const columns: Column<OperationDiff>[] = [
-    serviceColumn({
+    createServiceColumn({
       hideOrder: 4,
       getName(operation) {
         return operation.serviceName;
@@ -67,7 +67,7 @@ export function OperationDiffTable({ table, maxDeltaMs }: OperationDiffTableProp
       width: 9,
       align: "right",
       cell(operation) {
-        return <Cell>{formatSignedDuration(selfDelta(operation))}</Cell>;
+        return <Cell>{formatSignedDuration(getSelfDelta(operation))}</Cell>;
       },
     },
     {
@@ -76,7 +76,7 @@ export function OperationDiffTable({ table, maxDeltaMs }: OperationDiffTableProp
       width: { grow: 2, min: 8 },
       hideOrder: 1,
       cell(operation) {
-        return <DeltaBar deltaMs={selfDelta(operation)} maxDeltaMs={maxDeltaMs} />;
+        return <DeltaBar deltaMs={getSelfDelta(operation)} maxDeltaMs={maxDeltaMs} />;
       },
     },
   ];

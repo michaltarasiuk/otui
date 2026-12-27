@@ -3,8 +3,8 @@ import type { TableState } from "#ui/table/useTable.ts";
 
 import type { Metric } from "./metric.ts";
 import type { Series } from "./series.ts";
-import { type AttributeColumn, cellValue } from "./seriesColumns.ts";
-import { hasStopped, formatSeriesStats, statLabels } from "./seriesStats.ts";
+import { type AttributeColumn, getCellValue } from "./seriesColumns.ts";
+import { hasStopped, formatSeriesStats, getStatLabels } from "./seriesStats.ts";
 
 const NO_ATTRIBUTES_COLUMN: Column<Series> = {
   id: "none",
@@ -28,10 +28,10 @@ export function SeriesTable({ table, metric, columns, now }: SeriesTableProps) {
     header: column.key,
     width: { grow: column.weight },
     cell(series) {
-      return <Cell muted={hasStopped(series, now)}>{cellValue(series, column)}</Cell>;
+      return <Cell muted={hasStopped(series, now)}>{getCellValue(series, column)}</Cell>;
     },
   }));
-  const statColumns = statLabels(metric.type).map((label): Column<Series> => ({
+  const statColumns = getStatLabels(metric.type).map((label): Column<Series> => ({
     id: label,
     header: label,
     width: 10,

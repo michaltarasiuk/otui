@@ -8,22 +8,22 @@ export const TEMPORALITY = { delta: 1, cumulative: 2 } as const;
 const TRACE_ID_LENGTH = 32;
 const SPAN_ID_LENGTH = 16;
 
-function fakeId(seed: string, length: number) {
-  if (!/^[0-9a-f]+$/.test(seed) || length % seed.length !== 0) {
-    throw new Error(`Can't repeat "${seed}" into a ${length}-digit hex ID`);
+function fakeId(digits: string, length: number) {
+  if (!/^[0-9a-f]+$/.test(digits) || length % digits.length !== 0) {
+    throw new Error(`Can't repeat "${digits}" into a ${length}-digit hex ID`);
   }
-  return seed.repeat(length / seed.length);
+  return digits.repeat(length / digits.length);
 }
 
-export function fakeTraceId(seed: string) {
-  return fakeId(seed, TRACE_ID_LENGTH);
+export function fakeTraceId(digits: string) {
+  return fakeId(digits, TRACE_ID_LENGTH);
 }
 
-export function fakeSpanId(seed: string) {
-  return fakeId(seed, SPAN_ID_LENGTH);
+export function fakeSpanId(digits: string) {
+  return fakeId(digits, SPAN_ID_LENGTH);
 }
 
-function idFromSpan(span: object, length: number) {
+function getIdFromSpan(span: object, length: number) {
   const hash = BigInt(Bun.hash(JSON.stringify(span)))
     .toString(16)
     .padStart(16, "0");
@@ -159,7 +159,7 @@ interface ExponentialHistogramFixture extends BaseMetricFixture {
 
 type MetricFixture = GaugeFixture | SumFixture | HistogramFixture | ExponentialHistogramFixture;
 
-function anyValue(value: AttributeValue) {
+function toAnyValue(value: AttributeValue) {
   switch (typeof value) {
     case "string":
       return { stringValue: value };
@@ -170,140 +170,142 @@ function anyValue(value: AttributeValue) {
   }
 }
 
-function keyValues(attributes: AttributeMap = {}) {
-  return Object.entries(attributes).map(([key, value]) => ({ key, value: anyValue(value) }));
+function createKeyValues(attributes: AttributeMap = {}) {
+  return Object.entries(attributes).map(([key, value]) => ({ key, value: toAnyValue(value) }));
 }
 
-function unixNano(time: Date | undefined) {
+function toUnixNano(time: Date | undefined) {
   return isDefined(time) ? String(BigInt(time.getTime()) * 1_000_000n) : undefined;
 }
 
-function int64(value: number) {
+function toInt64(value: number) {
   return String(value);
 }
 
-function int64s(values: number[]) {
-  return values.map((value) => int64(value));
+function toInt64s(values: number[]) {
+  return values.map((value) => toInt64(value));
 }
 
-function numberValue(value: number) {
-  return Number.isInteger(value) ? { asInt: int64(value) } : { asDouble: value };
+function toNumberValue(value: number) {
+  return Number.isInteger(value) ? { asInt: toInt64(value) } : { asDouble: value };
 }
 
-function scope(fixture: ScopeFixture | undefined) {
+function createScope(fixture: ScopeFixture | undefined) {
   if (!isDefined(fixture)) {
     return undefined;
   }
   const { attributes, ...fields } = fixture;
-  return { ...fields, attributes: keyValues(attributes) };
+  return { ...fields, attributes: createKeyValues(attributes) };
 }
 
-function resource({ service, attributes }: ResourceFixture) {
-  return { attributes: keyValues({ "service.name": service, ...attributes }) };
+function createResource({ service, attributes }: ResourceFixture) {
+  return { attributes: createKeyValues({ "service.name": service, ...attributes }) };
 }
 
-function logBody(body: LogFixture["body"]) {
+function createLogBody(body: LogFixture["body"]) {
   if (!isDefined(body)) {
     return undefined;
   }
-  return typeof body === "object" ? { kvlistValue: { values: keyValues(body) } } : anyValue(body);
+  return typeof body === "object"
+    ? { kvlistValue: { values: createKeyValues(body) } }
+    : toAnyValue(body);
 }
 
-function spanEvent({ time, attributes, ...event }: SpanEventFixture) {
-  return { ...event, timeUnixNano: unixNano(time), attributes: keyValues(attributes) };
+function createSpanEvent({ time, attributes, ...event }: SpanEventFixture) {
+  return { ...event, timeUnixNano: toUnixNano(time), attributes: createKeyValues(attributes) };
 }
 
-function spanLink({ attributes, ...link }: SpanLinkFixture) {
-  return { ...link, attributes: keyValues(attributes) };
+function createSpanLink({ attributes, ...link }: SpanLinkFixture) {
+  return { ...link, attributes: createKeyValues(attributes) };
 }
 
-function span(service: string, fixture: SpanFixture) {
+function createSpan(service: string, fixture: SpanFixture) {
   const { traceId, spanId, start, end, attributes, events, links, ...fields } = fixture;
   const idFields = { service, name: fixture.name, start, end };
   return {
     ...fields,
-    traceId: traceId ?? idFromSpan({ ...idFields, id: "trace" }, TRACE_ID_LENGTH),
-    spanId: spanId ?? idFromSpan(idFields, SPAN_ID_LENGTH),
-    startTimeUnixNano: unixNano(start),
-    endTimeUnixNano: unixNano(end),
-    attributes: keyValues(attributes),
-    events: events?.map((event) => spanEvent(event)),
-    links: links?.map((link) => spanLink(link)),
+    traceId: traceId ?? getIdFromSpan({ ...idFields, id: "trace" }, TRACE_ID_LENGTH),
+    spanId: spanId ?? getIdFromSpan(idFields, SPAN_ID_LENGTH),
+    startTimeUnixNano: toUnixNano(start),
+    endTimeUnixNano: toUnixNano(end),
+    attributes: createKeyValues(attributes),
+    events: events?.map((event) => createSpanEvent(event)),
+    links: links?.map((link) => createSpanLink(link)),
   };
 }
 
-function logRecord({ time, observedTime, body, attributes, ...log }: LogFixture) {
+function createLogRecord({ time, observedTime, body, attributes, ...log }: LogFixture) {
   return {
     ...log,
-    timeUnixNano: unixNano(time),
-    observedTimeUnixNano: unixNano(observedTime),
-    body: logBody(body),
-    attributes: keyValues(attributes),
+    timeUnixNano: toUnixNano(time),
+    observedTimeUnixNano: toUnixNano(observedTime),
+    body: createLogBody(body),
+    attributes: createKeyValues(attributes),
   };
 }
 
-function exemplar({ time, value, ...fields }: ExemplarFixture) {
-  return { ...fields, timeUnixNano: unixNano(time), ...numberValue(value) };
+function createExemplar({ time, value, ...fields }: ExemplarFixture) {
+  return { ...fields, timeUnixNano: toUnixNano(time), ...toNumberValue(value) };
 }
 
-function dataPoint({ start, time, attributes, exemplars }: DataPointFixture) {
+function createDataPoint({ start, time, attributes, exemplars }: DataPointFixture) {
   return {
-    startTimeUnixNano: unixNano(start),
-    timeUnixNano: unixNano(time),
-    attributes: keyValues(attributes),
-    exemplars: exemplars?.map((item) => exemplar(item)),
+    startTimeUnixNano: toUnixNano(start),
+    timeUnixNano: toUnixNano(time),
+    attributes: createKeyValues(attributes),
+    exemplars: exemplars?.map((item) => createExemplar(item)),
   };
 }
 
-function distributionPoint(point: DistributionPointFixture) {
+function createDistributionPoint(point: DistributionPointFixture) {
   return {
-    ...dataPoint(point),
-    count: int64(point.count),
+    ...createDataPoint(point),
+    count: toInt64(point.count),
     sum: point.sum,
     min: point.min,
     max: point.max,
   };
 }
 
-function numberPoint(point: NumberPointFixture) {
-  return { ...dataPoint(point), ...numberValue(point.value) };
+function createNumberPoint(point: NumberPointFixture) {
+  return { ...createDataPoint(point), ...toNumberValue(point.value) };
 }
 
-function histogramPoint(point: HistogramPointFixture) {
+function createHistogramPoint(point: HistogramPointFixture) {
   return {
-    ...distributionPoint(point),
+    ...createDistributionPoint(point),
     explicitBounds: point.bounds,
-    bucketCounts: int64s(point.counts),
+    bucketCounts: toInt64s(point.counts),
   };
 }
 
-function exponentialBuckets(buckets: ExponentialBucketsFixture | undefined) {
+function createExponentialBuckets(buckets: ExponentialBucketsFixture | undefined) {
   return isDefined(buckets)
-    ? { offset: buckets.offset, bucketCounts: int64s(buckets.counts) }
+    ? { offset: buckets.offset, bucketCounts: toInt64s(buckets.counts) }
     : undefined;
 }
 
-function exponentialHistogramPoint(point: ExponentialHistogramPointFixture) {
+function createExponentialHistogramPoint(point: ExponentialHistogramPointFixture) {
   return {
-    ...distributionPoint(point),
+    ...createDistributionPoint(point),
     scale: point.scale,
-    zeroCount: int64(point.zeroCount ?? 0),
+    zeroCount: toInt64(point.zeroCount ?? 0),
     zeroThreshold: point.zeroThreshold,
-    positive: exponentialBuckets(point.positive),
-    negative: exponentialBuckets(point.negative),
+    positive: createExponentialBuckets(point.positive),
+    negative: createExponentialBuckets(point.negative),
   };
 }
 
-function metricData(fixture: MetricFixture) {
+function createMetricData(fixture: MetricFixture) {
   if ("gauge" in fixture) {
-    return { gauge: { dataPoints: fixture.gauge.map((point) => numberPoint(point)) } };
+    return { gauge: { dataPoints: fixture.gauge.map((point) => createNumberPoint(point)) } };
   }
   if ("sum" in fixture) {
     return {
       sum: {
         aggregationTemporality: fixture.temporality,
         isMonotonic: fixture.monotonic,
-        dataPoints: fixture.sum.map((point) => numberPoint(point)),
+        dataPoints: fixture.sum.map((point) => createNumberPoint(point)),
       },
     };
   }
@@ -311,57 +313,65 @@ function metricData(fixture: MetricFixture) {
     return {
       histogram: {
         aggregationTemporality: fixture.temporality,
-        dataPoints: fixture.histogram.map((point) => histogramPoint(point)),
+        dataPoints: fixture.histogram.map((point) => createHistogramPoint(point)),
       },
     };
   }
   return {
     exponentialHistogram: {
       aggregationTemporality: fixture.temporality,
-      dataPoints: fixture.exponentialHistogram.map((point) => exponentialHistogramPoint(point)),
+      dataPoints: fixture.exponentialHistogram.map((point) =>
+        createExponentialHistogramPoint(point),
+      ),
     },
   };
 }
 
-function metric(fixture: MetricFixture) {
+function createMetric(fixture: MetricFixture) {
   const { name, unit, description } = fixture;
-  return { name, unit, description, ...metricData(fixture) };
+  return { name, unit, description, ...createMetricData(fixture) };
 }
 
-export function tracesRequest(
+export function createTracesRequest(
   ...resources: (ResourceFixture & { spans: SpanFixture[] })[]
 ): OtlpRequest {
   const resourceSpans = resources.map((fixture) => ({
-    resource: resource(fixture),
+    resource: createResource(fixture),
     scopeSpans: [
       {
-        scope: scope(fixture.scope),
-        spans: fixture.spans.map((item) => span(fixture.service, item)),
+        scope: createScope(fixture.scope),
+        spans: fixture.spans.map((item) => createSpan(fixture.service, item)),
       },
     ],
   }));
   return { path: "/v1/traces", body: { resourceSpans } };
 }
 
-export function logsRequest(
+export function createLogsRequest(
   ...resources: (ResourceFixture & { logs: LogFixture[] })[]
 ): OtlpRequest {
   const resourceLogs = resources.map((fixture) => ({
-    resource: resource(fixture),
+    resource: createResource(fixture),
     scopeLogs: [
-      { scope: scope(fixture.scope), logRecords: fixture.logs.map((item) => logRecord(item)) },
+      {
+        scope: createScope(fixture.scope),
+        logRecords: fixture.logs.map((item) => createLogRecord(item)),
+      },
     ],
   }));
   return { path: "/v1/logs", body: { resourceLogs } };
 }
 
-export function metricsRequest(
+export function createMetricsRequest(
   ...resources: (ResourceFixture & { metrics: MetricFixture[] })[]
 ): OtlpRequest {
   const resourceMetrics = resources.map((fixture) => ({
-    resource: resource(fixture),
+    resource: createResource(fixture),
     scopeMetrics: [
-      { scope: scope(fixture.scope), metrics: fixture.metrics.map((item) => metric(item)) },
+      {
+        scope: createScope(fixture.scope),
+        metrics: fixture.metrics.map((item) => createMetric(item)),
+      },
     ],
   }));
   return { path: "/v1/metrics", body: { resourceMetrics } };

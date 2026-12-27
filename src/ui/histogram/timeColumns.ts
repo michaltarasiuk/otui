@@ -34,11 +34,11 @@ const TICK_INTERVALS_MS = [
   DAY_MS,
 ];
 
-function clockPrecision(intervalMs: number) {
+function getTimePrecision(intervalMs: number) {
   return intervalMs < MINUTE_MS ? "second" : "minute";
 }
 
-export function timeColumns(
+export function getTimeColumns(
   buckets: TimeBucket[],
   newestBucketMs: number,
   columnCount: number,
@@ -59,7 +59,7 @@ export function timeColumns(
   });
 }
 
-export function hiddenColumns(buckets: TimeBucket[], columns: TimeBucket[]) {
+export function getHiddenColumns(buckets: TimeBucket[], columns: TimeBucket[]) {
   const first = columns.at(0);
   const last = columns.at(-1);
   if (!isDefined(first) || !isDefined(last)) {
@@ -72,43 +72,43 @@ export function hiddenColumns(buckets: TimeBucket[], columns: TimeBucket[]) {
   };
 }
 
-export function timeRangeLabel({ from, to }: TimeRange, nowMs = Date.now()) {
-  const precision = clockPrecision(to - from);
+export function formatTimeRange({ from, to }: TimeRange, nowMs = Date.now()) {
+  const precision = getTimePrecision(to - from);
   const time = `${formatTime(from, precision)}–${formatTime(to, precision)}`;
   return isSameDay(from, nowMs) ? time : `${dayFormatter.format(from)} ${time}`;
 }
 
-function tickInterval(columnWidth: number) {
+function getTickInterval(columnWidth: number) {
   return (
     TICK_INTERVALS_MS.find(
       (interval) =>
         (interval / TIME_BUCKET_MS) * columnWidth >=
-        LABEL_WIDTHS[clockPrecision(interval)] + LABEL_GAP,
+        LABEL_WIDTHS[getTimePrecision(interval)] + LABEL_GAP,
     ) ?? DAY_MS
   );
 }
 
-export function timeAxis(columns: TimeBucket[], columnWidth: number, nowMs = Date.now()) {
-  const interval = tickInterval(columnWidth);
-  const precision = clockPrecision(interval);
+export function getTimeAxis(columns: TimeBucket[], columnWidth: number, nowMs = Date.now()) {
+  const interval = getTickInterval(columnWidth);
+  const precision = getTimePrecision(interval);
   const axisWidth = columns.length * columnWidth;
   let axis = "";
-  let labeledDayMs = nowMs;
+  let lastDayMs = nowMs;
 
   for (const [i, { from }] of columns.entries()) {
     const localFrom = from - new Date(from).getTimezoneOffset() * MINUTE_MS;
-    const untilTick = (interval - (localFrom % interval)) % interval;
-    if (untilTick >= TIME_BUCKET_MS) {
+    const msToTick = (interval - (localFrom % interval)) % interval;
+    if (msToTick >= TIME_BUCKET_MS) {
       continue;
     }
-    const tickMs = from + untilTick;
+    const tickMs = from + msToTick;
     const time = formatTime(tickMs, precision);
-    const label = isSameDay(tickMs, labeledDayMs) ? time : `${dayFormatter.format(tickMs)} ${time}`;
+    const label = isSameDay(tickMs, lastDayMs) ? time : `${dayFormatter.format(tickMs)} ${time}`;
     const labelStart = i * columnWidth;
     const overlaps = axis !== "" && labelStart < axis.length + LABEL_GAP;
     if (!overlaps && labelStart + label.length <= axisWidth) {
       axis = axis.padEnd(labelStart) + label;
-      labeledDayMs = tickMs;
+      lastDayMs = tickMs;
     }
   }
 

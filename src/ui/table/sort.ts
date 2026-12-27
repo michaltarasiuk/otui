@@ -5,7 +5,7 @@ export interface Sort<T> {
   descending: boolean;
 }
 
-export function nextSort<T>(
+export function getNextSort<T>(
   columns: readonly [T, ...T[]],
   { column }: Sort<T>,
   ascendingColumns: readonly NoInfer<T>[] = [],
@@ -14,6 +14,6 @@ export function nextSort<T>(
   return { column: next, descending: !ascendingColumns.includes(next) };
 }
 
-export function sortParams<T>({ column, descending }: Sort<T>) {
+export function getSortParams<T>({ column, descending }: Sort<T>) {
   return { sortBy: column, direction: descending ? -1 : 1 };
 }

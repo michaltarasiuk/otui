@@ -25,7 +25,7 @@ const BYTES_PER_UNIT: Record<string, number> = {
 };
 
 const emptyUnits = new Set(["", "1"]);
-const annotationUnitRe = /^\{[^}]*\}$/;
+const bracesUnitRe = /^\{[^}]*\}$/;
 const PER_SECOND = "/s";
 
 const MIN_COMPACT_VALUE = 1e6;
@@ -64,7 +64,7 @@ export function formatMetricValue(value: number, unit: string): string {
   if (isDefined(bytesPerUnit)) {
     return formatBytes(value * bytesPerUnit);
   }
-  if (emptyUnits.has(unit) || annotationUnitRe.test(unit)) {
+  if (emptyUnits.has(unit) || bracesUnitRe.test(unit)) {
     return formatNumber(value);
   }
   if (unit === "%") {

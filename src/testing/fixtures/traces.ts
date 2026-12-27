@@ -1,12 +1,12 @@
 import { type AppOptions, renderPage } from "#testing/app.tsx";
 import { at } from "#testing/clock.ts";
 
-import { fakeSpanId, fakeTraceId, SPAN_KIND, STATUS_CODE, tracesRequest } from "./otlp.ts";
+import { fakeSpanId, fakeTraceId, SPAN_KIND, STATUS_CODE, createTracesRequest } from "./otlp.ts";
 
 export const nestedTraceId = fakeTraceId("1");
 export const failedTraceId = fakeTraceId("2");
 export const singleTraceId = fakeTraceId("3");
-const rootlessTraceId = fakeTraceId("4");
+const missingRootTraceId = fakeTraceId("4");
 export const missingParentId = fakeSpanId("5");
 export const slowNestedTraceId = fakeTraceId("6");
 
@@ -18,7 +18,7 @@ export const failedChildSpanId = fakeSpanId("2b");
 export const ERROR_CAUSE = "error-a";
 export const ERROR_MESSAGE = `error-b: ${ERROR_CAUSE}`;
 
-export const otlpTraces = tracesRequest(
+export const otlpTraces = createTracesRequest(
   {
     service: "service-a",
     attributes: { "resource.a": "value-a" },
@@ -126,7 +126,7 @@ export const otlpTraces = tracesRequest(
     service: "service-g",
     spans: [
       {
-        traceId: rootlessTraceId,
+        traceId: missingRootTraceId,
         spanId: fakeSpanId("4b"),
         parentSpanId: fakeSpanId("4a"),
         name: "operation-h",
@@ -151,7 +151,7 @@ export async function openTrace(rowText: string, options?: AppOptions) {
   return app;
 }
 
-export const slowNestedTraces = tracesRequest(
+export const slowNestedTraces = createTracesRequest(
   {
     service: "service-a",
     spans: [

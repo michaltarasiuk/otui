@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 
 import { renderPage } from "#testing/app.tsx";
 import { at } from "#testing/clock.ts";
-import { fakeSpanId, fakeTraceId, tracesRequest } from "#testing/fixtures/otlp.ts";
+import { fakeSpanId, fakeTraceId, createTracesRequest } from "#testing/fixtures/otlp.ts";
 import {
   nestedRootSpanId,
   nestedTraceId,
@@ -36,7 +36,7 @@ test("lists the scope's attributes under its name", async () => {
   const traceId = fakeTraceId("d");
   const app = await renderPage("traces", {
     send: [
-      tracesRequest({
+      createTracesRequest({
         service: "service-a",
         scope: { name: "scope-a", version: "1.0.0", attributes: { "attribute.s": "value-s" } },
         spans: [
@@ -122,7 +122,7 @@ test("selects a span linked within the same trace", async () => {
   const traceId = fakeTraceId("c");
   const app = await renderPage("traces", {
     send: [
-      tracesRequest({
+      createTracesRequest({
         service: "service-a",
         spans: [
           { traceId, spanId: fakeSpanId("ca"), name: "operation-a", start: at(0), end: at(100) },
@@ -176,7 +176,7 @@ test("opens a link once its trace arrives", async () => {
   const linkedSpanId = fakeSpanId("fa");
   const app = await renderPage("traces", {
     send: [
-      tracesRequest({
+      createTracesRequest({
         service: "service-a",
         spans: [
           {
@@ -195,7 +195,7 @@ test("opens a link once its trace arrives", async () => {
   app.press("tab");
 
   await app.receiver.send(
-    tracesRequest({
+    createTracesRequest({
       service: "service-b",
       spans: [
         {
@@ -230,7 +230,7 @@ test("scrolls the span panel down and back up", async () => {
   );
   const app = await renderPage("traces", {
     send: [
-      tracesRequest({
+      createTracesRequest({
         service: "service-a",
         spans: [
           {
@@ -273,7 +273,7 @@ test("selects each link to the same span ID in different traces in turn", async 
   const spanId = fakeSpanId("ea");
   const app = await renderPage("traces", {
     send: [
-      tracesRequest({
+      createTracesRequest({
         service: "service-a",
         spans: [
           {

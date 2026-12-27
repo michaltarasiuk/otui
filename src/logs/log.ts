@@ -3,7 +3,7 @@ import { z } from "zod";
 import { Attributes } from "#telemetry/attributes.ts";
 import { Timestamp } from "#telemetry/timestamp.ts";
 
-import { severityLevel } from "./severity.ts";
+import { getSeverityLevel } from "./severity.ts";
 
 export const Log = z.object({
   log_id: z.string(),
@@ -12,7 +12,7 @@ export const Log = z.object({
   severity: z
     .number()
     .nullable()
-    .transform((severityNumber) => severityLevel(severityNumber)),
+    .transform((severityNumber) => getSeverityLevel(severityNumber)),
   severity_text: z.string().nullable(),
   event_name: z.string().nullable(),
   body: z.string().nullable(),

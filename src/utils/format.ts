@@ -45,7 +45,7 @@ function round(value: number, digits: number) {
   return Math.round(value * factor) / factor;
 }
 
-function inUnits(value: number, units: readonly [Unit, ...Unit[]]) {
+function formatWithUnit(value: number, units: readonly [Unit, ...Unit[]]) {
   const unit =
     units.findLast((unit, i) => {
       const smaller = units[i - 1];
@@ -71,7 +71,7 @@ export function formatFilteredCount(shown: number, total: number, item: string) 
 }
 
 export function formatBytes(bytes: number) {
-  return inUnits(bytes, BYTE_UNITS);
+  return formatWithUnit(bytes, BYTE_UNITS);
 }
 
 export function formatDuration(ms: number) {
@@ -79,7 +79,7 @@ export function formatDuration(ms: number) {
     throw new RangeError(`Duration must not be negative: ${ms}ms`);
   }
   if (round(ms / SECOND_MS, 2) < 60) {
-    return inUnits(ms, DURATION_UNITS);
+    return formatWithUnit(ms, DURATION_UNITS);
   }
   const seconds = Math.round(ms / SECOND_MS);
   if (seconds < 60 * 60) {

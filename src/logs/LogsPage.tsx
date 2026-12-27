@@ -8,7 +8,7 @@ import type { TimeRange } from "#telemetry/timeBuckets.ts";
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
 import { Line } from "#ui/Details.tsx";
 import { HistogramBoundary } from "#ui/histogram/HistogramBoundary.tsx";
-import { timeRangeLabel } from "#ui/histogram/timeColumns.ts";
+import { formatTimeRange } from "#ui/histogram/timeColumns.ts";
 import { fitsHistogram, TimeHistogram } from "#ui/histogram/TimeHistogram.tsx";
 import { useTimeRange } from "#ui/histogram/useTimeRange.ts";
 import { BackKey } from "#ui/keys/BackKey.tsx";
@@ -33,7 +33,7 @@ import { LogDetails } from "./LogDetails.tsx";
 import { logListQuery, logHistogramQuery } from "./logQueries.ts";
 import { LogTable } from "./LogTable.tsx";
 import { isErrorLevel } from "./severity.ts";
-import { severityColor } from "./severityColor.ts";
+import { getSeverityColor } from "./severityColor.ts";
 
 const MIN_SEVERITIES = [undefined, "DEBUG", "INFO", "WARN", "ERROR", "FATAL"] as const;
 type MinSeverity = (typeof MIN_SEVERITIES)[number];
@@ -93,9 +93,9 @@ export function LogsPage() {
             {isDefined(traceId) && <Chip>trace {shortenId(traceId)}</Chip>}
             {isDefined(spanId) && <Chip>span {shortenId(spanId)}</Chip>}
             {isDefined(minSeverity) && (
-              <Chip color={severityColor(minSeverity)}>≥ {minSeverity}</Chip>
+              <Chip color={getSeverityColor(minSeverity)}>≥ {minSeverity}</Chip>
             )}
-            {isDefined(timeRange.selected) && <Chip>{timeRangeLabel(timeRange.selected)}</Chip>}
+            {isDefined(timeRange.selected) && <Chip>{formatTimeRange(timeRange.selected)}</Chip>}
             <Count>{formatFilteredCount(logs.length, totalCount, "log")}</Count>
           </Line>
         </PageHeader>

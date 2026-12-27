@@ -3,9 +3,9 @@ import { expect, test } from "bun:test";
 import { isDefined } from "#utils/isDefined.ts";
 
 import type { Span } from "./span.ts";
-import { diffOperations, diffSpans, selfDelta, hasChanged, type SpanDiff } from "./spanDiff.ts";
+import { diffOperations, diffSpans, getSelfDelta, hasChanged, type SpanDiff } from "./spanDiff.ts";
 
-function span(
+function createSpan(
   span_id: string,
   parent_span_id: string | null,
   depth: number,
@@ -28,9 +28,9 @@ function span(
   };
 }
 
-function repeatedSpans(parentId: string, count: number, durationMs: number) {
+function createRepeatedSpans(parentId: string, count: number, durationMs: number) {
   return Array.from({ length: count }, (_, i) =>
-    span(`${parentId}-q${i}`, parentId, 1, "operation-d", 10 + i, durationMs),
+    createSpan(`${parentId}-q${i}`, parentId, 1, "operation-d", 10 + i, durationMs),
   );
 }
 
@@ -43,14 +43,14 @@ function formatRows(rows: SpanDiff[]) {
 
 test("pairs the spans at the same place in both traces", () => {
   const before = [
-    span("a", null, 0, "operation-a", 0, 100),
-    span("a1", "a", 1, "operation-b", 10, 60),
-    span("a2", "a", 1, "operation-c", 70, 20),
+    createSpan("a", null, 0, "operation-a", 0, 100),
+    createSpan("a1", "a", 1, "operation-b", 10, 60),
+    createSpan("a2", "a", 1, "operation-c", 70, 20),
   ];
   const after = [
-    span("b", null, 0, "operation-a", 0, 300),
-    span("b1", "b", 1, "operation-b", 10, 250),
-    span("b2", "b", 1, "operation-c", 270, 20),
+    createSpan("b", null, 0, "operation-a", 0, 300),
+    createSpan("b1", "b", 1, "operation-b", 10, 250),
+    createSpan("b2", "b", 1, "operation-c", 270, 20),
   ];
 
   expect(formatRows(diffSpans(before, after))).toEqual([
@@ -61,8 +61,14 @@ test("pairs the spans at the same place in both traces", () => {
 });
 
 test("pairs repeated siblings in order and keeps the extra ones apart", () => {
-  const before = [span("a", null, 0, "operation-a", 0, 50), ...repeatedSpans("a", 2, 5)];
-  const after = [span("b", null, 0, "operation-a", 0, 200), ...repeatedSpans("b", 4, 5)];
+  const before = [
+    createSpan("a", null, 0, "operation-a", 0, 50),
+    ...createRepeatedSpans("a", 2, 5),
+  ];
+  const after = [
+    createSpan("b", null, 0, "operation-a", 0, 200),
+    ...createRepeatedSpans("b", 4, 5),
+  ];
 
   expect(formatRows(diffSpans(before, after))).toEqual([
     "operation-a 50 → 200",
@@ -75,11 +81,11 @@ test("pairs repeated siblings in order and keeps the extra ones apart", () => {
 
 test("adds or removes the whole subtree of a span only one trace has", () => {
   const before = [
-    span("a", null, 0, "operation-a", 0, 100),
-    span("a1", "a", 1, "operation-b", 10, 60),
-    span("a2", "a1", 2, "operation-d", 20, 40),
+    createSpan("a", null, 0, "operation-a", 0, 100),
+    createSpan("a1", "a", 1, "operation-b", 10, 60),
+    createSpan("a2", "a1", 2, "operation-d", 20, 40),
   ];
-  const after = [span("b", null, 0, "operation-a", 0, 30)];
+  const after = [createSpan("b", null, 0, "operation-a", 0, 30)];
 
   expect(formatRows(diffSpans(before, after))).toEqual([
     "operation-a 100 → 30",
@@ -90,12 +96,12 @@ test("adds or removes the whole subtree of a span only one trace has", () => {
 
 test("pairs spans whose parent never arrived as roots", () => {
   const before = [
-    span("a", null, 0, "operation-a", 0, 100),
-    span("c", "missing-a", 0, "operation-e", 120, 9),
+    createSpan("a", null, 0, "operation-a", 0, 100),
+    createSpan("c", "missing-a", 0, "operation-e", 120, 9),
   ];
   const after = [
-    span("b", null, 0, "operation-a", 0, 100),
-    span("d", "missing-b", 0, "operation-e", 110, 7),
+    createSpan("b", null, 0, "operation-a", 0, 100),
+    createSpan("d", "missing-b", 0, "operation-e", 110, 7),
   ];
 
   expect(formatRows(diffSpans(before, after))).toEqual([
@@ -105,8 +111,14 @@ test("pairs spans whose parent never arrived as roots", () => {
 });
 
 test("keeps each row's ID when the traces swap sides", () => {
-  const before = [span("a", null, 0, "operation-a", 0, 50), ...repeatedSpans("a", 1, 5)];
-  const after = [span("b", null, 0, "operation-a", 0, 200), ...repeatedSpans("b", 3, 5)];
+  const before = [
+    createSpan("a", null, 0, "operation-a", 0, 50),
+    ...createRepeatedSpans("a", 1, 5),
+  ];
+  const after = [
+    createSpan("b", null, 0, "operation-a", 0, 200),
+    ...createRepeatedSpans("b", 3, 5),
+  ];
 
   const ids = diffSpans(before, after).map((row) => row.id);
   const reversed = diffSpans(after, before).map((row) => row.id);
@@ -118,15 +130,15 @@ test("keeps each row's ID when the traces swap sides", () => {
 test("counts a span as changed when only one trace has it or it moved by more than a tenth", () => {
   const [root, same, slower, added] = diffSpans(
     [
-      span("a", null, 0, "operation-a", 0, 100),
-      span("a1", "a", 1, "operation-b", 0, 100),
-      span("a2", "a", 1, "operation-c", 0, 100),
+      createSpan("a", null, 0, "operation-a", 0, 100),
+      createSpan("a1", "a", 1, "operation-b", 0, 100),
+      createSpan("a2", "a", 1, "operation-c", 0, 100),
     ],
     [
-      span("b", null, 0, "operation-a", 0, 105),
-      span("b1", "b", 1, "operation-b", 0, 105),
-      span("b2", "b", 1, "operation-c", 1, 150),
-      span("b3", "b", 1, "operation-f", 2, 1),
+      createSpan("b", null, 0, "operation-a", 0, 105),
+      createSpan("b1", "b", 1, "operation-b", 0, 105),
+      createSpan("b2", "b", 1, "operation-c", 1, 150),
+      createSpan("b3", "b", 1, "operation-f", 2, 1),
     ],
   );
 
@@ -136,13 +148,19 @@ test("counts a span as changed when only one trace has it or it moved by more th
     true,
     true,
   ]);
-  expect(selfDelta(slower!)).toBe(50);
-  expect(selfDelta(added!)).toBe(1);
+  expect(getSelfDelta(slower!)).toBe(50);
+  expect(getSelfDelta(added!)).toBe(1);
 });
 
 test("sums each operation's self time in both traces, biggest change first", () => {
-  const before = [span("a", null, 0, "operation-a", 0, 50), ...repeatedSpans("a", 2, 5)];
-  const after = [span("b", null, 0, "operation-a", 0, 60), ...repeatedSpans("b", 40, 5)];
+  const before = [
+    createSpan("a", null, 0, "operation-a", 0, 50),
+    ...createRepeatedSpans("a", 2, 5),
+  ];
+  const after = [
+    createSpan("b", null, 0, "operation-a", 0, 60),
+    ...createRepeatedSpans("b", 40, 5),
+  ];
 
   expect(diffOperations(before, after)).toEqual([
     {

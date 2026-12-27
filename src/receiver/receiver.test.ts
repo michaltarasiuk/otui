@@ -6,14 +6,19 @@ import type { DuckDBConnection } from "@duckdb/node-api";
 import { z } from "zod";
 
 import { fakeTimers } from "#testing/clock.ts";
-import { silenceConsoleError } from "#testing/console.ts";
-import { logsRequest, metricsRequest, TEMPORALITY, tracesRequest } from "#testing/fixtures/otlp.ts";
-import { freePortPair, LOOPBACK_HOST } from "#testing/freePort.ts";
+import { hideConsoleErrors } from "#testing/console.ts";
+import {
+  createLogsRequest,
+  createMetricsRequest,
+  TEMPORALITY,
+  createTracesRequest,
+} from "#testing/fixtures/otlp.ts";
+import { getFreePortPair, LOCALHOST } from "#testing/freePort.ts";
 import { pollUntil } from "#testing/poll.ts";
 import { startTestReceiver, type TestReceiver } from "#testing/receiver.ts";
 import { UserError } from "#utils/error.ts";
 
-import { PRUNE_INTERVAL_MS, startReceiver } from "./receiver.ts";
+import { CLEANUP_INTERVAL_MS, startReceiver } from "./receiver.ts";
 
 const TABLES = [
   "otlp_traces",
@@ -33,11 +38,16 @@ const LOG_BATCH_SIZE = 5000;
 async function sendTelemetry(receiver: TestReceiver, time: Date) {
   const end = new Date(time.getTime() + 1);
   await receiver.send(
-    tracesRequest({ service: "service-a", spans: [{ name: "operation-a", start: time, end }] }),
+    createTracesRequest({
+      service: "service-a",
+      spans: [{ name: "operation-a", start: time, end }],
+    }),
   );
-  await receiver.send(logsRequest({ service: "service-a", logs: [{ time, body: "message-a" }] }));
   await receiver.send(
-    metricsRequest({
+    createLogsRequest({ service: "service-a", logs: [{ time, body: "message-a" }] }),
+  );
+  await receiver.send(
+    createMetricsRequest({
       service: "service-a",
       metrics: [
         { name: "metric.a", gauge: [{ time, value: 4 }] },
@@ -64,7 +74,7 @@ async function sendTelemetry(receiver: TestReceiver, time: Date) {
   );
 }
 
-function randomLog() {
+function createRandomLog() {
   const uuids = Array.from({ length: 4 }, () => crypto.randomUUID());
   return `message-a ${uuids.join(" ")}`;
 }
@@ -77,16 +87,16 @@ async function sendLogBatches(receiver: TestReceiver) {
   );
   for (const time of times) {
     await receiver.send(
-      logsRequest({
+      createLogsRequest({
         service: "service-a",
-        logs: Array.from({ length: LOG_BATCH_SIZE }, () => ({ time, body: randomLog() })),
+        logs: Array.from({ length: LOG_BATCH_SIZE }, () => ({ time, body: createRandomLog() })),
       }),
     );
   }
   return times;
 }
 
-async function logCountAt(connection: DuckDBConnection, time: Date) {
+async function getLogCountAt(connection: DuckDBConnection, time: Date) {
   const reader = await connection.runAndReadAll(
     "SELECT count(*)::INTEGER FROM otlp_logs WHERE epoch_ms(time_unix_nano) = $timeMs",
     { timeMs: time.getTime() },
@@ -94,7 +104,7 @@ async function logCountAt(connection: DuckDBConnection, time: Date) {
   return z.number().parse(reader.value(0, 0));
 }
 
-async function rowCounts(connection: DuckDBConnection) {
+async function getRowCounts(connection: DuckDBConnection) {
   const reader = await connection.runAndReadAll(
     TABLES.map(
       (table) => `SELECT '${table}' AS name, count(*)::INTEGER AS rows FROM ${table}`,
@@ -105,31 +115,31 @@ async function rowCounts(connection: DuckDBConnection) {
     .parse(Object.fromEntries(reader.getRowObjectsJS().map(({ name, rows }) => [name, rows])));
 }
 
-async function tableMemoryBytes(connection: DuckDBConnection) {
+async function getTableMemoryBytes(connection: DuckDBConnection) {
   const reader = await connection.runAndReadAll(
     "SELECT memory_usage_bytes::INTEGER FROM duckdb_memory() WHERE tag = 'IN_MEMORY_TABLE'",
   );
   return z.number().parse(reader.value(0, 0));
 }
 
-async function spillDirectory(connection: DuckDBConnection) {
+async function getTempDirectory(connection: DuckDBConnection) {
   const reader = await connection.runAndReadAll("SELECT current_setting('temp_directory')");
   return z.string().parse(reader.value(0, 0));
 }
 
-function rowsPerTable(rows: number) {
+function getRowsPerTable(rows: number) {
   return Object.fromEntries(TABLES.map((table) => [table, rows]));
 }
 
-function triggerPrune() {
-  jest.advanceTimersByTime(PRUNE_INTERVAL_MS);
+function triggerCleanup() {
+  jest.advanceTimersByTime(CLEANUP_INTERVAL_MS);
   jest.useRealTimers();
 }
 
-function pruneAndWaitFor(connection: DuckDBConnection, expected: Record<string, number>) {
-  triggerPrune();
+function cleanUpAndWaitFor(connection: DuckDBConnection, expected: Record<string, number>) {
+  triggerCleanup();
   return pollUntil(
-    () => rowCounts(connection),
+    () => getRowCounts(connection),
     (counts) => Bun.deepEquals(counts, expected),
   );
 }
@@ -147,7 +157,7 @@ test("stores every signal where its connections can query it", async () => {
 
   await sendTelemetry(receiver, new Date());
 
-  expect(await rowCounts(connection)).toEqual(rowsPerTable(1));
+  expect(await getRowCounts(connection)).toEqual(getRowsPerTable(1));
 });
 
 test("drops telemetry older than the retention period", async () => {
@@ -158,9 +168,9 @@ test("drops telemetry older than the retention period", async () => {
   await sendTelemetry(receiver, new Date(Date.now() - 2 * RETENTION_MS));
   await sendTelemetry(receiver, new Date());
 
-  expect(await rowCounts(connection)).toEqual(rowsPerTable(2));
+  expect(await getRowCounts(connection)).toEqual(getRowsPerTable(2));
 
-  expect(await pruneAndWaitFor(connection, rowsPerTable(1))).toEqual(rowsPerTable(1));
+  expect(await cleanUpAndWaitFor(connection, getRowsPerTable(1))).toEqual(getRowsPerTable(1));
 });
 
 test("drops logs by their observed time when they have no time", async () => {
@@ -169,7 +179,7 @@ test("drops logs by their observed time when they have no time", async () => {
   const connection = await receiver.connect();
 
   await receiver.send(
-    logsRequest({
+    createLogsRequest({
       service: "service-a",
       logs: [
         { observedTime: new Date(Date.now() - 2 * RETENTION_MS), body: "message-a" },
@@ -178,8 +188,8 @@ test("drops logs by their observed time when they have no time", async () => {
     }),
   );
 
-  const expected = { ...rowsPerTable(0), otlp_logs: 1 };
-  expect(await pruneAndWaitFor(connection, expected)).toEqual(expected);
+  const expected = { ...getRowsPerTable(0), otlp_logs: 1 };
+  expect(await cleanUpAndWaitFor(connection, expected)).toEqual(expected);
 });
 
 test("drops logs that have neither a time nor an observed time", async () => {
@@ -187,31 +197,31 @@ test("drops logs that have neither a time nor an observed time", async () => {
   await using receiver = await startTestReceiver({ retentionMs: RETENTION_MS });
   const connection = await receiver.connect();
 
-  await receiver.send(logsRequest({ service: "service-a", logs: [{ body: "message-a" }] }));
+  await receiver.send(createLogsRequest({ service: "service-a", logs: [{ body: "message-a" }] }));
 
-  expect(await pruneAndWaitFor(connection, rowsPerTable(0))).toEqual(rowsPerTable(0));
+  expect(await cleanUpAndWaitFor(connection, getRowsPerTable(0))).toEqual(getRowsPerTable(0));
 });
 
-test("releases the memory of pruned telemetry", async () => {
+test("releases the memory of deleted telemetry", async () => {
   fakeTimers();
   await using receiver = await startTestReceiver({ retentionMs: RETENTION_MS });
   const connection = await receiver.connect();
   const expiredTime = new Date(Date.now() - 2 * RETENTION_MS);
 
   await receiver.send(
-    logsRequest({
+    createLogsRequest({
       service: "service-a",
       logs: Array.from({ length: 10_000 }, (_, i) => ({ time: expiredTime, body: `message-${i}` })),
     }),
   );
 
-  expect(await tableMemoryBytes(connection)).toBeGreaterThan(0);
+  expect(await getTableMemoryBytes(connection)).toBeGreaterThan(0);
 
-  triggerPrune();
+  triggerCleanup();
 
   expect(
     await pollUntil(
-      () => tableMemoryBytes(connection),
+      () => getTableMemoryBytes(connection),
       (bytes) => bytes === 0,
     ),
   ).toBe(0);
@@ -224,8 +234,8 @@ test("accepts telemetry beyond its memory limit", async () => {
 
   await sendLogBatches(receiver);
 
-  expect(await rowCounts(connection)).toEqual({
-    ...rowsPerTable(0),
+  expect(await getRowCounts(connection)).toEqual({
+    ...getRowsPerTable(0),
     otlp_logs: LOG_BATCH_COUNT * LOG_BATCH_SIZE,
   });
 });
@@ -239,21 +249,21 @@ test("drops the oldest telemetry when it gets close to the memory limit", async 
   const oldest = times.at(0)!;
   const newest = times.at(-1)!;
 
-  triggerPrune();
+  triggerCleanup();
 
   expect(
     await pollUntil(
-      () => logCountAt(connection, oldest),
+      () => getLogCountAt(connection, oldest),
       (count) => count === 0,
     ),
   ).toBe(0);
-  expect(await logCountAt(connection, newest)).toBe(LOG_BATCH_SIZE);
+  expect(await getLogCountAt(connection, newest)).toBe(LOG_BATCH_SIZE);
 });
 
 test("spills to a temporary directory only while it needs one", async () => {
   fakeTimers();
   const receiver = await startTestReceiver({ memoryLimitBytes: MEMORY_LIMIT_BYTES });
-  const directory = await spillDirectory(await receiver.connect());
+  const directory = await getTempDirectory(await receiver.connect());
 
   expect(directory).toStartWith(tmpdir());
   expect(existsSync(directory)).toBe(false);
@@ -267,21 +277,21 @@ test("spills to a temporary directory only while it needs one", async () => {
   expect(existsSync(directory)).toBe(false);
 });
 
-test("reports a failed prune and keeps running", async () => {
+test("reports a failed cleanup and keeps running", async () => {
   fakeTimers();
-  const consoleError = silenceConsoleError();
+  const consoleError = hideConsoleErrors();
   await using receiver = await startTestReceiver({ retentionMs: RETENTION_MS });
   const connection = await receiver.connect();
 
   await connection.run("DROP TABLE otlp_traces");
 
-  triggerPrune();
+  triggerCleanup();
 
   await pollUntil(
     () => consoleError.mock.calls.length,
     (callCount) => callCount > 0,
   );
-  expect(consoleError).toHaveBeenCalledWith("Failed to prune telemetry", expect.any(Error));
+  expect(consoleError).toHaveBeenCalledWith("Failed to clean up telemetry", expect.any(Error));
 });
 
 test("deletes all telemetry when cleared", async () => {
@@ -291,7 +301,7 @@ test("deletes all telemetry when cleared", async () => {
 
   await receiver.clear();
 
-  expect(await rowCounts(connection)).toEqual(rowsPerTable(0));
+  expect(await getRowCounts(connection)).toEqual(getRowsPerTable(0));
 });
 
 test("closes its connections and stops listening when disposed", async () => {
@@ -311,7 +321,7 @@ test("names the ports when it can't listen on them", async () => {
   const { port: grpcPort } = new URL(receiver.grpcUrl);
 
   const error = await startReceiver({
-    host: LOOPBACK_HOST,
+    host: LOCALHOST,
     httpPort: Number(httpPort),
     grpcPort: Number(grpcPort),
     retentionMs: RETENTION_MS,
@@ -322,15 +332,15 @@ test("names the ports when it can't listen on them", async () => {
   expect(error).toHaveProperty(
     "message",
     expect.stringContaining(
-      `couldn't listen on ${LOOPBACK_HOST}:${httpPort} and ${LOOPBACK_HOST}:${grpcPort}`,
+      `couldn't listen on ${LOCALHOST}:${httpPort} and ${LOCALHOST}:${grpcPort}`,
     ),
   );
 });
 
 test("suggests other ports when only the HTTP port is taken", async () => {
-  const [httpPort, grpcPort] = freePortPair();
+  const [httpPort, grpcPort] = getFreePortPair();
   using _server = Bun.serve({
-    hostname: LOOPBACK_HOST,
+    hostname: LOCALHOST,
     port: httpPort,
     fetch() {
       return new Response();
@@ -338,7 +348,7 @@ test("suggests other ports when only the HTTP port is taken", async () => {
   });
 
   const error = await startReceiver({
-    host: LOOPBACK_HOST,
+    host: LOCALHOST,
     httpPort,
     grpcPort,
     retentionMs: RETENTION_MS,
@@ -350,10 +360,10 @@ test("suggests other ports when only the HTTP port is taken", async () => {
 });
 
 test("reports the ports only when another receiver is using them", async () => {
-  const [httpPort, grpcPort] = freePortPair();
+  const [httpPort, grpcPort] = getFreePortPair();
 
   const error = await startReceiver({
-    host: LOOPBACK_HOST,
+    host: LOCALHOST,
     httpPort,
     grpcPort,
     retentionMs: RETENTION_MS,
@@ -364,7 +374,7 @@ test("reports the ports only when another receiver is using them", async () => {
   expect(error).toHaveProperty(
     "message",
     expect.stringContaining(
-      `couldn't start the OTLP receiver on ${LOOPBACK_HOST}:${httpPort} and ${LOOPBACK_HOST}:${grpcPort}\n`,
+      `couldn't start the OTLP receiver on ${LOCALHOST}:${httpPort} and ${LOCALHOST}:${grpcPort}\n`,
     ),
   );
   expect(error).toHaveProperty("message", expect.not.stringContaining("--http-port"));

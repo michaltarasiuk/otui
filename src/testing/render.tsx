@@ -41,7 +41,7 @@ export async function render(node: React.ReactNode, size: Size) {
 
 export async function mount(node: React.ReactNode, size: Size) {
   const setup = await createTestRenderer({ ...RENDERER_CONFIG, ...size, kittyKeyboard: true });
-  const { keymap, diagnostics } = createTestKeymap(setup.renderer);
+  const { keymap, problems } = createTestKeymap(setup.renderer);
   const root = createRoot(setup.renderer);
   root.render(
     <StrictMode>
@@ -95,7 +95,7 @@ export async function mount(node: React.ReactNode, size: Size) {
 
   function waitFor(
     isMatch: (frame: Frame) => boolean,
-    expected = `a frame matching ${functionName(isMatch)}`,
+    expected = `a frame matching ${getFunctionName(isMatch)}`,
   ) {
     return waitUntil(() => new Frame(setup.captureCharFrame()), isMatch, expected);
   }
@@ -104,13 +104,13 @@ export async function mount(node: React.ReactNode, size: Size) {
     return waitFor((frame) => frame.text.includes(text), `text ${JSON.stringify(text)}`);
   }
 
-  async function selection() {
+  async function getSelection() {
     return (await captureStyles()).selection;
   }
 
   async function waitForSelection(text: string, { line }: SelectionOptions = {}) {
     const selected = await waitUntil(
-      selection,
+      getSelection,
       (selected) => selected.text.includes(text) && (!isDefined(line) || selected.line === line),
       isDefined(line)
         ? `a selected row containing "${text}" on line ${line}`
@@ -120,14 +120,14 @@ export async function mount(node: React.ReactNode, size: Size) {
   }
 
   async function selectRow(text: string) {
-    let selected = await waitUntil(selection, () => true, "a selected row");
+    let selected = await waitUntil(getSelection, () => true, "a selected row");
     while (!selected.text.includes(text)) {
       const target = (await captureStyles()).nearestLineOf(text, selected.line);
       const direction = target < selected.line ? "up" : "down";
       const prevText = selected.text;
       press(direction);
       selected = await waitUntil(
-        selection,
+        getSelection,
         (next) => next.text !== prevText,
         `the selection to move ${direction} from "${prevText}" toward "${text}"`,
       );
@@ -141,8 +141,8 @@ export async function mount(node: React.ReactNode, size: Size) {
     } finally {
       await setup.dispose();
     }
-    if (diagnostics.length > 0) {
-      throw new Error(`Keymap reported:\n${diagnostics.join("\n")}`);
+    if (problems.length > 0) {
+      throw new Error(`Keymap reported:\n${problems.join("\n")}`);
     }
   }
 
@@ -161,7 +161,7 @@ export async function mount(node: React.ReactNode, size: Size) {
   return { screen, unmount };
 }
 
-function functionName(isMatch: (frame: Frame) => boolean) {
+function getFunctionName(isMatch: (frame: Frame) => boolean) {
   return isMatch.name === "" ? isMatch.toString() : isMatch.name;
 }
 
@@ -174,9 +174,9 @@ function createTestKeymap(renderer: CliRenderer) {
   registerUnresolvedCommandWarnings(keymap);
   registerDeadBindingWarnings(keymap);
 
-  const diagnostics: string[] = [];
-  keymap.on("warning", ({ message }) => diagnostics.push(message));
-  keymap.on("error", ({ message }) => diagnostics.push(message));
+  const problems: string[] = [];
+  keymap.on("warning", ({ message }) => problems.push(message));
+  keymap.on("error", ({ message }) => problems.push(message));
 
-  return { keymap, diagnostics };
+  return { keymap, problems };
 }

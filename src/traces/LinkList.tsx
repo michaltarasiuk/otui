@@ -5,7 +5,7 @@ import type { TableState } from "#ui/table/useTable.ts";
 
 import type { Span, SpanLink } from "./span.ts";
 
-function linkLabel(link: SpanLink, traceId: string) {
+function getLinkLabel(link: SpanLink, traceId: string) {
   const ids = `${link.trace_id} ${link.span_id}`;
   if (link.trace_id === traceId) {
     return `${ids} (this trace)`;
@@ -13,7 +13,7 @@ function linkLabel(link: SpanLink, traceId: string) {
   return link.is_trace_stored ? ids : `${ids} (not stored)`;
 }
 
-export function linkKey(link: SpanLink) {
+export function getLinkKey(link: SpanLink) {
   return `${link.trace_id} ${link.span_id}`;
 }
 
@@ -42,7 +42,7 @@ export function LinkList({ traceId, table }: LinkListProps) {
       cell(link) {
         return (
           <>
-            <Cell muted={!link.is_trace_stored}>{linkLabel(link, traceId)}</Cell>
+            <Cell muted={!link.is_trace_stored}>{getLinkLabel(link, traceId)}</Cell>
             {link.attributes.length > 0 && (
               <box paddingLeft={2}>
                 <KeyValueList entries={link.attributes} />

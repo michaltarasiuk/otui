@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import { MouseButton } from "@opentui/core";
 
 import { render } from "#testing/render.tsx";
-import { DEFAULT_COLOR, hex } from "#testing/styledFrame.ts";
+import { DEFAULT_COLOR, toHex } from "#testing/styledFrame.ts";
 import { FocusScope } from "#ui/keys/Focus.tsx";
 import { THEME } from "#ui/theme.ts";
 
@@ -64,7 +64,7 @@ function TestTable({ columns = [NAME_COLUMN, COUNT_COLUMN], sort }: TestTablePro
   return <Table table={table} columns={columns} sort={sort} />;
 }
 
-function fixedColumn(id: string, hideOrder?: number): Column<Row> {
+function createFixedColumn(id: string, hideOrder?: number): Column<Row> {
   return {
     id,
     header: id,
@@ -96,7 +96,12 @@ test.each([
   { width: 17, header: "b" },
   { width: 3, header: "b" },
 ])("shows columns $header when $width wide", async ({ width, header }) => {
-  const columns = [fixedColumn("a", 2), fixedColumn("b"), fixedColumn("c", 1), fixedColumn("d", 2)];
+  const columns = [
+    createFixedColumn("a", 2),
+    createFixedColumn("b"),
+    createFixedColumn("c", 1),
+    createFixedColumn("d", 2),
+  ];
   const screen = await render(<TestTable columns={columns} />, { width, height: 4 });
 
   const frame = await screen.waitForText("b");
@@ -139,10 +144,10 @@ test("highlights the selected row, its muted text included", async () => {
 
   const selected = frame.line("operation-a");
   expect(selected.text).toBe("operation-a muted 1");
-  expect(new Set(selected.spans.map((span) => hex(span.fg)))).toEqual(
+  expect(new Set(selected.spans.map((span) => toHex(span.fg)))).toEqual(
     new Set([THEME.textSelected]),
   );
-  expect(new Set(selected.spans.map((span) => hex(span.bg)))).toEqual(
+  expect(new Set(selected.spans.map((span) => toHex(span.bg)))).toEqual(
     new Set([THEME.backgroundSelected]),
   );
   const other = frame.line("operation-b");

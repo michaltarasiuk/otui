@@ -5,8 +5,8 @@ import { z } from "zod";
 import { readSpanContent, readSpans } from "#traces/traceData.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
-import { AttributeObject, attributeObject } from "./attributes.ts";
-import { READ_ONLY, toolResultJson } from "./tool.ts";
+import { AttributeObject, toAttributeObject } from "./attributes.ts";
+import { READ_ONLY, createJsonResult } from "./tool.ts";
 
 const Input = z.strictObject({
   trace_id: z.string().describe("ID of the span's trace"),
@@ -67,7 +67,7 @@ export function registerGetSpanTool(server: McpServer, connection: DuckDBConnect
         );
       }
 
-      return toolResultJson({
+      return createJsonResult({
         span_id: span.span_id,
         name: span.name,
         service_name: span.service_name,
@@ -78,20 +78,20 @@ export function registerGetSpanTool(server: McpServer, connection: DuckDBConnect
         scope: {
           name: content.scope_name,
           version: content.scope_version,
-          attributes: attributeObject(content.scope_attributes),
+          attributes: toAttributeObject(content.scope_attributes),
         },
-        attributes: attributeObject(content.attributes),
-        resource: attributeObject(content.resource_attributes),
+        attributes: toAttributeObject(content.attributes),
+        resource: toAttributeObject(content.resource_attributes),
         events: content.events.map((event) => ({
           name: event.name,
           offset_ms: event.offset_ms,
-          attributes: attributeObject(event.attributes),
+          attributes: toAttributeObject(event.attributes),
         })),
         links: content.links.map((link) => ({
           trace_id: link.trace_id,
           span_id: link.span_id,
           stored: link.is_trace_stored,
-          attributes: attributeObject(link.attributes),
+          attributes: toAttributeObject(link.attributes),
         })),
       });
     },

@@ -11,7 +11,7 @@ import { RouterContext } from "#ui/router.tsx";
 import { isDefined } from "#utils/isDefined.ts";
 
 import { ConsoleKey } from "./ConsoleKey.tsx";
-import { activeHelp, type HelpEntry, HelpOverlay } from "./HelpOverlay.tsx";
+import { getHelpEntries, type HelpEntry, HelpOverlay } from "./HelpOverlay.tsx";
 import { PageOutlet } from "./PageOutlet.tsx";
 import { type AppRegion, RegionKeys } from "./RegionKeys.tsx";
 import { useAppRouter } from "./router.ts";
@@ -56,7 +56,7 @@ export function Shell({ status, onClear }: ShellProps) {
       {region === "tabs" && <TabKeys active={tab} onSelect={(next) => appRouter.selectTab(next)} />}
       <PauseKey />
       <RegionKeys region={region} onChange={(next) => setRegion(next)} />
-      <Key name="?" global onPress={() => setHelp(activeHelp(keymap))}>
+      <Key name="?" global onPress={() => setHelp(getHelpEntries(keymap))}>
         help
       </Key>
       <Key

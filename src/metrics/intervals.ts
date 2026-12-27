@@ -16,15 +16,15 @@ interface TimedPoint {
   start_time: number | null;
 }
 
-function sameStart(a: TimedPoint, b: TimedPoint) {
+function hasSameStart(a: TimedPoint, b: TimedPoint) {
   return a.start_time === b.start_time;
 }
 
-function intervalsOf<T extends TimedPoint, U>(
+function toIntervals<T extends TimedPoint, U>(
   points: T[],
   delta: boolean,
-  ownValue: (point: T) => U,
-  increaseSince: (point: T, prevPoint: T) => U | undefined,
+  getValue: (point: T) => U,
+  getIncrease: (point: T, prevPoint: T) => U | undefined,
 ) {
   const intervals: Interval<U>[] = [];
 
@@ -35,7 +35,7 @@ function intervalsOf<T extends TimedPoint, U>(
       if (!isDefined(prevPoint)) {
         continue;
       }
-      const increase = sameStart(point, prevPoint) ? increaseSince(point, prevPoint) : undefined;
+      const increase = hasSameStart(point, prevPoint) ? getIncrease(point, prevPoint) : undefined;
       if (isDefined(increase)) {
         intervals.push({ start: prevPoint.time, end, value: increase });
         continue;
@@ -43,15 +43,15 @@ function intervalsOf<T extends TimedPoint, U>(
     }
     const start = Math.max(point.start_time ?? -Infinity, prevPoint?.time ?? -Infinity);
     if (Number.isFinite(start) && start < end) {
-      intervals.push({ start, end, value: ownValue(point) });
+      intervals.push({ start, end, value: getValue(point) });
     }
   }
 
   return intervals;
 }
 
-export function counterIntervals(points: NumberPoint[], delta: boolean) {
-  return intervalsOf(
+export function getCounterIntervals(points: NumberPoint[], delta: boolean) {
+  return toIntervals(
     points,
     delta,
     (point) => point.value,
@@ -60,8 +60,8 @@ export function counterIntervals(points: NumberPoint[], delta: boolean) {
   );
 }
 
-export function distributionIntervals(points: DistributionPoint[], delta: boolean) {
-  return intervalsOf<DistributionPoint, Distribution>(
+export function getDistributionIntervals(points: DistributionPoint[], delta: boolean) {
+  return toIntervals<DistributionPoint, Distribution>(
     points,
     delta,
     (point) => point.distribution,
@@ -72,11 +72,11 @@ export function distributionIntervals(points: DistributionPoint[], delta: boolea
   );
 }
 
-export function perSecond(interval: Interval<number>) {
+export function getRatePerSecond(interval: Interval<number>) {
   return (interval.value * SECOND_MS) / (interval.end - interval.start);
 }
 
-export function latestRate(metric: Metric, points: NumberPoint[]) {
-  const latest = counterIntervals(points, isDelta(metric)).at(-1);
-  return isDefined(latest) ? perSecond(latest) : undefined;
+export function getLatestRate(metric: Metric, points: NumberPoint[]) {
+  const latest = getCounterIntervals(points, isDelta(metric)).at(-1);
+  return isDefined(latest) ? getRatePerSecond(latest) : undefined;
 }

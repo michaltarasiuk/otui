@@ -2,13 +2,13 @@ import { describe, expect, test } from "bun:test";
 
 import {
   addDistributions,
-  bucketsOf,
+  toBuckets,
   limitBuckets,
   type Distribution,
-  explicitBuckets,
-  exponentialBuckets,
+  createExplicitBuckets,
+  createExponentialBuckets,
   hasNegativeCounts,
-  quantile,
+  getQuantile,
   subtractDistributions,
 } from "./distribution.ts";
 
@@ -25,7 +25,7 @@ function explicit(bounds: number[], counts: number[], stats: Stats = {}): Distri
     min: undefined,
     max: undefined,
     ...stats,
-    buckets: explicitBuckets(bounds, counts),
+    buckets: createExplicitBuckets(bounds, counts),
   };
 }
 
@@ -39,7 +39,7 @@ function exponential(
     ...stats
   }: Stats & { negative?: Record<number, number>; zeroCount?: number; zeroThreshold?: number } = {},
 ): Distribution {
-  function indexedCounts(counts: Record<number, number>) {
+  function createIndexedCounts(counts: Record<number, number>) {
     return Object.entries(counts).map(([index, count]) => ({ index: Number(index), count }));
   }
 
@@ -49,19 +49,19 @@ function exponential(
     min: undefined,
     max: undefined,
     ...stats,
-    buckets: exponentialBuckets({
+    buckets: createExponentialBuckets({
       scale,
       zeroCount,
       zeroThreshold,
-      positive: indexedCounts(positive),
-      negative: indexedCounts(negative),
+      positive: createIndexedCounts(positive),
+      negative: createIndexedCounts(negative),
     }),
   };
 }
 
-describe("bucketsOf", () => {
+describe("toBuckets", () => {
   test("opens the first and last explicit buckets to infinity", () => {
-    expect(bucketsOf(explicit([10, 20], [1, 2, 3]))).toEqual([
+    expect(toBuckets(explicit([10, 20], [1, 2, 3]))).toEqual([
       { lower: -Infinity, upper: 10, count: 1 },
       { lower: 10, upper: 20, count: 2 },
       { lower: 20, upper: Infinity, count: 3 },
@@ -71,7 +71,7 @@ describe("bucketsOf", () => {
   test("orders exponential buckets from negative through zero to positive", () => {
     const distribution = exponential(0, { 0: 2, 2: 3 }, { negative: { 0: 4 }, zeroCount: 1 });
 
-    expect(bucketsOf(distribution)).toEqual([
+    expect(toBuckets(distribution)).toEqual([
       { lower: -2, upper: -1, count: 4 },
       { lower: -0, upper: 0, count: 1 },
       { lower: 1, upper: 2, count: 2 },
@@ -81,48 +81,48 @@ describe("bucketsOf", () => {
   });
 
   test("widens the zero bucket to the zero threshold", () => {
-    const [, zero] = bucketsOf(exponential(0, {}, { negative: { 0: 1 }, zeroThreshold: 0.5 }));
+    const [, zero] = toBuckets(exponential(0, {}, { negative: { 0: 1 }, zeroThreshold: 0.5 }));
 
     expect(zero).toEqual({ lower: -0.5, upper: 0.5, count: 0 });
   });
 });
 
-describe("quantile", () => {
+describe("getQuantile", () => {
   const distribution = explicit([10, 20, 50], [0, 4, 4, 2], { min: 12, max: 80 });
 
   test("interpolates inside the bucket that holds the rank", () => {
-    expect(quantile(distribution, 0.5)).toBe(27.5);
-    expect(quantile(distribution, 0.95)).toBe(72.5);
+    expect(getQuantile(distribution, 0.5)).toBe(27.5);
+    expect(getQuantile(distribution, 0.95)).toBe(72.5);
   });
 
   test("keeps quantiles between the recorded min and max", () => {
-    expect(quantile(distribution, 0)).toBe(12);
-    expect(quantile(distribution, 1)).toBe(80);
+    expect(getQuantile(distribution, 0)).toBe(12);
+    expect(getQuantile(distribution, 1)).toBe(80);
   });
 
-  test("uses the finite edge of an unbounded bucket without a recorded extreme", () => {
-    expect(quantile(explicit([10, 20, 50], [0, 4, 4, 2]), 0.95)).toBe(50);
-    expect(quantile(explicit([10], [4, 0]), 0.5)).toBe(10);
+  test("uses the finite edge of an unbounded bucket without a recorded min or max", () => {
+    expect(getQuantile(explicit([10, 20, 50], [0, 4, 4, 2]), 0.95)).toBe(50);
+    expect(getQuantile(explicit([10], [4, 0]), 0.5)).toBe(10);
   });
 
   test("has no quantile for an empty distribution", () => {
-    expect(quantile(explicit([10], [0, 0]), 0.5)).toBeUndefined();
+    expect(getQuantile(explicit([10], [0, 0]), 0.5)).toBeUndefined();
   });
 
   test("has no quantile for a single unbounded bucket", () => {
-    expect(quantile(explicit([], [5]), 0.5)).toBeUndefined();
+    expect(getQuantile(explicit([], [5]), 0.5)).toBeUndefined();
   });
 
   test("interpolates exponential buckets", () => {
-    expect(quantile(exponential(0, { 1: 4 }), 0.5)).toBe(3);
-    expect(quantile(exponential(0, { 1: 4 }, { max: 3.5 }), 1)).toBe(3.5);
+    expect(getQuantile(exponential(0, { 1: 4 }), 0.5)).toBe(3);
+    expect(getQuantile(exponential(0, { 1: 4 }, { max: 3.5 }), 1)).toBe(3.5);
   });
 
   test("reaches negative values through the negative buckets", () => {
     const distribution = exponential(0, { 1: 2 }, { negative: { 1: 2 } });
 
-    expect(quantile(distribution, 0.5)).toBe(-2);
-    expect(quantile(distribution, 0.75)).toBe(3);
+    expect(getQuantile(distribution, 0.5)).toBe(-2);
+    expect(getQuantile(distribution, 0.75)).toBe(3);
   });
 });
 
@@ -148,11 +148,15 @@ describe("addDistributions", () => {
     expect(addDistributions(explicit([10], [1, 2]), exponential(0, { 0: 3 }))).toBeUndefined();
   });
 
-  test("adds exponential buckets at the coarser of the two scales", () => {
-    const fine = exponential(1, { 0: 1, 1: 1, 2: 1, 3: 1 }, { zeroCount: 1, zeroThreshold: 0.1 });
-    const coarse = exponential(0, { 0: 2 }, { zeroCount: 2, zeroThreshold: 0.2 });
+  test("adds exponential buckets at the lower of the two scales", () => {
+    const highScale = exponential(
+      1,
+      { 0: 1, 1: 1, 2: 1, 3: 1 },
+      { zeroCount: 1, zeroThreshold: 0.1 },
+    );
+    const lowScale = exponential(0, { 0: 2 }, { zeroCount: 2, zeroThreshold: 0.2 });
 
-    expect(addDistributions(fine, coarse)).toEqual(
+    expect(addDistributions(highScale, lowScale)).toEqual(
       exponential(0, { 0: 4, 1: 2 }, { zeroCount: 3, zeroThreshold: 0.2 }),
     );
   });
@@ -168,7 +172,7 @@ describe("subtractDistributions", () => {
       sum: 70,
       min: undefined,
       max: undefined,
-      buckets: explicitBuckets([10], [3, 4]),
+      buckets: createExplicitBuckets([10], [3, 4]),
     });
   });
 
@@ -194,30 +198,32 @@ describe("hasNegativeCounts", () => {
 });
 
 describe("limitBuckets", () => {
-  function sameCounts(first: number, last: number, count: number) {
+  function createSameCounts(first: number, last: number, count: number) {
     return Object.fromEntries(
       Array.from({ length: last - first + 1 }, (_, i) => [first + i, count]),
     );
   }
 
   test("halves exponential resolution until the buckets fit", () => {
-    const limited = limitBuckets(exponential(3, sameCounts(0, 19, 1)), 16);
+    const limited = limitBuckets(exponential(3, createSameCounts(0, 19, 1)), 16);
 
-    expect(limited.buckets).toEqual(exponential(2, sameCounts(0, 9, 2)).buckets);
+    expect(limited.buckets).toEqual(exponential(2, createSameCounts(0, 9, 2)).buckets);
   });
 
   test("counts negative and positive buckets together", () => {
-    const distribution = exponential(0, sameCounts(0, 9, 1), { negative: sameCounts(0, 9, 1) });
+    const distribution = exponential(0, createSameCounts(0, 9, 1), {
+      negative: createSameCounts(0, 9, 1),
+    });
     const limited = limitBuckets(distribution, 16);
 
     expect(limited.buckets).toMatchObject({ scale: -1 });
-    expect(bucketsOf(limited)).toHaveLength(5 + 1 + 5);
+    expect(toBuckets(limited)).toHaveLength(5 + 1 + 5);
   });
 
   test("keeps bucket boundaries aligned for values below one", () => {
-    const limited = limitBuckets(exponential(0, sameCounts(-4, 15, 1)), 16);
+    const limited = limitBuckets(exponential(0, createSameCounts(-4, 15, 1)), 16);
 
-    expect(bucketsOf(limited).slice(1, 3)).toEqual([
+    expect(toBuckets(limited).slice(1, 3)).toEqual([
       { lower: 1 / 16, upper: 1 / 4, count: 2 },
       { lower: 1 / 4, upper: 1, count: 2 },
     ]);

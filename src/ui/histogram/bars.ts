@@ -3,8 +3,8 @@ import { isDefined } from "#utils/isDefined.ts";
 import type { Direction } from "#utils/list.ts";
 import { clamp } from "#utils/number.ts";
 
-const LOWER_BLOCKS = "▁▂▃▄▅▆▇█";
-const EIGHTHS_PER_CELL = LOWER_BLOCKS.length;
+const BAR_CHARS = "▁▂▃▄▅▆▇█";
+const FULL_CELL = BAR_CHARS.length;
 
 type Segment = "ok" | "error";
 
@@ -18,7 +18,7 @@ export function overlaps(a: TimeRange, b: TimeRange) {
   return a.from < b.to && b.from < a.to;
 }
 
-export function stepSelection(
+export function moveSelection(
   ranges: TimeRange[],
   selected: TimeRange | undefined,
   direction: Direction,
@@ -34,45 +34,45 @@ export function stepSelection(
   return isDefined(next) ? { from: next.from, to: next.to } : selected;
 }
 
-function barHeight(count: number, maxCount: number, maxEighths: number) {
-  return count === 0 ? 0 : Math.max(1, Math.round((count / maxCount) * maxEighths));
+function getBarHeight(count: number, maxCount: number, maxHeight: number) {
+  return count === 0 ? 0 : Math.max(1, Math.round((count / maxCount) * maxHeight));
 }
 
-function barCell(row: number, totalEighths: number, errorEighths: number): BarCell {
-  const cellBottom = row * EIGHTHS_PER_CELL;
-  const cellEighths = Math.min(totalEighths - cellBottom, EIGHTHS_PER_CELL);
-  if (cellEighths <= 0) {
+function getBarCell(row: number, totalHeight: number, errorHeight: number): BarCell {
+  const cellBottom = row * FULL_CELL;
+  const cellHeight = Math.min(totalHeight - cellBottom, FULL_CELL);
+  if (cellHeight <= 0) {
     return { char: " ", foreground: undefined, background: undefined };
   }
 
-  const cellErrorEighths = clamp(errorEighths - cellBottom, 0, EIGHTHS_PER_CELL);
-  const char = LOWER_BLOCKS[cellEighths - 1] ?? " ";
+  const cellErrorHeight = clamp(errorHeight - cellBottom, 0, FULL_CELL);
+  const char = BAR_CHARS[cellHeight - 1] ?? " ";
 
-  if (cellEighths < EIGHTHS_PER_CELL) {
-    return { char, foreground: cellErrorEighths > 0 ? "error" : "ok", background: undefined };
+  if (cellHeight < FULL_CELL) {
+    return { char, foreground: cellErrorHeight > 0 ? "error" : "ok", background: undefined };
   }
-  if (cellErrorEighths === 0) {
+  if (cellErrorHeight === 0) {
     return { char, foreground: "ok", background: undefined };
   }
-  if (cellErrorEighths === EIGHTHS_PER_CELL) {
+  if (cellErrorHeight === FULL_CELL) {
     return { char, foreground: "error", background: undefined };
   }
-  return { char: LOWER_BLOCKS[cellErrorEighths - 1] ?? " ", foreground: "error", background: "ok" };
+  return { char: BAR_CHARS[cellErrorHeight - 1] ?? " ", foreground: "error", background: "ok" };
 }
 
-export function barRows(columns: TimeBucket[], height: number) {
+export function getBarRows(columns: TimeBucket[], height: number) {
   const maxCount = Math.max(...columns.map(({ count }) => count));
-  const maxEighths = height * EIGHTHS_PER_CELL;
+  const maxHeight = height * FULL_CELL;
   const bars = columns.map((column) => {
-    const totalEighths = barHeight(column.count, maxCount, maxEighths);
-    const errorEighths = Math.min(totalEighths, barHeight(column.errorCount, maxCount, maxEighths));
-    return { column, totalEighths, errorEighths };
+    const totalHeight = getBarHeight(column.count, maxCount, maxHeight);
+    const errorHeight = Math.min(totalHeight, getBarHeight(column.errorCount, maxCount, maxHeight));
+    return { column, totalHeight, errorHeight };
   });
 
   return Array.from({ length: height }, (_, fromTop) =>
-    bars.map(({ column, totalEighths, errorEighths }) => ({
+    bars.map(({ column, totalHeight, errorHeight }) => ({
       column,
-      cell: barCell(height - 1 - fromTop, totalEighths, errorEighths),
+      cell: getBarCell(height - 1 - fromTop, totalHeight, errorHeight),
     })),
   );
 }

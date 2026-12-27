@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import { renderPage } from "#testing/app.tsx";
 import { at, fakeClock } from "#testing/clock.ts";
 import { failedTrace, otlpLogs, renderLogList } from "#testing/fixtures/logs.ts";
-import { logsRequest, SEVERITY_NUMBER, tracesRequest } from "#testing/fixtures/otlp.ts";
+import { createLogsRequest, SEVERITY_NUMBER, createTracesRequest } from "#testing/fixtures/otlp.ts";
 import { failedRootSpanId, failedTraceId } from "#testing/fixtures/traces.ts";
 import type { Key } from "#testing/key.ts";
 import { DEFAULT_COLOR } from "#testing/styledFrame.ts";
@@ -91,7 +91,7 @@ test("searches bodies, attribute keys, services, trace IDs, and key=value pairs"
 });
 
 test("searches attribute values as written, not as JSON", async () => {
-  const quotedLog = logsRequest({
+  const quotedLog = createLogsRequest({
     service: "service-l",
     logs: [{ time: at(7000), body: "message-h", attributes: { "attribute.c": '"value-c"' } }],
   });
@@ -176,7 +176,7 @@ test("offers trace actions only for logs with a trace", async () => {
 test("opens the selected log's trace in the traces view and goes back to the log", async () => {
   const app = await renderLogList({
     send: [
-      tracesRequest({
+      createTracesRequest({
         service: "service-c",
         spans: [
           {
@@ -249,7 +249,7 @@ test("lists identical logs separately and selects each in turn", async () => {
   const repeated = { time: at(1000), severityNumber: SEVERITY_NUMBER.info, body: "message-a" };
   const earlier = { time: at(0), severityNumber: SEVERITY_NUMBER.info, body: "message-b" };
   const app = await renderPage("logs", {
-    send: [logsRequest({ service: "service-a", logs: [repeated, repeated, earlier] })],
+    send: [createLogsRequest({ service: "service-a", logs: [repeated, repeated, earlier] })],
   });
 
   const frame = await app.waitFor((frame) => frame.tableRows.length === 3);

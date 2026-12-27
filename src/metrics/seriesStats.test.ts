@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import type { Metric, MetricType } from "./metric.ts";
 import { HistogramSeries, NumberSeries } from "./series.ts";
-import { hasStopped, formatSeriesStats, seriesSummary } from "./seriesStats.ts";
+import { hasStopped, formatSeriesStats, getSeriesSummary } from "./seriesStats.ts";
 
 const seriesFields = {
   series_id: "1",
@@ -13,10 +13,10 @@ const seriesFields = {
   resource_attributes: [],
   first_time: new Date(0),
   last_time: new Date(0),
-  spacing_ms: null,
+  gap_ms: null,
 };
 
-function metric(
+function createMetric(
   type: MetricType,
   name: string,
   unit: string,
@@ -35,7 +35,7 @@ function metric(
   };
 }
 
-function point(seconds: number, value: number, startSeconds = 0) {
+function createPoint(seconds: number, value: number, startSeconds = 0) {
   return { time: new Date(seconds * 1000), start_time: new Date(startSeconds * 1000), value };
 }
 
@@ -46,7 +46,7 @@ describe("formatSeriesStats", () => {
       stats: { value: 1536, min: 512, max: 2048, latest_points: [] },
     });
 
-    expect(formatSeriesStats(metric("gauge", "metric.a", "By", null), series)).toEqual({
+    expect(formatSeriesStats(createMetric("gauge", "metric.a", "By", null), series)).toEqual({
       Last: "1.5 KiB",
       Min: "512 B",
       Max: "2.0 KiB",
@@ -56,10 +56,15 @@ describe("formatSeriesStats", () => {
   test("shows a cumulative counter's rate over the last export", () => {
     const series = NumberSeries.parse({
       ...seriesFields,
-      stats: { value: 150, min: 100, max: 150, latest_points: [point(20, 150), point(10, 100)] },
+      stats: {
+        value: 150,
+        min: 100,
+        max: 150,
+        latest_points: [createPoint(20, 150), createPoint(10, 100)],
+      },
     });
 
-    expect(formatSeriesStats(metric("counter", "metric.a", "{request}"), series)).toEqual({
+    expect(formatSeriesStats(createMetric("counter", "metric.a", "{request}"), series)).toEqual({
       Rate: "5/s",
       Total: "150",
     });
@@ -68,10 +73,15 @@ describe("formatSeriesStats", () => {
   test("shows a delta counter's rate from its last point", () => {
     const series = NumberSeries.parse({
       ...seriesFields,
-      stats: { value: 70, min: 30, max: 70, latest_points: [point(20, 40, 10), point(10, 30)] },
+      stats: {
+        value: 70,
+        min: 30,
+        max: 70,
+        latest_points: [createPoint(20, 40, 10), createPoint(10, 30)],
+      },
     });
 
-    expect(formatSeriesStats(metric("counter", "metric.a", "{request}", 1), series)).toEqual({
+    expect(formatSeriesStats(createMetric("counter", "metric.a", "{request}", 1), series)).toEqual({
       Rate: "4/s",
       Total: "70",
     });
@@ -80,10 +90,10 @@ describe("formatSeriesStats", () => {
   test("leaves the rate blank before a cumulative counter's second export", () => {
     const series = NumberSeries.parse({
       ...seriesFields,
-      stats: { value: 100, min: 100, max: 100, latest_points: [point(10, 100)] },
+      stats: { value: 100, min: 100, max: 100, latest_points: [createPoint(10, 100)] },
     });
 
-    expect(formatSeriesStats(metric("counter", "metric.a", "{request}"), series)).toEqual({
+    expect(formatSeriesStats(createMetric("counter", "metric.a", "{request}"), series)).toEqual({
       Rate: "",
       Total: "100",
     });
@@ -102,7 +112,7 @@ describe("formatSeriesStats", () => {
       },
     });
 
-    expect(formatSeriesStats(metric("histogram", "metric.a", "ms"), series)).toEqual({
+    expect(formatSeriesStats(createMetric("histogram", "metric.a", "ms"), series)).toEqual({
       Count: "10",
       p50: "27.5ms",
       p95: "72.5ms",
@@ -117,7 +127,7 @@ describe("formatSeriesStats", () => {
       stats: { count: 5, sum: null, min: null, max: null, bounds: [], bucket_counts: [5] },
     });
 
-    expect(formatSeriesStats(metric("histogram", "metric.a", "ms"), series)).toEqual({
+    expect(formatSeriesStats(createMetric("histogram", "metric.a", "ms"), series)).toEqual({
       Count: "5",
       p50: "",
       p95: "",
@@ -127,20 +137,25 @@ describe("formatSeriesStats", () => {
   });
 });
 
-describe("seriesSummary", () => {
+describe("getSeriesSummary", () => {
   test("gives a counter's latest rate per second and its total", () => {
     const series = NumberSeries.parse({
       ...seriesFields,
-      stats: { value: 150, min: 100, max: 150, latest_points: [point(20, 150), point(10, 100)] },
+      stats: {
+        value: 150,
+        min: 100,
+        max: 150,
+        latest_points: [createPoint(20, 150), createPoint(10, 100)],
+      },
     });
 
-    expect(seriesSummary(metric("counter", "metric.a", "{request}"), series)).toEqual({
+    expect(getSeriesSummary(createMetric("counter", "metric.a", "{request}"), series)).toEqual({
       rate_per_second: 5,
       total: 150,
     });
   });
 
-  test("gives a histogram's count, sum, extremes, and percentiles", () => {
+  test("gives a histogram's count, sum, min, max, and percentiles", () => {
     const series = HistogramSeries.parse({
       ...seriesFields,
       stats: {
@@ -153,7 +168,7 @@ describe("seriesSummary", () => {
       },
     });
 
-    expect(seriesSummary(metric("histogram", "metric.a", "ms"), series)).toEqual({
+    expect(getSeriesSummary(createMetric("histogram", "metric.a", "ms"), series)).toEqual({
       count: 10,
       sum: 400,
       min: 12,
@@ -169,7 +184,7 @@ describe("hasStopped", () => {
   const series = NumberSeries.parse({
     ...seriesFields,
     last_time: new Date(30_000),
-    spacing_ms: 10_000,
+    gap_ms: 10_000,
     stats: { value: 1, min: 1, max: 1, latest_points: [] },
   });
 
@@ -179,6 +194,6 @@ describe("hasStopped", () => {
   });
 
   test("never stops a series with a single point", () => {
-    expect(hasStopped({ ...series, spacing_ms: null }, 600_000)).toBe(false);
+    expect(hasStopped({ ...series, gap_ms: null }, 600_000)).toBe(false);
   });
 });

@@ -23,7 +23,7 @@ import { MINUTE_MS } from "#utils/time.ts";
 import { ExemplarList } from "./ExemplarList.tsx";
 import { MetricHeader } from "./MetricHeader.tsx";
 import { seriesQuery, exemplarsQuery } from "./metricQueries.ts";
-import { attributeColumns, seriesLabel, sortByColumns } from "./seriesColumns.ts";
+import { getAttributeColumns, getSeriesLabel, sortByColumns } from "./seriesColumns.ts";
 import { SeriesDetails } from "./SeriesDetails.tsx";
 import { SeriesTable } from "./SeriesTable.tsx";
 
@@ -39,12 +39,12 @@ export function SeriesPage() {
 
   const metricSeries = useSuspenseQuery(seriesQuery(connection, metric, deferredWindowMs));
   const { data: series } = metricSeries;
-  const columns = attributeColumns(series);
+  const columns = getAttributeColumns(series);
   const rows = sortByColumns(series, columns);
   const firstTime = Math.min(...series.map((row) => row.first_time));
 
   const table = useTable({
-    rows: rows,
+    rows,
     getId(row) {
       return row.series_id;
     },
@@ -96,7 +96,7 @@ export function SeriesPage() {
                   ref={detailsRef}
                   metric={metric}
                   series={deferredSelected}
-                  label={seriesLabel(deferredSelected, columns)}
+                  label={getSeriesLabel(deferredSelected, columns)}
                   now={metricSeries.dataUpdatedAt}
                   firstTime={firstTime}
                   windowMs={windowMs}

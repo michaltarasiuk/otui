@@ -5,9 +5,9 @@ import { at } from "#testing/clock.ts";
 import {
   fakeSpanId,
   fakeTraceId,
-  logsRequest,
+  createLogsRequest,
   SEVERITY_NUMBER,
-  tracesRequest,
+  createTracesRequest,
 } from "#testing/fixtures/otlp.ts";
 import {
   nestedRootSpanId,
@@ -23,7 +23,7 @@ import {
 } from "#testing/fixtures/traces.ts";
 import { DEFAULT_COLOR } from "#testing/styledFrame.ts";
 import { THEME } from "#ui/theme.ts";
-import { collapseWhitespace } from "#utils/text.ts";
+import { toOneLine } from "#utils/text.ts";
 
 test("draws the waterfall on the frame the trace first shows", async () => {
   const app = await renderTraceList();
@@ -42,7 +42,7 @@ test("clips the spans that don't fit on the frame the trace first shows", async 
   app.press("return");
   const frame = await app.waitForText("3 spans");
 
-  const rows = frame.spanRows.map((row) => collapseWhitespace(row.replace("█", "")));
+  const rows = frame.spanRows.map((row) => toOneLine(row.replace("█", "")));
   expect(rows).toEqual(["• service-a operation-a 120.0ms", "• service-b operation-b 80.0ms"]);
 });
 
@@ -114,7 +114,7 @@ test("matches span attribute values as text", async () => {
 const quotedTraceId = fakeTraceId("7");
 
 test("matches span attribute values as written, not as JSON", async () => {
-  const quotedTrace = tracesRequest({
+  const quotedTrace = createTracesRequest({
     service: "service-h",
     spans: [
       {
@@ -207,7 +207,7 @@ test("goes back to the list with the opened trace still selected", async () => {
   await app.waitForSelection("operation-d");
 });
 
-const failedTraceLogs = logsRequest(
+const failedTraceLogs = createLogsRequest(
   {
     service: "service-c",
     logs: [
@@ -276,7 +276,7 @@ test("comes back from the span's logs to the same span", async () => {
 test("goes back from the trace's logs to the trace, then to the list", async () => {
   const app = await openTrace("operation-d", {
     send: [
-      logsRequest({
+      createLogsRequest({
         service: "service-c",
         logs: [{ time: at(1100), body: "message-a", traceId: failedTraceId }],
       }),

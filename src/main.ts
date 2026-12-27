@@ -42,7 +42,7 @@ async function run(options: Options) {
     );
     console.log(isDefined(mcp) ? `MCP: ${mcp.url}` : "MCP is off; turn it on with --mcp");
     console.log("Press ctrl+c to stop.");
-    await stopSignal();
+    await waitForStop();
   } else {
     const tui = await startTui({
       connection: await receiver.connect(),
@@ -57,7 +57,7 @@ async function run(options: Options) {
   }
 }
 
-function stopSignal() {
+function waitForStop() {
   return new Promise<void>((resolve) => {
     process.once("SIGINT", () => resolve());
     process.once("SIGTERM", () => resolve());

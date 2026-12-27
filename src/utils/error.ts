@@ -2,7 +2,7 @@ export class UserError extends Error {
   override name = "UserError";
 }
 
-export function errorMessage(error: unknown) {
+export function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : String(error);
 }
 

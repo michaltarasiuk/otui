@@ -10,12 +10,18 @@ import { formatTime } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { MINUTE_MS } from "#utils/time.ts";
 
-import { counterIntervals, distributionIntervals } from "./intervals.ts";
+import { getCounterIntervals, getDistributionIntervals } from "./intervals.ts";
 import { isDelta, type Metric } from "./metric.ts";
 import { seriesPointsQuery } from "./metricQueries.ts";
 import { formatMetricRate, formatMetricValue } from "./metricValue.ts";
 import type { DistributionPoint, NumberPoint, Series, SeriesPoints } from "./series.ts";
-import { type ChartWindow, gapSlots, meanLine, quantileLines, rateLine } from "./seriesLines.ts";
+import {
+  type ChartWindow,
+  getMaxGap,
+  getAverageLine,
+  getQuantileLines,
+  getRateLine,
+} from "./seriesLines.ts";
 import { type Percentile, PERCENTILES, QUANTILES } from "./seriesStats.ts";
 
 const MIN_WINDOW_MS = MINUTE_MS;
@@ -23,22 +29,22 @@ const MIN_WINDOW_MS = MINUTE_MS;
 const black = RGBA.fromHex("#000000");
 const white = RGBA.fromHex("#FFFFFF");
 const PERCENTILE_SHADES = {
-  p50: { toward: black, amount: 0.4 },
-  p95: { toward: black, amount: 0 },
-  p99: { toward: white, amount: 0.5 },
-} satisfies Record<Percentile, { toward: RGBA; amount: number }>;
+  p50: { mixWith: black, amount: 0.4 },
+  p95: { mixWith: black, amount: 0 },
+  p99: { mixWith: white, amount: 0.5 },
+} satisfies Record<Percentile, { mixWith: RGBA; amount: number }>;
 
-function percentileColor(color: string, percentile: Percentile) {
+function getPercentileColor(color: string, percentile: Percentile) {
   const { r, g, b } = RGBA.fromHex(color);
-  const { toward, amount } = PERCENTILE_SHADES[percentile];
+  const { mixWith, amount } = PERCENTILE_SHADES[percentile];
   return RGBA.fromValues(
-    r + (toward.r - r) * amount,
-    g + (toward.g - g) * amount,
-    b + (toward.b - b) * amount,
+    r + (mixWith.r - r) * amount,
+    g + (mixWith.g - g) * amount,
+    b + (mixWith.b - b) * amount,
   );
 }
 
-function runningTotals(points: NumberPoint[]) {
+function getRunningTotals(points: NumberPoint[]) {
   let total = 0;
   return points.map(({ time, value }) => {
     total += value;
@@ -46,44 +52,49 @@ function runningTotals(points: NumberPoint[]) {
   });
 }
 
-function distributionLines(
+function getDistributionLines(
   points: DistributionPoint[],
   delta: boolean,
   color: string,
   window: ChartWindow,
 ) {
-  const intervals = distributionIntervals(points, delta);
+  const intervals = getDistributionIntervals(points, delta);
   const quantiles = PERCENTILES.map((percentile) => QUANTILES[percentile]);
-  const lines = quantileLines(intervals, quantiles, window);
+  const lines = getQuantileLines(intervals, quantiles, window);
   const endTimes = intervals.map((interval) => interval.end);
   return {
     lines: PERCENTILES.map((percentile, i) => ({
-      color: percentileColor(color, percentile),
+      color: getPercentileColor(color, percentile),
       values: lines[i] ?? [],
     })),
-    gapSlots: gapSlots(endTimes, window),
+    maxGap: getMaxGap(endTimes, window),
   };
 }
 
-function counterLines(points: NumberPoint[], delta: boolean, color: string, window: ChartWindow) {
-  const intervals = counterIntervals(points, delta);
+function getCounterLines(
+  points: NumberPoint[],
+  delta: boolean,
+  color: string,
+  window: ChartWindow,
+) {
+  const intervals = getCounterIntervals(points, delta);
   const endTimes = intervals.map((interval) => interval.end);
   return {
-    lines: [{ color, values: rateLine(intervals, window) }],
-    gapSlots: gapSlots(endTimes, window),
+    lines: [{ color, values: getRateLine(intervals, window) }],
+    maxGap: getMaxGap(endTimes, window),
   };
 }
 
-function valueLines(points: NumberPoint[], delta: boolean, color: string, window: ChartWindow) {
-  const samples = delta ? runningTotals(points) : points;
+function getValueLines(points: NumberPoint[], delta: boolean, color: string, window: ChartWindow) {
+  const samples = delta ? getRunningTotals(points) : points;
   const sampleTimes = samples.map((sample) => sample.time);
   return {
-    lines: [{ color, values: meanLine(samples, window) }],
-    gapSlots: gapSlots(sampleTimes, window),
+    lines: [{ color, values: getAverageLine(samples, window) }],
+    maxGap: getMaxGap(sampleTimes, window),
   };
 }
 
-function chartLines(
+function getChartLines(
   metric: Metric,
   seriesPoints: SeriesPoints,
   color: string,
@@ -91,14 +102,14 @@ function chartLines(
 ) {
   const delta = isDelta(metric);
   if (seriesPoints.kind === "distribution") {
-    return distributionLines(seriesPoints.points, delta, color, window);
+    return getDistributionLines(seriesPoints.points, delta, color, window);
   }
   return metric.type === "counter"
-    ? counterLines(seriesPoints.points, delta, color, window)
-    : valueLines(seriesPoints.points, delta, color, window);
+    ? getCounterLines(seriesPoints.points, delta, color, window)
+    : getValueLines(seriesPoints.points, delta, color, window);
 }
 
-function chartTitle(metric: Metric) {
+function getChartTitle(metric: Metric) {
   switch (metric.type) {
     case "counter":
       return "Rate";
@@ -120,8 +131,8 @@ interface SeriesChartProps {
 
 export function SeriesChart({ metric, series, color, firstTime, windowMs }: SeriesChartProps) {
   const title = isDefined(windowMs)
-    ? `${chartTitle(metric)} · last ${windowMs / MINUTE_MS} min`
-    : chartTitle(metric);
+    ? `${getChartTitle(metric)} · last ${windowMs / MINUTE_MS} min`
+    : getChartTitle(metric);
 
   return (
     <Section title={title}>
@@ -148,7 +159,7 @@ function PercentileLegend({ color }: PercentileLegendProps) {
     <box flexDirection="row" gap={2}>
       {PERCENTILES.map((percentile) => (
         <text key={percentile} fg={THEME.textMuted}>
-          <span fg={percentileColor(color, percentile)}>•</span> {percentile}
+          <span fg={getPercentileColor(color, percentile)}>•</span> {percentile}
         </text>
       ))}
     </box>
@@ -187,7 +198,7 @@ function SeriesPlot({ metric, series, color, firstTime, windowMs }: SeriesPlotPr
           ? formatMetricRate(value, metric.unit)
           : formatMetricValue(value, metric.unit)
       }
-      getLines={(slotCount) => chartLines(metric, data, color, { start, end, slotCount })}
+      getLines={(slotCount) => getChartLines(metric, data, color, { start, end, slotCount })}
     />
   );
 }

@@ -24,7 +24,7 @@ describe("formatMetricValue", () => {
     expect(formatMetricValue(value, unit)).toBe(formatted);
   });
 
-  test("shows plain numbers for dimensionless and annotation units", () => {
+  test("shows plain numbers for empty units and units in braces", () => {
     expect(formatMetricValue(42, "")).toBe("42");
     expect(formatMetricValue(0.5, "1")).toBe("0.5");
     expect(formatMetricValue(1234.56, "{request}")).toBe("1,235");

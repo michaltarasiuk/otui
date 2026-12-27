@@ -3,11 +3,11 @@ import { expect, test } from "bun:test";
 import {
   fakeSpanId,
   fakeTraceId,
-  logsRequest,
-  metricsRequest,
+  createLogsRequest,
+  createMetricsRequest,
   SEVERITY_NUMBER,
   TEMPORALITY,
-  tracesRequest,
+  createTracesRequest,
 } from "#testing/fixtures/otlp.ts";
 import {
   nestedChildSpanId,
@@ -26,13 +26,13 @@ import { UserError } from "#utils/error.ts";
 
 import { startMcpServer } from "./mcpServer.ts";
 
-function metricWithSeries(count: number) {
+function createMetricWithSeries(count: number) {
   const gauge = Array.from({ length: count }, (_, i) => ({
     time: new Date(),
     value: i,
     attributes: { "attribute.a": `value-${i}` },
   }));
-  return metricsRequest({ service: "service-a", metrics: [{ name: "metric.a", gauge }] });
+  return createMetricsRequest({ service: "service-a", metrics: [{ name: "metric.a", gauge }] });
 }
 
 test("lists read-only tools for each view", async () => {
@@ -103,7 +103,7 @@ test("lists up to 200 traces", async () => {
     start: time,
     end: time,
   }));
-  const mcp = await startTestMcp({ send: [tracesRequest({ service: "service-a", spans })] });
+  const mcp = await startTestMcp({ send: [createTracesRequest({ service: "service-a", spans })] });
 
   const list = await mcp.callJson("list_traces", { limit: 200 });
 
@@ -233,7 +233,7 @@ test("reads a span's scope with its attributes", async () => {
   const spanId = fakeSpanId("da");
   const mcp = await startTestMcp({
     send: [
-      tracesRequest({
+      createTracesRequest({
         service: "service-a",
         scope: { name: "scope-a", version: "1.0.0", attributes: { "attribute.s": "value-s" } },
         spans: [{ traceId, spanId, name: "operation-a", start: new Date(), end: new Date() }],
@@ -270,7 +270,7 @@ test("reads a span's name, service, duration, and status with its content", asyn
 test("lists logs at or above a severity", async () => {
   const mcp = await startTestMcp({
     send: [
-      logsRequest({
+      createLogsRequest({
         service: "service-a",
         logs: [
           { time: new Date(), body: "message-a", severityNumber: SEVERITY_NUMBER.info },
@@ -290,7 +290,10 @@ test("lists logs at or above a severity", async () => {
 test("returns a long log body in full", async () => {
   const mcp = await startTestMcp({
     send: [
-      logsRequest({ service: "service-a", logs: [{ time: new Date(), body: "a".repeat(5000) }] }),
+      createLogsRequest({
+        service: "service-a",
+        logs: [{ time: new Date(), body: "a".repeat(5000) }],
+      }),
     ],
   });
 
@@ -303,7 +306,7 @@ test("returns a long attribute value on a span in full", async () => {
   const time = new Date();
   const mcp = await startTestMcp({
     send: [
-      tracesRequest({
+      createTracesRequest({
         service: "service-a",
         spans: [
           {
@@ -330,7 +333,7 @@ test("returns a long attribute value on a span in full", async () => {
 test("reads a metric's series", async () => {
   const mcp = await startTestMcp({
     send: [
-      metricsRequest({
+      createMetricsRequest({
         service: "service-a",
         metrics: [
           {
@@ -363,7 +366,7 @@ test("reads a counter's rate and total like the app", async () => {
   const start = new Date(Date.now() - 30_000);
   const mcp = await startTestMcp({
     send: [
-      metricsRequest({
+      createMetricsRequest({
         service: "service-a",
         metrics: [
           {
@@ -395,7 +398,7 @@ test("reads a counter's rate and total like the app", async () => {
 test("leaves out a counter's rate until it has one", async () => {
   const mcp = await startTestMcp({
     send: [
-      metricsRequest({
+      createMetricsRequest({
         service: "service-a",
         metrics: [
           {
@@ -422,7 +425,7 @@ test("finds a metric by its exact name among many that contain it", async () => 
   }));
   const exactMetric = { name: "metric.a", gauge: [{ time: new Date(), value: 7 }] };
   const mcp = await startTestMcp({
-    send: [metricsRequest({ service: "service-a", metrics: [...otherMetrics, exactMetric] })],
+    send: [createMetricsRequest({ service: "service-a", metrics: [...otherMetrics, exactMetric] })],
   });
 
   const metrics = await mcp.callJson("get_metric", { name: "metric.a" });
@@ -435,7 +438,7 @@ test("finds a metric by its exact name among many that contain it", async () => 
 });
 
 test("shows a metric's first series by attributes and counts the rest", async () => {
-  const mcp = await startTestMcp({ send: [metricWithSeries(500)] });
+  const mcp = await startTestMcp({ send: [createMetricWithSeries(500)] });
 
   const text = await mcp.callText("get_metric", { name: "metric.a", limit: 3 });
 
@@ -454,7 +457,7 @@ test("shows a metric's first series by attributes and counts the rest", async ()
 });
 
 test("keeps a metric with many series to a readable size", async () => {
-  const mcp = await startTestMcp({ send: [metricWithSeries(500)] });
+  const mcp = await startTestMcp({ send: [createMetricWithSeries(500)] });
 
   const text = await mcp.callText("get_metric", { name: "metric.a" });
 
@@ -465,7 +468,7 @@ test("lists metrics without internal IDs, with temporality as a word", async () 
   const time = new Date();
   const mcp = await startTestMcp({
     send: [
-      metricsRequest({
+      createMetricsRequest({
         service: "service-a",
         metrics: [
           {
@@ -518,7 +521,7 @@ test("rounds a histogram's percentiles", async () => {
   const time = new Date();
   const mcp = await startTestMcp({
     send: [
-      metricsRequest({
+      createMetricsRequest({
         service: "service-a",
         metrics: [
           {
@@ -554,7 +557,9 @@ test("rounds a histogram's percentiles", async () => {
 });
 
 test("returns each result as structured content that matches its text and schema", async () => {
-  const mcp = await startTestMcp({ send: [otlpTraces, slowNestedTraces, metricWithSeries(2)] });
+  const mcp = await startTestMcp({
+    send: [otlpTraces, slowNestedTraces, createMetricWithSeries(2)],
+  });
   const calls = [
     { name: "list_traces", arguments: {} },
     {

@@ -2,11 +2,11 @@ import type { DuckDBConnection } from "@duckdb/node-api";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { BY_NAME, METRIC_TYPES, temporalityLabel } from "#metrics/metric.ts";
+import { BY_NAME, METRIC_TYPES, getTemporalityLabel } from "#metrics/metric.ts";
 import { readMetrics } from "#metrics/metricData.ts";
 
 import { Limit, Search } from "./list.ts";
-import { READ_ONLY, toolResultJson } from "./tool.ts";
+import { READ_ONLY, createJsonResult } from "./tool.ts";
 
 const Input = z.strictObject({ search: Search, limit: Limit });
 
@@ -40,11 +40,11 @@ export function registerListMetricsTool(server: McpServer, connection: DuckDBCon
     async ({ search, limit }) => {
       const metrics = await readMetrics(connection, { search, sort: BY_NAME }, limit);
 
-      return toolResultJson({
+      return createJsonResult({
         metrics: metrics.map((metric) => ({
           name: metric.name,
           type: metric.type,
-          temporality: temporalityLabel(metric) ?? null,
+          temporality: getTemporalityLabel(metric) ?? null,
           unit: metric.unit,
           service_name: metric.service_name,
           description: metric.description,

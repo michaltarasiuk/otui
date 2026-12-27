@@ -1,4 +1,4 @@
-import { serviceColumn } from "#ui/ServiceName.tsx";
+import { createServiceColumn } from "#ui/ServiceName.tsx";
 import { Cell, type Column, Table } from "#ui/table/Table.tsx";
 import type { TableState } from "#ui/table/useTable.ts";
 import { THEME } from "#ui/theme.ts";
@@ -15,7 +15,7 @@ const columns: Column<Trace>[] = [
       return <Cell muted>{formatTime(trace.start_time)}</Cell>;
     },
   },
-  serviceColumn({
+  createServiceColumn({
     hideOrder: 4,
     getName(trace) {
       return trace.service_name;

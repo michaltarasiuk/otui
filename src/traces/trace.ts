@@ -22,7 +22,7 @@ export interface MarkedTrace {
   root: RootName;
 }
 
-export function sameRoot(a: RootName, b: RootName) {
+export function hasSameRoot(a: RootName, b: RootName) {
   return a.service_name === b.service_name && a.name === b.name;
 }
 

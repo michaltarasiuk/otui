@@ -21,7 +21,7 @@ export function useTable<T>({ rows, getId, initialSelectedId }: TableOptions<T>)
   const [selection, setSelection] = useState<Selection>({ id: initialSelectedId, index: 0 });
   const lastIndex = rows.length - 1;
 
-  function indexOf({ id, index }: Selection) {
+  function getIndex({ id, index }: Selection) {
     const foundIndex = rows.findIndex((row) => getId(row) === id);
     return foundIndex === -1 ? clamp(index, 0, lastIndex) : foundIndex;
   }
@@ -30,7 +30,7 @@ export function useTable<T>({ rows, getId, initialSelectedId }: TableOptions<T>)
     return isDefined(row) ? { ...s, id: getId(row) } : s;
   }
 
-  const selectedIndex = indexOf(selection);
+  const selectedIndex = getIndex(selection);
   if (selectedIndex !== selection.index) {
     setSelection({ ...selection, index: selectedIndex });
   }
@@ -44,10 +44,10 @@ export function useTable<T>({ rows, getId, initialSelectedId }: TableOptions<T>)
       setSelection((s) => ({ ...s, id }));
     },
     move(offset: number) {
-      setSelection((s) => moveTo(rows[clamp(indexOf(s) + offset, 0, lastIndex)], s));
+      setSelection((s) => moveTo(rows[clamp(getIndex(s) + offset, 0, lastIndex)], s));
     },
     moveToMatch(direction: Direction, isMatch: (row: T) => boolean) {
-      setSelection((s) => moveTo(findNext(rows, indexOf(s), direction, isMatch), s));
+      setSelection((s) => moveTo(findNext(rows, getIndex(s), direction, isMatch), s));
     },
   };
 }

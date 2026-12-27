@@ -14,7 +14,7 @@ import { ScrollKeys } from "#ui/ScrollBox.tsx";
 import { Search } from "#ui/search/Search.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
 import { Split } from "#ui/Split.tsx";
-import { nextSort } from "#ui/table/sort.ts";
+import { getNextSort } from "#ui/table/sort.ts";
 import { useTable } from "#ui/table/useTable.ts";
 import { formatFilteredCount } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -83,7 +83,7 @@ export function MetricsPage() {
             </CopyKey>
           </>
         )}
-        <Key name="o" onPress={() => setSort((s) => nextSort(METRIC_SORT_COLUMNS, s, ["name"]))}>
+        <Key name="o" onPress={() => setSort((s) => getNextSort(METRIC_SORT_COLUMNS, s, ["name"]))}>
           sort
         </Key>
         <Key name="shift+o" onPress={() => setSort((s) => ({ ...s, descending: !s.descending }))}>

@@ -6,9 +6,9 @@ import { readLogs, type LogFilters } from "#logs/logData.ts";
 import { SEVERITY_LEVELS } from "#logs/severity.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
-import { AttributeObject, attributeObject } from "./attributes.ts";
+import { AttributeObject, toAttributeObject } from "./attributes.ts";
 import { Limit, Search } from "./list.ts";
-import { READ_ONLY, toolResultJson } from "./tool.ts";
+import { READ_ONLY, createJsonResult } from "./tool.ts";
 
 const Input = z.strictObject({
   search: Search,
@@ -53,7 +53,7 @@ export function registerListLogsTool(server: McpServer, connection: DuckDBConnec
       };
       const logs = await readLogs(connection, { filters }, limit);
 
-      return toolResultJson({
+      return createJsonResult({
         logs: logs.map((log) => ({
           time: isDefined(log.time) ? new Date(log.time).toISOString() : null,
           severity: log.severity ?? log.severity_text,
@@ -61,7 +61,7 @@ export function registerListLogsTool(server: McpServer, connection: DuckDBConnec
           body: log.body,
           trace_id: log.trace_id,
           span_id: log.span_id,
-          attributes: attributeObject(log.attributes),
+          attributes: toAttributeObject(log.attributes),
         })),
       });
     },

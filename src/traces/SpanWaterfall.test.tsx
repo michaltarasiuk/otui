@@ -6,19 +6,19 @@ import {
   missingParentId,
   openTrace,
 } from "#testing/fixtures/traces.ts";
-import { DEFAULT_COLOR, hex, type StyledFrame } from "#testing/styledFrame.ts";
-import { serviceColor, THEME } from "#ui/theme.ts";
-import { collapseWhitespace } from "#utils/text.ts";
+import { DEFAULT_COLOR, toHex, type StyledFrame } from "#testing/styledFrame.ts";
+import { getServiceColor, THEME } from "#ui/theme.ts";
+import { toOneLine } from "#utils/text.ts";
 
-function barExtent({ lines }: StyledFrame, name: string, color: string) {
+function getBarRange({ lines }: StyledFrame, name: string, color: string) {
   const row = lines.find(
-    (line) => line.text.includes(name) && line.spans.some((span) => hex(span.bg) === color),
+    (line) => line.text.includes(name) && line.spans.some((span) => toHex(span.bg) === color),
   );
   let column = 0;
   let start = -1;
   let end = -1;
   for (const span of row?.spans ?? []) {
-    if (hex(span.bg) === color) {
+    if (toHex(span.bg) === color) {
       start = start === -1 ? column : start;
       end = column + span.width;
     }
@@ -37,7 +37,7 @@ test("opens a trace as a span waterfall", async () => {
     "• service-c 12:00:01.000 3 spans 2 errors 500.0ms",
     "Service Name Duration 0 500.0ms",
   ]);
-  expect(frame.spanRows.map((row) => collapseWhitespace(row))).toEqual([
+  expect(frame.spanRows.map((row) => toOneLine(row))).toEqual([
     `• service-c operation-d 450.0ms`,
     "• service-d operation-e 300.0ms",
     "• service-e operation-f 40.0ms",
@@ -59,9 +59,9 @@ test("draws each span's bar inside its parent's bar", async () => {
   await app.waitForText("operation-c");
 
   const frame = await app.captureStyles();
-  const root = barExtent(frame, "operation-a", serviceColor("service-a"));
-  const child = barExtent(frame, "operation-b", serviceColor("service-b"));
-  const grandchild = barExtent(frame, "operation-c", serviceColor("service-b"));
+  const root = getBarRange(frame, "operation-a", getServiceColor("service-a"));
+  const child = getBarRange(frame, "operation-b", getServiceColor("service-b"));
+  const grandchild = getBarRange(frame, "operation-c", getServiceColor("service-b"));
 
   expect(root.start).toBeLessThan(child.start);
   expect(child.start).toBeLessThan(grandchild.start);
@@ -105,7 +105,7 @@ test("folds and unfolds the selected span's children", async () => {
 
   app.press("space");
   let frame = await app.waitFor((frame) => frame.spanRows.length === 1);
-  expect(collapseWhitespace(frame.spanRows[0] ?? "")).toBe("• service-a operation-a +2 120.0ms");
+  expect(toOneLine(frame.spanRows[0] ?? "")).toBe("• service-a operation-a +2 120.0ms");
   expect(frame.hints).toContain("space unfold");
 
   app.press("space");

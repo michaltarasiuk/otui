@@ -5,8 +5,8 @@ import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
-import { barRows, overlaps } from "./bars.ts";
-import { hiddenColumns, TIME_SCALE_LABEL, timeAxis, timeColumns } from "./timeColumns.ts";
+import { getBarRows, overlaps } from "./bars.ts";
+import { getHiddenColumns, TIME_SCALE_LABEL, getTimeAxis, getTimeColumns } from "./timeColumns.ts";
 
 export const HISTOGRAM_COLUMN_WIDTH = 2;
 export const HISTOGRAM_HEIGHT = 6;
@@ -17,7 +17,7 @@ export function fitsHistogram(height: number, minHeightBelow: number) {
 
 const SEGMENT_COLORS = { ok: THEME.bar, error: THEME.textError };
 
-function columnBackground(column: TimeBucket, selected: TimeRange | undefined) {
+function getColumnBackground(column: TimeBucket, selected: TimeRange | undefined) {
   return isDefined(selected) && overlaps(column, selected)
     ? THEME.backgroundSelected
     : THEME.background;
@@ -34,8 +34,8 @@ export function TimeHistogram({ title, buckets, newestBucketMs, selected }: Time
   const { width } = useAvailableSize();
 
   const columnCount = Math.max(0, Math.floor((width - 2) / HISTOGRAM_COLUMN_WIDTH));
-  const columns = timeColumns(buckets, newestBucketMs, columnCount, selected);
-  const hidden = hiddenColumns(buckets, columns);
+  const columns = getTimeColumns(buckets, newestBucketMs, columnCount, selected);
+  const hidden = getHiddenColumns(buckets, columns);
   const hasErrors = columns.some((column) => column.errorCount > 0);
 
   if (buckets.length === 0 || columns.length === 0) {
@@ -67,7 +67,7 @@ export function TimeHistogram({ title, buckets, newestBucketMs, selected }: Time
           </text>
         )}
       </box>
-      {barRows(columns, 4).map((row, i) => (
+      {getBarRows(columns, 4).map((row, i) => (
         <text key={i} wrapMode="none">
           {row.map(({ column, cell }) => (
             <span
@@ -76,7 +76,7 @@ export function TimeHistogram({ title, buckets, newestBucketMs, selected }: Time
               bg={
                 isDefined(cell.background)
                   ? SEGMENT_COLORS[cell.background]
-                  : columnBackground(column, selected)
+                  : getColumnBackground(column, selected)
               }
             >
               {cell.char.repeat(HISTOGRAM_COLUMN_WIDTH)}
@@ -85,7 +85,7 @@ export function TimeHistogram({ title, buckets, newestBucketMs, selected }: Time
         </text>
       ))}
       <text fg={THEME.textMuted} wrapMode="none">
-        {timeAxis(columns, HISTOGRAM_COLUMN_WIDTH)}
+        {getTimeAxis(columns, HISTOGRAM_COLUMN_WIDTH)}
       </text>
     </box>
   );

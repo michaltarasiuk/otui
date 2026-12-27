@@ -14,7 +14,7 @@ import { exemplarsQuery } from "./metricQueries.ts";
 import { formatMetricValue } from "./metricValue.ts";
 import type { Exemplar } from "./series.ts";
 
-function traceLabel({ trace_id, span_id, is_trace_stored }: Exemplar) {
+function getTraceLabel({ trace_id, span_id, is_trace_stored }: Exemplar) {
   if (!isDefined(trace_id)) {
     return "no trace";
   }
@@ -65,7 +65,7 @@ export function ExemplarList({ metric, seriesId, windowMs, table }: ExemplarList
       header: "Trace",
       width: { grow: 1 },
       cell(exemplar) {
-        return <Cell muted={!exemplar.is_trace_stored}>{traceLabel(exemplar)}</Cell>;
+        return <Cell muted={!exemplar.is_trace_stored}>{getTraceLabel(exemplar)}</Cell>;
       },
     },
   ];

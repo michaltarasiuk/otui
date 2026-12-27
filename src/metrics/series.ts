@@ -3,7 +3,11 @@ import { z } from "zod";
 import { Attributes } from "#telemetry/attributes.ts";
 import { Timestamp } from "#telemetry/timestamp.ts";
 
-import { type Distribution, explicitBuckets, exponentialBuckets } from "./distribution.ts";
+import {
+  type Distribution,
+  createExplicitBuckets,
+  createExponentialBuckets,
+} from "./distribution.ts";
 
 const OptionalNumber = z
   .number()
@@ -26,7 +30,7 @@ const ExplicitDistribution = z
   })
   .transform(({ bounds, bucket_counts, ...distribution }) => ({
     ...distribution,
-    buckets: explicitBuckets(bounds, bucket_counts),
+    buckets: createExplicitBuckets(bounds, bucket_counts),
   }));
 
 const ExponentialDistribution = z
@@ -51,7 +55,7 @@ const ExponentialDistribution = z
       ...distribution
     }) => ({
       ...distribution,
-      buckets: exponentialBuckets({
+      buckets: createExponentialBuckets({
         scale,
         zeroCount: zero_count,
         zeroThreshold: zero_threshold,
@@ -100,7 +104,7 @@ const BaseSeries = z.object({
   resource_attributes: Attributes,
   first_time: Timestamp,
   last_time: Timestamp,
-  spacing_ms: z.number().nullable(),
+  gap_ms: z.number().nullable(),
 });
 
 export const NumberSeries = BaseSeries.extend({

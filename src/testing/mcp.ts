@@ -9,7 +9,7 @@ import {
 import { startMcpServer } from "#mcp/mcpServer.ts";
 
 import type { OtlpRequest } from "./fixtures/otlp.ts";
-import { freePort } from "./freePort.ts";
+import { getFreePort } from "./freePort.ts";
 import { startTestReceiver } from "./receiver.ts";
 
 const VERSION = "0.0.0";
@@ -26,7 +26,9 @@ export async function startTestMcp({ send = [], mode = { pin: "2026-07-28" } }: 
   const receiver = resources.use(await startTestReceiver());
   await receiver.send(...send);
   const connection = await receiver.connect();
-  const server = resources.use(startMcpServer({ connection, port: freePort(), version: VERSION }));
+  const server = resources.use(
+    startMcpServer({ connection, port: getFreePort(), version: VERSION }),
+  );
 
   const versionNegotiation = { mode };
   const client = new Client({ name: "test", version: VERSION }, { versionNegotiation });

@@ -2,9 +2,9 @@ import { expect, test } from "bun:test";
 
 import { type AppOptions, renderPage, type TestApp } from "#testing/app.tsx";
 import { at, fakeClock } from "#testing/clock.ts";
-import { STATUS_CODE, tracesRequest } from "#testing/fixtures/otlp.ts";
+import { STATUS_CODE, createTracesRequest } from "#testing/fixtures/otlp.ts";
 import type { Frame } from "#testing/frame.ts";
-import { hex } from "#testing/styledFrame.ts";
+import { toHex } from "#testing/styledFrame.ts";
 import traceHistogram from "#traces/sql/traceHistogram.sql" with { type: "text" };
 import { HISTOGRAM_COLUMN_WIDTH } from "#ui/histogram/TimeHistogram.tsx";
 import { THEME } from "#ui/theme.ts";
@@ -14,7 +14,7 @@ const NOW_MS = 50_000;
 const BAR = "█".repeat(HISTOGRAM_COLUMN_WIDTH);
 const MINUTE_TICKS = "11:52 11:53 11:54 11:55 11:56 11:57 11:58 11:59 12:00";
 
-const histogramTraces = tracesRequest(
+const histogramTraces = createTracesRequest(
   { service: "service-a", spans: [{ name: "operation-a", start: at(0), end: at(120) }] },
   { service: "service-c", spans: [{ name: "operation-c", start: at(40_000), end: at(40_001) }] },
   {
@@ -30,7 +30,7 @@ const histogramTraces = tracesRequest(
   },
 );
 
-const oldTrace = tracesRequest({
+const oldTrace = createTracesRequest({
   service: "service-a",
   spans: [{ name: "operation-d", start: at(-40 * 60_000), end: at(-40 * 60_000 + 10) }],
 });
@@ -48,13 +48,13 @@ async function expectOneTrace(app: TestApp, row: string, range: string, totalCou
   return frame;
 }
 
-function axisLine(frame: Frame) {
+function getAxisLine(frame: Frame) {
   return frame.chart.at(-1);
 }
 
-async function barColors(app: TestApp) {
+async function getBarColors(app: TestApp) {
   const bars = (await app.captureStyles()).line("█");
-  return bars.spans.filter((span) => span.text.includes("█")).map((span) => hex(span.fg));
+  return bars.spans.filter((span) => span.text.includes("█")).map((span) => toHex(span.fg));
 }
 
 test("draws a histogram of traces over time above the list", async () => {
@@ -74,7 +74,7 @@ test("colors the histogram's errors apart from the other traces", async () => {
   const app = await renderHistogram();
   await app.waitForText("Traces over time");
 
-  expect(await barColors(app)).toEqual([THEME.bar, THEME.textError, THEME.bar]);
+  expect(await getBarColors(app)).toEqual([THEME.bar, THEME.textError, THEME.bar]);
 });
 
 test("narrows the histogram with the search and the errors filter", async () => {
@@ -120,7 +120,7 @@ test("scrolls the histogram to keep the selection in view", async () => {
 
   let frame = await app.waitForText("‹ earlier");
   expect(frame.text).not.toContain("later ›");
-  expect(axisLine(frame)).toBe(MINUTE_TICKS);
+  expect(getAxisLine(frame)).toBe(MINUTE_TICKS);
 
   for (const [arrow, row, range] of [
     ["right", "operation-c", "12:00:40–12:00:50"],
@@ -134,7 +134,7 @@ test("scrolls the histogram to keep the selection in view", async () => {
 
   expect(frame.text).toContain("later ›");
   expect(frame.text).not.toContain("‹ earlier");
-  expect(axisLine(frame)).toContain("11:20");
+  expect(getAxisLine(frame)).toContain("11:20");
 
   app.press("escape");
   frame = await app.waitFor((frame) => frame.tableRows.length === 4);
@@ -149,7 +149,7 @@ test("highlights the selected bucket's column", async () => {
   await app.waitForText("1 of 3 traces");
 
   const highlighted = (await app.captureStyles()).lines.filter(({ spans }) =>
-    spans.some((span) => hex(span.bg) === THEME.backgroundSelected),
+    spans.some((span) => toHex(span.bg) === THEME.backgroundSelected),
   );
   expect(highlighted).toHaveLength(4 + 1);
 });
@@ -180,11 +180,11 @@ test("keeps the selected bucket when the search leaves it without traces", async
 
 test("fits the histogram to the terminal after a resize", async () => {
   const app = await renderHistogram();
-  await app.waitFor((frame) => axisLine(frame) === MINUTE_TICKS);
+  await app.waitFor((frame) => getAxisLine(frame) === MINUTE_TICKS);
 
   app.resize(60, 30);
-  const narrowFrame = await app.waitFor((frame) => axisLine(frame) !== MINUTE_TICKS);
-  expect(axisLine(narrowFrame)).toBe("11:57 11:58 11:59 12:00");
+  const narrowFrame = await app.waitFor((frame) => getAxisLine(frame) !== MINUTE_TICKS);
+  expect(getAxisLine(narrowFrame)).toBe("11:57 11:58 11:59 12:00");
 
   app.resize(120, 12);
   const shortFrame = await app.waitFor(
@@ -202,7 +202,7 @@ test("keeps a paused histogram when a short terminal grows back", async () => {
   app.resize(120, 12);
   await app.waitFor((frame) => !frame.text.includes("Traces over time"));
   await app.receiver.send(
-    tracesRequest({
+    createTracesRequest({
       service: "service-a",
       spans: [{ name: "operation-d", start: at(30_000), end: at(30_001) }],
     }),
@@ -210,7 +210,7 @@ test("keeps a paused histogram when a short terminal grows back", async () => {
   fakeClock(at(NOW_MS + 2_000));
   app.resize(120, 30);
   await app.waitForText("Traces over time");
-  await app.settle();
+  await app.waitForIdle();
 
   expect((await app.captureFrame()).chart).toEqual(before.chart);
 });

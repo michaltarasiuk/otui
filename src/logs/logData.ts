@@ -4,18 +4,18 @@ import logCount from "#logs/sql/logCount.sql" with { type: "text" };
 import logHistogram from "#logs/sql/logHistogram.sql" with { type: "text" };
 import logList from "#logs/sql/logList.sql" with { type: "text" };
 import { readRows, readTotalCount } from "#telemetry/rows.ts";
-import { searchParams } from "#telemetry/search.ts";
+import { getSearchParams } from "#telemetry/search.ts";
 import {
-  bucketParams,
-  bucketStart,
+  getBucketParams,
+  getBucketStart,
   TimeBucket,
-  timeRangeParams,
+  getTimeRangeParams,
   type TimeRange,
 } from "#telemetry/timeBuckets.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
 import { Log } from "./log.ts";
-import { lowestSeverityNumber, type SeverityLevel } from "./severity.ts";
+import { getMinSeverityNumber, type SeverityLevel } from "./severity.ts";
 
 const ANY_SEVERITY_NUMBER = 0;
 
@@ -31,11 +31,11 @@ export interface LogListView {
   timeRange?: TimeRange;
 }
 
-function filterParams({ search, minSeverity, traceId, spanId }: LogFilters) {
+function getFilterParams({ search, minSeverity, traceId, spanId }: LogFilters) {
   return {
-    ...searchParams(search),
+    ...getSearchParams(search),
     minSeverityNumber: isDefined(minSeverity)
-      ? lowestSeverityNumber(minSeverity)
+      ? getMinSeverityNumber(minSeverity)
       : ANY_SEVERITY_NUMBER,
     traceId: traceId ?? null,
     spanId: spanId ?? null,
@@ -47,7 +47,7 @@ export function readLogs(
   { filters, timeRange }: LogListView,
   limit: number,
 ) {
-  const params = { ...filterParams(filters), ...timeRangeParams(timeRange), limit };
+  const params = { ...getFilterParams(filters), ...getTimeRangeParams(timeRange), limit };
   return readRows(connection, logList, params, Log);
 }
 
@@ -56,11 +56,11 @@ export function readLogCount(connection: DuckDBConnection) {
 }
 
 export async function readLogHistogram(connection: DuckDBConnection, filters: LogFilters) {
-  const newestBucketMs = bucketStart(Date.now());
+  const newestBucketMs = getBucketStart(Date.now());
   const params = {
-    ...filterParams(filters),
-    ...bucketParams(newestBucketMs),
-    errorSeverityNumber: lowestSeverityNumber("ERROR"),
+    ...getFilterParams(filters),
+    ...getBucketParams(newestBucketMs),
+    errorSeverityNumber: getMinSeverityNumber("ERROR"),
   };
   const buckets = await readRows(connection, logHistogram, params, TimeBucket);
   return { buckets, newestBucketMs };

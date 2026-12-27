@@ -7,7 +7,7 @@ import { readTraces, type TraceFilters } from "#traces/traceData.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
 import { Limit, Search } from "./list.ts";
-import { READ_ONLY, toolResultJson } from "./tool.ts";
+import { READ_ONLY, createJsonResult } from "./tool.ts";
 
 const Input = z.strictObject({
   search: Search,
@@ -68,7 +68,7 @@ export function registerListTracesTool(server: McpServer, connection: DuckDBConn
         limit,
       );
 
-      return toolResultJson({
+      return createJsonResult({
         traces: traces.map((trace) => ({
           trace_id: trace.trace_id,
           start_time: new Date(trace.start_time).toISOString(),

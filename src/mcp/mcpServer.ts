@@ -9,7 +9,7 @@ import {
   originValidationResponse,
 } from "@modelcontextprotocol/server";
 
-import { errorMessage, UserError } from "#utils/error.ts";
+import { getErrorMessage, UserError } from "#utils/error.ts";
 
 import { registerCompareTracesTool } from "./compareTraces.ts";
 import { registerGetMetricTool } from "./getMetric.ts";
@@ -19,7 +19,7 @@ import { registerListLogsTool } from "./listLogs.ts";
 import { registerListMetricsTool } from "./listMetrics.ts";
 import { registerListTracesTool } from "./listTraces.ts";
 
-const LOOPBACK_HOST = "127.0.0.1";
+const LOCALHOST = "127.0.0.1";
 
 const MCP_PATH = "/mcp";
 
@@ -44,7 +44,7 @@ function createServer(connection: DuckDBConnection, version: string) {
   return server;
 }
 
-function respond(handler: McpHttpHandler, request: Request) {
+function handleRequest(handler: McpHttpHandler, request: Request) {
   const errorResponse =
     hostHeaderValidationResponse(request, localhostAllowedHostnames()) ??
     originValidationResponse(request, localhostAllowedOrigins());
@@ -52,15 +52,15 @@ function respond(handler: McpHttpHandler, request: Request) {
   return errorResponse ?? handler.fetch(request);
 }
 
-function serve(handler: McpHttpHandler, port: number) {
+function startHttpServer(handler: McpHttpHandler, port: number) {
   try {
     return Bun.serve({
-      hostname: LOOPBACK_HOST,
+      hostname: LOCALHOST,
       port,
       idleTimeout: 0,
       routes: {
         [MCP_PATH](request) {
-          return respond(handler, request);
+          return handleRequest(handler, request);
         },
       },
       fetch() {
@@ -69,8 +69,8 @@ function serve(handler: McpHttpHandler, port: number) {
     });
   } catch (error) {
     throw new UserError(
-      `couldn't serve MCP on ${LOOPBACK_HOST}:${port}; pick another port with --mcp-port\n` +
-        errorMessage(error),
+      `couldn't serve MCP on ${LOCALHOST}:${port}; pick another port with --mcp-port\n` +
+        getErrorMessage(error),
       { cause: error },
     );
   }
@@ -84,10 +84,10 @@ interface McpServerOptions {
 
 export function startMcpServer({ connection, port, version }: McpServerOptions) {
   const handler = createMcpHandler(() => createServer(connection, version));
-  const httpServer = serve(handler, port);
+  const httpServer = startHttpServer(handler, port);
 
   return {
-    url: `http://${LOOPBACK_HOST}:${port}${MCP_PATH}`,
+    url: `http://${LOCALHOST}:${port}${MCP_PATH}`,
     async [Symbol.asyncDispose]() {
       await handler.close();
       await httpServer.stop(true);

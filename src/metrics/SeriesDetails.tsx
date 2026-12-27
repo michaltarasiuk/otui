@@ -4,7 +4,7 @@ import { DetailsHeader, Subtitle, Line, Stat, Title } from "#ui/Details.tsx";
 import { AttributesSection, ScopeSection } from "#ui/KeyValueList.tsx";
 import { ScrollBox } from "#ui/ScrollBox.tsx";
 import { Section } from "#ui/Section.tsx";
-import { serviceColor, THEME } from "#ui/theme.ts";
+import { getServiceColor, THEME } from "#ui/theme.ts";
 import { formatTimeAgo, formatTime } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
@@ -12,7 +12,7 @@ import { BucketBars } from "./BucketBars.tsx";
 import type { Metric } from "./metric.ts";
 import type { Series } from "./series.ts";
 import { SeriesChart } from "./SeriesChart.tsx";
-import { hasStopped, formatSeriesStats, statLabels } from "./seriesStats.ts";
+import { hasStopped, formatSeriesStats, getStatLabels } from "./seriesStats.ts";
 
 interface SeriesDetailsProps {
   ref: React.Ref<ScrollBoxRenderable>;
@@ -36,7 +36,7 @@ export function SeriesDetails({
   children,
 }: SeriesDetailsProps) {
   const color = isDefined(metric.service_name)
-    ? serviceColor(metric.service_name)
+    ? getServiceColor(metric.service_name)
     : THEME.textMuted;
 
   return (
@@ -88,7 +88,7 @@ function SeriesHeader({ metric, series, label, now }: SeriesHeaderProps) {
         </Subtitle>
       </DetailsHeader>
       <Line>
-        {statLabels(metric.type).map((statLabel) => (
+        {getStatLabels(metric.type).map((statLabel) => (
           <Stat key={statLabel} label={statLabel.toLowerCase()}>
             {stats[statLabel]}
           </Stat>

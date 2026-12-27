@@ -50,23 +50,23 @@ export interface RouterState {
   nextKey: number;
 }
 
-function initialHistory(tab: Tab, key: number): History {
+function createHistory(tab: Tab, key: number): History {
   return { past: [], current: { key, route: { page: tab }, returnTo: undefined } };
 }
 
 const INITIAL_HISTORIES: Histories = {
-  traces: initialHistory("traces", 0),
-  metrics: initialHistory("metrics", 1),
-  logs: initialHistory("logs", 2),
+  traces: createHistory("traces", 0),
+  metrics: createHistory("metrics", 1),
+  logs: createHistory("logs", 2),
 };
 
 const INITIAL_STATE: RouterState = { tab: "traces", histories: INITIAL_HISTORIES, nextKey: 3 };
 
-export function currentEntry({ tab, histories }: RouterState) {
+export function getCurrentEntry({ tab, histories }: RouterState) {
   return histories[tab].current;
 }
 
-export function allEntries({ histories }: RouterState) {
+export function getAllEntries({ histories }: RouterState) {
   return [histories.traces, histories.metrics, histories.logs].flatMap(({ past, current }) =>
     [...past, current].map((entry, i) => ({ entry, canGoBack: i > 0 })),
   );

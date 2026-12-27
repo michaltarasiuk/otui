@@ -12,7 +12,7 @@ import { THEME } from "#ui/theme.ts";
 import { formatInteger } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
-import { attributeValues } from "./attributeValues.ts";
+import { getAttributeValues } from "./attributeValues.ts";
 import type { Metric } from "./metric.ts";
 import { MetricHeader } from "./MetricHeader.tsx";
 import { seriesQuery } from "./metricQueries.ts";
@@ -20,19 +20,19 @@ import type { Series } from "./series.ts";
 
 const MAX_LISTED_VALUES = 3;
 
-function listValues(values: string[]) {
+function formatValues(values: string[]) {
   const listed = values.slice(0, MAX_LISTED_VALUES).join(", ");
   const hiddenCount = values.length - MAX_LISTED_VALUES;
   return hiddenCount > 0 ? `${listed} and ${formatInteger(hiddenCount)} more` : listed;
 }
 
 function summarizeAttributes(attributeSets: Attributes[]) {
-  return attributeValues(attributeSets)
+  return getAttributeValues(attributeSets)
     .sort((a, b) => b.values.length - a.values.length || a.key.localeCompare(b.key))
-    .map(({ key, values }) => ({ key, value: listValues(values) }));
+    .map(({ key, values }) => ({ key, value: formatValues(values) }));
 }
 
-function uniqueScopes(series: Series[]) {
+function getUniqueScopes(series: Series[]) {
   const scopes = new Map<string, { id: string; name: string; version: string | null }>();
 
   for (const { scope_id, scope_name, scope_version } of series) {
@@ -78,7 +78,7 @@ function SeriesAttributes({ metric }: SeriesAttributesProps) {
   const resourceAttributes = summarizeAttributes(
     series.map(({ resource_attributes }) => resource_attributes),
   );
-  const scopes = uniqueScopes(series);
+  const scopes = getUniqueScopes(series);
 
   return (
     <>

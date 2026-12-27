@@ -2,10 +2,10 @@ import { expect, test } from "bun:test";
 
 import { renderFailedPage, renderPage, type TestApp } from "#testing/app.tsx";
 import { at, atSecond, fakeClock } from "#testing/clock.ts";
-import { tracesRequest } from "#testing/fixtures/otlp.ts";
+import { createTracesRequest } from "#testing/fixtures/otlp.ts";
 import { otlpTraces, renderTraceList, singleTraceId } from "#testing/fixtures/traces.ts";
 import traceList from "#traces/sql/traceList.sql" with { type: "text" };
-import { serviceColor, THEME } from "#ui/theme.ts";
+import { getServiceColor, THEME } from "#ui/theme.ts";
 
 test("lists traces whose root span arrived, newest first, with span and error counts", async () => {
   const app = await renderPage("traces", { send: [otlpTraces] });
@@ -79,28 +79,28 @@ test("shows only traces with errors", async () => {
 test("sorts by span count, error count, duration, and time", async () => {
   const app = await renderTraceList();
 
-  async function nextSort(header: string, rows: string[]) {
+  async function getNextSort(header: string, rows: string[]) {
     app.press("o");
     const frame = await app.waitForRows(rows);
     expect(frame.lines).toContain(header);
   }
 
-  await nextSort("Time Service Name ▾ Spans Errors Duration", [
+  await getNextSort("Time Service Name ▾ Spans Errors Duration", [
     "operation-d",
     "operation-a",
     "operation-g",
   ]);
-  await nextSort("Time Service Name Spans ▾ Errors Duration", [
+  await getNextSort("Time Service Name Spans ▾ Errors Duration", [
     "operation-d",
     "operation-g",
     "operation-a",
   ]);
-  await nextSort("Time Service Name Spans Errors ▾ Duration", [
+  await getNextSort("Time Service Name Spans Errors ▾ Duration", [
     "operation-d",
     "operation-a",
     "operation-g",
   ]);
-  await nextSort("Time ▾ Service Name Spans Errors Duration", [
+  await getNextSort("Time ▾ Service Name Spans Errors Duration", [
     "operation-g",
     "operation-d",
     "operation-a",
@@ -204,7 +204,7 @@ test("pauses and resumes live updates", async () => {
   expect(frame.tabBar).toContain("paused · ");
 
   await app.receiver.send(
-    tracesRequest({
+    createTracesRequest({
       service: "service-a",
       spans: [{ name: "operation-a", start: at(3000), end: at(3001) }],
     }),
@@ -224,7 +224,7 @@ test("keeps the paused rows after a search is cleared", async () => {
   clock.set(atSecond(70));
 
   await app.receiver.send(
-    tracesRequest({
+    createTracesRequest({
       service: "service-a",
       spans: [{ name: "operation-z", start: at(3000), end: at(3001) }],
     }),
@@ -236,7 +236,7 @@ test("keeps the paused rows after a search is cleared", async () => {
   app.press("escape");
   await app.waitFor((frame) => !frame.header.includes(" of "));
 
-  const frame = await app.settle();
+  const frame = await app.waitForIdle();
   expect(frame.header).toBe("3 traces");
   expect(frame.tableRows).toHaveLength(3);
 });
@@ -249,7 +249,7 @@ test("shows the paused rows after switching tabs and back", async () => {
   clock.set(atSecond(70));
 
   await app.receiver.send(
-    tracesRequest({
+    createTracesRequest({
       service: "service-a",
       spans: [{ name: "operation-z", start: at(3000), end: at(3001) }],
     }),
@@ -257,7 +257,7 @@ test("shows the paused rows after switching tabs and back", async () => {
   await app.openTab("metrics");
   await app.openTab("traces");
 
-  const frame = await app.settle();
+  const frame = await app.waitForIdle();
   expect(frame.header).toBe("3 traces");
   expect(frame.text).not.toContain("operation-z");
 });
@@ -267,7 +267,7 @@ test("colors each service and the error count", async () => {
 
   const row = (await app.captureStyles()).line("operation-d");
 
-  expect(row.fg("•")).toBe(serviceColor("service-c"));
+  expect(row.fg("•")).toBe(getServiceColor("service-c"));
   expect(row.fg("2")).toBe(THEME.textError);
 });
 
@@ -322,7 +322,7 @@ test("filters traces by spans whose attribute has a different value", async () =
 test("compares numeric attributes", async () => {
   const app = await renderPage("traces", {
     send: [
-      tracesRequest({
+      createTracesRequest({
         service: "service-a",
         spans: [1, 2, 3].map((value) => ({
           name: `operation-${value}`,

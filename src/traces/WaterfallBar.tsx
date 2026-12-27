@@ -1,19 +1,19 @@
 import { TextAttributes } from "@opentui/core";
 
-import { serviceColor, THEME } from "#ui/theme.ts";
+import { getServiceColor, THEME } from "#ui/theme.ts";
 import { formatDuration } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
 import type { Span } from "./span.ts";
 
-function barColor(span: Span, muted: boolean) {
+function getBarColor(span: Span, muted: boolean) {
   if (muted) {
     return THEME.backgroundSelected;
   }
   if (span.is_error) {
     return THEME.textError;
   }
-  return isDefined(span.service_name) ? serviceColor(span.service_name) : THEME.textMuted;
+  return isDefined(span.service_name) ? getServiceColor(span.service_name) : THEME.textMuted;
 }
 
 interface WaterfallScaleProps {
@@ -47,7 +47,7 @@ export function WaterfallBar({ span, traceDurationMs, muted }: WaterfallBarProps
   return (
     <box flexDirection="row" flexGrow={1}>
       <box flexGrow={start} flexBasis={0} />
-      <box flexGrow={width} flexBasis={0} minWidth={1} backgroundColor={barColor(span, muted)} />
+      <box flexGrow={width} flexBasis={0} minWidth={1} backgroundColor={getBarColor(span, muted)} />
       <box flexGrow={Math.max(0, 1 - start - width)} flexBasis={0} />
     </box>
   );

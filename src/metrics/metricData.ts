@@ -10,8 +10,8 @@ import numberPoints from "#metrics/sql/numberPoints.sql" with { type: "text" };
 import numberSeries from "#metrics/sql/numberSeries.sql" with { type: "text" };
 import seriesExemplars from "#metrics/sql/seriesExemplars.sql" with { type: "text" };
 import { readRows, readTotalCount } from "#telemetry/rows.ts";
-import { searchParams } from "#telemetry/search.ts";
-import { sortParams } from "#ui/table/sort.ts";
+import { getSearchParams } from "#telemetry/search.ts";
+import { getSortParams } from "#ui/table/sort.ts";
 import { assertNever } from "#utils/error.ts";
 
 import { BY_NAME, Metric, type MetricSort } from "./metric.ts";
@@ -28,7 +28,7 @@ import {
 
 const EXEMPLAR_LIMIT = 10;
 
-function metricParams(metric: Metric) {
+function getMetricParams(metric: Metric) {
   return {
     name: metric.name,
     unit: metric.unit,
@@ -48,8 +48,8 @@ export function readMetrics(
   limit: number,
 ) {
   const params = {
-    ...searchParams(search),
-    ...sortParams(sort),
+    ...getSearchParams(search),
+    ...getSortParams(sort),
     limit,
     name: null,
     serviceName: null,
@@ -63,8 +63,8 @@ export function readMetricsByName(
   serviceName: string | undefined,
 ) {
   const params = {
-    ...searchParams(""),
-    ...sortParams(BY_NAME),
+    ...getSearchParams(""),
+    ...getSortParams(BY_NAME),
     limit: null,
     name,
     serviceName: serviceName ?? null,
@@ -81,7 +81,7 @@ export async function readSeries(
   metric: Metric,
   windowStartMs?: number,
 ) {
-  const params = { ...metricParams(metric), windowStartMs: windowStartMs ?? null };
+  const params = { ...getMetricParams(metric), windowStartMs: windowStartMs ?? null };
   switch (metric.type) {
     case "gauge":
     case "counter":
@@ -101,7 +101,7 @@ export async function readSeriesPoints(
   metric: Metric,
   seriesId: string,
 ): Promise<SeriesPoints> {
-  const params = { ...metricParams(metric), seriesId };
+  const params = { ...getMetricParams(metric), seriesId };
   switch (metric.type) {
     case "gauge":
     case "counter":
@@ -135,7 +135,7 @@ export function readExemplars(
   windowStartMs?: number,
 ) {
   const params = {
-    ...metricParams(metric),
+    ...getMetricParams(metric),
     type: metric.type,
     seriesId,
     windowStartMs: windowStartMs ?? null,

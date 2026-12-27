@@ -21,11 +21,11 @@ export const TABS = [
 
 export const TABS_WIDTH = TABS.length * TAB_WIDTH;
 
-function tabIndex(tab: Tab) {
+function getTabIndex(tab: Tab) {
   return TABS.findIndex(({ value }) => value === tab);
 }
 
-function selectAt(index: number, onSelect: (tab: Tab) => void) {
+function selectTabAt(index: number, onSelect: (tab: Tab) => void) {
   const tab = TABS[index];
   if (isDefined(tab)) {
     onSelect(tab.value);
@@ -41,7 +41,7 @@ interface TabBarProps {
 export function TabBar({ active, focused, onSelect }: TabBarProps) {
   const tabsRef = useRef<TabSelectRenderable>(null);
 
-  const index = tabIndex(active);
+  const index = getTabIndex(active);
 
   useEffect(() => {
     tabsRef.current?.setSelectedIndex(index);
@@ -62,7 +62,7 @@ export function TabBar({ active, focused, onSelect }: TabBarProps) {
       showUnderline={false}
       onMouseDown={(e) => {
         if (e.button === MouseButton.LEFT) {
-          selectAt(Math.floor((e.x - e.currentTarget!.x) / TAB_WIDTH), onSelect);
+          selectTabAt(Math.floor((e.x - e.currentTarget!.x) / TAB_WIDTH), onSelect);
         }
       }}
     />
@@ -75,14 +75,14 @@ interface TabKeysProps {
 }
 
 export function TabKeys({ active, onSelect }: TabKeysProps) {
-  const index = tabIndex(active);
+  const index = getTabIndex(active);
 
   return (
     <>
-      <Key name="right" global onPress={() => selectAt(index + 1, onSelect)}>
+      <Key name="right" global onPress={() => selectTabAt(index + 1, onSelect)}>
         next tab
       </Key>
-      <Key name="left" global onPress={() => selectAt(index - 1, onSelect)}>
+      <Key name="left" global onPress={() => selectTabAt(index - 1, onSelect)}>
         previous tab
       </Key>
     </>

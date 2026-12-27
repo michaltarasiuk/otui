@@ -1,7 +1,7 @@
 import { isDefined } from "#utils/isDefined.ts";
 
 import { Cell, type Column } from "./table/Table.tsx";
-import { serviceColor } from "./theme.ts";
+import { getServiceColor } from "./theme.ts";
 
 interface ServiceNameProps {
   name: string;
@@ -10,7 +10,7 @@ interface ServiceNameProps {
 export function ServiceName({ name }: ServiceNameProps) {
   return (
     <>
-      <span fg={serviceColor(name)}>•</span> {name}
+      <span fg={getServiceColor(name)}>•</span> {name}
     </>
   );
 }
@@ -20,7 +20,7 @@ interface ServiceColumnOptions<T> {
   getName: (item: T) => string | null | undefined;
 }
 
-export function serviceColumn<T>({ hideOrder, getName }: ServiceColumnOptions<T>): Column<T> {
+export function createServiceColumn<T>({ hideOrder, getName }: ServiceColumnOptions<T>): Column<T> {
   return {
     id: "service",
     header: "Service",

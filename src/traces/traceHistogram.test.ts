@@ -1,11 +1,11 @@
 import { expect, test } from "bun:test";
 
-import { bucketStart, TIME_BUCKET_MS, TimeBucket } from "#telemetry/timeBuckets.ts";
-import { tracesRequest } from "#testing/fixtures/otlp.ts";
+import { getBucketStart, TIME_BUCKET_MS, TimeBucket } from "#telemetry/timeBuckets.ts";
+import { createTracesRequest } from "#testing/fixtures/otlp.ts";
 import { startTestReceiver } from "#testing/receiver.ts";
 import traceHistogram from "#traces/sql/traceHistogram.sql" with { type: "text" };
 
-const newestBucketMs = bucketStart(Date.now());
+const newestBucketMs = getBucketStart(Date.now());
 const now = newestBucketMs + TIME_BUCKET_MS / 2;
 
 function traceAt(index: number, startMs: number) {
@@ -21,7 +21,7 @@ function traceAt(index: number, startMs: number) {
 async function loadHistogram(agesMs: number[]) {
   await using receiver = await startTestReceiver();
   await receiver.send(
-    tracesRequest({
+    createTracesRequest({
       service: "service-a",
       spans: agesMs.map((ageMs, i) => traceAt(i, now - ageMs)),
     }),
@@ -39,7 +39,7 @@ async function loadHistogram(agesMs: number[]) {
   return TimeBucket.array().parse(reader.getRowObjectsJS());
 }
 
-function totalCount(buckets: TimeBucket[]) {
+function getTotalCount(buckets: TimeBucket[]) {
   return buckets.reduce((acc, bucket) => acc + bucket.count, 0);
 }
 
@@ -48,7 +48,7 @@ test("keeps every trace, however far back it goes", async () => {
 
   const buckets = await loadHistogram(agesMs);
 
-  expect(totalCount(buckets)).toBe(300);
+  expect(getTotalCount(buckets)).toBe(300);
 });
 
 test("groups traces into buckets of a fixed width, oldest first", async () => {
@@ -68,6 +68,6 @@ test("leaves out traces dated after now", async () => {
 
   const buckets = await loadHistogram(agesMs);
 
-  expect(totalCount(buckets)).toBe(4);
+  expect(getTotalCount(buckets)).toBe(4);
   expect(Math.max(...buckets.map((bucket) => bucket.from))).toBeLessThanOrEqual(newestBucketMs);
 });

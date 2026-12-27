@@ -43,7 +43,7 @@ export type MetricSort = Sort<MetricSortColumn>;
 
 export const BY_NAME: MetricSort = { column: "name", descending: false };
 
-export function typeLabel(type: MetricType) {
+export function getTypeLabel(type: MetricType) {
   return TYPE_LABELS[type];
 }
 
@@ -51,7 +51,7 @@ export function isDelta(metric: Metric) {
   return metric.temporality === TEMPORALITY_DELTA;
 }
 
-export function temporalityLabel(metric: Metric) {
+export function getTemporalityLabel(metric: Metric) {
   switch (metric.temporality) {
     case TEMPORALITY_DELTA:
       return "delta";

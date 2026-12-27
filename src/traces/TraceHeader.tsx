@@ -5,7 +5,7 @@ import { formatCount, formatFilteredCount, formatDuration, formatTime } from "#u
 import { isDefined } from "#utils/isDefined.ts";
 
 import type { Span } from "./span.ts";
-import { errorCount } from "./spanTree.ts";
+import { getErrorCount } from "./spanTree.ts";
 
 interface TraceHeaderProps {
   traceId: string;
@@ -16,7 +16,7 @@ interface TraceHeaderProps {
 }
 
 export function TraceHeader({ traceId, root, spans, matchCount, durationMs }: TraceHeaderProps) {
-  const errors = errorCount(spans);
+  const errors = getErrorCount(spans);
   const startTime = spans.reduce((acc, span) => Math.min(acc, span.start_time), root.start_time);
 
   return (

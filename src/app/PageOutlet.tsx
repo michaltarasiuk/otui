@@ -10,7 +10,7 @@ import { ErrorBoundary } from "#ui/ErrorBoundary.tsx";
 import { PageContext } from "#ui/router.tsx";
 
 import { PageError, PageLoading } from "./PageFallback.tsx";
-import { allEntries, currentEntry, type PageName, type RouterState } from "./router.ts";
+import { getAllEntries, getCurrentEntry, type PageName, type RouterState } from "./router.ts";
 
 const PAGES: Record<PageName, { component: () => React.ReactNode; errorText: string }> = {
   traces: { component: TracesPage, errorText: "Failed to load traces" },
@@ -27,12 +27,12 @@ interface PageOutletProps {
 
 export function PageOutlet({ state: latestState }: PageOutletProps) {
   const state = useDeferredValue(latestState);
-  const current = currentEntry(state);
+  const current = getCurrentEntry(state);
 
   return (
     <box flexGrow={1}>
       <Suspense fallback={<PageLoading />}>
-        {allEntries(state).map(({ entry, canGoBack }) => {
+        {getAllEntries(state).map(({ entry, canGoBack }) => {
           const { component: Page, errorText } = PAGES[entry.route.page];
           return (
             <Activity key={entry.key} mode={entry === current ? "visible" : "hidden"}>

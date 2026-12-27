@@ -4,10 +4,10 @@ import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
-const BRAILLE_DOT_COLUMNS = 2;
-const BRAILLE_DOT_ROWS = 4;
-const BRAILLE_BLANK = 0x2800;
-const BRAILLE_DOT_BITS = [
+const DOT_COLUMNS = 2;
+const DOT_ROWS = 4;
+const EMPTY_CHAR_CODE = 0x2800;
+const DOT_BITS = [
   [0x01, 0x08],
   [0x02, 0x10],
   [0x04, 0x20],
@@ -31,7 +31,7 @@ interface ValueRange {
   high: number;
 }
 
-function valueRange(lines: ChartLine[], includeZero: boolean): ValueRange | undefined {
+function getValueRange(lines: ChartLine[], includeZero: boolean): ValueRange | undefined {
   const values = lines.flatMap((line) => line.values).filter((value) => isDefined(value));
   if (values.length === 0) {
     return undefined;
@@ -49,14 +49,14 @@ function valueRange(lines: ChartLine[], includeZero: boolean): ValueRange | unde
     : { low: low - padding, high: high + padding };
 }
 
-function dotRow(value: number, { low, high }: ValueRange, dotRowCount: number) {
+function getDotRow(value: number, { low, high }: ValueRange, dotRowCount: number) {
   return Math.round(((high - value) / (high - low)) * (dotRowCount - 1));
 }
 
 function setDot(cells: Cell[][], x: number, y: number, color: ColorInput) {
-  const cell = cells[Math.floor(y / BRAILLE_DOT_ROWS)]?.[Math.floor(x / BRAILLE_DOT_COLUMNS)];
+  const cell = cells[Math.floor(y / DOT_ROWS)]?.[Math.floor(x / DOT_COLUMNS)];
   if (isDefined(cell)) {
-    cell.bits |= BRAILLE_DOT_BITS[y % BRAILLE_DOT_ROWS]![x % BRAILLE_DOT_COLUMNS]!;
+    cell.bits |= DOT_BITS[y % DOT_ROWS]![x % DOT_COLUMNS]!;
     cell.color = color;
   }
 }
@@ -64,17 +64,17 @@ function setDot(cells: Cell[][], x: number, y: number, color: ColorInput) {
 function drawLine(
   cells: Cell[][],
   { color, values }: ChartLine,
-  gapSlots: number,
+  maxGap: number,
   range: ValueRange,
 ) {
-  const dotRowCount = cells.length * BRAILLE_DOT_ROWS;
+  const dotRowCount = cells.length * DOT_ROWS;
   let prevDot: { x: number; y: number } | undefined;
   for (const [x, value] of values.entries()) {
     if (!isDefined(value)) {
       continue;
     }
-    const y = dotRow(value, range, dotRowCount);
-    if (!isDefined(prevDot) || x - prevDot.x > gapSlots) {
+    const y = getDotRow(value, range, dotRowCount);
+    if (!isDefined(prevDot) || x - prevDot.x > maxGap) {
       setDot(cells, x, y, color);
     } else {
       let lastY = prevDot.y;
@@ -96,43 +96,43 @@ function plotCells(
   lines: ChartLine[],
   columns: number,
   rows: number,
-  gapSlots: number,
+  maxGap: number,
   range: ValueRange,
 ) {
   const cells: Cell[][] = Array.from({ length: rows }, () =>
     Array.from({ length: columns }, () => ({ bits: 0, color: undefined })),
   );
   for (const line of lines) {
-    drawLine(cells, line, gapSlots, range);
+    drawLine(cells, line, maxGap, range);
   }
   return cells;
 }
 
 function groupByColor(row: Cell[]) {
-  const runs: { color: ColorInput | undefined; text: string }[] = [];
+  const parts: { color: ColorInput | undefined; text: string }[] = [];
 
   for (const { bits, color } of row) {
-    const char = bits === 0 ? " " : String.fromCharCode(BRAILLE_BLANK + bits);
-    const lastRun = runs.at(-1);
-    if (isDefined(lastRun) && lastRun.color === color) {
-      lastRun.text += char;
+    const char = bits === 0 ? " " : String.fromCharCode(EMPTY_CHAR_CODE + bits);
+    const lastPart = parts.at(-1);
+    if (isDefined(lastPart) && lastPart.color === color) {
+      lastPart.text += char;
     } else {
-      runs.push({ color, text: char });
+      parts.push({ color, text: char });
     }
   }
 
-  return runs;
+  return parts;
 }
 
-type GetLines = (slotCount: number) => { lines: ChartLine[]; gapSlots: number };
+type GetLines = (slotCount: number) => { lines: ChartLine[]; maxGap: number };
 
 function createPlot(width: number, labelWidth: number, includeZero: boolean, getLines: GetLines) {
   const columns = Math.max(0, width - labelWidth - 1);
-  const { lines, gapSlots } = getLines(columns * BRAILLE_DOT_COLUMNS);
-  return { labelWidth, columns, lines, gapSlots, range: valueRange(lines, includeZero) };
+  const { lines, maxGap } = getLines(columns * DOT_COLUMNS);
+  return { labelWidth, columns, lines, maxGap, range: getValueRange(lines, includeZero) };
 }
 
-function maxLabelWidth(range: ValueRange | undefined, formatValue: (value: number) => string) {
+function getMaxLabelWidth(range: ValueRange | undefined, formatValue: (value: number) => string) {
   if (!isDefined(range)) {
     return MIN_LABEL_WIDTH;
   }
@@ -160,7 +160,7 @@ export function LineChart({
   const { width } = useAvailableSize();
 
   const narrowPlot = createPlot(width, MIN_LABEL_WIDTH, includeZero, getLines);
-  const labelWidth = maxLabelWidth(narrowPlot.range, formatValue);
+  const labelWidth = getMaxLabelWidth(narrowPlot.range, formatValue);
   const plot =
     labelWidth === MIN_LABEL_WIDTH
       ? narrowPlot
@@ -186,7 +186,7 @@ interface PlotProps {
 }
 
 function Plot({ plot, height, formatValue }: PlotProps) {
-  const { labelWidth, columns, lines, gapSlots, range } = plot;
+  const { labelWidth, columns, lines, maxGap, range } = plot;
   if (columns === 0) {
     return null;
   }
@@ -199,7 +199,7 @@ function Plot({ plot, height, formatValue }: PlotProps) {
   }
 
   const lastRow = height - 1;
-  return plotCells(lines, columns, height, gapSlots, range).map((row, i) => (
+  return plotCells(lines, columns, height, maxGap, range).map((row, i) => (
     <box key={i} flexDirection="row" gap={1}>
       <text
         width={labelWidth}
@@ -213,9 +213,9 @@ function Plot({ plot, height, formatValue }: PlotProps) {
         {i === lastRow && formatValue(range.low)}
       </text>
       <text wrapMode="none">
-        {groupByColor(row).map((run, j) => (
-          <span key={j} fg={run.color ?? THEME.textMuted}>
-            {run.text}
+        {groupByColor(row).map((part, j) => (
+          <span key={j} fg={part.color ?? THEME.textMuted}>
+            {part.text}
           </span>
         ))}
       </text>

@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 
 import { renderApp } from "#testing/app.tsx";
 import { THEME } from "#ui/theme.ts";
-import { collapseWhitespace } from "#utils/text.ts";
+import { toOneLine } from "#utils/text.ts";
 
 test("lists every key of the focused page in a help overlay", async () => {
   const app = await renderApp();
@@ -20,7 +20,7 @@ test("lists every key of the focused page in a help overlay", async () => {
     "shift+tab previous region",
     "ctrl+l clear telemetry",
   ]) {
-    expect(collapseWhitespace(frame.text)).toContain(line);
+    expect(toOneLine(frame.text)).toContain(line);
   }
 
   app.press("escape");
@@ -54,10 +54,8 @@ test("offers only the search's keys while typing a search", async () => {
   expect(frame.hints).toEndWith("return apply escape clear");
 });
 
-function helpRows(text: string) {
-  return text
-    .split("\n")
-    .map((line) => collapseWhitespace(line.split("│")[1]?.replace("█", "") ?? ""));
+function getHelpRows(text: string) {
+  return text.split("\n").map((line) => toOneLine(line.split("│")[1]?.replace("█", "") ?? ""));
 }
 
 test("scrolls the help overlay in a short terminal", async () => {
@@ -68,14 +66,14 @@ test("scrolls the help overlay in a short terminal", async () => {
 
   app.press("?");
 
-  const rows = helpRows((await app.waitForText("Keys")).text);
+  const rows = getHelpRows((await app.waitForText("Keys")).text);
   const first = rows[rows.indexOf("Keys") + 1] ?? "";
   expect(first).not.toBe("");
 
   app.press("ctrl+d");
 
-  const frame = await app.waitFor((frame) => !helpRows(frame.text).includes(first));
-  expect(helpRows(frame.text)).toContain("escape close ctrl+d scroll");
+  const frame = await app.waitFor((frame) => !getHelpRows(frame.text).includes(first));
+  expect(getHelpRows(frame.text)).toContain("escape close ctrl+d scroll");
 });
 
 test("lists the arrow keys that switch tabs while the tab bar is focused", async () => {
@@ -84,7 +82,7 @@ test("lists the arrow keys that switch tabs while the tab bar is focused", async
 
   app.press("?");
 
-  const text = collapseWhitespace((await app.waitForText("Keys")).text);
+  const text = toOneLine((await app.waitForText("Keys")).text);
   expect(text).toContain("right next tab");
   expect(text).toContain("left previous tab");
 });
