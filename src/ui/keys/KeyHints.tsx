@@ -63,7 +63,7 @@ export function Key({
           },
         },
       ],
-      bindings: [name, alias].filter((key) => isDefined(key)).map((key) => ({ key, cmd: id })),
+      bindings: [{ key: name, cmd: id }, ...(isDefined(alias) ? [{ key: alias, cmd: id }] : [])],
     });
   }, [keymap, isBound, id, desc, name, alias]);
 
