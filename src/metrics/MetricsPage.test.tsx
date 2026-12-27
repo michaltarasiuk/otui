@@ -1,13 +1,13 @@
 import { beforeEach, expect, test } from "bun:test";
 
 import { renderPage } from "#testing/app.tsx";
-import { atSecond, fakeClock } from "#testing/clock.ts";
+import { getDateAtSecond, fakeClock } from "#testing/clock.ts";
 import { otlpMetrics, renderMetricList } from "#testing/fixtures/metrics.ts";
 import { createMetricsRequest } from "#testing/fixtures/otlp.ts";
 import type { Key } from "#testing/key.ts";
 
 beforeEach(() => {
-  fakeClock(atSecond(60));
+  fakeClock(getDateAtSecond(60));
 });
 
 test("lists metrics by name with their type, unit, and series count", async () => {
@@ -92,7 +92,9 @@ test("searches attribute values as written, not as JSON", async () => {
     metrics: [
       {
         name: "metric.f",
-        gauge: [{ time: atSecond(10), value: 1, attributes: { "attribute.c": '"value-c"' } }],
+        gauge: [
+          { time: getDateAtSecond(10), value: 1, attributes: { "attribute.c": '"value-c"' } },
+        ],
       },
     ],
   });
@@ -156,7 +158,7 @@ test("lists a few attribute values and counts the rest", async () => {
             unit: "1",
             gauge: values.map((value) => ({
               attributes: { "attribute.a": value },
-              time: atSecond(10),
+              time: getDateAtSecond(10),
               value: 0.5,
             })),
           },
@@ -178,7 +180,9 @@ test("scrolls the metric panel down and back up", async () => {
     send: [
       createMetricsRequest({
         service: "service-a",
-        metrics: [{ name: "metric.a", gauge: [{ attributes, time: atSecond(10), value: 1 }] }],
+        metrics: [
+          { name: "metric.a", gauge: [{ attributes, time: getDateAtSecond(10), value: 1 }] },
+        ],
       }),
     ],
   });

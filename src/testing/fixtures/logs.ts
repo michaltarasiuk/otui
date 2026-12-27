@@ -1,5 +1,5 @@
 import { type AppOptions, renderPage } from "#testing/app.tsx";
-import { at } from "#testing/clock.ts";
+import { getDate } from "#testing/clock.ts";
 
 import { createLogsRequest, SEVERITY_NUMBER, createTracesRequest } from "./otlp.ts";
 import { failedChildSpanId, failedRootSpanId, failedTraceId } from "./traces.ts";
@@ -11,7 +11,7 @@ export const otlpLogs = createLogsRequest(
     scope: { name: "scope-a" },
     logs: [
       {
-        time: at(0),
+        time: getDate(0),
         severityNumber: SEVERITY_NUMBER.info,
         body: "message-a",
         traceId: failedTraceId,
@@ -24,7 +24,7 @@ export const otlpLogs = createLogsRequest(
     service: "service-d",
     logs: [
       {
-        time: at(1000),
+        time: getDate(1000),
         severityNumber: SEVERITY_NUMBER.warn,
         severityText: "warn",
         body: "message-b",
@@ -33,7 +33,7 @@ export const otlpLogs = createLogsRequest(
         attributes: { "attribute.b": "value-b" },
       },
       {
-        time: at(2000),
+        time: getDate(2000),
         severityNumber: SEVERITY_NUMBER.error,
         body: "message-c",
         traceId: failedTraceId,
@@ -45,7 +45,7 @@ export const otlpLogs = createLogsRequest(
     service: "service-h",
     logs: [
       {
-        time: at(3000),
+        time: getDate(3000),
         severityNumber: SEVERITY_NUMBER.debug,
         body: '{"field-a":"value-a","field-b":200}',
       },
@@ -55,7 +55,7 @@ export const otlpLogs = createLogsRequest(
     service: "service-i",
     logs: [
       {
-        time: at(5000),
+        time: getDate(5000),
         severityNumber: SEVERITY_NUMBER.info,
         eventName: "event-a",
         body: "message-e\n  second line",
@@ -64,11 +64,11 @@ export const otlpLogs = createLogsRequest(
   },
   {
     service: "service-j",
-    logs: [{ observedTime: at(6000), severityText: "notice", body: "message-f" }],
+    logs: [{ observedTime: getDate(6000), severityText: "notice", body: "message-f" }],
   },
   {
     service: "service-k",
-    logs: [{ time: at(4000), severityNumber: SEVERITY_NUMBER.fatal, body: "message-g" }],
+    logs: [{ time: getDate(4000), severityNumber: SEVERITY_NUMBER.fatal, body: "message-g" }],
   },
 );
 
@@ -80,8 +80,8 @@ export const failedTrace = createTracesRequest(
         traceId: failedTraceId,
         spanId: failedRootSpanId,
         name: "operation-d",
-        start: at(0),
-        end: at(2500),
+        start: getDate(0),
+        end: getDate(2500),
       },
     ],
   },
@@ -93,8 +93,8 @@ export const failedTrace = createTracesRequest(
         spanId: failedChildSpanId,
         parentSpanId: failedRootSpanId,
         name: "operation-e",
-        start: at(500),
-        end: at(2000),
+        start: getDate(500),
+        end: getDate(2000),
       },
     ],
   },

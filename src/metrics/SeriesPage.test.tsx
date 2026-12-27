@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from "bun:test";
 
 import { renderPage } from "#testing/app.tsx";
-import { atSecond, fakeClock } from "#testing/clock.ts";
+import { getDateAtSecond, fakeClock } from "#testing/clock.ts";
 import { DETAILS_SIZE, openMetric, renderMetricList } from "#testing/fixtures/metrics.ts";
 import { createMetricsRequest, TEMPORALITY } from "#testing/fixtures/otlp.ts";
 import { failedChildSpanId, failedTraceId, otlpTraces } from "#testing/fixtures/traces.ts";
@@ -10,7 +10,7 @@ import { DEFAULT_COLOR } from "#testing/styledFrame.ts";
 import { THEME } from "#ui/theme.ts";
 
 beforeEach(() => {
-  fakeClock(atSecond(60));
+  fakeClock(getDateAtSecond(60));
 });
 
 test("draws the chart on the frame the metric first shows", async () => {
@@ -155,7 +155,7 @@ test("waits for a second export before plotting a counter's rate", async () => {
             name: "metric.a",
             monotonic: true,
             temporality: TEMPORALITY.cumulative,
-            sum: [{ start: atSecond(0), time: atSecond(10), value: 5 }],
+            sum: [{ start: getDateAtSecond(0), time: getDateAtSecond(10), value: 5 }],
           },
         ],
       }),
@@ -176,7 +176,7 @@ test("lists the scope's attributes under its name", async () => {
       createMetricsRequest({
         service: "service-a",
         scope: { name: "scope-a", version: "1.0.0", attributes: { "attribute.s": "value-s" } },
-        metrics: [{ name: "metric.a", gauge: [{ time: atSecond(10), value: 5 }] }],
+        metrics: [{ name: "metric.a", gauge: [{ time: getDateAtSecond(10), value: 5 }] }],
       }),
     ],
   });
@@ -210,9 +210,9 @@ test("adds up a delta updowncounter's changes", async () => {
             monotonic: false,
             temporality: TEMPORALITY.delta,
             sum: [
-              { start: atSecond(0), time: atSecond(10), value: 2 },
-              { start: atSecond(10), time: atSecond(20), value: -1 },
-              { start: atSecond(20), time: atSecond(30), value: 3 },
+              { start: getDateAtSecond(0), time: getDateAtSecond(10), value: 2 },
+              { start: getDateAtSecond(10), time: getDateAtSecond(20), value: -1 },
+              { start: getDateAtSecond(20), time: getDateAtSecond(30), value: 3 },
             ],
           },
         ],
@@ -242,8 +242,20 @@ test("opens a delta histogram that exports no buckets", async () => {
             unit: "s",
             temporality: TEMPORALITY.delta,
             histogram: [
-              { start: atSecond(0), time: atSecond(10), count: 3, bounds: [], counts: [] },
-              { start: atSecond(10), time: atSecond(20), count: 2, bounds: [], counts: [] },
+              {
+                start: getDateAtSecond(0),
+                time: getDateAtSecond(10),
+                count: 3,
+                bounds: [],
+                counts: [],
+              },
+              {
+                start: getDateAtSecond(10),
+                time: getDateAtSecond(20),
+                count: 2,
+                bounds: [],
+                counts: [],
+              },
             ],
           },
         ],
@@ -327,11 +339,11 @@ test("narrows the chart to a shorter window and back", async () => {
 });
 
 test("narrows the stats, buckets, and exemplars to the chart window", async () => {
-  const clock = fakeClock(atSecond(60));
+  const clock = fakeClock(getDateAtSecond(60));
   const app = await openMetric("metric.c.b");
   await app.waitFor((frame) => frame.text.includes("Exemplars"));
 
-  clock.set(atSecond(75));
+  clock.set(getDateAtSecond(75));
   app.press("w");
   app.press("w");
   app.press("w");
@@ -354,7 +366,7 @@ test("narrows the stats, buckets, and exemplars to the chart window", async () =
 });
 
 test("mutes the series that stopped reporting", async () => {
-  fakeClock(atSecond(75));
+  fakeClock(getDateAtSecond(75));
   const activeSeries = createMetricsRequest({
     service: "service-b",
     scope: { name: "scope-c", version: "1.0.0" },
@@ -368,8 +380,8 @@ test("mutes the series that stopped reporting", async () => {
         sum: [
           {
             attributes: { "attribute.a": "value-c" },
-            start: atSecond(0),
-            time: atSecond(70),
+            start: getDateAtSecond(0),
+            time: getDateAtSecond(70),
             value: 5,
           },
         ],

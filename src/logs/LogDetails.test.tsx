@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import { renderPage } from "#testing/app.tsx";
-import { at } from "#testing/clock.ts";
+import { getDate } from "#testing/clock.ts";
 import { renderLogList } from "#testing/fixtures/logs.ts";
 import { createLogsRequest } from "#testing/fixtures/otlp.ts";
 import { failedTraceId, failedRootSpanId } from "#testing/fixtures/traces.ts";
@@ -32,7 +32,7 @@ test("lists the scope's attributes under its name", async () => {
       createLogsRequest({
         service: "service-a",
         scope: { name: "scope-a", attributes: { "attribute.s": "value-s" } },
-        logs: [{ time: at(0), body: "message-a" }],
+        logs: [{ time: getDate(0), body: "message-a" }],
       }),
     ],
   });
@@ -63,7 +63,7 @@ test("pretty-prints a JSON body", async () => {
 test("scrolls the log panel down and back up", async () => {
   const body = ["message-a", ...Array.from({ length: 40 }, (_, i) => `line-${i + 100}`)].join("\n");
   const app = await renderPage("logs", {
-    send: [createLogsRequest({ service: "service-a", logs: [{ time: at(0), body }] })],
+    send: [createLogsRequest({ service: "service-a", logs: [{ time: getDate(0), body }] })],
   });
   await app.waitFor(
     (frame) => frame.text.includes("Logs over time") && frame.details.includes("message-a"),

@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import { renderPage } from "#testing/app.tsx";
-import { at } from "#testing/clock.ts";
+import { getDate } from "#testing/clock.ts";
 import {
   fakeSpanId,
   fakeTraceId,
@@ -121,16 +121,16 @@ test("matches span attribute values as written, not as JSON", async () => {
         traceId: quotedTraceId,
         spanId: fakeSpanId("7a"),
         name: "operation-i",
-        start: at(5000),
-        end: at(5100),
+        start: getDate(5000),
+        end: getDate(5100),
       },
       {
         traceId: quotedTraceId,
         spanId: fakeSpanId("7b"),
         parentSpanId: fakeSpanId("7a"),
         name: "operation-j",
-        start: at(5010),
-        end: at(5090),
+        start: getDate(5010),
+        end: getDate(5090),
         attributes: { "attribute.c": '"value-c"' },
       },
     ],
@@ -212,20 +212,20 @@ const failedTraceLogs = createLogsRequest(
     service: "service-c",
     logs: [
       {
-        time: at(1100),
+        time: getDate(1100),
         severityNumber: SEVERITY_NUMBER.info,
         body: "message-a",
         traceId: failedTraceId,
         spanId: failedRootSpanId,
       },
-      { time: at(1900), severityNumber: SEVERITY_NUMBER.info, body: "message-b" },
+      { time: getDate(1900), severityNumber: SEVERITY_NUMBER.info, body: "message-b" },
     ],
   },
   {
     service: "service-d",
     logs: [
       {
-        time: at(1200),
+        time: getDate(1200),
         severityNumber: SEVERITY_NUMBER.error,
         body: "message-c",
         traceId: failedTraceId,
@@ -278,7 +278,7 @@ test("goes back from the trace's logs to the trace, then to the list", async () 
     send: [
       createLogsRequest({
         service: "service-c",
-        logs: [{ time: at(1100), body: "message-a", traceId: failedTraceId }],
+        logs: [{ time: getDate(1100), body: "message-a", traceId: failedTraceId }],
       }),
     ],
   });

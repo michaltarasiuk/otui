@@ -1,5 +1,5 @@
 import { type AppOptions, renderPage } from "#testing/app.tsx";
-import { atSecond } from "#testing/clock.ts";
+import { getDateAtSecond } from "#testing/clock.ts";
 
 import { createMetricsRequest, TEMPORALITY } from "./otlp.ts";
 import { failedChildSpanId, failedTraceId } from "./traces.ts";
@@ -9,8 +9,8 @@ export const DETAILS_SIZE = { width: 120, height: 45 };
 function createCounterPoints(attributeValue: string, totals: number[]) {
   return totals.map((total, i) => ({
     attributes: { "attribute.a": attributeValue },
-    start: atSecond(0),
-    time: atSecond(10 * (i + 1)),
+    start: getDateAtSecond(0),
+    time: getDateAtSecond(10 * (i + 1)),
     value: total,
   }));
 }
@@ -25,9 +25,9 @@ export const otlpMetrics = createMetricsRequest(
         monotonic: true,
         temporality: TEMPORALITY.delta,
         sum: [
-          { start: atSecond(0), time: atSecond(10), value: 3 },
-          { start: atSecond(10), time: atSecond(20), value: 4 },
-          { start: atSecond(20), time: atSecond(30), value: 5 },
+          { start: getDateAtSecond(0), time: getDateAtSecond(10), value: 3 },
+          { start: getDateAtSecond(10), time: getDateAtSecond(20), value: 4 },
+          { start: getDateAtSecond(20), time: getDateAtSecond(30), value: 5 },
         ],
       },
     ],
@@ -42,15 +42,15 @@ export const otlpMetrics = createMetricsRequest(
         temporality: TEMPORALITY.cumulative,
         exponentialHistogram: [
           {
-            start: atSecond(0),
-            time: atSecond(10),
+            start: getDateAtSecond(0),
+            time: getDateAtSecond(10),
             count: 3,
             scale: 0,
             positive: { offset: 9, counts: [1, 2] },
           },
           {
-            start: atSecond(0),
-            time: atSecond(20),
+            start: getDateAtSecond(0),
+            time: getDateAtSecond(20),
             count: 6,
             scale: 0,
             positive: { offset: 9, counts: [2, 4] },
@@ -86,19 +86,19 @@ export const otlpMetrics = createMetricsRequest(
         temporality: TEMPORALITY.delta,
         histogram: [
           {
-            start: atSecond(0),
-            time: atSecond(10),
+            start: getDateAtSecond(0),
+            time: getDateAtSecond(10),
             count: 5,
             sum: 0.15,
             min: 0.005,
             max: 0.08,
             bounds: [0.01, 0.05, 0.1],
             counts: [1, 3, 1, 0],
-            exemplars: [{ time: atSecond(9), value: 0.075 }],
+            exemplars: [{ time: getDateAtSecond(9), value: 0.075 }],
           },
           {
-            start: atSecond(10),
-            time: atSecond(20),
+            start: getDateAtSecond(10),
+            time: getDateAtSecond(20),
             count: 5,
             sum: 0.4,
             min: 0.02,
@@ -107,7 +107,7 @@ export const otlpMetrics = createMetricsRequest(
             counts: [0, 2, 2, 1],
             exemplars: [
               {
-                time: atSecond(19),
+                time: getDateAtSecond(19),
                 value: 0.14,
                 traceId: failedTraceId,
                 spanId: failedChildSpanId,
@@ -128,9 +128,9 @@ export const otlpMetrics = createMetricsRequest(
         monotonic: false,
         temporality: TEMPORALITY.cumulative,
         sum: [
-          { start: atSecond(0), time: atSecond(10), value: 5 },
-          { start: atSecond(0), time: atSecond(20), value: 3 },
-          { start: atSecond(0), time: atSecond(30), value: 8 },
+          { start: getDateAtSecond(0), time: getDateAtSecond(10), value: 5 },
+          { start: getDateAtSecond(0), time: getDateAtSecond(20), value: 3 },
+          { start: getDateAtSecond(0), time: getDateAtSecond(30), value: 8 },
         ],
       },
     ],
@@ -143,9 +143,9 @@ export const otlpMetrics = createMetricsRequest(
         name: "metric.e",
         unit: "By",
         gauge: [
-          { time: atSecond(10), value: 1_048_576 },
-          { time: atSecond(20), value: 2_097_152 },
-          { time: atSecond(30), value: 1_572_864 },
+          { time: getDateAtSecond(10), value: 1_048_576 },
+          { time: getDateAtSecond(20), value: 2_097_152 },
+          { time: getDateAtSecond(30), value: 1_572_864 },
         ],
       },
     ],

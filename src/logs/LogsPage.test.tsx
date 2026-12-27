@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import { renderPage } from "#testing/app.tsx";
-import { at, fakeClock } from "#testing/clock.ts";
+import { getDate, fakeClock } from "#testing/clock.ts";
 import { failedTrace, otlpLogs, renderLogList } from "#testing/fixtures/logs.ts";
 import { createLogsRequest, SEVERITY_NUMBER, createTracesRequest } from "#testing/fixtures/otlp.ts";
 import { failedRootSpanId, failedTraceId } from "#testing/fixtures/traces.ts";
@@ -93,7 +93,7 @@ test("searches bodies, attribute keys, services, trace IDs, and key=value pairs"
 test("searches attribute values as written, not as JSON", async () => {
   const quotedLog = createLogsRequest({
     service: "service-l",
-    logs: [{ time: at(7000), body: "message-h", attributes: { "attribute.c": '"value-c"' } }],
+    logs: [{ time: getDate(7000), body: "message-h", attributes: { "attribute.c": '"value-c"' } }],
   });
   const app = await renderPage("logs", { send: [otlpLogs, quotedLog] });
   await app.waitFor((frame) => frame.tableRows.length === 8);
@@ -183,8 +183,8 @@ test("opens the selected log's trace in the traces view and goes back to the log
             traceId: failedTraceId,
             spanId: failedRootSpanId,
             name: "operation-d",
-            start: at(0),
-            end: at(2500),
+            start: getDate(0),
+            end: getDate(2500),
           },
         ],
       }),
@@ -246,8 +246,8 @@ test("selects the log's span in a trace that is already open", async () => {
 });
 
 test("lists identical logs separately and selects each in turn", async () => {
-  const repeated = { time: at(1000), severityNumber: SEVERITY_NUMBER.info, body: "message-a" };
-  const earlier = { time: at(0), severityNumber: SEVERITY_NUMBER.info, body: "message-b" };
+  const repeated = { time: getDate(1000), severityNumber: SEVERITY_NUMBER.info, body: "message-a" };
+  const earlier = { time: getDate(0), severityNumber: SEVERITY_NUMBER.info, body: "message-b" };
   const app = await renderPage("logs", {
     send: [createLogsRequest({ service: "service-a", logs: [repeated, repeated, earlier] })],
   });
@@ -298,7 +298,7 @@ test("colors each severity", async () => {
 });
 
 test("charts the logs over time and narrows the list to a column", async () => {
-  fakeClock(at(50_000));
+  fakeClock(getDate(50_000));
   const app = await renderLogList();
   let frame = await app.waitForText("Logs over time");
   expect(frame.lines).toContain("Logs over time • errors 10s per column");

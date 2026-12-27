@@ -5,7 +5,7 @@ import { DuckDBConnection } from "@duckdb/node-api";
 import logList from "#logs/sql/logList.sql" with { type: "text" };
 import metricList from "#metrics/sql/metricList.sql" with { type: "text" };
 import { renderApp } from "#testing/app.tsx";
-import { at } from "#testing/clock.ts";
+import { getDate } from "#testing/clock.ts";
 import { otlpLogs } from "#testing/fixtures/logs.ts";
 import {
   fakeSpanId,
@@ -51,7 +51,12 @@ test("hints the jump to the next error only when a trace has errors", async () =
       createTracesRequest({
         service: "service-a",
         spans: [
-          { name: "operation-a", start: at(0), end: at(10), status: { code: STATUS_CODE.error } },
+          {
+            name: "operation-a",
+            start: getDate(0),
+            end: getDate(10),
+            status: { code: STATUS_CODE.error },
+          },
         ],
       }),
     ],
@@ -72,11 +77,11 @@ test("follows to the traces tab when a log opens its trace", async () => {
     send: [
       createTracesRequest({
         service: "service-a",
-        spans: [{ traceId, spanId, name: "operation-a", start: at(0), end: at(10) }],
+        spans: [{ traceId, spanId, name: "operation-a", start: getDate(0), end: getDate(10) }],
       }),
       createLogsRequest({
         service: "service-a",
-        logs: [{ time: at(5), body: "message-a", traceId, spanId }],
+        logs: [{ time: getDate(5), body: "message-a", traceId, spanId }],
       }),
     ],
   });
@@ -101,11 +106,11 @@ test("forgets where a trace was opened from after switching tabs", async () => {
     send: [
       createTracesRequest({
         service: "service-a",
-        spans: [{ traceId, name: "operation-a", start: at(0), end: at(10) }],
+        spans: [{ traceId, name: "operation-a", start: getDate(0), end: getDate(10) }],
       }),
       createLogsRequest({
         service: "service-a",
-        logs: [{ time: at(5), body: "message-a", traceId }],
+        logs: [{ time: getDate(5), body: "message-a", traceId }],
       }),
     ],
   });
@@ -158,7 +163,7 @@ test("clears the telemetry with ctrl+l and starts the current tab over", async (
     send: [
       createTracesRequest({
         service: "service-a",
-        spans: [{ name: "operation-a", start: at(0), end: at(10) }],
+        spans: [{ name: "operation-a", start: getDate(0), end: getDate(10) }],
       }),
     ],
   });

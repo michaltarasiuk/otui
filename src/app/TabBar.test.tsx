@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import { renderApp } from "#testing/app.tsx";
-import { at } from "#testing/clock.ts";
+import { getDate } from "#testing/clock.ts";
 import { createTracesRequest } from "#testing/fixtures/otlp.ts";
 import { THEME } from "#ui/theme.ts";
 
@@ -88,8 +88,8 @@ test("switches tabs and selects rows with the mouse", async () => {
         service: "service-a",
         spans: ["1", "2"].map((digit, i) => ({
           name: `operation-${digit}`,
-          start: at(i),
-          end: at(i + 10),
+          start: getDate(i),
+          end: getDate(i + 10),
         })),
       }),
     ],

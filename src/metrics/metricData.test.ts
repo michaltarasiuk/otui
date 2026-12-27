@@ -8,7 +8,7 @@ import { readSeries, readMetricsByName, readExemplars } from "./metricData.ts";
 
 const START_MS = Date.now() - 60 * SECOND_MS;
 
-function atSecond(seconds: number) {
+function getDateAtSecond(seconds: number) {
   return new Date(START_MS + seconds * SECOND_MS);
 }
 
@@ -30,10 +30,10 @@ test("totals a cumulative counter across a reset as a delta counter totals the s
           monotonic: true,
           temporality: TEMPORALITY.cumulative,
           sum: [
-            { start: atSecond(0), time: atSecond(10), value: 10 },
-            { start: atSecond(0), time: atSecond(20), value: 30 },
-            { start: atSecond(25), time: atSecond(30), value: 5 },
-            { start: atSecond(25), time: atSecond(40), value: 15 },
+            { start: getDateAtSecond(0), time: getDateAtSecond(10), value: 10 },
+            { start: getDateAtSecond(0), time: getDateAtSecond(20), value: 30 },
+            { start: getDateAtSecond(25), time: getDateAtSecond(30), value: 5 },
+            { start: getDateAtSecond(25), time: getDateAtSecond(40), value: 15 },
           ],
         },
         {
@@ -41,10 +41,10 @@ test("totals a cumulative counter across a reset as a delta counter totals the s
           monotonic: true,
           temporality: TEMPORALITY.delta,
           sum: [
-            { start: atSecond(0), time: atSecond(10), value: 10 },
-            { start: atSecond(10), time: atSecond(20), value: 20 },
-            { start: atSecond(25), time: atSecond(30), value: 5 },
-            { start: atSecond(30), time: atSecond(40), value: 10 },
+            { start: getDateAtSecond(0), time: getDateAtSecond(10), value: 10 },
+            { start: getDateAtSecond(10), time: getDateAtSecond(20), value: 20 },
+            { start: getDateAtSecond(25), time: getDateAtSecond(30), value: 5 },
+            { start: getDateAtSecond(30), time: getDateAtSecond(40), value: 10 },
           ],
         },
       ],
@@ -66,8 +66,8 @@ test("counts a cumulative counter that falls without a new start time as a reset
           monotonic: true,
           temporality: TEMPORALITY.cumulative,
           sum: [
-            { start: atSecond(0), time: atSecond(10), value: 10 },
-            { start: atSecond(0), time: atSecond(20), value: 4 },
+            { start: getDateAtSecond(0), time: getDateAtSecond(10), value: 10 },
+            { start: getDateAtSecond(0), time: getDateAtSecond(20), value: 4 },
           ],
         },
       ],
@@ -88,8 +88,8 @@ test("keeps an updowncounter's total as its last value", async () => {
           monotonic: false,
           temporality: TEMPORALITY.cumulative,
           sum: [
-            { start: atSecond(0), time: atSecond(10), value: 10 },
-            { start: atSecond(0), time: atSecond(20), value: 4 },
+            { start: getDateAtSecond(0), time: getDateAtSecond(10), value: 10 },
+            { start: getDateAtSecond(0), time: getDateAtSecond(20), value: 4 },
           ],
         },
       ],
@@ -109,18 +109,54 @@ test("counts a cumulative histogram across a reset as a delta histogram counts t
           name: "metric.a",
           temporality: TEMPORALITY.cumulative,
           histogram: [
-            { start: atSecond(0), time: atSecond(10), count: 2, bounds: [10], counts: [1, 1] },
-            { start: atSecond(0), time: atSecond(20), count: 5, bounds: [10], counts: [2, 3] },
-            { start: atSecond(25), time: atSecond(30), count: 1, bounds: [10], counts: [1, 0] },
+            {
+              start: getDateAtSecond(0),
+              time: getDateAtSecond(10),
+              count: 2,
+              bounds: [10],
+              counts: [1, 1],
+            },
+            {
+              start: getDateAtSecond(0),
+              time: getDateAtSecond(20),
+              count: 5,
+              bounds: [10],
+              counts: [2, 3],
+            },
+            {
+              start: getDateAtSecond(25),
+              time: getDateAtSecond(30),
+              count: 1,
+              bounds: [10],
+              counts: [1, 0],
+            },
           ],
         },
         {
           name: "metric.b",
           temporality: TEMPORALITY.delta,
           histogram: [
-            { start: atSecond(0), time: atSecond(10), count: 2, bounds: [10], counts: [1, 1] },
-            { start: atSecond(10), time: atSecond(20), count: 3, bounds: [10], counts: [1, 2] },
-            { start: atSecond(25), time: atSecond(30), count: 1, bounds: [10], counts: [1, 0] },
+            {
+              start: getDateAtSecond(0),
+              time: getDateAtSecond(10),
+              count: 2,
+              bounds: [10],
+              counts: [1, 1],
+            },
+            {
+              start: getDateAtSecond(10),
+              time: getDateAtSecond(20),
+              count: 3,
+              bounds: [10],
+              counts: [1, 2],
+            },
+            {
+              start: getDateAtSecond(25),
+              time: getDateAtSecond(30),
+              count: 1,
+              bounds: [10],
+              counts: [1, 0],
+            },
           ],
         },
       ],
@@ -145,22 +181,22 @@ test("counts a cumulative exponential histogram across a reset as a delta one co
           temporality: TEMPORALITY.cumulative,
           exponentialHistogram: [
             {
-              start: atSecond(0),
-              time: atSecond(10),
+              start: getDateAtSecond(0),
+              time: getDateAtSecond(10),
               count: 1,
               scale: 0,
               positive: { offset: 0, counts: [1] },
             },
             {
-              start: atSecond(0),
-              time: atSecond(20),
+              start: getDateAtSecond(0),
+              time: getDateAtSecond(20),
               count: 3,
               scale: 0,
               positive: { offset: 0, counts: [3] },
             },
             {
-              start: atSecond(25),
-              time: atSecond(30),
+              start: getDateAtSecond(25),
+              time: getDateAtSecond(30),
               count: 2,
               scale: 0,
               positive: { offset: 1, counts: [2] },
@@ -172,22 +208,22 @@ test("counts a cumulative exponential histogram across a reset as a delta one co
           temporality: TEMPORALITY.delta,
           exponentialHistogram: [
             {
-              start: atSecond(0),
-              time: atSecond(10),
+              start: getDateAtSecond(0),
+              time: getDateAtSecond(10),
               count: 1,
               scale: 0,
               positive: { offset: 0, counts: [1] },
             },
             {
-              start: atSecond(10),
-              time: atSecond(20),
+              start: getDateAtSecond(10),
+              time: getDateAtSecond(20),
               count: 2,
               scale: 0,
               positive: { offset: 0, counts: [2] },
             },
             {
-              start: atSecond(25),
-              time: atSecond(30),
+              start: getDateAtSecond(25),
+              time: getDateAtSecond(30),
               count: 2,
               scale: 0,
               positive: { offset: 1, counts: [2] },
@@ -226,9 +262,9 @@ test("totals a counter's increases and a gauge's values within the window", asyn
           monotonic: true,
           temporality: TEMPORALITY.cumulative,
           sum: [
-            { start: atSecond(0), time: atSecond(10), value: 10 },
-            { start: atSecond(0), time: atSecond(20), value: 30 },
-            { start: atSecond(0), time: atSecond(30), value: 35 },
+            { start: getDateAtSecond(0), time: getDateAtSecond(10), value: 10 },
+            { start: getDateAtSecond(0), time: getDateAtSecond(20), value: 30 },
+            { start: getDateAtSecond(0), time: getDateAtSecond(30), value: 35 },
           ],
         },
         {
@@ -236,23 +272,23 @@ test("totals a counter's increases and a gauge's values within the window", asyn
           monotonic: true,
           temporality: TEMPORALITY.delta,
           sum: [
-            { start: atSecond(0), time: atSecond(10), value: 10 },
-            { start: atSecond(10), time: atSecond(20), value: 20 },
-            { start: atSecond(20), time: atSecond(30), value: 5 },
+            { start: getDateAtSecond(0), time: getDateAtSecond(10), value: 10 },
+            { start: getDateAtSecond(10), time: getDateAtSecond(20), value: 20 },
+            { start: getDateAtSecond(20), time: getDateAtSecond(30), value: 5 },
           ],
         },
         {
           name: "metric.c",
           gauge: [
-            { time: atSecond(10), value: 1 },
-            { time: atSecond(20), value: 7 },
-            { time: atSecond(30), value: 3 },
+            { time: getDateAtSecond(10), value: 1 },
+            { time: getDateAtSecond(20), value: 7 },
+            { time: getDateAtSecond(30), value: 3 },
           ],
         },
       ],
     }),
   );
-  const windowStartMs = atSecond(15).getTime();
+  const windowStartMs = getDateAtSecond(15).getTime();
 
   expect(await readStats(receiver, "metric.a", windowStartMs)).toMatchObject({ value: 25 });
   expect(await readStats(receiver, "metric.b", windowStartMs)).toMatchObject({ value: 25 });
@@ -274,20 +310,20 @@ test("keeps a counter's latest rate and lists its series when no point falls in 
           monotonic: true,
           temporality: TEMPORALITY.cumulative,
           sum: [
-            { start: atSecond(0), time: atSecond(10), value: 10 },
-            { start: atSecond(0), time: atSecond(20), value: 30 },
+            { start: getDateAtSecond(0), time: getDateAtSecond(10), value: 10 },
+            { start: getDateAtSecond(0), time: getDateAtSecond(20), value: 30 },
           ],
         },
       ],
     }),
   );
 
-  const stats = await readStats(receiver, "metric.a", atSecond(25).getTime());
+  const stats = await readStats(receiver, "metric.a", getDateAtSecond(25).getTime());
 
   expect(stats).toMatchObject({ value: 0 });
   expect(stats).toHaveProperty("latestPoints", [
-    { start_time: atSecond(0).getTime(), time: atSecond(10).getTime(), value: 10 },
-    { start_time: atSecond(0).getTime(), time: atSecond(20).getTime(), value: 30 },
+    { start_time: getDateAtSecond(0).getTime(), time: getDateAtSecond(10).getTime(), value: 10 },
+    { start_time: getDateAtSecond(0).getTime(), time: getDateAtSecond(20).getTime(), value: 30 },
   ]);
 });
 
@@ -301,24 +337,60 @@ test("counts a histogram's observations within the window", async () => {
           name: "metric.a",
           temporality: TEMPORALITY.cumulative,
           histogram: [
-            { start: atSecond(0), time: atSecond(10), count: 2, bounds: [10], counts: [1, 1] },
-            { start: atSecond(0), time: atSecond(20), count: 5, bounds: [10], counts: [2, 3] },
-            { start: atSecond(0), time: atSecond(30), count: 7, bounds: [10], counts: [3, 4] },
+            {
+              start: getDateAtSecond(0),
+              time: getDateAtSecond(10),
+              count: 2,
+              bounds: [10],
+              counts: [1, 1],
+            },
+            {
+              start: getDateAtSecond(0),
+              time: getDateAtSecond(20),
+              count: 5,
+              bounds: [10],
+              counts: [2, 3],
+            },
+            {
+              start: getDateAtSecond(0),
+              time: getDateAtSecond(30),
+              count: 7,
+              bounds: [10],
+              counts: [3, 4],
+            },
           ],
         },
         {
           name: "metric.b",
           temporality: TEMPORALITY.delta,
           histogram: [
-            { start: atSecond(0), time: atSecond(10), count: 2, bounds: [10], counts: [1, 1] },
-            { start: atSecond(10), time: atSecond(20), count: 3, bounds: [10], counts: [1, 2] },
-            { start: atSecond(20), time: atSecond(30), count: 2, bounds: [10], counts: [1, 1] },
+            {
+              start: getDateAtSecond(0),
+              time: getDateAtSecond(10),
+              count: 2,
+              bounds: [10],
+              counts: [1, 1],
+            },
+            {
+              start: getDateAtSecond(10),
+              time: getDateAtSecond(20),
+              count: 3,
+              bounds: [10],
+              counts: [1, 2],
+            },
+            {
+              start: getDateAtSecond(20),
+              time: getDateAtSecond(30),
+              count: 2,
+              bounds: [10],
+              counts: [1, 1],
+            },
           ],
         },
       ],
     }),
   );
-  const windowStartMs = atSecond(15).getTime();
+  const windowStartMs = getDateAtSecond(15).getTime();
 
   const expected = {
     distribution: { count: 5, buckets: { kind: "explicit", bounds: [10], counts: [2, 3] } },
@@ -338,15 +410,15 @@ test("counts an exponential histogram's observations within the window", async (
           temporality: TEMPORALITY.cumulative,
           exponentialHistogram: [
             {
-              start: atSecond(0),
-              time: atSecond(10),
+              start: getDateAtSecond(0),
+              time: getDateAtSecond(10),
               count: 1,
               scale: 0,
               positive: { offset: 0, counts: [1] },
             },
             {
-              start: atSecond(0),
-              time: atSecond(20),
+              start: getDateAtSecond(0),
+              time: getDateAtSecond(20),
               count: 4,
               scale: 0,
               positive: { offset: 0, counts: [2, 2] },
@@ -357,7 +429,7 @@ test("counts an exponential histogram's observations within the window", async (
     }),
   );
 
-  expect(await readStats(receiver, "metric.a", atSecond(15).getTime())).toMatchObject({
+  expect(await readStats(receiver, "metric.a", getDateAtSecond(15).getTime())).toMatchObject({
     distribution: {
       count: 3,
       buckets: {
@@ -381,7 +453,13 @@ test("leaves a histogram with no observations in the window empty", async () => 
           name: "metric.a",
           temporality: TEMPORALITY.delta,
           histogram: [
-            { start: atSecond(0), time: atSecond(10), count: 2, bounds: [10], counts: [1, 1] },
+            {
+              start: getDateAtSecond(0),
+              time: getDateAtSecond(10),
+              count: 2,
+              bounds: [10],
+              counts: [1, 1],
+            },
           ],
         },
         {
@@ -389,8 +467,8 @@ test("leaves a histogram with no observations in the window empty", async () => 
           temporality: TEMPORALITY.delta,
           exponentialHistogram: [
             {
-              start: atSecond(0),
-              time: atSecond(10),
+              start: getDateAtSecond(0),
+              time: getDateAtSecond(10),
               count: 1,
               scale: 0,
               positive: { offset: 0, counts: [1] },
@@ -400,7 +478,7 @@ test("leaves a histogram with no observations in the window empty", async () => 
       ],
     }),
   );
-  const windowStartMs = atSecond(25).getTime();
+  const windowStartMs = getDateAtSecond(25).getTime();
 
   expect(await readStats(receiver, "metric.a", windowStartMs)).toMatchObject({
     distribution: { count: 0 },
@@ -419,8 +497,16 @@ test("lists only the exemplars recorded within the window", async () => {
         {
           name: "metric.a",
           gauge: [
-            { time: atSecond(10), value: 1, exemplars: [{ time: atSecond(9), value: 1 }] },
-            { time: atSecond(20), value: 2, exemplars: [{ time: atSecond(19), value: 2 }] },
+            {
+              time: getDateAtSecond(10),
+              value: 1,
+              exemplars: [{ time: getDateAtSecond(9), value: 1 }],
+            },
+            {
+              time: getDateAtSecond(20),
+              value: 2,
+              exemplars: [{ time: getDateAtSecond(19), value: 2 }],
+            },
           ],
         },
       ],
@@ -434,7 +520,7 @@ test("lists only the exemplars recorded within the window", async () => {
     connection,
     metric!,
     series!.series_id,
-    atSecond(15).getTime(),
+    getDateAtSecond(15).getTime(),
   );
 
   expect(exemplars.map((exemplar) => exemplar.value)).toEqual([2]);
@@ -449,18 +535,30 @@ test("gives each series the median time between its points", async () => {
         {
           name: "metric.a",
           gauge: [
-            { time: atSecond(10), value: 1 },
-            { time: atSecond(20), value: 2 },
-            { time: atSecond(30), value: 3 },
-            { time: atSecond(60), value: 4 },
+            { time: getDateAtSecond(10), value: 1 },
+            { time: getDateAtSecond(20), value: 2 },
+            { time: getDateAtSecond(30), value: 3 },
+            { time: getDateAtSecond(60), value: 4 },
           ],
         },
         {
           name: "metric.b",
           temporality: TEMPORALITY.delta,
           histogram: [
-            { start: atSecond(0), time: atSecond(10), count: 1, bounds: [10], counts: [1, 0] },
-            { start: atSecond(10), time: atSecond(15), count: 1, bounds: [10], counts: [1, 0] },
+            {
+              start: getDateAtSecond(0),
+              time: getDateAtSecond(10),
+              count: 1,
+              bounds: [10],
+              counts: [1, 0],
+            },
+            {
+              start: getDateAtSecond(10),
+              time: getDateAtSecond(15),
+              count: 1,
+              bounds: [10],
+              counts: [1, 0],
+            },
           ],
         },
         {
@@ -468,8 +566,8 @@ test("gives each series the median time between its points", async () => {
           temporality: TEMPORALITY.delta,
           exponentialHistogram: [
             {
-              start: atSecond(0),
-              time: atSecond(10),
+              start: getDateAtSecond(0),
+              time: getDateAtSecond(10),
               count: 1,
               scale: 0,
               positive: { offset: 0, counts: [1] },

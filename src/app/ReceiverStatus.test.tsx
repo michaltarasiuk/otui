@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import { renderApp } from "#testing/app.tsx";
-import { at } from "#testing/clock.ts";
+import { getDate } from "#testing/clock.ts";
 import { createLogsRequest } from "#testing/fixtures/otlp.ts";
 
 test("shows where the receiver listens beside the tabs", async () => {
@@ -25,8 +25,8 @@ test("counts the items received and says when the last arrived", async () => {
     createLogsRequest({
       service: "service-a",
       logs: [
-        { time: at(0), body: "message-a" },
-        { time: at(1), body: "message-b" },
+        { time: getDate(0), body: "message-a" },
+        { time: getDate(1), body: "message-b" },
       ],
     }),
   );

@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import { renderPage } from "#testing/app.tsx";
-import { at } from "#testing/clock.ts";
+import { getDate } from "#testing/clock.ts";
 import { fakeSpanId, fakeTraceId, createTracesRequest } from "#testing/fixtures/otlp.ts";
 import {
   nestedRootSpanId,
@@ -40,7 +40,13 @@ test("lists the scope's attributes under its name", async () => {
         service: "service-a",
         scope: { name: "scope-a", version: "1.0.0", attributes: { "attribute.s": "value-s" } },
         spans: [
-          { traceId, spanId: fakeSpanId("da"), name: "operation-a", start: at(0), end: at(100) },
+          {
+            traceId,
+            spanId: fakeSpanId("da"),
+            name: "operation-a",
+            start: getDate(0),
+            end: getDate(100),
+          },
         ],
       }),
     ],
@@ -125,22 +131,28 @@ test("selects a span linked within the same trace", async () => {
       createTracesRequest({
         service: "service-a",
         spans: [
-          { traceId, spanId: fakeSpanId("ca"), name: "operation-a", start: at(0), end: at(100) },
+          {
+            traceId,
+            spanId: fakeSpanId("ca"),
+            name: "operation-a",
+            start: getDate(0),
+            end: getDate(100),
+          },
           {
             traceId,
             spanId: fakeSpanId("cb"),
             parentSpanId: fakeSpanId("ca"),
             name: "operation-b",
-            start: at(10),
-            end: at(40),
+            start: getDate(10),
+            end: getDate(40),
           },
           {
             traceId,
             spanId: fakeSpanId("cc"),
             parentSpanId: fakeSpanId("ca"),
             name: "operation-c",
-            start: at(50),
-            end: at(90),
+            start: getDate(50),
+            end: getDate(90),
             links: [
               { traceId, spanId: fakeSpanId("cb") },
               { traceId: fakeTraceId("d"), spanId: fakeSpanId("da") },
@@ -181,8 +193,8 @@ test("opens a link once its trace arrives", async () => {
         spans: [
           {
             name: "operation-a",
-            start: at(0),
-            end: at(100),
+            start: getDate(0),
+            end: getDate(100),
             links: [{ traceId: linkedTraceId, spanId: linkedSpanId }],
           },
         ],
@@ -202,8 +214,8 @@ test("opens a link once its trace arrives", async () => {
           traceId: linkedTraceId,
           spanId: linkedSpanId,
           name: "operation-b",
-          start: at(-200),
-          end: at(-100),
+          start: getDate(-200),
+          end: getDate(-100),
         },
       ],
     }),
@@ -237,8 +249,8 @@ test("scrolls the span panel down and back up", async () => {
             traceId: nestedTraceId,
             spanId: nestedRootSpanId,
             name: "operation-a",
-            start: at(0),
-            end: at(10),
+            start: getDate(0),
+            end: getDate(10),
             attributes,
           },
         ],
@@ -280,8 +292,8 @@ test("selects each link to the same span ID in different traces in turn", async 
             traceId,
             spanId: fakeSpanId("ca"),
             name: "operation-a",
-            start: at(0),
-            end: at(100),
+            start: getDate(0),
+            end: getDate(100),
             links: [
               { traceId: fakeTraceId("d"), spanId },
               { traceId: fakeTraceId("e"), spanId },

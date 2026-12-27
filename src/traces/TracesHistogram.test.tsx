@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import { type AppOptions, renderPage, type TestApp } from "#testing/app.tsx";
-import { at, fakeClock } from "#testing/clock.ts";
+import { getDate, fakeClock } from "#testing/clock.ts";
 import { STATUS_CODE, createTracesRequest } from "#testing/fixtures/otlp.ts";
 import type { Frame } from "#testing/frame.ts";
 import { toHex } from "#testing/styledFrame.ts";
@@ -15,15 +15,18 @@ const BAR = "█".repeat(HISTOGRAM_COLUMN_WIDTH);
 const MINUTE_TICKS = "11:52 11:53 11:54 11:55 11:56 11:57 11:58 11:59 12:00";
 
 const histogramTraces = createTracesRequest(
-  { service: "service-a", spans: [{ name: "operation-a", start: at(0), end: at(120) }] },
-  { service: "service-c", spans: [{ name: "operation-c", start: at(40_000), end: at(40_001) }] },
+  { service: "service-a", spans: [{ name: "operation-a", start: getDate(0), end: getDate(120) }] },
+  {
+    service: "service-c",
+    spans: [{ name: "operation-c", start: getDate(40_000), end: getDate(40_001) }],
+  },
   {
     service: "service-b",
     spans: [
       {
         name: "operation-b",
-        start: at(20_000),
-        end: at(20_500),
+        start: getDate(20_000),
+        end: getDate(20_500),
         status: { code: STATUS_CODE.error },
       },
     ],
@@ -32,11 +35,11 @@ const histogramTraces = createTracesRequest(
 
 const oldTrace = createTracesRequest({
   service: "service-a",
-  spans: [{ name: "operation-d", start: at(-40 * 60_000), end: at(-40 * 60_000 + 10) }],
+  spans: [{ name: "operation-d", start: getDate(-40 * 60_000), end: getDate(-40 * 60_000 + 10) }],
 });
 
 async function renderHistogram({ send = [], ...options }: AppOptions = {}) {
-  fakeClock(at(NOW_MS));
+  fakeClock(getDate(NOW_MS));
   const app = await renderPage("traces", { ...options, send: [histogramTraces, ...send] });
   await app.waitForText("12:00:40.000");
   return app;
@@ -204,10 +207,10 @@ test("keeps a paused histogram when a short terminal grows back", async () => {
   await app.receiver.send(
     createTracesRequest({
       service: "service-a",
-      spans: [{ name: "operation-d", start: at(30_000), end: at(30_001) }],
+      spans: [{ name: "operation-d", start: getDate(30_000), end: getDate(30_001) }],
     }),
   );
-  fakeClock(at(NOW_MS + 2_000));
+  fakeClock(getDate(NOW_MS + 2_000));
   app.resize(120, 30);
   await app.waitForText("Traces over time");
   await app.waitForIdle();

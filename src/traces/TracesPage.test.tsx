@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import { renderFailedPage, renderPage, type TestApp } from "#testing/app.tsx";
-import { at, atSecond, fakeClock } from "#testing/clock.ts";
+import { getDate, getDateAtSecond, fakeClock } from "#testing/clock.ts";
 import { createTracesRequest } from "#testing/fixtures/otlp.ts";
 import { otlpTraces, renderTraceList, singleTraceId } from "#testing/fixtures/traces.ts";
 import traceList from "#traces/sql/traceList.sql" with { type: "text" };
@@ -206,7 +206,7 @@ test("pauses and resumes live updates", async () => {
   await app.receiver.send(
     createTracesRequest({
       service: "service-a",
-      spans: [{ name: "operation-a", start: at(3000), end: at(3001) }],
+      spans: [{ name: "operation-a", start: getDate(3000), end: getDate(3001) }],
     }),
   );
   app.press("p");
@@ -217,16 +217,16 @@ test("pauses and resumes live updates", async () => {
 });
 
 test("keeps the paused rows after a search is cleared", async () => {
-  const clock = fakeClock(atSecond(10));
+  const clock = fakeClock(getDateAtSecond(10));
   const app = await renderTraceList();
   app.press("p");
   await app.waitFor((frame) => frame.hints.includes("p resume"));
-  clock.set(atSecond(70));
+  clock.set(getDateAtSecond(70));
 
   await app.receiver.send(
     createTracesRequest({
       service: "service-a",
-      spans: [{ name: "operation-z", start: at(3000), end: at(3001) }],
+      spans: [{ name: "operation-z", start: getDate(3000), end: getDate(3001) }],
     }),
   );
   await app.search("operation-z");
@@ -242,16 +242,16 @@ test("keeps the paused rows after a search is cleared", async () => {
 });
 
 test("shows the paused rows after switching tabs and back", async () => {
-  const clock = fakeClock(atSecond(10));
+  const clock = fakeClock(getDateAtSecond(10));
   const app = await renderTraceList();
   app.press("p");
   await app.waitFor((frame) => frame.hints.includes("p resume"));
-  clock.set(atSecond(70));
+  clock.set(getDateAtSecond(70));
 
   await app.receiver.send(
     createTracesRequest({
       service: "service-a",
-      spans: [{ name: "operation-z", start: at(3000), end: at(3001) }],
+      spans: [{ name: "operation-z", start: getDate(3000), end: getDate(3001) }],
     }),
   );
   await app.openTab("metrics");
@@ -326,8 +326,8 @@ test("compares numeric attributes", async () => {
         service: "service-a",
         spans: [1, 2, 3].map((value) => ({
           name: `operation-${value}`,
-          start: at(value * 1000),
-          end: at(value * 1000 + 10),
+          start: getDate(value * 1000),
+          end: getDate(value * 1000 + 10),
           attributes: { "attribute.a": value },
         })),
       }),
