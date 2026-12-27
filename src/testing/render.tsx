@@ -41,7 +41,7 @@ export async function render(node: React.ReactNode, size: Size) {
 
 export async function mount(node: React.ReactNode, size: Size) {
   const setup = await createTestRenderer({ ...RENDERER_CONFIG, ...size, kittyKeyboard: true });
-  const { keymap, problems } = createTestKeymap(setup.renderer);
+  const { keymap, issues } = createTestKeymap(setup.renderer);
   const root = createRoot(setup.renderer);
   root.render(
     <StrictMode>
@@ -141,8 +141,8 @@ export async function mount(node: React.ReactNode, size: Size) {
     } finally {
       await setup.dispose();
     }
-    if (problems.length > 0) {
-      throw new Error(`Keymap reported:\n${problems.join("\n")}`);
+    if (issues.length > 0) {
+      throw new Error(`Keymap reported:\n${issues.join("\n")}`);
     }
   }
 
@@ -174,9 +174,9 @@ function createTestKeymap(renderer: CliRenderer) {
   registerUnresolvedCommandWarnings(keymap);
   registerDeadBindingWarnings(keymap);
 
-  const problems: string[] = [];
-  keymap.on("warning", ({ message }) => problems.push(message));
-  keymap.on("error", ({ message }) => problems.push(message));
+  const issues: string[] = [];
+  keymap.on("warning", ({ message }) => issues.push(message));
+  keymap.on("error", ({ message }) => issues.push(message));
 
-  return { keymap, problems };
+  return { keymap, issues };
 }
