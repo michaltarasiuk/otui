@@ -17,15 +17,6 @@ function isError({ before, after }: SpanDiff) {
   return (before?.is_error ?? false) || (after?.is_error ?? false);
 }
 
-interface SelfTimeCellProps {
-  span?: Span;
-  selfMs: number;
-}
-
-function SelfTimeCell({ span, selfMs }: SelfTimeCellProps) {
-  return <Cell muted={!isDefined(span)}>{isDefined(span) ? formatDuration(selfMs) : "-"}</Cell>;
-}
-
 interface SpanDiffTableProps {
   table: TableState<SpanDiff>;
   maxDeltaMs: number;
@@ -78,4 +69,13 @@ export function SpanDiffTable({ table, maxDeltaMs }: SpanDiffTableProps) {
   ];
 
   return <Table table={table} columns={columns} />;
+}
+
+interface SelfTimeCellProps {
+  span?: Span;
+  selfMs: number;
+}
+
+function SelfTimeCell({ span, selfMs }: SelfTimeCellProps) {
+  return <Cell muted={!isDefined(span)}>{isDefined(span) ? formatDuration(selfMs) : "-"}</Cell>;
 }

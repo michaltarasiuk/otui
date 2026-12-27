@@ -140,6 +140,45 @@ function widestLabelWidth(range: ValueRange | undefined, formatValue: (value: nu
   return Math.max(MIN_LABEL_WIDTH, ...labels.map((label) => Bun.stringWidth(label)));
 }
 
+interface LineChartProps {
+  height: number;
+  includeZero: boolean;
+  startLabel: string;
+  endLabel: string;
+  formatValue: (value: number) => string;
+  getLines: GetLines;
+}
+
+export function LineChart({
+  height,
+  includeZero,
+  startLabel,
+  endLabel,
+  formatValue,
+  getLines,
+}: LineChartProps) {
+  const { width } = useAvailableSize();
+
+  const narrowPlot = createPlot(width, MIN_LABEL_WIDTH, includeZero, getLines);
+  const labelWidth = widestLabelWidth(narrowPlot.range, formatValue);
+  const plot =
+    labelWidth === MIN_LABEL_WIDTH
+      ? narrowPlot
+      : createPlot(width, labelWidth, includeZero, getLines);
+
+  return (
+    <box>
+      <box height={height}>
+        <Plot plot={plot} height={height} formatValue={formatValue} />
+      </box>
+      <box flexDirection="row" justifyContent="space-between" paddingLeft={labelWidth + 1}>
+        <text fg={THEME.textMuted}>{startLabel}</text>
+        <text fg={THEME.textMuted}>{endLabel}</text>
+      </box>
+    </box>
+  );
+}
+
 interface PlotProps {
   plot: ReturnType<typeof createPlot>;
   height: number;
@@ -182,43 +221,4 @@ function Plot({ plot, height, formatValue }: PlotProps) {
       </text>
     </box>
   ));
-}
-
-interface LineChartProps {
-  height: number;
-  includeZero: boolean;
-  startLabel: string;
-  endLabel: string;
-  formatValue: (value: number) => string;
-  getLines: GetLines;
-}
-
-export function LineChart({
-  height,
-  includeZero,
-  startLabel,
-  endLabel,
-  formatValue,
-  getLines,
-}: LineChartProps) {
-  const { width } = useAvailableSize();
-
-  const narrowPlot = createPlot(width, MIN_LABEL_WIDTH, includeZero, getLines);
-  const labelWidth = widestLabelWidth(narrowPlot.range, formatValue);
-  const plot =
-    labelWidth === MIN_LABEL_WIDTH
-      ? narrowPlot
-      : createPlot(width, labelWidth, includeZero, getLines);
-
-  return (
-    <box>
-      <box height={height}>
-        <Plot plot={plot} height={height} formatValue={formatValue} />
-      </box>
-      <box flexDirection="row" justifyContent="space-between" paddingLeft={labelWidth + 1}>
-        <text fg={THEME.textMuted}>{startLabel}</text>
-        <text fg={THEME.textMuted}>{endLabel}</text>
-      </box>
-    </box>
-  );
 }

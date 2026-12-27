@@ -13,16 +13,26 @@ import { isDefined } from "#utils/isDefined.ts";
 import type { Log } from "./log.ts";
 import { severityColor } from "./severityColor.ts";
 
-interface SeverityLabelProps {
-  severity: Log["severity"];
-  children: string;
+interface LogDetailsProps {
+  ref: React.Ref<ScrollBoxRenderable>;
+  log: Log;
 }
 
-function SeverityLabel({ severity, children }: SeverityLabelProps) {
+export function LogDetails({ ref, log }: LogDetailsProps) {
   return (
-    <text fg={severityColor(severity)} attributes={TextAttributes.BOLD} flexShrink={0}>
-      {children}
-    </text>
+    <>
+      <LogHeader log={log} />
+      <ScrollBox ref={ref}>
+        <LogBody body={log.body} />
+        <AttributesSection title="Attributes" entries={log.attributes} />
+        <AttributesSection title="Resource" entries={log.resource_attributes} />
+        <ScopeSection
+          name={log.scope_name}
+          version={log.scope_version}
+          attributes={log.scope_attributes}
+        />
+      </ScrollBox>
+    </>
   );
 }
 
@@ -56,6 +66,19 @@ function LogHeader({ log }: LogHeaderProps) {
   );
 }
 
+interface SeverityLabelProps {
+  severity: Log["severity"];
+  children: string;
+}
+
+function SeverityLabel({ severity, children }: SeverityLabelProps) {
+  return (
+    <text fg={severityColor(severity)} attributes={TextAttributes.BOLD} flexShrink={0}>
+      {children}
+    </text>
+  );
+}
+
 interface LogBodyProps {
   body: Log["body"];
 }
@@ -68,28 +91,5 @@ function LogBody({ body }: LogBodyProps) {
     <Section title="Body">
       <text fg={THEME.text}>{formatJson(body)}</text>
     </Section>
-  );
-}
-
-interface LogDetailsProps {
-  ref: React.Ref<ScrollBoxRenderable>;
-  log: Log;
-}
-
-export function LogDetails({ ref, log }: LogDetailsProps) {
-  return (
-    <>
-      <LogHeader log={log} />
-      <ScrollBox ref={ref}>
-        <LogBody body={log.body} />
-        <AttributesSection title="Attributes" entries={log.attributes} />
-        <AttributesSection title="Resource" entries={log.resource_attributes} />
-        <ScopeSection
-          name={log.scope_name}
-          version={log.scope_version}
-          attributes={log.scope_attributes}
-        />
-      </ScrollBox>
-    </>
   );
 }

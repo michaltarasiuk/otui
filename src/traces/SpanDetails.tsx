@@ -15,6 +15,29 @@ import { isDefined } from "#utils/isDefined.ts";
 import type { Span, SpanContent } from "./span.ts";
 import { spanContentQuery } from "./traceQueries.ts";
 
+interface SpanDetailsProps {
+  ref: React.Ref<ScrollBoxRenderable>;
+  traceId: string;
+  span: Span;
+  children: React.ReactNode;
+}
+
+export function SpanDetails({ ref, traceId, span, children }: SpanDetailsProps) {
+  return (
+    <>
+      <SpanHeader span={span} />
+      <SpanStatus span={span} />
+      <ScrollBox ref={ref}>
+        <ErrorBoundary fallback={<SpanDetailsError />}>
+          <SpanSections traceId={traceId} spanId={span.span_id}>
+            {children}
+          </SpanSections>
+        </ErrorBoundary>
+      </ScrollBox>
+    </>
+  );
+}
+
 interface SpanHeaderProps {
   span: Span;
 }
@@ -60,39 +83,6 @@ function SpanStatus({ span }: SpanStatusProps) {
   );
 }
 
-interface EventListProps {
-  events: SpanContent["events"];
-}
-
-function EventList({ events }: EventListProps) {
-  if (events.length === 0) {
-    return null;
-  }
-  return (
-    <Section title="Events">
-      {events.map((event) => (
-        <box key={event.event_id}>
-          <text fg={THEME.text}>
-            {isDefined(event.offset_ms) && (
-              <span fg={THEME.textMuted}>{formatSignedDuration(event.offset_ms)} </span>
-            )}
-            {event.name}
-          </text>
-          {event.attributes.length > 0 && (
-            <box paddingLeft={2}>
-              <KeyValueList entries={event.attributes} />
-            </box>
-          )}
-        </box>
-      ))}
-    </Section>
-  );
-}
-
-function SpanDetailsError() {
-  return <Description color={THEME.textError}>Failed to load span details</Description>;
-}
-
 interface SpanSectionsProps {
   traceId: string;
   spanId: string;
@@ -127,25 +117,35 @@ function SpanSections({ traceId, spanId, children }: SpanSectionsProps) {
   );
 }
 
-interface SpanDetailsProps {
-  ref: React.Ref<ScrollBoxRenderable>;
-  traceId: string;
-  span: Span;
-  children: React.ReactNode;
+interface EventListProps {
+  events: SpanContent["events"];
 }
 
-export function SpanDetails({ ref, traceId, span, children }: SpanDetailsProps) {
+function EventList({ events }: EventListProps) {
+  if (events.length === 0) {
+    return null;
+  }
   return (
-    <>
-      <SpanHeader span={span} />
-      <SpanStatus span={span} />
-      <ScrollBox ref={ref}>
-        <ErrorBoundary fallback={<SpanDetailsError />}>
-          <SpanSections traceId={traceId} spanId={span.span_id}>
-            {children}
-          </SpanSections>
-        </ErrorBoundary>
-      </ScrollBox>
-    </>
+    <Section title="Events">
+      {events.map((event) => (
+        <box key={event.event_id}>
+          <text fg={THEME.text}>
+            {isDefined(event.offset_ms) && (
+              <span fg={THEME.textMuted}>{formatSignedDuration(event.offset_ms)} </span>
+            )}
+            {event.name}
+          </text>
+          {event.attributes.length > 0 && (
+            <box paddingLeft={2}>
+              <KeyValueList entries={event.attributes} />
+            </box>
+          )}
+        </box>
+      ))}
+    </Section>
   );
+}
+
+function SpanDetailsError() {
+  return <Description color={THEME.textError}>Failed to load span details</Description>;
 }

@@ -42,25 +42,6 @@ function isError(log: Log) {
   return isErrorLevel(log.severity);
 }
 
-interface LogsHistogramProps {
-  filters: LogFilters;
-  selected?: TimeRange;
-}
-
-function LogsHistogram({ filters, selected }: LogsHistogramProps) {
-  const connection = useConnection();
-  const { buckets, newestBucketMs } = useLiveQuery(logHistogramQuery(connection, filters));
-
-  return (
-    <TimeHistogram
-      title="Logs over time"
-      filled={buckets}
-      newestBucketMs={newestBucketMs}
-      selected={selected}
-    />
-  );
-}
-
 export function LogsPage() {
   const { traceId, spanId } = useRoute("logs");
   const router = useRouter();
@@ -224,5 +205,24 @@ export function LogsPage() {
         {isDefined(selected) && <ScrollKeys target={detailsRef} />}
       </KeyHints>
     </box>
+  );
+}
+
+interface LogsHistogramProps {
+  filters: LogFilters;
+  selected?: TimeRange;
+}
+
+function LogsHistogram({ filters, selected }: LogsHistogramProps) {
+  const connection = useConnection();
+  const { buckets, newestBucketMs } = useLiveQuery(logHistogramQuery(connection, filters));
+
+  return (
+    <TimeHistogram
+      title="Logs over time"
+      filled={buckets}
+      newestBucketMs={newestBucketMs}
+      selected={selected}
+    />
   );
 }

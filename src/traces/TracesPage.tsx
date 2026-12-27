@@ -36,25 +36,6 @@ function hasErrors(trace: Trace) {
   return trace.error_count > 0;
 }
 
-interface TracesHistogramProps {
-  filters: TraceFilters;
-  selected?: TimeRange;
-}
-
-function TracesHistogram({ filters, selected }: TracesHistogramProps) {
-  const connection = useConnection();
-  const { buckets, newestBucketMs } = useLiveQuery(traceHistogramQuery(connection, filters));
-
-  return (
-    <TimeHistogram
-      title="Traces over time"
-      filled={buckets}
-      newestBucketMs={newestBucketMs}
-      selected={selected}
-    />
-  );
-}
-
 export function TracesPage() {
   const router = useRouter();
   const connection = useConnection();
@@ -200,5 +181,24 @@ export function TracesPage() {
         </Key>
       </KeyHints>
     </box>
+  );
+}
+
+interface TracesHistogramProps {
+  filters: TraceFilters;
+  selected?: TimeRange;
+}
+
+function TracesHistogram({ filters, selected }: TracesHistogramProps) {
+  const connection = useConnection();
+  const { buckets, newestBucketMs } = useLiveQuery(traceHistogramQuery(connection, filters));
+
+  return (
+    <TimeHistogram
+      title="Traces over time"
+      filled={buckets}
+      newestBucketMs={newestBucketMs}
+      selected={selected}
+    />
   );
 }

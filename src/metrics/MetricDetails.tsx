@@ -44,8 +44,22 @@ function uniqScopes(series: Series[]) {
   return [...scopes.values()];
 }
 
-function SeriesError() {
-  return <Description color={THEME.textError}>Failed to load series</Description>;
+interface MetricDetailsProps {
+  ref: React.Ref<ScrollBoxRenderable>;
+  metric: Metric;
+}
+
+export function MetricDetails({ ref, metric }: MetricDetailsProps) {
+  return (
+    <>
+      <MetricHeader metric={metric} seriesCount={metric.series_count} />
+      <ScrollBox ref={ref}>
+        <ErrorBoundary fallback={<SeriesError />}>
+          <SeriesAttributes metric={metric} />
+        </ErrorBoundary>
+      </ScrollBox>
+    </>
+  );
 }
 
 interface SeriesAttributesProps {
@@ -81,20 +95,6 @@ function SeriesAttributes({ metric }: SeriesAttributesProps) {
   );
 }
 
-interface MetricDetailsProps {
-  ref: React.Ref<ScrollBoxRenderable>;
-  metric: Metric;
-}
-
-export function MetricDetails({ ref, metric }: MetricDetailsProps) {
-  return (
-    <>
-      <MetricHeader metric={metric} seriesCount={metric.series_count} />
-      <ScrollBox ref={ref}>
-        <ErrorBoundary fallback={<SeriesError />}>
-          <SeriesAttributes metric={metric} />
-        </ErrorBoundary>
-      </ScrollBox>
-    </>
-  );
+function SeriesError() {
+  return <Description color={THEME.textError}>Failed to load series</Description>;
 }

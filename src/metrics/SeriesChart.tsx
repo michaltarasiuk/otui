@@ -110,6 +110,35 @@ function chartTitle(metric: Metric) {
   }
 }
 
+interface SeriesChartProps {
+  metric: Metric;
+  series: Series;
+  color: string;
+  firstTime: number;
+  windowMs?: number;
+}
+
+export function SeriesChart({ metric, series, color, firstTime, windowMs }: SeriesChartProps) {
+  const title = isDefined(windowMs)
+    ? `${chartTitle(metric)} · last ${windowMs / MINUTE_MS} min`
+    : chartTitle(metric);
+
+  return (
+    <Section title={title}>
+      {series.stats.kind === "distribution" && <PercentileLegend color={color} />}
+      <ErrorBoundary fallback={<PointsError />}>
+        <SeriesPlot
+          metric={metric}
+          series={series}
+          color={color}
+          firstTime={firstTime}
+          windowMs={windowMs}
+        />
+      </ErrorBoundary>
+    </Section>
+  );
+}
+
 interface PercentileLegendProps {
   color: string;
 }
@@ -124,10 +153,6 @@ function PercentileLegend({ color }: PercentileLegendProps) {
       ))}
     </box>
   );
-}
-
-function PointsError() {
-  return <text fg={THEME.textError}>Failed to load data points</text>;
 }
 
 interface SeriesPlotProps {
@@ -167,31 +192,6 @@ function SeriesPlot({ metric, series, color, firstTime, windowMs }: SeriesPlotPr
   );
 }
 
-interface SeriesChartProps {
-  metric: Metric;
-  series: Series;
-  color: string;
-  firstTime: number;
-  windowMs?: number;
-}
-
-export function SeriesChart({ metric, series, color, firstTime, windowMs }: SeriesChartProps) {
-  const title = isDefined(windowMs)
-    ? `${chartTitle(metric)} · last ${windowMs / MINUTE_MS} min`
-    : chartTitle(metric);
-
-  return (
-    <Section title={title}>
-      {series.stats.kind === "distribution" && <PercentileLegend color={color} />}
-      <ErrorBoundary fallback={<PointsError />}>
-        <SeriesPlot
-          metric={metric}
-          series={series}
-          color={color}
-          firstTime={firstTime}
-          windowMs={windowMs}
-        />
-      </ErrorBoundary>
-    </Section>
-  );
+function PointsError() {
+  return <text fg={THEME.textError}>Failed to load data points</text>;
 }

@@ -14,36 +14,6 @@ import type { Series } from "./series.ts";
 import { SeriesChart } from "./SeriesChart.tsx";
 import { hasStopped, formatSeriesStats, statLabels } from "./seriesStats.ts";
 
-interface SeriesHeaderProps {
-  metric: Metric;
-  series: Series;
-  label: string;
-  now: number;
-}
-
-function SeriesHeader({ metric, series, label, now }: SeriesHeaderProps) {
-  const stats = formatSeriesStats(metric, series);
-
-  return (
-    <>
-      <DetailsHeader>
-        <Title>{label}</Title>
-        <Subtitle>
-          {hasStopped(series, now) && `stopped ${formatTimeAgo(now - series.last_time)} · `}
-          {formatTime(series.last_time)}
-        </Subtitle>
-      </DetailsHeader>
-      <Line>
-        {statLabels(metric.type).map((statLabel) => (
-          <Stat key={statLabel} label={statLabel.toLowerCase()}>
-            {stats[statLabel]}
-          </Stat>
-        ))}
-      </Line>
-    </>
-  );
-}
-
 interface SeriesDetailsProps {
   ref: React.Ref<ScrollBoxRenderable>;
   metric: Metric;
@@ -94,6 +64,36 @@ export function SeriesDetails({
           attributes={series.scope_attributes}
         />
       </ScrollBox>
+    </>
+  );
+}
+
+interface SeriesHeaderProps {
+  metric: Metric;
+  series: Series;
+  label: string;
+  now: number;
+}
+
+function SeriesHeader({ metric, series, label, now }: SeriesHeaderProps) {
+  const stats = formatSeriesStats(metric, series);
+
+  return (
+    <>
+      <DetailsHeader>
+        <Title>{label}</Title>
+        <Subtitle>
+          {hasStopped(series, now) && `stopped ${formatTimeAgo(now - series.last_time)} · `}
+          {formatTime(series.last_time)}
+        </Subtitle>
+      </DetailsHeader>
+      <Line>
+        {statLabels(metric.type).map((statLabel) => (
+          <Stat key={statLabel} label={statLabel.toLowerCase()}>
+            {stats[statLabel]}
+          </Stat>
+        ))}
+      </Line>
     </>
   );
 }
