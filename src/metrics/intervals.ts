@@ -1,4 +1,5 @@
 import { isDefined } from "#utils/isDefined.ts";
+import { SECOND_MS } from "#utils/time.ts";
 
 import { type Distribution, hasNegativeCounts, subtractDistributions } from "./distribution.ts";
 import { isDelta, type Metric } from "./metric.ts";
@@ -72,7 +73,7 @@ export function distributionIntervals(points: DistributionPoint[], delta: boolea
 }
 
 export function perSecond(interval: Interval<number>) {
-  return (interval.value * 1000) / (interval.end - interval.start);
+  return (interval.value * SECOND_MS) / (interval.end - interval.start);
 }
 
 export function latestRate(metric: Metric, points: NumberPoint[]) {

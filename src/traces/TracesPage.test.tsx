@@ -45,7 +45,7 @@ test("searches trace names, services, and IDs", async () => {
 test("filters traces by a span or resource attribute", async () => {
   const app = await renderTraceList();
 
-  await app.search("db.system.name=peer-a");
+  await app.search("db.system.name=database-a");
   let frame = await app.waitForText("1 of 3 traces");
   await app.waitForRows(["operation-a"]);
 

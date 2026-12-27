@@ -44,7 +44,7 @@ interface RegionProps {
 export function Region({ name, children }: RegionProps) {
   const regions = use(RegionsContext);
   if (!isDefined(regions)) {
-    throw new Error("Region must be used within a RegionsContext");
+    throw new Error("Region must be used within a RegionsContext provider");
   }
 
   return (

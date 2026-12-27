@@ -21,7 +21,7 @@ export const RouterContext = createContext<Router | undefined>(undefined);
 export function useRouter() {
   const router = use(RouterContext);
   if (!isDefined(router)) {
-    throw new Error("useRouter must be used within a RouterContext");
+    throw new Error("useRouter must be used within a RouterContext provider");
   }
   return router;
 }

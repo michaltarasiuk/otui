@@ -97,12 +97,12 @@ test("prefers flags over the environment", () => {
 
 test("rejects invalid values", () => {
   expect(() => parse(["--host", "not a host"])).toThrow("must be an IPv4 address or a hostname");
-  expect(() => parse(["--http-port", "nope"])).toThrow("must be a whole number from 1 to 65535");
+  expect(() => parse(["--http-port", "value-a"])).toThrow("must be a whole number from 1 to 65535");
   expect(() => parse([], { OTUI_GRPC_PORT: "70000" })).toThrow(
     "must be a whole number from 1 to 65535",
   );
   expect(() => parse(["--retention", "0"])).toThrow("must be a number above 0");
-  expect(() => parse([], { OTUI_MCP: "maybe" })).toThrow("must be true or false");
+  expect(() => parse([], { OTUI_MCP: "value-a" })).toThrow("must be true or false");
 });
 
 test("rejects unknown options", () => {

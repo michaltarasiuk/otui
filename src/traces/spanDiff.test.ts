@@ -91,11 +91,11 @@ test("adds or removes the whole subtree of a span only one trace has", () => {
 test("pairs spans whose parent never arrived as roots", () => {
   const before = [
     span("a", null, 0, "operation-a", 0, 100),
-    span("o", "gone", 0, "operation-e", 120, 9),
+    span("c", "missing-a", 0, "operation-e", 120, 9),
   ];
   const after = [
     span("b", null, 0, "operation-a", 0, 100),
-    span("p", "lost", 0, "operation-e", 110, 7),
+    span("d", "missing-b", 0, "operation-e", 110, 7),
   ];
 
   expect(formatRows(diffSpans(before, after))).toEqual([

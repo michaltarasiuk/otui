@@ -60,7 +60,7 @@ export const otlpTraces = tracesRequest(
         kind: SPAN_KIND.client,
         start: at(20),
         end: at(80),
-        attributes: { "db.system.name": "peer-a" },
+        attributes: { "db.system.name": "database-a" },
       },
     ],
   },

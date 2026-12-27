@@ -64,7 +64,7 @@ test("mutes the spans that don't match a search", async () => {
   const app = await openTrace("operation-a");
   await app.waitForSelection("operation-a");
 
-  await app.search("db.system.name=peer-a");
+  await app.search("db.system.name=database-a");
   await app.waitForText("1 of 3 spans");
 
   const frame = await app.captureStyles();
@@ -103,7 +103,7 @@ test("matches span attribute values as text", async () => {
   const app = await openTrace("operation-a");
   await app.waitForSelection("operation-a");
 
-  await app.search("peer-a");
+  await app.search("database-a");
 
   await app.waitForText("1 of 3 spans");
   app.press("return");

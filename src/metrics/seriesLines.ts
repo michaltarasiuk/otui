@@ -1,4 +1,5 @@
 import { isDefined } from "#utils/isDefined.ts";
+import { SECOND_MS } from "#utils/time.ts";
 
 import { addDistributions, type Distribution, quantile } from "./distribution.ts";
 import type { Interval } from "./intervals.ts";
@@ -45,7 +46,7 @@ export function rateLine(intervals: Interval<number>[], window: ChartWindow) {
     const slot = slotOf(end, window);
     if (isDefined(slot)) {
       increases[slot]! += value;
-      seconds[slot]! += (end - start) / 1000;
+      seconds[slot]! += (end - start) / SECOND_MS;
     }
   }
 

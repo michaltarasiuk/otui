@@ -215,7 +215,7 @@ test("selects nothing in an empty list and the first row once rows arrive", asyn
 test("counts every move and jump made in one update", async () => {
   const screen = await render(
     <TestTable
-      rows={["operation-a", "error 1", "operation-b", "error 2", "operation-c"]}
+      rows={["operation-a", "error-a", "operation-b", "error-b", "operation-c"]}
       keys={{
         j(table) {
           table.move(1);
@@ -235,13 +235,13 @@ test("counts every move and jump made in one update", async () => {
   await screen.waitFor(hasSelected("operation-b (2)"));
   screen.press("e");
 
-  await screen.waitFor(hasSelected("error 1 (1)"));
+  await screen.waitFor(hasSelected("error-a (1)"));
 });
 
 test("jumps to the next match in either direction, continuing from the other end", async () => {
   const screen = await render(
     <TestTable
-      rows={["operation-a", "error 1", "operation-b", "error 2"]}
+      rows={["operation-a", "error-a", "operation-b", "error-b"]}
       keys={{
         e(table) {
           table.moveToMatch(1, isError);
@@ -256,14 +256,14 @@ test("jumps to the next match in either direction, continuing from the other end
   await screen.waitFor(hasSelected("operation-a (0)"));
 
   screen.press("e");
-  await screen.waitFor(hasSelected("error 1 (1)"));
+  await screen.waitFor(hasSelected("error-a (1)"));
   screen.press("e");
-  await screen.waitFor(hasSelected("error 2 (3)"));
+  await screen.waitFor(hasSelected("error-b (3)"));
   screen.press("e");
-  await screen.waitFor(hasSelected("error 1 (1)"));
+  await screen.waitFor(hasSelected("error-a (1)"));
   screen.press("shift+e");
 
-  await screen.waitFor(hasSelected("error 2 (3)"));
+  await screen.waitFor(hasSelected("error-b (3)"));
 });
 
 test("stays put when jumping finds no other match", async () => {

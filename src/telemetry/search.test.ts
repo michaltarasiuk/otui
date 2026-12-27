@@ -74,7 +74,7 @@ test("parseDuration takes a bare number as milliseconds", () => {
 
 test("parseDuration rejects anything else", () => {
   expect(parseDuration("")).toBeUndefined();
-  expect(parseDuration("fast")).toBeUndefined();
+  expect(parseDuration("value-a")).toBeUndefined();
   expect(parseDuration("5 ms")).toBeUndefined();
   expect(parseDuration("-5ms")).toBeUndefined();
   expect(parseDuration("5d")).toBeUndefined();
