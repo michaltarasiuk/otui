@@ -4,8 +4,8 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useConnection } from "#query/ConnectionContext.ts";
 import type { Attributes } from "#telemetry/attributes.ts";
 import { Description, ScopeName } from "#ui/Details.tsx";
-import { ErrorBoundary } from "#ui/ErrorBoundary.tsx";
 import { AttributesSection } from "#ui/KeyValueList.tsx";
+import { QueryErrorBoundary } from "#ui/QueryErrorBoundary.tsx";
 import { ScrollBox } from "#ui/ScrollBox.tsx";
 import { Section } from "#ui/Section.tsx";
 import { THEME } from "#ui/theme.ts";
@@ -26,8 +26,8 @@ function formatValues(values: string[]) {
   return hiddenCount > 0 ? `${listed} and ${formatInteger(hiddenCount)} more` : listed;
 }
 
-function summarizeAttributes(attributeSets: Attributes[]) {
-  return getAttributeValues(attributeSets)
+function summarizeAttributes(attributeLists: Attributes[]) {
+  return getAttributeValues(attributeLists)
     .sort((a, b) => b.values.length - a.values.length || a.key.localeCompare(b.key))
     .map(({ key, values }) => ({ key, value: formatValues(values) }));
 }
@@ -54,9 +54,9 @@ export function MetricDetails({ ref, metric }: MetricDetailsProps) {
     <>
       <MetricHeader metric={metric} seriesCount={metric.series_count} />
       <ScrollBox ref={ref}>
-        <ErrorBoundary fallback={<SeriesError />}>
+        <QueryErrorBoundary fallback={<SeriesError />}>
           <SeriesAttributes metric={metric} />
-        </ErrorBoundary>
+        </QueryErrorBoundary>
       </ScrollBox>
     </>
   );

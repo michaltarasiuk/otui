@@ -3,8 +3,8 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 
 import { useConnection } from "#query/ConnectionContext.ts";
 import { Description, DetailsHeader, Subtitle, Line, Info, Title } from "#ui/Details.tsx";
-import { ErrorBoundary } from "#ui/ErrorBoundary.tsx";
 import { AttributesSection, KeyValueList, ScopeSection } from "#ui/KeyValueList.tsx";
+import { QueryErrorBoundary } from "#ui/QueryErrorBoundary.tsx";
 import { ScrollBox } from "#ui/ScrollBox.tsx";
 import { Section } from "#ui/Section.tsx";
 import { ServiceName } from "#ui/ServiceName.tsx";
@@ -28,11 +28,11 @@ export function SpanDetails({ ref, traceId, span, children }: SpanDetailsProps) 
       <SpanHeader span={span} />
       <SpanStatus span={span} />
       <ScrollBox ref={ref}>
-        <ErrorBoundary fallback={<SpanDetailsError />}>
+        <QueryErrorBoundary fallback={<SpanDetailsError />}>
           <SpanSections traceId={traceId} spanId={span.span_id}>
             {children}
           </SpanSections>
-        </ErrorBoundary>
+        </QueryErrorBoundary>
       </ScrollBox>
     </>
   );

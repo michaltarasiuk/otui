@@ -2,8 +2,8 @@ import { RGBA } from "@opentui/core";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
 import { useConnection } from "#query/ConnectionContext.ts";
-import { ErrorBoundary } from "#ui/ErrorBoundary.tsx";
 import { LineChart } from "#ui/LineChart.tsx";
+import { QueryErrorBoundary } from "#ui/QueryErrorBoundary.tsx";
 import { Section } from "#ui/Section.tsx";
 import { THEME } from "#ui/theme.ts";
 import { formatTime } from "#utils/format.ts";
@@ -142,7 +142,7 @@ export function SeriesChart({ metric, series, color, firstTime, windowMs }: Seri
   return (
     <Section title={title}>
       {series.stats.kind === "distribution" && <PercentileLegend color={color} />}
-      <ErrorBoundary fallback={<PointsError />}>
+      <QueryErrorBoundary fallback={<PointsError />}>
         <SeriesPlot
           metric={metric}
           series={series}
@@ -150,7 +150,7 @@ export function SeriesChart({ metric, series, color, firstTime, windowMs }: Seri
           firstTime={firstTime}
           windowMs={windowMs}
         />
-      </ErrorBoundary>
+      </QueryErrorBoundary>
     </Section>
   );
 }

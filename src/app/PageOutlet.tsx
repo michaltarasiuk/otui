@@ -6,7 +6,7 @@ import { SeriesPage } from "#metrics/SeriesPage.tsx";
 import { TraceComparePage } from "#traces/TraceComparePage.tsx";
 import { TracePage } from "#traces/TracePage.tsx";
 import { TracesPage } from "#traces/TracesPage.tsx";
-import { ErrorBoundary } from "#ui/ErrorBoundary.tsx";
+import { QueryErrorBoundary } from "#ui/QueryErrorBoundary.tsx";
 import { PageContext } from "#ui/router.tsx";
 
 import { PageError, PageLoading } from "./PageFallback.tsx";
@@ -37,9 +37,9 @@ export function PageOutlet({ state: latestState }: PageOutletProps) {
           return (
             <Activity key={entry.key} mode={entry === current ? "visible" : "hidden"}>
               <PageContext value={{ route: entry.route, canGoBack }}>
-                <ErrorBoundary fallback={<PageError text={errorText} />}>
+                <QueryErrorBoundary fallback={<PageError text={errorText} />}>
                   <Page />
-                </ErrorBoundary>
+                </QueryErrorBoundary>
               </PageContext>
             </Activity>
           );

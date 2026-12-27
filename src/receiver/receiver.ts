@@ -194,23 +194,23 @@ export async function startReceiver({
     return connection;
   }
 
-  let deleting: Promise<void> | undefined;
+  let deletePromise: Promise<void> | undefined;
 
   function startDeleting(task: () => Promise<void>) {
-    deleting = task().finally(() => {
-      deleting = undefined;
+    deletePromise = task().finally(() => {
+      deletePromise = undefined;
     });
-    return deleting;
+    return deletePromise;
   }
 
   async function waitForDeleting() {
-    while (isDefined(deleting)) {
-      await Promise.allSettled([deleting]);
+    while (isDefined(deletePromise)) {
+      await Promise.allSettled([deletePromise]);
     }
   }
 
   const cleanupTimer = setInterval(() => {
-    if (!isDefined(deleting)) {
+    if (!isDefined(deletePromise)) {
       void startDeleting(() => cleanUp(receiverConnection, { retentionMs, memoryLimitBytes }));
     }
   }, CLEANUP_INTERVAL_MS);

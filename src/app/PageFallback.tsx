@@ -1,8 +1,8 @@
-import { useRetry } from "#ui/ErrorBoundary.tsx";
 import { BackKey } from "#ui/keys/BackKey.tsx";
 import { Key, KeyHints } from "#ui/keys/KeyHints.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
+import { useRetry } from "#ui/QueryErrorBoundary.tsx";
 
 export function PageLoading() {
   return <Fallback text="Loading..." />;

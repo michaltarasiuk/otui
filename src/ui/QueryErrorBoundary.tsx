@@ -3,20 +3,20 @@ import { Component, createContext, use } from "react";
 
 const RetryContext = createContext(() => {});
 
-interface CatchProps {
+interface ErrorBoundaryProps {
   fallback: React.ReactNode;
   onRetry: () => void;
   children: React.ReactNode;
 }
 
-interface CatchState {
+interface ErrorBoundaryState {
   hasError: boolean;
 }
 
-class Catch extends Component<CatchProps, CatchState> {
-  override state: CatchState = { hasError: false };
+class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  override state: ErrorBoundaryState = { hasError: false };
 
-  static getDerivedStateFromError(): CatchState {
+  static getDerivedStateFromError(): ErrorBoundaryState {
     return { hasError: true };
   }
 
@@ -33,18 +33,18 @@ class Catch extends Component<CatchProps, CatchState> {
   }
 }
 
-interface ErrorBoundaryProps {
+interface QueryErrorBoundaryProps {
   fallback: React.ReactNode;
   children: React.ReactNode;
 }
 
-export function ErrorBoundary({ fallback, children }: ErrorBoundaryProps) {
+export function QueryErrorBoundary({ fallback, children }: QueryErrorBoundaryProps) {
   const { reset } = useQueryErrorResetBoundary();
 
   return (
-    <Catch fallback={fallback} onRetry={() => reset()}>
+    <ErrorBoundary fallback={fallback} onRetry={() => reset()}>
       {children}
-    </Catch>
+    </ErrorBoundary>
   );
 }
 

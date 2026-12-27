@@ -1,5 +1,5 @@
-import { ErrorBoundary, useRetry } from "#ui/ErrorBoundary.tsx";
 import { Key } from "#ui/keys/KeyHints.tsx";
+import { QueryErrorBoundary, useRetry } from "#ui/QueryErrorBoundary.tsx";
 import { THEME } from "#ui/theme.ts";
 
 import { HISTOGRAM_HEIGHT } from "./TimeHistogram.tsx";
@@ -9,7 +9,7 @@ interface HistogramBoundaryProps {
 }
 
 export function HistogramBoundary({ children }: HistogramBoundaryProps) {
-  return <ErrorBoundary fallback={<HistogramError />}>{children}</ErrorBoundary>;
+  return <QueryErrorBoundary fallback={<HistogramError />}>{children}</QueryErrorBoundary>;
 }
 
 function HistogramError() {

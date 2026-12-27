@@ -4,13 +4,13 @@ import { useDeferredValue, useRef, useState } from "react";
 
 import { useConnection } from "#query/ConnectionContext.ts";
 import { Description } from "#ui/Details.tsx";
-import { ErrorBoundary } from "#ui/ErrorBoundary.tsx";
 import { BackKey } from "#ui/keys/BackKey.tsx";
 import { Key, KeyHints } from "#ui/keys/KeyHints.tsx";
 import { Region, RegionsContext, useRegions } from "#ui/keys/Region.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
+import { QueryErrorBoundary } from "#ui/QueryErrorBoundary.tsx";
 import { useRoute, useRouter } from "#ui/router.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
 import { Split } from "#ui/Split.tsx";
@@ -104,7 +104,7 @@ export function SeriesPage() {
                   windowMs={windowMs}
                 >
                   <Region name="exemplars">
-                    <ErrorBoundary
+                    <QueryErrorBoundary
                       fallback={
                         <Description color={THEME.textError}>Failed to load exemplars</Description>
                       }
@@ -115,7 +115,7 @@ export function SeriesPage() {
                         windowMs={deferredWindowMs}
                         table={exemplarTable}
                       />
-                    </ErrorBoundary>
+                    </QueryErrorBoundary>
                   </Region>
                 </SeriesDetails>
               </Split>
