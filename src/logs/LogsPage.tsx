@@ -9,7 +9,7 @@ import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
 import { Line } from "#ui/Details.tsx";
 import { HistogramBoundary } from "#ui/histogram/HistogramBoundary.tsx";
 import { formatTimeRange } from "#ui/histogram/timeColumns.ts";
-import { fitsHistogram, TimeHistogram } from "#ui/histogram/TimeHistogram.tsx";
+import { canFitHistogram, TimeHistogram } from "#ui/histogram/TimeHistogram.tsx";
 import { useTimeRange } from "#ui/histogram/useTimeRange.ts";
 import { BackKey } from "#ui/keys/BackKey.tsx";
 import { CopyKey } from "#ui/keys/Clipboard.tsx";
@@ -30,7 +30,7 @@ import { cycle } from "#utils/list.ts";
 import type { Log } from "./log.ts";
 import type { LogFilters, LogListView } from "./logData.ts";
 import { LogDetails } from "./LogDetails.tsx";
-import { logListQuery, logHistogramQuery } from "./logQueries.ts";
+import { logListOptions, logHistogramOptions } from "./logQueries.ts";
 import { LogTable } from "./LogTable.tsx";
 import { isErrorLevel } from "./severity.ts";
 import { getSeverityColor } from "./severityColor.ts";
@@ -61,9 +61,9 @@ export function LogsPage() {
     spanId,
   };
   const view: LogListView = { filters, timeRange: timeRange.deferredSelected };
-  usePrefetchQuery(logHistogramQuery(connection, filters));
-  const logList = useSuspenseQuery(logListQuery(connection, view));
-  const histogram = useQuery(logHistogramQuery(connection, filters)).data;
+  usePrefetchQuery(logHistogramOptions(connection, filters));
+  const logList = useSuspenseQuery(logListOptions(connection, view));
+  const histogram = useQuery(logHistogramOptions(connection, filters)).data;
 
   const { logs, totalCount } = logList.data;
 
@@ -99,7 +99,7 @@ export function LogsPage() {
             <Count>{formatFilteredCount(logs.length, totalCount, "log")}</Count>
           </Line>
         </PageHeader>
-        {fitsHistogram(height, 12) && (
+        {canFitHistogram(height, 12) && (
           <HistogramBoundary>
             <LogsHistogram filters={filters} selected={timeRange.selected} />
           </HistogramBoundary>
@@ -184,14 +184,14 @@ export function LogsPage() {
             <Key
               name="right"
               description="later range"
-              onPress={() => timeRange.step(histogram.buckets, 1)}
+              onPress={() => timeRange.move(histogram.buckets, 1)}
             >
               range
             </Key>
             <Key
               name="left"
               description="earlier range"
-              onPress={() => timeRange.step(histogram.buckets, -1)}
+              onPress={() => timeRange.move(histogram.buckets, -1)}
             />
           </>
         )}
@@ -220,7 +220,7 @@ interface LogsHistogramProps {
 
 function LogsHistogram({ filters, selected }: LogsHistogramProps) {
   const connection = useConnection();
-  const { buckets, newestBucketMs } = useLiveQuery(logHistogramQuery(connection, filters));
+  const { buckets, newestBucketMs } = useLiveQuery(logHistogramOptions(connection, filters));
 
   return (
     <TimeHistogram

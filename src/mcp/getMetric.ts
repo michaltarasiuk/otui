@@ -62,21 +62,21 @@ function compareSeries(a: Series, b: Series) {
 
 async function readMetricDetails(connection: DuckDBConnection, metric: Metric, limit: number) {
   const series: Series[] = await readSeries(connection, metric);
-  const shown = series.toSorted(compareSeries).slice(0, limit);
+  const visibleSeries = series.toSorted(compareSeries).slice(0, limit);
 
   return {
     name: metric.name,
     type: metric.type,
     unit: metric.unit,
     service: metric.service_name,
-    series: shown.map((row) => ({
+    series: visibleSeries.map((row) => ({
       attributes: toAttributeObject(row.attributes),
       service: row.resource_attributes.find(({ key }) => key === "service.name")?.value ?? null,
       first_time: new Date(row.first_time).toISOString(),
       last_time: new Date(row.last_time).toISOString(),
       ...getSeriesSummary(metric, row),
     })),
-    series_hidden: series.length - shown.length,
+    series_hidden: series.length - visibleSeries.length,
   };
 }
 

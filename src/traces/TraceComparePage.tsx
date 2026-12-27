@@ -25,20 +25,20 @@ import {
 } from "./spanDiff.ts";
 import { SpanDiffTable } from "./SpanDiffTable.tsx";
 import { TraceCompareHeader } from "./TraceCompareHeader.tsx";
-import { spansQuery } from "./traceQueries.ts";
+import { spansOptions } from "./traceQueries.ts";
 
 export function TraceComparePage() {
   const { before, after } = useRoute("compare");
   const router = useRouter();
   const connection = useConnection();
-  const [reversed, setReversed] = useState(false);
-  const deferredReversed = useDeferredValue(reversed);
+  const [isReversed, setIsReversed] = useState(false);
+  const deferredReversed = useDeferredValue(isReversed);
   const [changedOnly, setChangedOnly] = useState(false);
 
   const [beforeId, afterId] = deferredReversed ? [after, before] : [before, after];
 
   const [beforeSpans, afterSpans] = useSuspenseQueries({
-    queries: [spansQuery(connection, beforeId), spansQuery(connection, afterId)],
+    queries: [spansOptions(connection, beforeId), spansOptions(connection, afterId)],
   });
   const [root] = afterSpans.data;
   const isTraceMissing = !isDefined(root) || beforeSpans.data.length === 0;
@@ -152,7 +152,7 @@ export function TraceComparePage() {
               </Key>
             </>
           )}
-          <Key name="x" description="swap the traces" onPress={() => setReversed((r) => !r)}>
+          <Key name="x" description="swap the traces" onPress={() => setIsReversed((ir) => !ir)}>
             swap
           </Key>
           <CopyKey name="y" text={afterId}>

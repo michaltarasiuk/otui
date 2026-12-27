@@ -8,7 +8,7 @@ import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
 import { Line } from "#ui/Details.tsx";
 import { HistogramBoundary } from "#ui/histogram/HistogramBoundary.tsx";
 import { formatTimeRange } from "#ui/histogram/timeColumns.ts";
-import { fitsHistogram, TimeHistogram } from "#ui/histogram/TimeHistogram.tsx";
+import { canFitHistogram, TimeHistogram } from "#ui/histogram/TimeHistogram.tsx";
 import { useTimeRange } from "#ui/histogram/useTimeRange.ts";
 import { BackKey } from "#ui/keys/BackKey.tsx";
 import { CopyKey } from "#ui/keys/Clipboard.tsx";
@@ -29,7 +29,7 @@ import { MarkKeys } from "./MarkKeys.tsx";
 import { TRACE_SORT_COLUMNS, type Trace, type TraceSort } from "./trace.ts";
 import type { TraceFilters, TraceListView } from "./traceData.ts";
 import { useTraceMark } from "./TraceMarkContext.tsx";
-import { traceListQuery, traceDurationQuery, traceHistogramQuery } from "./traceQueries.ts";
+import { traceListOptions, traceDurationOptions, traceHistogramOptions } from "./traceQueries.ts";
 import { TraceTable } from "./TraceTable.tsx";
 
 function hasErrors(trace: Trace) {
@@ -54,9 +54,9 @@ export function TracesPage() {
     timeRange: timeRange.deferredSelected,
     sort: deferredSort,
   };
-  usePrefetchQuery(traceHistogramQuery(connection, filters));
-  const traceList = useSuspenseQuery(traceListQuery(connection, view));
-  const histogram = useQuery(traceHistogramQuery(connection, filters)).data;
+  usePrefetchQuery(traceHistogramOptions(connection, filters));
+  const traceList = useSuspenseQuery(traceListOptions(connection, view));
+  const histogram = useQuery(traceHistogramOptions(connection, filters)).data;
 
   const { traces, totalCount } = traceList.data;
 
@@ -68,8 +68,10 @@ export function TracesPage() {
   });
   const selected = table.selected;
   const markedTraceId = marked?.traceId;
-  const durationOptions = traceDurationQuery(connection, markedTraceId ?? "");
-  const markedDuration = useQuery({ ...durationOptions, enabled: isDefined(markedTraceId) });
+  const markedDuration = useQuery({
+    ...traceDurationOptions(connection, markedTraceId ?? ""),
+    enabled: isDefined(markedTraceId),
+  });
   const isMarkedStored = isDefined(markedDuration.data);
 
   const isFiltered =
@@ -93,7 +95,7 @@ export function TracesPage() {
             <Count>{formatFilteredCount(traces.length, totalCount, "trace")}</Count>
           </Line>
         </PageHeader>
-        {fitsHistogram(height, 6) && (
+        {canFitHistogram(height, 6) && (
           <HistogramBoundary>
             <TracesHistogram filters={filters} selected={timeRange.selected} />
           </HistogramBoundary>
@@ -161,14 +163,14 @@ export function TracesPage() {
             <Key
               name="right"
               description="later range"
-              onPress={() => timeRange.step(histogram.buckets, 1)}
+              onPress={() => timeRange.move(histogram.buckets, 1)}
             >
               range
             </Key>
             <Key
               name="left"
               description="earlier range"
-              onPress={() => timeRange.step(histogram.buckets, -1)}
+              onPress={() => timeRange.move(histogram.buckets, -1)}
             />
           </>
         )}
@@ -193,7 +195,7 @@ interface TracesHistogramProps {
 
 function TracesHistogram({ filters, selected }: TracesHistogramProps) {
   const connection = useConnection();
-  const { buckets, newestBucketMs } = useLiveQuery(traceHistogramQuery(connection, filters));
+  const { buckets, newestBucketMs } = useLiveQuery(traceHistogramOptions(connection, filters));
 
   return (
     <TimeHistogram

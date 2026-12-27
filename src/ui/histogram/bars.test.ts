@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { type BarCell, getBarRows, overlaps, moveSelection } from "./bars.ts";
+import { type BarCell, getBarRows, isOverlapping, moveSelection } from "./bars.ts";
 
 function createRange(from: number, to: number) {
   return { from, to };
@@ -25,9 +25,9 @@ function error(char: string) {
 }
 
 test("overlaps ranges that share more than an edge", () => {
-  expect(overlaps({ from: 1, to: 5 }, { from: 4, to: 8 })).toBe(true);
-  expect(overlaps({ from: 1, to: 5 }, { from: 5, to: 8 })).toBe(false);
-  expect(overlaps({ from: 1, to: 5 }, { from: 0, to: 1 })).toBe(false);
+  expect(isOverlapping({ from: 1, to: 5 }, { from: 4, to: 8 })).toBe(true);
+  expect(isOverlapping({ from: 1, to: 5 }, { from: 5, to: 8 })).toBe(false);
+  expect(isOverlapping({ from: 1, to: 5 }, { from: 0, to: 1 })).toBe(false);
 });
 
 test("selects the last filled range first, then steps to the nearest one", () => {

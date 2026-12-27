@@ -6,8 +6,8 @@ import { isDefined } from "#utils/isDefined.ts";
 
 import type { Span } from "./span.ts";
 
-function getBarColor(span: Span, muted: boolean) {
-  if (muted) {
+function getBarColor(span: Span, isMuted: boolean) {
+  if (isMuted) {
     return THEME.backgroundSelected;
   }
   if (span.is_error) {

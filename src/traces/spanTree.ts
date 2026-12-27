@@ -51,17 +51,17 @@ export function getHiddenCounts(spans: Span[], foldedSpanIds: ReadonlySet<string
   );
 }
 
-export function getShownSpans(spans: Span[], foldedSpanIds: ReadonlySet<string>) {
-  const shown: Span[] = [];
+export function getVisibleSpans(spans: Span[], foldedSpanIds: ReadonlySet<string>) {
+  const visibleSpans: Span[] = [];
   let foldedDepth: number | undefined;
   for (const span of spans) {
     if (isDefined(foldedDepth) && span.depth > foldedDepth) {
       continue;
     }
     foldedDepth = foldedSpanIds.has(span.span_id) ? span.depth : undefined;
-    shown.push(span);
+    visibleSpans.push(span);
   }
-  return shown;
+  return visibleSpans;
 }
 
 export function getParentIds(spans: Span[], spanId: string) {

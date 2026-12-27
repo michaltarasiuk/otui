@@ -45,12 +45,12 @@ export function Key({
   const id = useId();
   const onRun = useEffectEvent(() => onPress());
 
-  const visible = (global || focused) && (whileEditing || !editing);
-  const bound = visible && enabled;
+  const isVisible = (global || focused) && (whileEditing || !editing);
+  const isBound = isVisible && enabled;
   const desc = description ?? children;
 
   useEffect(() => {
-    if (!bound) {
+    if (!isBound) {
       return;
     }
     return keymap.registerLayer({
@@ -65,9 +65,9 @@ export function Key({
       ],
       bindings: [name, alias].filter((key) => isDefined(key)).map((key) => ({ key, cmd: id })),
     });
-  }, [keymap, bound, id, desc, name, alias]);
+  }, [keymap, isBound, id, desc, name, alias]);
 
-  if (!visible || !isDefined(children)) {
+  if (!isVisible || !isDefined(children)) {
     return null;
   }
 

@@ -72,9 +72,9 @@ export function getQuantileLines(
     }
   }
 
-  return quantiles.map((q) =>
+  return quantiles.map((quantile) =>
     distributions.map((distribution) =>
-      isDefined(distribution) ? getQuantile(distribution, q) : undefined,
+      isDefined(distribution) ? getQuantile(distribution, quantile) : undefined,
     ),
   );
 }

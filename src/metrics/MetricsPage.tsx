@@ -22,7 +22,7 @@ import { isDefined } from "#utils/isDefined.ts";
 import { BY_NAME, METRIC_SORT_COLUMNS } from "./metric.ts";
 import type { MetricListView } from "./metricData.ts";
 import { MetricDetails } from "./MetricDetails.tsx";
-import { metricListQuery } from "./metricQueries.ts";
+import { metricListOptions } from "./metricQueries.ts";
 import { MetricTable } from "./MetricTable.tsx";
 
 export function MetricsPage() {
@@ -34,7 +34,7 @@ export function MetricsPage() {
   const detailsRef = useRef<ScrollBoxRenderable>(null);
 
   const view: MetricListView = { search: search.deferredText, sort: deferredSort };
-  const metricList = useSuspenseQuery(metricListQuery(connection, view));
+  const metricList = useSuspenseQuery(metricListOptions(connection, view));
   const { metrics, totalCount } = metricList.data;
 
   const table = useTable({

@@ -7,7 +7,7 @@ import {
   getNestedCount,
   getHiddenCounts,
   getSelfTimes,
-  getShownSpans,
+  getVisibleSpans,
 } from "./spanTree.ts";
 
 function createSpan(
@@ -63,9 +63,9 @@ test("counts the spans hidden under each folded span", () => {
 });
 
 test("hides the spans under each folded span", () => {
-  expect(ids(getShownSpans(SPANS, new Set()))).toEqual(["root", "a", "a1", "b"]);
-  expect(ids(getShownSpans(SPANS, new Set(["a"])))).toEqual(["root", "a", "b"]);
-  expect(ids(getShownSpans(SPANS, new Set(["root"])))).toEqual(["root"]);
+  expect(ids(getVisibleSpans(SPANS, new Set()))).toEqual(["root", "a", "a1", "b"]);
+  expect(ids(getVisibleSpans(SPANS, new Set(["a"])))).toEqual(["root", "a", "b"]);
+  expect(ids(getVisibleSpans(SPANS, new Set(["root"])))).toEqual(["root"]);
 });
 
 test("lists a span's parents up to the root", () => {

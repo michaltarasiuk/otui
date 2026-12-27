@@ -15,7 +15,7 @@ import {
 
 const METRIC_LIMIT = 500;
 
-export function metricListQuery(connection: DuckDBConnection, view: MetricListView) {
+export function metricListOptions(connection: DuckDBConnection, view: MetricListView) {
   return queryOptions({
     queryKey: ["metrics", "list", view],
     async queryFn() {
@@ -32,7 +32,7 @@ function getWindowStart(windowMs: number | undefined) {
   return isDefined(windowMs) ? Date.now() - windowMs : undefined;
 }
 
-export function seriesQuery(connection: DuckDBConnection, metric: Metric, windowMs?: number) {
+export function seriesOptions(connection: DuckDBConnection, metric: Metric, windowMs?: number) {
   return queryOptions({
     queryKey: ["metrics", metric.metric_id, "series", { windowMs }],
     queryFn() {
@@ -41,7 +41,11 @@ export function seriesQuery(connection: DuckDBConnection, metric: Metric, window
   });
 }
 
-export function seriesPointsQuery(connection: DuckDBConnection, metric: Metric, seriesId: string) {
+export function seriesPointsOptions(
+  connection: DuckDBConnection,
+  metric: Metric,
+  seriesId: string,
+) {
   return queryOptions({
     queryKey: ["metrics", metric.metric_id, "series", seriesId, "points"],
     queryFn() {
@@ -50,7 +54,7 @@ export function seriesPointsQuery(connection: DuckDBConnection, metric: Metric, 
   });
 }
 
-export function exemplarsQuery(
+export function exemplarsOptions(
   connection: DuckDBConnection,
   metric: Metric,
   seriesId: string,

@@ -11,8 +11,8 @@ import { isDefined } from "#utils/isDefined.ts";
 import { MINUTE_MS } from "#utils/time.ts";
 
 import { getCounterIntervals, getDistributionIntervals } from "./intervals.ts";
-import { isDelta, type Metric } from "./metric.ts";
-import { seriesPointsQuery } from "./metricQueries.ts";
+import { isDeltaMetric, type Metric } from "./metric.ts";
+import { seriesPointsOptions } from "./metricQueries.ts";
 import { formatMetricRate, formatMetricValue } from "./metricValue.ts";
 import type { DistributionPoint, NumberPoint, Series, SeriesPoints } from "./series.ts";
 import {
@@ -54,11 +54,11 @@ function getRunningTotals(points: NumberPoint[]) {
 
 function getDistributionLines(
   points: DistributionPoint[],
-  delta: boolean,
+  isDelta: boolean,
   color: string,
   window: ChartWindow,
 ) {
-  const intervals = getDistributionIntervals(points, delta);
+  const intervals = getDistributionIntervals(points, isDelta);
   const quantiles = PERCENTILES.map((percentile) => QUANTILES[percentile]);
   const lines = getQuantileLines(intervals, quantiles, window);
   const endTimes = intervals.map((interval) => interval.end);
@@ -73,11 +73,11 @@ function getDistributionLines(
 
 function getCounterLines(
   points: NumberPoint[],
-  delta: boolean,
+  isDelta: boolean,
   color: string,
   window: ChartWindow,
 ) {
-  const intervals = getCounterIntervals(points, delta);
+  const intervals = getCounterIntervals(points, isDelta);
   const endTimes = intervals.map((interval) => interval.end);
   return {
     lines: [{ color, values: getRateLine(intervals, window) }],
@@ -85,8 +85,13 @@ function getCounterLines(
   };
 }
 
-function getValueLines(points: NumberPoint[], delta: boolean, color: string, window: ChartWindow) {
-  const samples = delta ? getRunningTotals(points) : points;
+function getValueLines(
+  points: NumberPoint[],
+  isDelta: boolean,
+  color: string,
+  window: ChartWindow,
+) {
+  const samples = isDelta ? getRunningTotals(points) : points;
   const sampleTimes = samples.map((sample) => sample.time);
   return {
     lines: [{ color, values: getAverageLine(samples, window) }],
@@ -100,13 +105,13 @@ function getChartLines(
   color: string,
   window: ChartWindow,
 ) {
-  const delta = isDelta(metric);
+  const isDelta = isDeltaMetric(metric);
   if (seriesPoints.kind === "distribution") {
-    return getDistributionLines(seriesPoints.points, delta, color, window);
+    return getDistributionLines(seriesPoints.points, isDelta, color, window);
   }
   return metric.type === "counter"
-    ? getCounterLines(seriesPoints.points, delta, color, window)
-    : getValueLines(seriesPoints.points, delta, color, window);
+    ? getCounterLines(seriesPoints.points, isDelta, color, window)
+    : getValueLines(seriesPoints.points, isDelta, color, window);
 }
 
 function getChartTitle(metric: Metric) {
@@ -177,7 +182,7 @@ interface SeriesPlotProps {
 function SeriesPlot({ metric, series, color, firstTime, windowMs }: SeriesPlotProps) {
   const connection = useConnection();
   const { data, dataUpdatedAt, isError } = useSuspenseQuery(
-    seriesPointsQuery(connection, metric, series.series_id),
+    seriesPointsOptions(connection, metric, series.series_id),
   );
 
   if (isError) {

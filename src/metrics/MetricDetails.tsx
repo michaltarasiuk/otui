@@ -15,7 +15,7 @@ import { isDefined } from "#utils/isDefined.ts";
 import { getAttributeValues } from "./attributeValues.ts";
 import type { Metric } from "./metric.ts";
 import { MetricHeader } from "./MetricHeader.tsx";
-import { seriesQuery } from "./metricQueries.ts";
+import { seriesOptions } from "./metricQueries.ts";
 import type { Series } from "./series.ts";
 
 const MAX_LISTED_VALUES = 3;
@@ -68,7 +68,7 @@ interface SeriesAttributesProps {
 
 function SeriesAttributes({ metric }: SeriesAttributesProps) {
   const connection = useConnection();
-  const { data: series, isError } = useSuspenseQuery(seriesQuery(connection, metric));
+  const { data: series, isError } = useSuspenseQuery(seriesOptions(connection, metric));
 
   if (isError) {
     return <SeriesError />;

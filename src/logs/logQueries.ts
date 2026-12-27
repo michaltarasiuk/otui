@@ -11,7 +11,7 @@ import {
 
 const LOG_LIMIT = 500;
 
-export function logListQuery(connection: DuckDBConnection, view: LogListView) {
+export function logListOptions(connection: DuckDBConnection, view: LogListView) {
   return queryOptions({
     queryKey: ["logs", "list", view],
     async queryFn() {
@@ -24,7 +24,7 @@ export function logListQuery(connection: DuckDBConnection, view: LogListView) {
   });
 }
 
-export function logHistogramQuery(connection: DuckDBConnection, filters: LogFilters) {
+export function logHistogramOptions(connection: DuckDBConnection, filters: LogFilters) {
   return queryOptions({
     queryKey: ["logs", "histogram", filters],
     queryFn() {

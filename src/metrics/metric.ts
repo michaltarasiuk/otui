@@ -47,7 +47,7 @@ export function getTypeLabel(type: MetricType) {
   return TYPE_LABELS[type];
 }
 
-export function isDelta(metric: Metric) {
+export function isDeltaMetric(metric: Metric) {
   return metric.temporality === TEMPORALITY_DELTA;
 }
 

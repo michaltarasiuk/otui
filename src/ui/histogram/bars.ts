@@ -14,7 +14,7 @@ export interface BarCell {
   background?: Segment;
 }
 
-export function overlaps(a: TimeRange, b: TimeRange) {
+export function isOverlapping(a: TimeRange, b: TimeRange) {
   return a.from < b.to && b.from < a.to;
 }
 

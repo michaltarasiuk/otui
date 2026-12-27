@@ -5,20 +5,20 @@ import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
-import { getBarRows, overlaps } from "./bars.ts";
+import { getBarRows, isOverlapping } from "./bars.ts";
 import { getHiddenColumns, TIME_SCALE_LABEL, getTimeAxis, getTimeColumns } from "./timeColumns.ts";
 
 export const HISTOGRAM_COLUMN_WIDTH = 2;
 export const HISTOGRAM_HEIGHT = 6;
 
-export function fitsHistogram(height: number, minHeightBelow: number) {
+export function canFitHistogram(height: number, minHeightBelow: number) {
   return height >= HISTOGRAM_HEIGHT + minHeightBelow + 2;
 }
 
 const SEGMENT_COLORS = { ok: THEME.bar, error: THEME.textError };
 
 function getColumnBackground(column: TimeBucket, selected: TimeRange | undefined) {
-  return isDefined(selected) && overlaps(column, selected)
+  return isDefined(selected) && isOverlapping(column, selected)
     ? THEME.backgroundSelected
     : THEME.background;
 }

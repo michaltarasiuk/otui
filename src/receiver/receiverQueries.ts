@@ -3,7 +3,7 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { readReceiverCounters } from "./receiverData.ts";
 
-export function receiverCountersQuery(connection: DuckDBConnection, listenUrl: string) {
+export function receiverCountersOptions(connection: DuckDBConnection, listenUrl: string) {
   return queryOptions({
     queryKey: ["receiver", listenUrl],
     async queryFn() {

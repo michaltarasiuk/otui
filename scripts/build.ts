@@ -24,7 +24,7 @@ const DUCKDB_LIBRARIES: Record<Platform, string> = {
 
 const duckdbBindingsRe = /^@duckdb\/node-bindings$/;
 
-function bindingCode(platformArch: string, library: string) {
+function getBindingCode(platformArch: string, library: string) {
   const bindings = `@duckdb/node-bindings-${platformArch}`;
   return dedent`
     const { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } = require("node:fs");
@@ -52,7 +52,7 @@ function bindingCode(platformArch: string, library: string) {
   `;
 }
 
-function duckdbBinding(platform: Platform, arch: Arch): BunPlugin {
+function createDuckdbPlugin(platform: Platform, arch: Arch): BunPlugin {
   const library = DUCKDB_LIBRARIES[platform];
   return {
     name: "duckdb-binding",
@@ -62,7 +62,7 @@ function duckdbBinding(platform: Platform, arch: Arch): BunPlugin {
         namespace: "duckdb-binding",
       }));
       build.onLoad({ filter: /.*/, namespace: "duckdb-binding" }, ({ path }) => ({
-        contents: bindingCode(path, library),
+        contents: getBindingCode(path, library),
         loader: "js",
         resolveDir: process.cwd(),
       }));
@@ -77,7 +77,7 @@ const result = await Bun.build({
   compile: { target: `bun-${targetPlatform}-${arch}`, outfile },
   minify: true,
   loader: { ".node": "file", ".dylib": "file", ".so": "file", ".dll": "file" },
-  plugins: [duckdbBinding(platform, arch)],
+  plugins: [createDuckdbPlugin(platform, arch)],
   ...(platform === "linux"
     ? { define: { "process.env.OPENTUI_LIBC": JSON.stringify("glibc") } }
     : {}),

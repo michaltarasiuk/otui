@@ -32,8 +32,8 @@ export function getStatLabels(type: MetricType): StatLabel[] {
 
 const PERCENTILE_DIGITS = 6;
 
-function getPercentile(distribution: Distribution, q: number) {
-  const value = getQuantile(distribution, q);
+function getPercentile(distribution: Distribution, quantile: number) {
+  const value = getQuantile(distribution, quantile);
   return isDefined(value) ? Number(value.toPrecision(PERCENTILE_DIGITS)) : value;
 }
 

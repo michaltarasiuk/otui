@@ -30,8 +30,8 @@ const TABLE_TIME_COLUMNS = {
 
 export const CLEANUP_INTERVAL_MS = 5 * SECOND_MS;
 
-const TRIM_WHEN_MEMORY_ABOVE = 0.8;
-const TRIM_MEMORY_DOWN_TO = 0.6;
+const MAX_MEMORY_SHARE = 0.8;
+const TARGET_MEMORY_SHARE = 0.6;
 
 const addressInUseRe = /address (already )?in use/i;
 
@@ -138,11 +138,11 @@ async function getOldestCutoff(connection: DuckDBConnection, share: number) {
 
 async function deleteOldest(connection: DuckDBConnection, memoryLimitBytes: number) {
   const bytes = await getStoredBytes(connection);
-  if (bytes <= TRIM_WHEN_MEMORY_ABOVE * memoryLimitBytes) {
+  if (bytes <= MAX_MEMORY_SHARE * memoryLimitBytes) {
     return;
   }
 
-  const targetBytes = TRIM_MEMORY_DOWN_TO * memoryLimitBytes;
+  const targetBytes = TARGET_MEMORY_SHARE * memoryLimitBytes;
   await deleteOld(connection, await getOldestCutoff(connection, 1 - targetBytes / bytes));
 }
 

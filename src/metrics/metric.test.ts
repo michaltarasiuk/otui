@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { isDelta, type Metric, getTemporalityLabel } from "./metric.ts";
+import { isDeltaMetric, type Metric, getTemporalityLabel } from "./metric.ts";
 
 function createMetric(temporality: number | null): Metric {
   return {
@@ -17,8 +17,8 @@ function createMetric(temporality: number | null): Metric {
 }
 
 test("reads OTLP aggregation temporality", () => {
-  expect(isDelta(createMetric(1))).toBe(true);
-  expect(isDelta(createMetric(2))).toBe(false);
+  expect(isDeltaMetric(createMetric(1))).toBe(true);
+  expect(isDeltaMetric(createMetric(2))).toBe(false);
   expect(getTemporalityLabel(createMetric(1))).toBe("delta");
   expect(getTemporalityLabel(createMetric(2))).toBe("cumulative");
 });

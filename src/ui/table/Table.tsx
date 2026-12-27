@@ -31,7 +31,7 @@ function getColumnSize<T>({ width }: Column<T>) {
   return typeof width === "number" ? { width } : { flexGrow: width.grow, flexBasis: 0 };
 }
 
-function fits<T>(columns: readonly Column<T>[], width: number) {
+function canFit<T>(columns: readonly Column<T>[], width: number) {
   const columnsWidth = columns.reduce((acc, column) => acc + getMinWidth(column), 0);
   return columnsWidth + (columns.length - 1) * COLUMN_GAP + ROW_PADDING * 2 <= width;
 }
@@ -44,7 +44,7 @@ function fitColumns<T>(columns: readonly Column<T>[], width: number) {
     const remaining = columns.filter(
       (column) => !isDefined(column.hideOrder) || column.hideOrder >= hideOrder,
     );
-    return fits(remaining, width);
+    return canFit(remaining, width);
   });
 }
 
@@ -130,15 +130,15 @@ interface TableRowProps<T> {
 
 export function TableRow<T>({ table, columns, row, index }: TableRowProps<T>) {
   const { focused, editing, focus } = useFocus();
-  const selected = index === table.selectedIndex;
-  const highlighted = selected && focused && !editing;
-  const text = highlighted ? THEME.textSelected : THEME.text;
+  const isSelected = index === table.selectedIndex;
+  const isHighlighted = isSelected && focused && !editing;
+  const text = isHighlighted ? THEME.textSelected : THEME.text;
 
   return (
-    <RowColorsContext value={{ text, muted: selected ? text : THEME.textMuted }}>
+    <RowColorsContext value={{ text, muted: isSelected ? text : THEME.textMuted }}>
       <Columns
         columns={columns}
-        backgroundColor={highlighted ? THEME.backgroundSelected : THEME.background}
+        backgroundColor={isHighlighted ? THEME.backgroundSelected : THEME.background}
         onMouseDown={({ button }) => {
           if (button === MouseButton.LEFT) {
             focus();

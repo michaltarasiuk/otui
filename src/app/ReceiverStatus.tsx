@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { useConnection } from "#query/ConnectionContext.ts";
 import type { ReceiverCounters } from "#receiver/receiverData.ts";
-import { receiverCountersQuery } from "#receiver/receiverQueries.ts";
+import { receiverCountersOptions } from "#receiver/receiverQueries.ts";
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
 import { useIsPaused } from "#ui/keys/PauseKey.tsx";
 import { THEME } from "#ui/theme.ts";
@@ -44,7 +44,7 @@ export function ReceiverStatus({ httpUrl, grpcUrl, mcpUrl }: ReceiverStatusProps
   const isPaused = useIsPaused();
   const { width } = useAvailableSize();
   const connection = useConnection();
-  const { data: counters, isError } = useQuery(receiverCountersQuery(connection, httpUrl));
+  const { data: counters, isError } = useQuery(receiverCountersOptions(connection, httpUrl));
 
   const parts = [
     isError

@@ -227,7 +227,7 @@ export function toBuckets({ buckets }: Distribution) {
   ];
 }
 
-export function getQuantile(distribution: Distribution, q: number) {
+export function getQuantile(distribution: Distribution, quantile: number) {
   const buckets = toBuckets(distribution);
   const total = buckets.reduce((acc, bucket) => acc + bucket.count, 0);
   if (total <= 0) {
@@ -236,7 +236,7 @@ export function getQuantile(distribution: Distribution, q: number) {
 
   const min = distribution.min ?? -Infinity;
   const max = distribution.max ?? Infinity;
-  const rank = q * total;
+  const rank = quantile * total;
   let countBelow = 0;
 
   for (const bucket of buckets) {

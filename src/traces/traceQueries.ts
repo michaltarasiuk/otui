@@ -19,7 +19,7 @@ import {
 
 const TRACE_LIMIT = 500;
 
-export function traceListQuery(connection: DuckDBConnection, view: TraceListView) {
+export function traceListOptions(connection: DuckDBConnection, view: TraceListView) {
   return queryOptions({
     queryKey: ["traces", "list", view],
     async queryFn() {
@@ -32,7 +32,7 @@ export function traceListQuery(connection: DuckDBConnection, view: TraceListView
   });
 }
 
-export function traceHistogramQuery(connection: DuckDBConnection, filters: TraceFilters) {
+export function traceHistogramOptions(connection: DuckDBConnection, filters: TraceFilters) {
   return queryOptions({
     queryKey: ["traces", "histogram", filters],
     queryFn() {
@@ -41,7 +41,7 @@ export function traceHistogramQuery(connection: DuckDBConnection, filters: Trace
   });
 }
 
-export function spansQuery(connection: DuckDBConnection, traceId: string) {
+export function spansOptions(connection: DuckDBConnection, traceId: string) {
   return queryOptions({
     queryKey: ["traces", traceId, "spans"],
     queryFn() {
@@ -50,11 +50,11 @@ export function spansQuery(connection: DuckDBConnection, traceId: string) {
   });
 }
 
-export function traceDurationQuery(connection: DuckDBConnection, traceId: string) {
-  return queryOptions({ ...spansQuery(connection, traceId), select: getStoredDuration });
+export function traceDurationOptions(connection: DuckDBConnection, traceId: string) {
+  return queryOptions({ ...spansOptions(connection, traceId), select: getStoredDuration });
 }
 
-export function spanMatchesQuery(connection: DuckDBConnection, traceId: string, search: string) {
+export function spanMatchesOptions(connection: DuckDBConnection, traceId: string, search: string) {
   return queryOptions({
     queryKey: ["traces", traceId, "matches", search],
     queryFn() {
@@ -64,7 +64,7 @@ export function spanMatchesQuery(connection: DuckDBConnection, traceId: string, 
   });
 }
 
-export function spanContentQuery(connection: DuckDBConnection, { traceId, spanId }: SpanIds) {
+export function spanContentOptions(connection: DuckDBConnection, { traceId, spanId }: SpanIds) {
   return queryOptions({
     queryKey: ["traces", traceId, "content", spanId],
     async queryFn() {

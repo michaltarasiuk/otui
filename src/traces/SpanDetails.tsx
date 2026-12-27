@@ -13,7 +13,7 @@ import { formatDuration, formatSignedDuration, formatTime } from "#utils/format.
 import { isDefined } from "#utils/isDefined.ts";
 
 import type { Span, SpanContent } from "./span.ts";
-import { spanContentQuery } from "./traceQueries.ts";
+import { spanContentOptions } from "./traceQueries.ts";
 
 interface SpanDetailsProps {
   ref: React.Ref<ScrollBoxRenderable>;
@@ -92,7 +92,7 @@ interface SpanSectionsProps {
 function SpanSections({ traceId, spanId, children }: SpanSectionsProps) {
   const connection = useConnection();
   const { data: content, isError } = useSuspenseQuery(
-    spanContentQuery(connection, { traceId, spanId }),
+    spanContentOptions(connection, { traceId, spanId }),
   );
 
   if (isError) {

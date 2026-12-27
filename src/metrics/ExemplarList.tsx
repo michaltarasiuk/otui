@@ -10,7 +10,7 @@ import { formatTime } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
 import type { Metric } from "./metric.ts";
-import { exemplarsQuery } from "./metricQueries.ts";
+import { exemplarsOptions } from "./metricQueries.ts";
 import { formatMetricValue } from "./metricValue.ts";
 import type { Exemplar } from "./series.ts";
 
@@ -32,7 +32,7 @@ interface ExemplarListProps {
 export function ExemplarList({ metric, seriesId, windowMs, table }: ExemplarListProps) {
   const connection = useConnection();
   const { data: exemplars, isError } = useSuspenseQuery(
-    exemplarsQuery(connection, metric, seriesId, windowMs),
+    exemplarsOptions(connection, metric, seriesId, windowMs),
   );
 
   if (isError) {

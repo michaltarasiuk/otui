@@ -2,7 +2,7 @@ import { isDefined } from "#utils/isDefined.ts";
 import { SECOND_MS } from "#utils/time.ts";
 
 import { type Distribution, hasNegativeCounts, subtractDistributions } from "./distribution.ts";
-import { isDelta, type Metric } from "./metric.ts";
+import { isDeltaMetric, type Metric } from "./metric.ts";
 import type { DistributionPoint, NumberPoint } from "./series.ts";
 
 export interface Interval<T> {
@@ -22,7 +22,7 @@ function hasSameStart(a: TimedPoint, b: TimedPoint) {
 
 function toIntervals<T extends TimedPoint, U>(
   points: T[],
-  delta: boolean,
+  isDelta: boolean,
   getValue: (point: T) => U,
   getIncrease: (point: T, prevPoint: T) => U | undefined,
 ) {
@@ -31,7 +31,7 @@ function toIntervals<T extends TimedPoint, U>(
   for (const [i, point] of points.entries()) {
     const prevPoint = points[i - 1];
     const end = point.time;
-    if (!delta) {
+    if (!isDelta) {
       if (!isDefined(prevPoint)) {
         continue;
       }
@@ -50,20 +50,20 @@ function toIntervals<T extends TimedPoint, U>(
   return intervals;
 }
 
-export function getCounterIntervals(points: NumberPoint[], delta: boolean) {
+export function getCounterIntervals(points: NumberPoint[], isDelta: boolean) {
   return toIntervals(
     points,
-    delta,
+    isDelta,
     (point) => point.value,
     (point, prevPoint) =>
       point.value >= prevPoint.value ? point.value - prevPoint.value : undefined,
   );
 }
 
-export function getDistributionIntervals(points: DistributionPoint[], delta: boolean) {
+export function getDistributionIntervals(points: DistributionPoint[], isDelta: boolean) {
   return toIntervals<DistributionPoint, Distribution>(
     points,
-    delta,
+    isDelta,
     (point) => point.distribution,
     (point, prevPoint) => {
       const increase = subtractDistributions(point.distribution, prevPoint.distribution);
@@ -77,6 +77,6 @@ export function getRatePerSecond(interval: Interval<number>) {
 }
 
 export function getLatestRate(metric: Metric, points: NumberPoint[]) {
-  const latest = getCounterIntervals(points, isDelta(metric)).at(-1);
+  const latest = getCounterIntervals(points, isDeltaMetric(metric)).at(-1);
   return isDefined(latest) ? getRatePerSecond(latest) : undefined;
 }

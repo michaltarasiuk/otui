@@ -8,12 +8,12 @@ import { isDefined } from "#utils/isDefined.ts";
 import type { Span } from "./span.ts";
 import { WaterfallBar, WaterfallScale } from "./WaterfallBar.tsx";
 
-function isMuted(span: Span, highlighted: ReadonlySet<string> | undefined) {
-  return isDefined(highlighted) && !highlighted.has(span.span_id);
+function isMuted(span: Span, highlightedSpanIds: ReadonlySet<string> | undefined) {
+  return isDefined(highlightedSpanIds) && !highlightedSpanIds.has(span.span_id);
 }
 
-function getNameColor(span: Span, highlighted: ReadonlySet<string> | undefined) {
-  if (isMuted(span, highlighted)) {
+function getNameColor(span: Span, highlightedSpanIds: ReadonlySet<string> | undefined) {
+  if (isMuted(span, highlightedSpanIds)) {
     return THEME.textMuted;
   }
   return span.is_error ? THEME.textError : undefined;

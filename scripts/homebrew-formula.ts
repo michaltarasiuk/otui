@@ -20,18 +20,18 @@ const checksums = new Map(
     }),
 );
 
-function archive(platform: string, arch: string) {
+function getArchiveName(platform: string, arch: string) {
   return `otui-${platform}-${arch}.tar.gz`;
 }
 
-function url(platform: string, arch: string) {
-  return `https://github.com/${REPOSITORY}/releases/download/v${version}/${archive(platform, arch)}`;
+function getUrl(platform: string, arch: string) {
+  return `https://github.com/${REPOSITORY}/releases/download/v${version}/${getArchiveName(platform, arch)}`;
 }
 
-function sha256(platform: string, arch: string) {
-  const checksum = checksums.get(archive(platform, arch));
+function getChecksum(platform: string, arch: string) {
+  const checksum = checksums.get(getArchiveName(platform, arch));
   if (!isDefined(checksum)) {
-    throw new Error(`${checksumsPath} has no checksum for ${archive(platform, arch)}`);
+    throw new Error(`${checksumsPath} has no checksum for ${getArchiveName(platform, arch)}`);
   }
   return checksum;
 }
@@ -45,23 +45,23 @@ console.log(dedent`
 
     on_macos do
       on_arm do
-        url "${url("darwin", "arm64")}"
-        sha256 "${sha256("darwin", "arm64")}"
+        url "${getUrl("darwin", "arm64")}"
+        sha256 "${getChecksum("darwin", "arm64")}"
       end
       on_intel do
-        url "${url("darwin", "x64")}"
-        sha256 "${sha256("darwin", "x64")}"
+        url "${getUrl("darwin", "x64")}"
+        sha256 "${getChecksum("darwin", "x64")}"
       end
     end
 
     on_linux do
       on_arm do
-        url "${url("linux", "arm64")}"
-        sha256 "${sha256("linux", "arm64")}"
+        url "${getUrl("linux", "arm64")}"
+        sha256 "${getChecksum("linux", "arm64")}"
       end
       on_intel do
-        url "${url("linux", "x64")}"
-        sha256 "${sha256("linux", "x64")}"
+        url "${getUrl("linux", "x64")}"
+        sha256 "${getChecksum("linux", "x64")}"
       end
     end
 

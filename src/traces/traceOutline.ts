@@ -5,9 +5,9 @@ import { toOneLine } from "#utils/text.ts";
 import type { Span } from "./span.ts";
 import { getParentIds, getCriticalPath, getErrorCount, getTraceDuration } from "./spanTree.ts";
 
-function formatSpanLine(span: Span, critical: boolean) {
+function formatSpanLine(span: Span, isCritical: boolean) {
   return [
-    `${critical ? "*" : " "} ${"  ".repeat(span.depth)}${span.name}`,
+    `${isCritical ? "*" : " "} ${"  ".repeat(span.depth)}${span.name}`,
     `[${span.service_name ?? "unknown"}, ${span.kind}]`,
     formatDuration(span.duration_ms),
     `at ${formatSignedDuration(span.offset_ms)}`,
@@ -36,7 +36,7 @@ function getKeptSpans(spans: Span[], criticalIds: ReadonlySet<string>, maxSpans:
 
 export function formatTraceOutline(traceId: string, spans: Span[], maxSpans: number) {
   const criticalIds = getCriticalPath(spans);
-  const shown = getKeptSpans(spans, criticalIds, maxSpans);
+  const keptSpans = getKeptSpans(spans, criticalIds, maxSpans);
   const hasRoot = spans.some((span) => !isDefined(span.parent_span_id));
 
   const lines = [
@@ -46,9 +46,9 @@ export function formatTraceOutline(traceId: string, spans: Span[], maxSpans: num
       ? []
       : ["The root span hasn't arrived, so spans whose parent is missing start the tree."]),
     "* marks the critical path. Each line: name [service, kind] duration at +offset span_id",
-    ...shown.map((span) => formatSpanLine(span, criticalIds.has(span.span_id))),
+    ...keptSpans.map((span) => formatSpanLine(span, criticalIds.has(span.span_id))),
   ];
-  const hiddenCount = spans.length - shown.length;
+  const hiddenCount = spans.length - keptSpans.length;
   if (hiddenCount > 0) {
     lines.push(`${hiddenCount} spans off the critical path and without errors are left out`);
   }
