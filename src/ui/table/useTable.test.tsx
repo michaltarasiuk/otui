@@ -30,7 +30,7 @@ function TestTable({ rows: initialRows, initialSelectedId, keys }: TestTableProp
 
   return (
     <>
-      <text>{`selected: ${table.selected ?? "none"} (${table.selectedIndex ?? -1})`}</text>
+      <text>{`selected: ${table.selected ?? "none"} (${table.selectedIndex})`}</text>
       {Object.entries(keys).map(([name, action]) => (
         <Key key={name} name={name} onPress={() => action(table, setRows)} />
       ))}
@@ -199,7 +199,7 @@ test("selects nothing in an empty list and the first row once rows arrive", asyn
     />,
     SCREEN_SIZE,
   );
-  await screen.waitFor(hasSelected("none (-1)"));
+  await screen.waitFor(hasSelected("none (0)"));
   screen.press("j");
   screen.press("e");
 

@@ -15,7 +15,7 @@ interface RowsProps<T> {
 }
 
 export function Rows<T>({ table, halfPageKeys = false, children }: RowsProps<T>) {
-  const { rows, getId, selectedIndex = 0 } = table;
+  const { rows, getId, selectedIndex } = table;
   const terminal = useTerminalSize();
   const ref = useRef<BoxRenderable>(null);
   const count = rows.length;

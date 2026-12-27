@@ -10,48 +10,44 @@ interface TableOptions<T> {
   initialSelectedId?: string;
 }
 
+interface Selection {
+  id: string | undefined;
+  index: number;
+}
+
 export type TableState<T> = ReturnType<typeof useTable<T>>;
 
 export function useTable<T>({ rows, getId, initialSelectedId }: TableOptions<T>) {
-  const [selection, setSelection] = useState({ id: initialSelectedId, index: 0 });
+  const [selection, setSelection] = useState<Selection>({ id: initialSelectedId, index: 0 });
+  const lastIndex = rows.length - 1;
 
-  function indexOf(id: string | undefined) {
-    const index = rows.findIndex((row) => getId(row) === id);
-    return index === -1 ? undefined : index;
+  function indexOf({ id, index }: Selection) {
+    const found = rows.findIndex((row) => getId(row) === id);
+    return found === -1 ? clamp(index, 0, lastIndex) : found;
   }
 
-  function nearestIndex(index: number) {
-    return rows.length === 0 ? undefined : clamp(index, 0, rows.length - 1);
+  function moveTo(row: T | undefined, s: Selection) {
+    return isDefined(row) ? { ...s, id: getId(row) } : s;
   }
 
-  function moveTo(target: (from: number) => number) {
-    setSelection((s) => {
-      const from = indexOf(s.id) ?? nearestIndex(s.index);
-      const to = isDefined(from) ? target(from) : undefined;
-      const row = isDefined(to) ? rows[to] : undefined;
-      return isDefined(to) && isDefined(row) ? { id: getId(row), index: to } : s;
-    });
+  const selectedIndex = indexOf(selection);
+  if (selectedIndex !== selection.index) {
+    setSelection({ ...selection, index: selectedIndex });
   }
-
-  const index = indexOf(selection.id);
-  if (isDefined(index) && index !== selection.index) {
-    setSelection({ ...selection, index });
-  }
-  const selectedIndex = index ?? nearestIndex(selection.index);
 
   return {
     rows,
     getId,
-    selected: isDefined(selectedIndex) ? rows[selectedIndex] : undefined,
+    selected: rows[selectedIndex],
     selectedIndex,
     select(id: string) {
       setSelection((s) => ({ ...s, id }));
     },
     move(offset: number) {
-      moveTo((from) => clamp(from + offset, 0, rows.length - 1));
+      setSelection((s) => moveTo(rows[clamp(indexOf(s) + offset, 0, lastIndex)], s));
     },
     moveToMatch(direction: Direction, isMatch: (row: T) => boolean) {
-      moveTo((from) => findNext(rows, from, direction, isMatch) ?? from);
+      setSelection((s) => moveTo(findNext(rows, indexOf(s), direction, isMatch), s));
     },
   };
 }

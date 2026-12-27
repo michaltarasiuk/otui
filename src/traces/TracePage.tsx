@@ -84,8 +84,7 @@ export function TracePage() {
   }
 
   function selectMatch(from: Span, direction: Direction) {
-    const index = findNext(spans, spans.indexOf(from), direction, isMatch);
-    const match = isDefined(index) ? spans[index] : undefined;
+    const match = findNext(spans, spans.indexOf(from), direction, isMatch);
     if (isDefined(match)) {
       selectSpan(match.span_id);
     }

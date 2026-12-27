@@ -1,4 +1,5 @@
 import { isDefined } from "#utils/isDefined.ts";
+import { takeWhile } from "#utils/list.ts";
 
 import type { Span } from "./span.ts";
 
@@ -39,8 +40,7 @@ export function selfTimes(spans: Span[]) {
 
 export function descendantCount(spans: Span[], span: Span) {
   const laterSpans = spans.slice(spans.indexOf(span) + 1);
-  const endIndex = laterSpans.findIndex((other) => other.depth <= span.depth);
-  return endIndex === -1 ? laterSpans.length : endIndex;
+  return takeWhile(laterSpans, (other) => other.depth > span.depth).length;
 }
 
 export function hiddenCounts(spans: Span[], foldedSpanIds: ReadonlySet<string>) {
