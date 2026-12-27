@@ -163,7 +163,7 @@ async function cleanUp(
   }
 }
 
-interface ReceiverOptions extends ServeOptions, CleanupLimits {}
+export interface ReceiverOptions extends ServeOptions, CleanupLimits {}
 
 export async function startReceiver({
   retentionMs,

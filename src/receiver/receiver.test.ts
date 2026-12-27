@@ -13,8 +13,8 @@ import {
   TEMPORALITY,
   createTracesRequest,
 } from "#testing/fixtures/otlp.ts";
-import { getFreePortPair, LOCALHOST } from "#testing/freePort.ts";
 import { pollUntil } from "#testing/poll.ts";
+import { getRandomPort, LOCALHOST } from "#testing/port.ts";
 import { startTestReceiver, type TestReceiver } from "#testing/receiver.ts";
 import { UserError } from "#utils/error.ts";
 
@@ -338,10 +338,9 @@ test("names the ports when it can't listen on them", async () => {
 });
 
 test("suggests other ports when only the HTTP port is taken", async () => {
-  const [httpPort, grpcPort] = getFreePortPair();
-  using _server = Bun.serve({
+  using server = Bun.serve({
     hostname: LOCALHOST,
-    port: httpPort,
+    port: 0,
     fetch() {
       return new Response();
     },
@@ -349,8 +348,8 @@ test("suggests other ports when only the HTTP port is taken", async () => {
 
   const error = await startReceiver({
     host: LOCALHOST,
-    httpPort,
-    grpcPort,
+    httpPort: server.port!,
+    grpcPort: getRandomPort(),
     retentionMs: RETENTION_MS,
     memoryLimitBytes: MEMORY_LIMIT_BYTES,
   }).catch((error: unknown) => error);
@@ -360,7 +359,8 @@ test("suggests other ports when only the HTTP port is taken", async () => {
 });
 
 test("reports the ports only when another receiver is using them", async () => {
-  const [httpPort, grpcPort] = getFreePortPair();
+  const httpPort = getRandomPort();
+  const grpcPort = getRandomPort();
 
   const error = await startReceiver({
     host: LOCALHOST,

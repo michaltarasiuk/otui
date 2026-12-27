@@ -87,7 +87,7 @@ export function startMcpServer({ connection, port, version }: McpServerOptions) 
   const httpServer = startHttpServer(handler, port);
 
   return {
-    url: `http://${LOCALHOST}:${port}${MCP_PATH}`,
+    url: `http://${LOCALHOST}:${httpServer.port}${MCP_PATH}`,
     async [Symbol.asyncDispose]() {
       await handler.close();
       await httpServer.stop(true);

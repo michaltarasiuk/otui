@@ -1,9 +1,11 @@
 import type { DuckDBConnection } from "@duckdb/node-api";
 
-import { startReceiver } from "#receiver/receiver.ts";
+import { type Receiver, type ReceiverOptions, startReceiver } from "#receiver/receiver.ts";
 
 import type { OtlpRequest } from "./fixtures/otlp.ts";
-import { getFreePortPair, LOCALHOST } from "./freePort.ts";
+import { getRandomPort, LOCALHOST } from "./port.ts";
+
+const MAX_RETRIES = 5;
 
 function flush(connection: DuckDBConnection, uri: string) {
   return connection.run("SELECT * FROM otlp_flush($uri)", { uri });
@@ -20,23 +22,33 @@ async function post(httpUrl: string, { path, body }: OtlpRequest) {
   }
 }
 
-interface TestReceiverOptions {
-  retentionMs?: number;
-  memoryLimitBytes?: number;
+type ReceiverLimits = Pick<ReceiverOptions, "retentionMs" | "memoryLimitBytes">;
+
+// The otlp extension can't pick a free port itself (it rejects port 0), so try another one.
+async function startOnRandomPorts(
+  limits: ReceiverLimits,
+  retries = MAX_RETRIES,
+): Promise<Receiver> {
+  try {
+    return await startReceiver({
+      host: LOCALHOST,
+      httpPort: getRandomPort(),
+      grpcPort: getRandomPort(),
+      ...limits,
+    });
+  } catch (error) {
+    if (retries === 0) {
+      throw error;
+    }
+    return startOnRandomPorts(limits, retries - 1);
+  }
 }
 
 export async function startTestReceiver({
   retentionMs = 60 * 60 * 1000,
   memoryLimitBytes = 1024 * 1024 * 1024,
-}: TestReceiverOptions = {}) {
-  const [httpPort, grpcPort] = getFreePortPair();
-  const receiver = await startReceiver({
-    host: LOCALHOST,
-    httpPort,
-    grpcPort,
-    retentionMs,
-    memoryLimitBytes,
-  });
+}: Partial<ReceiverLimits> = {}) {
+  const receiver = await startOnRandomPorts({ retentionMs, memoryLimitBytes });
   const connection = await receiver.connect();
   const uri = `otlp:${new URL(receiver.httpUrl).host}`;
 
