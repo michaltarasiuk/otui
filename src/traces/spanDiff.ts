@@ -48,7 +48,7 @@ function getChildren(children: Map<string | null, Span[]>, parent: Span | undefi
   return isDefined(parent) ? (children.get(parent.span_id) ?? []) : [];
 }
 
-function getSpansByDiffId(siblings: Span[], parentId: string) {
+function getSpansById(siblings: Span[], parentId: string) {
   const countsByKey = new Map<string, number>();
   return new Map(
     siblings.map((span) => {
@@ -64,12 +64,12 @@ function getSelfTime(times: Map<string, number>, span: Span | undefined) {
   return isDefined(span) ? (times.get(span.span_id) ?? 0) : 0;
 }
 
-interface DiffSide {
+interface SpanTree {
   selfTimes: Map<string, number>;
   children: Map<string | null, Span[]>;
 }
 
-function createDiffSide(spans: Span[]): DiffSide {
+function createSpanTree(spans: Span[]): SpanTree {
   return { selfTimes: getSelfTimes(spans), children: groupByParent(spans) };
 }
 
@@ -90,9 +90,9 @@ function pairSpans(beforeById: Map<string, Span>, afterById: Map<string, Span>) 
   return pairs;
 }
 
-interface Siblings {
-  before: DiffSide;
-  after: DiffSide;
+interface DiffOptions {
+  before: SpanTree;
+  after: SpanTree;
   beforeSpans: Span[];
   afterSpans: Span[];
   parentId: string;
@@ -106,11 +106,8 @@ function diffSiblings({
   afterSpans,
   parentId,
   depth,
-}: Siblings): SpanDiff[] {
-  const pairs = pairSpans(
-    getSpansByDiffId(beforeSpans, parentId),
-    getSpansByDiffId(afterSpans, parentId),
-  );
+}: DiffOptions): SpanDiff[] {
+  const pairs = pairSpans(getSpansById(beforeSpans, parentId), getSpansById(afterSpans, parentId));
   const siblings = [...pairs].map(([id, pair]) => {
     const span = pair.change === "removed" ? pair.before : pair.after;
     const row: SpanDiff = {
@@ -141,8 +138,8 @@ function diffSiblings({
 
 export function diffSpans(before: Span[], after: Span[]) {
   return diffSiblings({
-    before: createDiffSide(before),
-    after: createDiffSide(after),
+    before: createSpanTree(before),
+    after: createSpanTree(after),
     beforeSpans: before.filter((span) => isRoot(span)),
     afterSpans: after.filter((span) => isRoot(span)),
     parentId: "",

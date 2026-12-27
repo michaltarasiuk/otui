@@ -77,7 +77,7 @@ export function getParentIds(spans: Span[], spanId: string) {
   return ids;
 }
 
-export function unfoldTo(spans: Span[], foldedSpanIds: ReadonlySet<string>, spanId: string) {
+export function unfoldParents(spans: Span[], foldedSpanIds: ReadonlySet<string>, spanId: string) {
   return foldedSpanIds.difference(new Set(getParentIds(spans, spanId)));
 }
 

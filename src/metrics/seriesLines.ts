@@ -19,13 +19,13 @@ function findSlot(time: number, { start, end, slotCount }: ChartWindow) {
   return Math.min(slotCount - 1, Math.floor(((time - start) / (end - start)) * slotCount));
 }
 
-function fillSlots<T>({ slotCount }: ChartWindow, value: T) {
+function createSlots<T>({ slotCount }: ChartWindow, value: T) {
   return Array.from({ length: slotCount }, () => value);
 }
 
 export function getAverageLine(samples: { time: number; value: number }[], window: ChartWindow) {
-  const sums = fillSlots(window, 0);
-  const counts = fillSlots(window, 0);
+  const sums = createSlots(window, 0);
+  const counts = createSlots(window, 0);
 
   for (const { time, value } of samples) {
     const slot = findSlot(time, window);
@@ -39,8 +39,8 @@ export function getAverageLine(samples: { time: number; value: number }[], windo
 }
 
 export function getRateLine(intervals: Interval<number>[], window: ChartWindow) {
-  const increases = fillSlots(window, 0);
-  const seconds = fillSlots(window, 0);
+  const increases = createSlots(window, 0);
+  const seconds = createSlots(window, 0);
 
   for (const { start, end, value } of intervals) {
     const slot = findSlot(end, window);
@@ -60,7 +60,7 @@ export function getQuantileLines(
   quantiles: readonly number[],
   window: ChartWindow,
 ) {
-  const distributions = fillSlots<Distribution | undefined>(window, undefined);
+  const distributions = createSlots<Distribution | undefined>(window, undefined);
 
   for (const { end, value } of intervals) {
     const slot = findSlot(end, window);

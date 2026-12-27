@@ -72,7 +72,7 @@ export function TraceComparePage() {
     router.push({ page: "trace", traceId, spanId });
   }
 
-  function openInSlowerTrace({ before, after }: SpanDiff) {
+  function openSpan({ before, after }: SpanDiff) {
     if (isDefined(after) && (!isDefined(before) || after.duration_ms >= before.duration_ms)) {
       openTrace(afterId, after.span_id);
     } else if (isDefined(before)) {
@@ -122,7 +122,7 @@ export function TraceComparePage() {
                 <Key
                   name="return"
                   description="open the span in the trace where it took longer"
-                  onPress={() => openInSlowerTrace(selected)}
+                  onPress={() => openSpan(selected)}
                 >
                   open
                 </Key>

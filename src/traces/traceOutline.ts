@@ -18,25 +18,25 @@ function formatSpanLine(span: Span, isCritical: boolean) {
   ].join(" ");
 }
 
-function getKeptSpans(spans: Span[], criticalIds: ReadonlySet<string>, maxSpans: number) {
+function filterSpans(spans: Span[], criticalIds: ReadonlySet<string>, maxSpans: number) {
   if (spans.length <= maxSpans) {
     return spans;
   }
-  const keptIds = new Set(criticalIds);
+  const visibleIds = new Set(criticalIds);
   for (const span of spans) {
     if (span.is_error) {
-      keptIds.add(span.span_id);
+      visibleIds.add(span.span_id);
       for (const id of getParentIds(spans, span.span_id)) {
-        keptIds.add(id);
+        visibleIds.add(id);
       }
     }
   }
-  return spans.filter((span) => keptIds.has(span.span_id));
+  return spans.filter((span) => visibleIds.has(span.span_id));
 }
 
 export function formatTraceOutline(traceId: string, spans: Span[], maxSpans: number) {
   const criticalIds = getCriticalPath(spans);
-  const keptSpans = getKeptSpans(spans, criticalIds, maxSpans);
+  const visibleSpans = filterSpans(spans, criticalIds, maxSpans);
   const hasRoot = spans.some((span) => !isDefined(span.parent_span_id));
 
   const lines = [
@@ -46,9 +46,9 @@ export function formatTraceOutline(traceId: string, spans: Span[], maxSpans: num
       ? []
       : ["The root span hasn't arrived, so spans whose parent is missing start the tree."]),
     "* marks the critical path. Each line: name [service, kind] duration at +offset span_id",
-    ...keptSpans.map((span) => formatSpanLine(span, criticalIds.has(span.span_id))),
+    ...visibleSpans.map((span) => formatSpanLine(span, criticalIds.has(span.span_id))),
   ];
-  const hiddenCount = spans.length - keptSpans.length;
+  const hiddenCount = spans.length - visibleSpans.length;
   if (hiddenCount > 0) {
     lines.push(`${hiddenCount} spans off the critical path and without errors are left out`);
   }

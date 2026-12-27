@@ -39,7 +39,7 @@ const SPANS = [
   createSpan("b", "root", 1, 70, 30),
 ];
 
-function ids(spans: Span[]) {
+function getIds(spans: Span[]) {
   return spans.map((span) => span.span_id);
 }
 
@@ -63,9 +63,9 @@ test("counts the spans hidden under each folded span", () => {
 });
 
 test("hides the spans under each folded span", () => {
-  expect(ids(getVisibleSpans(SPANS, new Set()))).toEqual(["root", "a", "a1", "b"]);
-  expect(ids(getVisibleSpans(SPANS, new Set(["a"])))).toEqual(["root", "a", "b"]);
-  expect(ids(getVisibleSpans(SPANS, new Set(["root"])))).toEqual(["root"]);
+  expect(getIds(getVisibleSpans(SPANS, new Set()))).toEqual(["root", "a", "a1", "b"]);
+  expect(getIds(getVisibleSpans(SPANS, new Set(["a"])))).toEqual(["root", "a", "b"]);
+  expect(getIds(getVisibleSpans(SPANS, new Set(["root"])))).toEqual(["root"]);
 });
 
 test("lists a span's parents up to the root", () => {

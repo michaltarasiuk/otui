@@ -122,7 +122,7 @@ export async function mount(node: React.ReactNode, size: Size) {
   async function selectRow(text: string) {
     let selected = await waitUntil(getSelection, () => true, "a selected row");
     while (!selected.text.includes(text)) {
-      const target = (await captureStyles()).nearestLineOf(text, selected.line);
+      const target = (await captureStyles()).getNearestLineIndex(text, selected.line);
       const direction = target < selected.line ? "up" : "down";
       const prevText = selected.text;
       press(direction);

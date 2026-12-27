@@ -53,7 +53,7 @@ function getAxisLine(frame: Frame) {
 }
 
 async function getBarColors(app: TestApp) {
-  const bars = (await app.captureStyles()).line("█");
+  const bars = (await app.captureStyles()).getLine("█");
   return bars.spans.filter((span) => span.text.includes("█")).map((span) => toHex(span.fg));
 }
 

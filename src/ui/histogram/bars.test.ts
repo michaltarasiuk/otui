@@ -16,11 +16,11 @@ function createBar(count: number, errorCount: number, maxCount: number, height: 
 
 const EMPTY_CELL = { char: " ", foreground: undefined, background: undefined } satisfies BarCell;
 
-function ok(char: string) {
+function createOkCell(char: string) {
   return { char, foreground: "ok", background: undefined } satisfies BarCell;
 }
 
-function error(char: string) {
+function createErrorCell(char: string) {
   return { char, foreground: "error", background: undefined } satisfies BarCell;
 }
 
@@ -67,18 +67,18 @@ test("selects only the range, not the counts of the column it came from", () => 
 });
 
 test("scales a bar against the highest column in eighths of a cell", () => {
-  expect(createBar(10, 0, 10, 2)).toEqual([ok("█"), ok("█")]);
-  expect(createBar(5, 0, 10, 2)).toEqual([EMPTY_CELL, ok("█")]);
-  expect(createBar(3, 0, 8, 1)).toEqual([ok("▃")]);
+  expect(createBar(10, 0, 10, 2)).toEqual([createOkCell("█"), createOkCell("█")]);
+  expect(createBar(5, 0, 10, 2)).toEqual([EMPTY_CELL, createOkCell("█")]);
+  expect(createBar(3, 0, 8, 1)).toEqual([createOkCell("▃")]);
 });
 
 test("draws a column with any traces at least one eighth tall", () => {
-  expect(createBar(1, 0, 1000, 2)).toEqual([EMPTY_CELL, ok("▁")]);
+  expect(createBar(1, 0, 1000, 2)).toEqual([EMPTY_CELL, createOkCell("▁")]);
 });
 
 test("stacks errors under the other traces", () => {
-  expect(createBar(10, 5, 10, 2)).toEqual([ok("█"), error("█")]);
-  expect(createBar(10, 10, 10, 2)).toEqual([error("█"), error("█")]);
+  expect(createBar(10, 5, 10, 2)).toEqual([createOkCell("█"), createErrorCell("█")]);
+  expect(createBar(10, 10, 10, 2)).toEqual([createErrorCell("█"), createErrorCell("█")]);
 });
 
 test("splits a full cell between errors below and other traces above", () => {
@@ -86,5 +86,5 @@ test("splits a full cell between errors below and other traces above", () => {
 });
 
 test("colors a shared top cell as an error so a rare failure stays visible", () => {
-  expect(createBar(4, 1, 8, 1)).toEqual([error("▄")]);
+  expect(createBar(4, 1, 8, 1)).toEqual([createErrorCell("▄")]);
 });

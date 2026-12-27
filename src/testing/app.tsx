@@ -135,7 +135,7 @@ export async function renderFailedPage(tab: Tab, options: AppOptions & { failOnc
 
 async function clickTab(screen: TestScreen, tab: Tab) {
   const { name } = TABS.find(({ value }) => value === tab)!;
-  const { x, y } = (await screen.waitForText(name)).positionOf(name);
+  const { x, y } = (await screen.waitForText(name)).getPosition(name);
   await screen.mockMouse.click(x, y);
 }
 

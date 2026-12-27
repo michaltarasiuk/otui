@@ -35,7 +35,7 @@ async function renderChart(
   return { ...screen, frame, rows: frame.text.split("\n").map((line) => line.trimEnd()) };
 }
 
-function line(values: (number | undefined)[]) {
+function createLine(values: (number | undefined)[]) {
   return { color: "#FF0000", values };
 }
 
@@ -44,7 +44,9 @@ const SLOT_COUNT = 20;
 const valuesWithGap = [1, 1, 1, 1, ...Array<undefined>(8).fill(undefined), 3, 3, 3, 3];
 
 test("draws a line in braille between labels for its highest and lowest values", async () => {
-  const chart = await renderChart([line(Array.from({ length: SLOT_COUNT }, (_, slot) => slot))]);
+  const chart = await renderChart([
+    createLine(Array.from({ length: SLOT_COUNT }, (_, slot) => slot)),
+  ]);
 
   expect(chart.rows.slice(0, 3)).toEqual([
     "     19.0      ⣀⣠⠴⠒⠋",
@@ -54,19 +56,19 @@ test("draws a line in braille between labels for its highest and lowest values",
 });
 
 test("breaks the line where values are missing for more than the max gap", async () => {
-  const chart = await renderChart([line(valuesWithGap)], { maxGap: 2, includeZero: true });
+  const chart = await renderChart([createLine(valuesWithGap)], { maxGap: 2, includeZero: true });
 
   expect(chart.rows.slice(0, 2)).toEqual(["      3.0       ⠉⠉", "      0.0 ⠒⠒"]);
 });
 
 test("joins the line across missing values within the max gap", async () => {
-  const chart = await renderChart([line(valuesWithGap)], { maxGap: 10, includeZero: true });
+  const chart = await renderChart([createLine(valuesWithGap)], { maxGap: 10, includeZero: true });
 
   expect(chart.rows.slice(0, 2)).toEqual(["      3.0    ⣀⡤⠖⠋⠉", "      0.0 ⠒⠒⠋⠁"]);
 });
 
 test("widens the label column to fit a long label", async () => {
-  const chart = await renderChart([line([0, 30, 60, 92.4])], {
+  const chart = await renderChart([createLine([0, 30, 60, 92.4])], {
     formatValue(value) {
       return `${value.toFixed(1)} KiB/s`;
     },
@@ -80,13 +82,13 @@ test("widens the label column to fit a long label", async () => {
 });
 
 test("pads the range around a flat line", async () => {
-  const chart = await renderChart([line(Array.from({ length: SLOT_COUNT }, () => 4))]);
+  const chart = await renderChart([createLine(Array.from({ length: SLOT_COUNT }, () => 4))]);
 
   expect(chart.rows.slice(0, 2)).toEqual(["      6.0", "      2.0 ⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉"]);
 });
 
 test("keeps a flat line at zero on the bottom when zero is included", async () => {
-  const chart = await renderChart([line(Array.from({ length: SLOT_COUNT }, () => 0))], {
+  const chart = await renderChart([createLine(Array.from({ length: SLOT_COUNT }, () => 0))], {
     includeZero: true,
   });
 
@@ -94,7 +96,9 @@ test("keeps a flat line at zero on the bottom when zero is included", async () =
 });
 
 test("says when there is nothing to plot yet", async () => {
-  const chart = await renderChart([line(Array.from({ length: SLOT_COUNT }, () => undefined))]);
+  const chart = await renderChart([
+    createLine(Array.from({ length: SLOT_COUNT }, () => undefined)),
+  ]);
 
   expect(chart.frame.lines.join(" ")).toContain("Not enough data points to plot yet");
 });

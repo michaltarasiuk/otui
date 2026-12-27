@@ -60,11 +60,11 @@ export class Frame {
   }
 
   get spanRows() {
-    return this.rowsAboveBorder("Duration");
+    return this.getRowsAboveBorder("Duration");
   }
 
   get spanDiffRows() {
-    return this.rowsAboveBorder("Change").map((line) => toOneLine(line));
+    return this.getRowsAboveBorder("Change").map((line) => toOneLine(line));
   }
 
   get hasChart() {
@@ -79,17 +79,17 @@ export class Frame {
     return this.text.includes("escape back");
   }
 
-  positionOf(text: string) {
+  getPosition(text: string) {
     const lines = this.text.split("\n");
     const y = lines.findIndex((line) => line.includes(text));
     return { x: lines[y]?.indexOf(text) ?? -1, y };
   }
 
-  lineOf(text: string) {
+  getLineIndex(text: string) {
     return this.text.split("\n").findIndex((line) => toOneLine(line).includes(text));
   }
 
-  detailsLineOf(text: string) {
+  getDetailsLineIndex(text: string) {
     const lines = this.text.split("\n");
     const borderIndex = lines.findIndex((line) => line.startsWith(DETAILS_BORDER));
     const lineIndex = lines
@@ -98,7 +98,7 @@ export class Frame {
     return borderIndex === -1 || lineIndex === -1 ? -1 : borderIndex + 1 + lineIndex;
   }
 
-  private rowsAboveBorder(column: string) {
+  private getRowsAboveBorder(column: string) {
     const lines = this.text.split("\n");
     const headerIndex = lines.findIndex(
       (line) => line.includes("Service") && line.includes(column),

@@ -39,16 +39,16 @@ export class StyledLine {
   }
 
   fg(text: string) {
-    const span = this.spanStartingWith(text);
+    const span = this.findSpan(text);
     return isDefined(span) ? toHex(span.fg) : undefined;
   }
 
   bg(text: string) {
-    const span = this.spanStartingWith(text);
+    const span = this.findSpan(text);
     return isDefined(span) ? toHex(span.bg) : undefined;
   }
 
-  private spanStartingWith(text: string) {
+  private findSpan(text: string) {
     return this.spans.find((span) => span.text.trim().startsWith(text));
   }
 }
@@ -60,7 +60,7 @@ export class StyledFrame {
     this.lines = lines.map(({ spans }) => new StyledLine(spans));
   }
 
-  line(text: string) {
+  getLine(text: string) {
     const line = this.lines.find((line) => line.text.includes(text));
     if (!isDefined(line)) {
       const lines = this.lines.map((line) => line.text).join("\n");
@@ -74,7 +74,7 @@ export class StyledFrame {
     return i === -1 ? undefined : { line: i, text: this.lines[i]?.text ?? "" };
   }
 
-  nearestLineOf(text: string, from: number) {
+  getNearestLineIndex(text: string, from: number) {
     let nearest = this.lines.length;
     for (const [i, line] of this.lines.entries()) {
       if (line.text.includes(text) && Math.abs(i - from) < Math.abs(nearest - from)) {

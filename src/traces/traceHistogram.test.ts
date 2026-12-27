@@ -8,7 +8,7 @@ import traceHistogram from "#traces/sql/traceHistogram.sql" with { type: "text" 
 const newestBucketMs = getBucketStart(Date.now());
 const now = newestBucketMs + TIME_BUCKET_MS / 2;
 
-function traceAt(index: number, startMs: number) {
+function createTrace(index: number, startMs: number) {
   return {
     traceId: (index + 1).toString(16).padStart(32, "0"),
     spanId: (index + 1).toString(16).padStart(16, "0"),
@@ -23,7 +23,7 @@ async function loadHistogram(agesMs: number[]) {
   await receiver.send(
     createTracesRequest({
       service: "service-a",
-      spans: agesMs.map((ageMs, i) => traceAt(i, now - ageMs)),
+      spans: agesMs.map((ageMs, i) => createTrace(i, now - ageMs)),
     }),
   );
   const connection = await receiver.connect();

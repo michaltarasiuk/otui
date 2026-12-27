@@ -95,8 +95,8 @@ test("colors the names of spans with errors", async () => {
 
   const frame = await app.captureStyles();
 
-  expect(frame.line("operation-e").fg("operation-e")).toBe(THEME.textError);
-  expect(frame.line("operation-f").fg("operation-f")).toBe(DEFAULT_COLOR);
+  expect(frame.getLine("operation-e").fg("operation-e")).toBe(THEME.textError);
+  expect(frame.getLine("operation-f").fg("operation-f")).toBe(DEFAULT_COLOR);
 });
 
 test("folds and unfolds the selected span's children", async () => {
@@ -121,6 +121,6 @@ test("mutes the spans off the critical path", async () => {
   await app.waitFor((frame) => frame.hints.includes("c all spans"));
 
   const frame = await app.captureStyles();
-  expect(frame.line("operation-e").fg("operation-e")).toBe(THEME.textError);
-  expect(frame.line("operation-f").fg("operation-f")).toBe(THEME.textMuted);
+  expect(frame.getLine("operation-e").fg("operation-e")).toBe(THEME.textError);
+  expect(frame.getLine("operation-f").fg("operation-f")).toBe(THEME.textMuted);
 });

@@ -18,7 +18,11 @@ function sumCounts(counts: number[]) {
   return counts.reduce((acc, count) => acc + count, 0);
 }
 
-function explicit(bounds: number[], counts: number[], stats: Stats = {}): Distribution {
+function createExplicitDistribution(
+  bounds: number[],
+  counts: number[],
+  stats: Stats = {},
+): Distribution {
   return {
     count: sumCounts(counts),
     sum: undefined,
@@ -29,7 +33,7 @@ function explicit(bounds: number[], counts: number[], stats: Stats = {}): Distri
   };
 }
 
-function exponential(
+function createExponentialDistribution(
   scale: number,
   positive: Record<number, number>,
   {
@@ -61,7 +65,7 @@ function exponential(
 
 describe("toBuckets", () => {
   test("opens the first and last explicit buckets to infinity", () => {
-    expect(toBuckets(explicit([10, 20], [1, 2, 3]))).toEqual([
+    expect(toBuckets(createExplicitDistribution([10, 20], [1, 2, 3]))).toEqual([
       { lower: -Infinity, upper: 10, count: 1 },
       { lower: 10, upper: 20, count: 2 },
       { lower: 20, upper: Infinity, count: 3 },
@@ -69,7 +73,11 @@ describe("toBuckets", () => {
   });
 
   test("orders exponential buckets from negative through zero to positive", () => {
-    const distribution = exponential(0, { 0: 2, 2: 3 }, { negative: { 0: 4 }, zeroCount: 1 });
+    const distribution = createExponentialDistribution(
+      0,
+      { 0: 2, 2: 3 },
+      { negative: { 0: 4 }, zeroCount: 1 },
+    );
 
     expect(toBuckets(distribution)).toEqual([
       { lower: -2, upper: -1, count: 4 },
@@ -81,14 +89,16 @@ describe("toBuckets", () => {
   });
 
   test("widens the zero bucket to the zero threshold", () => {
-    const [, zero] = toBuckets(exponential(0, {}, { negative: { 0: 1 }, zeroThreshold: 0.5 }));
+    const [, zero] = toBuckets(
+      createExponentialDistribution(0, {}, { negative: { 0: 1 }, zeroThreshold: 0.5 }),
+    );
 
     expect(zero).toEqual({ lower: -0.5, upper: 0.5, count: 0 });
   });
 });
 
 describe("getQuantile", () => {
-  const distribution = explicit([10, 20, 50], [0, 4, 4, 2], { min: 12, max: 80 });
+  const distribution = createExplicitDistribution([10, 20, 50], [0, 4, 4, 2], { min: 12, max: 80 });
 
   test("interpolates inside the bucket that holds the rank", () => {
     expect(getQuantile(distribution, 0.5)).toBe(27.5);
@@ -101,25 +111,25 @@ describe("getQuantile", () => {
   });
 
   test("uses the finite edge of an unbounded bucket without a recorded min or max", () => {
-    expect(getQuantile(explicit([10, 20, 50], [0, 4, 4, 2]), 0.95)).toBe(50);
-    expect(getQuantile(explicit([10], [4, 0]), 0.5)).toBe(10);
+    expect(getQuantile(createExplicitDistribution([10, 20, 50], [0, 4, 4, 2]), 0.95)).toBe(50);
+    expect(getQuantile(createExplicitDistribution([10], [4, 0]), 0.5)).toBe(10);
   });
 
   test("has no quantile for an empty distribution", () => {
-    expect(getQuantile(explicit([10], [0, 0]), 0.5)).toBeUndefined();
+    expect(getQuantile(createExplicitDistribution([10], [0, 0]), 0.5)).toBeUndefined();
   });
 
   test("has no quantile for a single unbounded bucket", () => {
-    expect(getQuantile(explicit([], [5]), 0.5)).toBeUndefined();
+    expect(getQuantile(createExplicitDistribution([], [5]), 0.5)).toBeUndefined();
   });
 
   test("interpolates exponential buckets", () => {
-    expect(getQuantile(exponential(0, { 1: 4 }), 0.5)).toBe(3);
-    expect(getQuantile(exponential(0, { 1: 4 }, { max: 3.5 }), 1)).toBe(3.5);
+    expect(getQuantile(createExponentialDistribution(0, { 1: 4 }), 0.5)).toBe(3);
+    expect(getQuantile(createExponentialDistribution(0, { 1: 4 }, { max: 3.5 }), 1)).toBe(3.5);
   });
 
   test("reaches negative values through the negative buckets", () => {
-    const distribution = exponential(0, { 1: 2 }, { negative: { 1: 2 } });
+    const distribution = createExponentialDistribution(0, { 1: 2 }, { negative: { 1: 2 } });
 
     expect(getQuantile(distribution, 0.5)).toBe(-2);
     expect(getQuantile(distribution, 0.75)).toBe(3);
@@ -128,44 +138,63 @@ describe("getQuantile", () => {
 
 describe("addDistributions", () => {
   test("adds explicit buckets with the same bounds", () => {
-    const a = explicit([10], [1, 2], { sum: 30, min: 4, max: 15 });
-    const b = explicit([10], [3, 4], { sum: 70, min: 2, max: 12 });
+    const a = createExplicitDistribution([10], [1, 2], { sum: 30, min: 4, max: 15 });
+    const b = createExplicitDistribution([10], [3, 4], { sum: 70, min: 2, max: 12 });
 
-    expect(addDistributions(a, b)).toEqual(explicit([10], [4, 6], { sum: 100, min: 2, max: 15 }));
+    expect(addDistributions(a, b)).toEqual(
+      createExplicitDistribution([10], [4, 6], { sum: 100, min: 2, max: 15 }),
+    );
   });
 
   test("leaves sum, min, and max unknown when either side lacks them", () => {
-    const sum = addDistributions(explicit([10], [1, 2], { sum: 30 }), explicit([10], [3, 4]));
+    const sum = addDistributions(
+      createExplicitDistribution([10], [1, 2], { sum: 30 }),
+      createExplicitDistribution([10], [3, 4]),
+    );
 
     expect(sum).toMatchObject({ count: 10, sum: undefined, min: undefined, max: undefined });
   });
 
   test("cannot add explicit buckets with different bounds", () => {
-    expect(addDistributions(explicit([10], [1, 2]), explicit([20], [1, 2]))).toBeUndefined();
+    expect(
+      addDistributions(
+        createExplicitDistribution([10], [1, 2]),
+        createExplicitDistribution([20], [1, 2]),
+      ),
+    ).toBeUndefined();
   });
 
   test("cannot add explicit and exponential buckets", () => {
-    expect(addDistributions(explicit([10], [1, 2]), exponential(0, { 0: 3 }))).toBeUndefined();
+    expect(
+      addDistributions(
+        createExplicitDistribution([10], [1, 2]),
+        createExponentialDistribution(0, { 0: 3 }),
+      ),
+    ).toBeUndefined();
   });
 
   test("adds exponential buckets at the lower of the two scales", () => {
-    const highScale = exponential(
+    const highScale = createExponentialDistribution(
       1,
       { 0: 1, 1: 1, 2: 1, 3: 1 },
       { zeroCount: 1, zeroThreshold: 0.1 },
     );
-    const lowScale = exponential(0, { 0: 2 }, { zeroCount: 2, zeroThreshold: 0.2 });
+    const lowScale = createExponentialDistribution(
+      0,
+      { 0: 2 },
+      { zeroCount: 2, zeroThreshold: 0.2 },
+    );
 
     expect(addDistributions(highScale, lowScale)).toEqual(
-      exponential(0, { 0: 4, 1: 2 }, { zeroCount: 3, zeroThreshold: 0.2 }),
+      createExponentialDistribution(0, { 0: 4, 1: 2 }, { zeroCount: 3, zeroThreshold: 0.2 }),
     );
   });
 });
 
 describe("subtractDistributions", () => {
   test("subtracts counts and sums, and drops min and max", () => {
-    const later = explicit([10], [5, 7], { sum: 120, min: 1, max: 30 });
-    const earlier = explicit([10], [2, 3], { sum: 50, min: 1, max: 20 });
+    const later = createExplicitDistribution([10], [5, 7], { sum: 120, min: 1, max: 30 });
+    const earlier = createExplicitDistribution([10], [2, 3], { sum: 50, min: 1, max: 20 });
 
     expect(subtractDistributions(later, earlier)).toEqual({
       count: 7,
@@ -178,22 +207,33 @@ describe("subtractDistributions", () => {
 
   test("cannot subtract incompatible buckets", () => {
     expect(
-      subtractDistributions(explicit([10], [5, 7]), explicit([10, 20], [1, 1, 1])),
+      subtractDistributions(
+        createExplicitDistribution([10], [5, 7]),
+        createExplicitDistribution([10, 20], [1, 1, 1]),
+      ),
     ).toBeUndefined();
   });
 });
 
 describe("hasNegativeCounts", () => {
   test("is false for a distribution of observations", () => {
-    expect(hasNegativeCounts(explicit([10], [1, 2]))).toBe(false);
-    expect(hasNegativeCounts(exponential(0, { 0: 1 }, { negative: { 0: 1 } }))).toBe(false);
+    expect(hasNegativeCounts(createExplicitDistribution([10], [1, 2]))).toBe(false);
+    expect(
+      hasNegativeCounts(createExponentialDistribution(0, { 0: 1 }, { negative: { 0: 1 } })),
+    ).toBe(false);
   });
 
   test("finds a negative count left by subtracting across a reset", () => {
-    expect(hasNegativeCounts({ ...explicit([10], [0, 0]), count: -1 })).toBe(true);
-    expect(hasNegativeCounts(explicit([10], [-1, 2]))).toBe(true);
-    expect(hasNegativeCounts(exponential(0, { 0: 1 }, { zeroCount: -1 }))).toBe(true);
-    expect(hasNegativeCounts(exponential(0, { 0: 2 }, { negative: { 3: -2 } }))).toBe(true);
+    expect(hasNegativeCounts({ ...createExplicitDistribution([10], [0, 0]), count: -1 })).toBe(
+      true,
+    );
+    expect(hasNegativeCounts(createExplicitDistribution([10], [-1, 2]))).toBe(true);
+    expect(hasNegativeCounts(createExponentialDistribution(0, { 0: 1 }, { zeroCount: -1 }))).toBe(
+      true,
+    );
+    expect(
+      hasNegativeCounts(createExponentialDistribution(0, { 0: 2 }, { negative: { 3: -2 } })),
+    ).toBe(true);
   });
 });
 
@@ -205,13 +245,15 @@ describe("limitBuckets", () => {
   }
 
   test("halves exponential resolution until the buckets fit", () => {
-    const limited = limitBuckets(exponential(3, createSameCounts(0, 19, 1)), 16);
+    const limited = limitBuckets(createExponentialDistribution(3, createSameCounts(0, 19, 1)), 16);
 
-    expect(limited.buckets).toEqual(exponential(2, createSameCounts(0, 9, 2)).buckets);
+    expect(limited.buckets).toEqual(
+      createExponentialDistribution(2, createSameCounts(0, 9, 2)).buckets,
+    );
   });
 
   test("counts negative and positive buckets together", () => {
-    const distribution = exponential(0, createSameCounts(0, 9, 1), {
+    const distribution = createExponentialDistribution(0, createSameCounts(0, 9, 1), {
       negative: createSameCounts(0, 9, 1),
     });
     const limited = limitBuckets(distribution, 16);
@@ -221,7 +263,7 @@ describe("limitBuckets", () => {
   });
 
   test("keeps bucket boundaries aligned for values below one", () => {
-    const limited = limitBuckets(exponential(0, createSameCounts(-4, 15, 1)), 16);
+    const limited = limitBuckets(createExponentialDistribution(0, createSameCounts(-4, 15, 1)), 16);
 
     expect(toBuckets(limited).slice(1, 3)).toEqual([
       { lower: 1 / 16, upper: 1 / 4, count: 2 },
@@ -231,7 +273,7 @@ describe("limitBuckets", () => {
 
   test("keeps explicit buckets as they are", () => {
     const bounds = Array.from({ length: 30 }, (_, i) => i + 1);
-    const distribution = explicit(
+    const distribution = createExplicitDistribution(
       bounds,
       Array.from({ length: bounds.length + 1 }, () => 1),
     );

@@ -35,7 +35,7 @@ export function Shell({ status, onClear }: ShellProps) {
   const { state, router } = appRouter;
   const { tab } = state;
   const [region, setRegion] = useState<AppRegion>("tabs");
-  const [help, setHelp] = useState<HelpEntry[]>();
+  const [helpEntries, setHelpEntries] = useState<HelpEntry[]>();
   const [clearCount, setClearCount] = useState(0);
 
   async function clearTelemetry() {
@@ -56,7 +56,7 @@ export function Shell({ status, onClear }: ShellProps) {
       {region === "tabs" && <TabKeys active={tab} onSelect={(next) => appRouter.selectTab(next)} />}
       <PauseKey />
       <RegionKeys region={region} onChange={(next) => setRegion(next)} />
-      <Key name="?" global onPress={() => setHelp(getHelpEntries(keymap))}>
+      <Key name="?" global onPress={() => setHelpEntries(getHelpEntries(keymap))}>
         help
       </Key>
       <Key
@@ -71,7 +71,7 @@ export function Shell({ status, onClear }: ShellProps) {
 
   return (
     <box flexGrow={1}>
-      <FocusScope enabled={!isDefined(help)}>
+      <FocusScope enabled={!isDefined(helpEntries)}>
         <box
           height={TAB_BAR_HEIGHT}
           flexDirection="row"
@@ -101,7 +101,9 @@ export function Shell({ status, onClear }: ShellProps) {
           </AppKeysContext>
         </FocusScope>
       </FocusScope>
-      {isDefined(help) && <HelpOverlay entries={help} onClose={() => setHelp(undefined)} />}
+      {isDefined(helpEntries) && (
+        <HelpOverlay entries={helpEntries} onClose={() => setHelpEntries(undefined)} />
+      )}
       <ConsoleKey />
     </box>
   );

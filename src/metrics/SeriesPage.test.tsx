@@ -306,7 +306,7 @@ test("opens an exemplar's trace from the exemplars region and comes back", async
 test("moves into the exemplars when one is clicked", async () => {
   const app = await openMetric("metric.c.b", { send: [otlpTraces] });
   const frame = await app.waitFor((frame) => frame.details.includes("Exemplars"));
-  const exemplarLine = frame.lineOf("2b2b2b2b");
+  const exemplarLine = frame.getLineIndex("2b2b2b2b");
 
   await app.mockMouse.click(20, exemplarLine);
 
@@ -381,6 +381,6 @@ test("mutes the series that stopped reporting", async () => {
 
   expect(frame.details[0]).toBe("value-a stopped 45s ago · 12:00:30.000");
   const styles = await app.captureStyles();
-  expect(styles.line("value-b").fg("value-b")).toBe(THEME.textMuted);
-  expect(styles.line("value-c").fg("value-c")).toBe(DEFAULT_COLOR);
+  expect(styles.getLine("value-b").fg("value-b")).toBe(THEME.textMuted);
+  expect(styles.getLine("value-c").fg("value-c")).toBe(DEFAULT_COLOR);
 });

@@ -265,7 +265,7 @@ test("shows the paused rows after switching tabs and back", async () => {
 test("colors each service and the error count", async () => {
   const app = await renderTraceList();
 
-  const row = (await app.captureStyles()).line("operation-d");
+  const row = (await app.captureStyles()).getLine("operation-d");
 
   expect(row.fg("•")).toBe(getServiceColor("service-c"));
   expect(row.fg("2")).toBe(THEME.textError);
@@ -278,7 +278,7 @@ test("highlights the selected row only while its region has focus", async () => 
   app.press("shift+tab");
   await app.waitFor((frame) => !frame.hints.includes("/ search"));
 
-  const row = (await app.captureStyles()).line("operation-g");
+  const row = (await app.captureStyles()).getLine("operation-g");
   expect(row.bg("operation-g")).not.toBe(THEME.backgroundSelected);
 });
 

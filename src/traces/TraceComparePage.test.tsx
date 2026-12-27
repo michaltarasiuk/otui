@@ -112,14 +112,14 @@ test("grows the bar in red when a span got slower and in blue when it got faster
   await app.waitFor((frame) => frame.spanDiffRows.length === 4);
 
   let frame = await app.captureStyles();
-  expect(getBarColors(frame.line(`operation-b `))).toContain(THEME.textError);
-  expect(getBarColors(frame.line(`operation-b `))).not.toContain(THEME.bar);
+  expect(getBarColors(frame.getLine(`operation-b `))).toContain(THEME.textError);
+  expect(getBarColors(frame.getLine(`operation-b `))).not.toContain(THEME.bar);
 
   app.press("x");
   await app.waitFor((frame) => frame.lines.includes("operation-a 66666666 → 11111111"));
   frame = await app.captureStyles();
-  expect(getBarColors(frame.line(`operation-b `))).toContain(THEME.bar);
-  expect(getBarColors(frame.line(`operation-b `))).not.toContain(THEME.textError);
+  expect(getBarColors(frame.getLine(`operation-b `))).toContain(THEME.bar);
+  expect(getBarColors(frame.getLine(`operation-b `))).not.toContain(THEME.textError);
 });
 
 test("offers to compare only traces with the same root span", async () => {

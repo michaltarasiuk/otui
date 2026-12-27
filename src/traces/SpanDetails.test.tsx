@@ -264,8 +264,8 @@ test("highlights a selected link's attributes with the link", async () => {
   await app.waitFor((frame) => frame.hints.includes("return open link"));
 
   const styles = await app.captureStyles();
-  expect(styles.line(`${nestedTraceId} ${nestedRootSpanId}`).isSelected).toBe(true);
-  expect(styles.line("attribute.c 4").isSelected).toBe(true);
+  expect(styles.getLine(`${nestedTraceId} ${nestedRootSpanId}`).isSelected).toBe(true);
+  expect(styles.getLine("attribute.c 4").isSelected).toBe(true);
 });
 
 test("selects each link to the same span ID in different traces in turn", async () => {

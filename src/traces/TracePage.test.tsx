@@ -68,8 +68,8 @@ test("mutes the spans that don't match a search", async () => {
   await app.waitForText("1 of 3 spans");
 
   const frame = await app.captureStyles();
-  expect(frame.line("operation-c").fg("operation-c")).toBe(DEFAULT_COLOR);
-  expect(frame.line("operation-b").fg("operation-b")).toBe(THEME.textMuted);
+  expect(frame.getLine("operation-c").fg("operation-c")).toBe(DEFAULT_COLOR);
+  expect(frame.getLine("operation-b").fg("operation-b")).toBe(THEME.textMuted);
 });
 
 test("jumps to the first match when the search applies", async () => {
@@ -157,7 +157,7 @@ test("keeps the spans in place while typing a search", async () => {
   const after = await app.waitForText("1 of 3 spans");
 
   expect(after.spanRows).toEqual(before.spanRows);
-  expect(after.lineOf("operation-c")).toBe(before.lineOf("operation-c"));
+  expect(after.getLineIndex("operation-c")).toBe(before.getLineIndex("operation-c"));
 });
 
 test("keeps room for the search on a narrow terminal", async () => {

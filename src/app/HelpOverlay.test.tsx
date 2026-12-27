@@ -97,6 +97,6 @@ test("draws the help overlay's text in the overlay text color", async () => {
   await app.waitForText("Keys");
 
   const frame = await app.captureStyles();
-  expect(frame.line("Keys").fg("Keys")).toBe(THEME.textOverlay);
-  expect(frame.line("clear telemetry").fg("ctrl+l")).toBe(THEME.textOverlay);
+  expect(frame.getLine("Keys").fg("Keys")).toBe(THEME.textOverlay);
+  expect(frame.getLine("clear telemetry").fg("ctrl+l")).toBe(THEME.textOverlay);
 });

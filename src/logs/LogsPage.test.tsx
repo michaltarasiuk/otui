@@ -259,7 +259,7 @@ test("lists identical logs separately and selects each in turn", async () => {
     "12:00:00.000 INFO • service-a message-b",
   ]);
 
-  const firstRowLine = frame.lineOf("message-a");
+  const firstRowLine = frame.getLineIndex("message-a");
   await app.waitForSelection("message-a", { line: firstRowLine });
   app.press("down");
   await app.waitForSelection("message-a", { line: firstRowLine + 1 });
@@ -280,7 +280,7 @@ test("draws the selected row's text in the selected text color", async () => {
   const app = await renderLogList();
   await app.selectRow("message-a");
 
-  const line = (await app.captureStyles()).line("message-a");
+  const line = (await app.captureStyles()).getLine("message-a");
 
   expect(line.isSelected).toBe(true);
   expect(line.fg("12:00:00.000")).toBe(THEME.textSelected);
@@ -292,9 +292,9 @@ test("colors each severity", async () => {
 
   const frame = await app.captureStyles();
 
-  expect(frame.line("message-c").fg("ERROR")).toBe(THEME.textError);
-  expect(frame.line("message-b").fg("WARN")).toBe(THEME.textWarning);
-  expect(frame.line("message-a").fg("INFO")).toBe(DEFAULT_COLOR);
+  expect(frame.getLine("message-c").fg("ERROR")).toBe(THEME.textError);
+  expect(frame.getLine("message-b").fg("WARN")).toBe(THEME.textWarning);
+  expect(frame.getLine("message-a").fg("INFO")).toBe(DEFAULT_COLOR);
 });
 
 test("charts the logs over time and narrows the list to a column", async () => {

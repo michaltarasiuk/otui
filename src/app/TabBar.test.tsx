@@ -23,7 +23,7 @@ test("draws the focused tab bar's current tab in the selected text color", async
 
   await app.waitForSelection("Traces");
 
-  expect((await app.captureStyles()).line("Traces").fg("Traces")).toBe(THEME.textSelected);
+  expect((await app.captureStyles()).getLine("Traces").fg("Traces")).toBe(THEME.textSelected);
 });
 
 test("switches tabs with the arrow keys while the tab bar is focused", async () => {
@@ -106,7 +106,7 @@ test("switches tabs and selects rows with the mouse", async () => {
     Traces: { highlighted: true, fg: "text" },
   });
 
-  await app.mockMouse.click(30, frame.lineOf("operation-1"));
+  await app.mockMouse.click(30, frame.getLineIndex("operation-1"));
 
   expect(await app.waitForSelection("operation-1")).toContain("service-a");
   frame = await app.waitFor((frame) => frame.hints.includes("/ search"));

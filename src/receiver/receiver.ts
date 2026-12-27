@@ -96,7 +96,7 @@ async function freeMemory(connection: DuckDBConnection) {
   await connection.run("CHECKPOINT");
 }
 
-async function deleteOld(connection: DuckDBConnection, cutoff: DuckDBValue) {
+async function deleteBefore(connection: DuckDBConnection, cutoff: DuckDBValue) {
   for (const [table, timeColumn] of Object.entries(TABLE_TIME_COLUMNS)) {
     await connection.run(`DELETE FROM ${table} WHERE ${timeColumn} <= $cutoff`, { cutoff });
   }
@@ -143,7 +143,7 @@ async function deleteOldest(connection: DuckDBConnection, memoryLimitBytes: numb
   }
 
   const targetBytes = TARGET_MEMORY_SHARE * memoryLimitBytes;
-  await deleteOld(connection, await getOldestCutoff(connection, 1 - targetBytes / bytes));
+  await deleteBefore(connection, await getOldestCutoff(connection, 1 - targetBytes / bytes));
 }
 
 interface CleanupLimits {
@@ -156,7 +156,7 @@ async function cleanUp(
   { retentionMs, memoryLimitBytes }: CleanupLimits,
 ) {
   try {
-    await deleteOld(connection, await getRetentionCutoff(connection, retentionMs));
+    await deleteBefore(connection, await getRetentionCutoff(connection, retentionMs));
     await deleteOldest(connection, memoryLimitBytes);
   } catch (error) {
     console.error("Failed to clean up telemetry", error);
@@ -203,7 +203,7 @@ export async function startReceiver({
     return deleting;
   }
 
-  async function finishDeleting() {
+  async function waitForDeleting() {
     while (isDefined(deleting)) {
       await Promise.allSettled([deleting]);
     }
@@ -217,13 +217,13 @@ export async function startReceiver({
   cleanupTimer.unref();
 
   async function clear() {
-    await finishDeleting();
+    await waitForDeleting();
     await startDeleting(() => deleteAll(receiverConnection));
   }
 
   async function close() {
     clearInterval(cleanupTimer);
-    await finishDeleting();
+    await waitForDeleting();
 
     await receiverConnection.run("SELECT * FROM otlp_stop()");
 

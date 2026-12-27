@@ -120,7 +120,7 @@ test.each([
   const frame = await screen.waitForText("Count");
 
   expect(frame.lines[0]).toBe(header);
-  const arrow = frame.positionOf(sort.descending ? "▾" : "▴");
+  const arrow = frame.getPosition(sort.descending ? "▾" : "▴");
   expect(arrow.x).toBe(sort.column === "name" ? 6 : 32);
 });
 
@@ -142,7 +142,7 @@ test("highlights the selected row, its muted text included", async () => {
 
   const frame = await screen.captureStyles();
 
-  const selected = frame.line("operation-a");
+  const selected = frame.getLine("operation-a");
   expect(selected.text).toBe("operation-a muted 1");
   expect(new Set(selected.spans.map((span) => toHex(span.fg)))).toEqual(
     new Set([THEME.textSelected]),
@@ -150,7 +150,7 @@ test("highlights the selected row, its muted text included", async () => {
   expect(new Set(selected.spans.map((span) => toHex(span.bg)))).toEqual(
     new Set([THEME.backgroundSelected]),
   );
-  const other = frame.line("operation-b");
+  const other = frame.getLine("operation-b");
   expect(other.isSelected).toBe(false);
   expect(other.fg("operation-b")).toBe(DEFAULT_COLOR);
   expect(other.fg("muted")).toBe(THEME.textMuted);
@@ -169,8 +169,8 @@ test("marks the selected row only by its unmuted text while not focused", async 
   const frame = await screen.captureStyles();
 
   expect(frame.selection).toBeUndefined();
-  expect(frame.line("operation-a").fg("1")).toBe(DEFAULT_COLOR);
-  expect(frame.line("operation-b").fg("2")).toBe(THEME.textMuted);
+  expect(frame.getLine("operation-a").fg("1")).toBe(DEFAULT_COLOR);
+  expect(frame.getLine("operation-b").fg("2")).toBe(THEME.textMuted);
 });
 
 test("focuses its scope and selects the row on a left click only", async () => {

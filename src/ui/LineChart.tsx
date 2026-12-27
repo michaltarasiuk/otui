@@ -92,7 +92,7 @@ function drawLine(
   }
 }
 
-function plotCells(
+function drawLines(
   lines: ChartLine[],
   columns: number,
   rows: number,
@@ -199,7 +199,7 @@ function Plot({ plot, height, formatValue }: PlotProps) {
   }
 
   const lastRow = height - 1;
-  return plotCells(lines, columns, height, maxGap, range).map((row, i) => (
+  return drawLines(lines, columns, height, maxGap, range).map((row, i) => (
     <box key={i} flexDirection="row" gap={1}>
       <text
         width={labelWidth}

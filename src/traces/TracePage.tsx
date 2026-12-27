@@ -26,7 +26,7 @@ import { SpanDetails } from "./SpanDetails.tsx";
 import {
   getCriticalPath,
   getNestedCount,
-  unfoldTo,
+  unfoldParents,
   getHiddenCounts,
   getTraceDuration,
   getVisibleSpans,
@@ -75,7 +75,7 @@ export function TracePage() {
   const deferredSelected = useDeferredValue(selected);
 
   function selectSpan(spanId: string) {
-    setFoldedSpanIds((fsi) => unfoldTo(spans, fsi, spanId));
+    setFoldedSpanIds((fsi) => unfoldParents(spans, fsi, spanId));
     table.select(spanId);
   }
 
