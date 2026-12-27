@@ -259,7 +259,7 @@ test("reads a span's name, service, duration, and status with its content", asyn
   expect(span).toMatchObject({
     span_id: failedRootSpanId,
     name: "operation-d",
-    service_name: "service-c",
+    service: "service-c",
     kind: "server",
     duration_ms: 450,
     is_error: true,
@@ -491,7 +491,7 @@ test("lists metrics without internal IDs, with temporality as a word", async () 
         type: "counter",
         temporality: "delta",
         unit: "",
-        service_name: "service-a",
+        service: "service-a",
         description: "",
         last_time: time.toISOString(),
         series_count: 1,

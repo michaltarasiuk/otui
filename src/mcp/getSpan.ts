@@ -16,7 +16,7 @@ const Input = z.strictObject({
 const Output = z.object({
   span_id: z.string(),
   name: z.string(),
-  service_name: z.string().nullable(),
+  service: z.string().nullable(),
   kind: z.string(),
   duration_ms: z.number(),
   is_error: z.boolean(),
@@ -70,7 +70,7 @@ export function registerGetSpanTool(server: McpServer, connection: DuckDBConnect
       return createJsonResult({
         span_id: span.span_id,
         name: span.name,
-        service_name: span.service_name,
+        service: span.service_name,
         kind: span.kind,
         duration_ms: span.duration_ms,
         is_error: span.is_error,

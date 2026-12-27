@@ -29,7 +29,7 @@ const Output = z.object({
     z.object({
       trace_id: z.string(),
       start_time: z.string().nullable(),
-      service_name: z.string().nullable(),
+      service: z.string().nullable(),
       name: z.string(),
       span_count: z.number(),
       error_count: z.number(),
@@ -72,7 +72,7 @@ export function registerListTracesTool(server: McpServer, connection: DuckDBConn
         traces: traces.map((trace) => ({
           trace_id: trace.trace_id,
           start_time: new Date(trace.start_time).toISOString(),
-          service_name: trace.service_name,
+          service: trace.service_name,
           name: trace.name,
           span_count: trace.span_count,
           error_count: trace.error_count,
