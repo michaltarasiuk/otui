@@ -1,6 +1,6 @@
 import type { MockInput } from "@opentui/core/testing";
 
-type Characters<S extends string> = S extends `${infer F}${infer R}` ? F | Characters<R> : never;
+type Characters<T extends string> = T extends `${infer F}${infer R}` ? F | Characters<R> : never;
 
 type Character = Characters<"abcdefghijklmnopqrstuvwxyz0123456789/?">;
 

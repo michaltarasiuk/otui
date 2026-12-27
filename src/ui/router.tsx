@@ -8,7 +8,7 @@ export type Route = RouteRegistry["route"];
 
 type PageName = Route["page"];
 
-type RouteOf<Name extends PageName> = Extract<Route, { page: Name }>;
+type RouteOf<T extends PageName> = Extract<Route, { page: T }>;
 
 export interface Router {
   push: (route: Route) => void;
@@ -41,11 +41,11 @@ function usePage() {
   return page;
 }
 
-function isRouteOf<Name extends PageName>(route: Route, name: Name): route is RouteOf<Name> {
+function isRouteOf<T extends PageName>(route: Route, name: T): route is RouteOf<T> {
   return route.page === name;
 }
 
-export function useRoute<Name extends PageName>(name: Name) {
+export function useRoute<T extends PageName>(name: T) {
   const { route } = usePage();
   const { page } = route;
   if (!isRouteOf(route, name)) {

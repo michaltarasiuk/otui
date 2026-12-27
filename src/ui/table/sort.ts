@@ -1,19 +1,19 @@
 import { cycle } from "#utils/list.ts";
 
-export interface Sort<C> {
-  column: C;
+export interface Sort<T> {
+  column: T;
   descending: boolean;
 }
 
-export function nextSort<C>(
-  columns: readonly [C, ...C[]],
-  { column }: Sort<C>,
-  ascendingColumns: readonly NoInfer<C>[] = [],
-): Sort<C> {
+export function nextSort<T>(
+  columns: readonly [T, ...T[]],
+  { column }: Sort<T>,
+  ascendingColumns: readonly NoInfer<T>[] = [],
+): Sort<T> {
   const next = cycle(columns, column, 1);
   return { column: next, descending: !ascendingColumns.includes(next) };
 }
 
-export function sortParams<C>({ column, descending }: Sort<C>) {
+export function sortParams<T>({ column, descending }: Sort<T>) {
   return { sortBy: column, direction: descending ? -1 : 1 };
 }

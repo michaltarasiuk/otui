@@ -19,13 +19,13 @@ function sameStart(a: TimedPoint, b: TimedPoint) {
   return a.start_time === b.start_time;
 }
 
-function intervalsOf<P extends TimedPoint, T>(
-  points: P[],
+function intervalsOf<T extends TimedPoint, U>(
+  points: T[],
   delta: boolean,
-  ownValue: (point: P) => T,
-  increaseSince: (point: P, prevPoint: P) => T | undefined,
+  ownValue: (point: T) => U,
+  increaseSince: (point: T, prevPoint: T) => U | undefined,
 ) {
-  const intervals: Interval<T>[] = [];
+  const intervals: Interval<U>[] = [];
 
   for (const [index, point] of points.entries()) {
     const prevPoint = points[index - 1];
