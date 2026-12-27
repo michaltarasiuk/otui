@@ -59,7 +59,7 @@ export function getTimeColumns(
   });
 }
 
-export function getHiddenColumns(buckets: TimeBucket[], columns: TimeBucket[]) {
+export function getHiddenSides(buckets: TimeBucket[], columns: TimeBucket[]) {
   const first = columns.at(0);
   const last = columns.at(-1);
   if (!isDefined(first) || !isDefined(last)) {

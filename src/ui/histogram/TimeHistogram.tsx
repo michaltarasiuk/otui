@@ -6,7 +6,7 @@ import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
 import { getBarRows, isOverlapping } from "./bars.ts";
-import { getHiddenColumns, TIME_SCALE_LABEL, getTimeAxis, getTimeColumns } from "./timeColumns.ts";
+import { getHiddenSides, TIME_SCALE_LABEL, getTimeAxis, getTimeColumns } from "./timeColumns.ts";
 
 export const HISTOGRAM_COLUMN_WIDTH = 2;
 export const HISTOGRAM_HEIGHT = 6;
@@ -35,7 +35,7 @@ export function TimeHistogram({ title, buckets, newestBucketMs, selected }: Time
 
   const columnCount = Math.max(0, Math.floor((width - 2) / HISTOGRAM_COLUMN_WIDTH));
   const columns = getTimeColumns(buckets, newestBucketMs, columnCount, selected);
-  const hidden = getHiddenColumns(buckets, columns);
+  const hidden = getHiddenSides(buckets, columns);
   const hasErrors = columns.some((column) => column.errorCount > 0);
 
   if (buckets.length === 0 || columns.length === 0) {

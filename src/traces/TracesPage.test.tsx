@@ -79,28 +79,28 @@ test("shows only traces with errors", async () => {
 test("sorts by span count, error count, duration, and time", async () => {
   const app = await renderTraceList();
 
-  async function getNextSort(header: string, rows: string[]) {
+  async function pressSortKey(header: string, rows: string[]) {
     app.press("o");
     const frame = await app.waitForRows(rows);
     expect(frame.lines).toContain(header);
   }
 
-  await getNextSort("Time Service Name ▾ Spans Errors Duration", [
+  await pressSortKey("Time Service Name ▾ Spans Errors Duration", [
     "operation-d",
     "operation-a",
     "operation-g",
   ]);
-  await getNextSort("Time Service Name Spans ▾ Errors Duration", [
+  await pressSortKey("Time Service Name Spans ▾ Errors Duration", [
     "operation-d",
     "operation-g",
     "operation-a",
   ]);
-  await getNextSort("Time Service Name Spans Errors ▾ Duration", [
+  await pressSortKey("Time Service Name Spans Errors ▾ Duration", [
     "operation-d",
     "operation-a",
     "operation-g",
   ]);
-  await getNextSort("Time ▾ Service Name Spans Errors Duration", [
+  await pressSortKey("Time ▾ Service Name Spans Errors Duration", [
     "operation-g",
     "operation-d",
     "operation-a",

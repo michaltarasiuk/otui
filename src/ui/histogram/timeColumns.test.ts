@@ -5,7 +5,7 @@ import { NOON_MS } from "#testing/clock.ts";
 import { DAY_MS, HOUR_MS, SECOND_MS } from "#utils/time.ts";
 
 import {
-  getHiddenColumns,
+  getHiddenSides,
   isSameDay,
   getTimeAxis,
   getTimeColumns,
@@ -48,10 +48,15 @@ test("leaves out buckets before the first column", () => {
 test("centers the columns on the selected bucket, up to the newest bucket", () => {
   const buckets = [createColumn(NOON_MS - 600 * SECOND_MS, 1), createColumn(NOON_MS, 1)];
   const newestBucketMs = NOON_MS + 30 * SECOND_MS;
-  const select = (from: number) => ({ from, to: from + TIME_BUCKET_MS });
+  const createSelection = (from: number) => ({ from, to: from + TIME_BUCKET_MS });
 
-  const older = getTimeColumns(buckets, newestBucketMs, 5, select(NOON_MS - 600 * SECOND_MS));
-  const newest = getTimeColumns(buckets, newestBucketMs, 5, select(newestBucketMs));
+  const older = getTimeColumns(
+    buckets,
+    newestBucketMs,
+    5,
+    createSelection(NOON_MS - 600 * SECOND_MS),
+  );
+  const newest = getTimeColumns(buckets, newestBucketMs, 5, createSelection(newestBucketMs));
 
   expect(older.map(({ from }) => from)).toEqual(
     [-620, -610, -600, -590, -580].map((seconds) => NOON_MS + seconds * SECOND_MS),
@@ -66,19 +71,19 @@ test("has no columns when there is no room for one", () => {
 test("reports traces before and after the columns", () => {
   const columns = createEmptyColumns(NOON_MS, 3);
 
-  expect(getHiddenColumns([createColumn(NOON_MS - 10 * SECOND_MS, 1)], columns)).toEqual({
+  expect(getHiddenSides([createColumn(NOON_MS - 10 * SECOND_MS, 1)], columns)).toEqual({
     earlier: true,
     later: false,
   });
-  expect(getHiddenColumns([createColumn(NOON_MS + 30 * SECOND_MS, 1)], columns)).toEqual({
+  expect(getHiddenSides([createColumn(NOON_MS + 30 * SECOND_MS, 1)], columns)).toEqual({
     earlier: false,
     later: true,
   });
-  expect(getHiddenColumns([createColumn(NOON_MS + 10 * SECOND_MS, 1)], columns)).toEqual({
+  expect(getHiddenSides([createColumn(NOON_MS + 10 * SECOND_MS, 1)], columns)).toEqual({
     earlier: false,
     later: false,
   });
-  expect(getHiddenColumns([], [])).toEqual({ earlier: false, later: false });
+  expect(getHiddenSides([], [])).toEqual({ earlier: false, later: false });
 });
 
 test("labels a range with the times it starts and ends, to the second under a minute", () => {

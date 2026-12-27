@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import type { Span } from "./span.ts";
 import {
   getParentIds,
-  getCriticalPath,
+  getCriticalSpanIds,
   getNestedCount,
   getHiddenCounts,
   getSelfTimes,
@@ -74,7 +74,7 @@ test("lists a span's parents up to the root", () => {
 });
 
 test("follows the child that ends last, then the one before it", () => {
-  expect([...getCriticalPath(SPANS)].sort()).toEqual(["a", "a1", "b", "root"]);
+  expect([...getCriticalSpanIds(SPANS)].sort()).toEqual(["a", "a1", "b", "root"]);
 });
 
 test("leaves out a child that runs alongside a longer one", () => {
@@ -84,7 +84,7 @@ test("leaves out a child that runs alongside a longer one", () => {
     createSpan("fast", "root", 1, 10, 20),
   ];
 
-  expect([...getCriticalPath(spans)].sort()).toEqual(["root", "slow"]);
+  expect([...getCriticalSpanIds(spans)].sort()).toEqual(["root", "slow"]);
 });
 
 test("leaves each span the time none of its children cover", () => {

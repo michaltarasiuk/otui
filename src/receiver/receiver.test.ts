@@ -74,7 +74,7 @@ async function sendTelemetry(receiver: TestReceiver, time: Date) {
   );
 }
 
-function createRandomLog() {
+function createRandomBody() {
   const uuids = Array.from({ length: 4 }, () => crypto.randomUUID());
   return `message-a ${uuids.join(" ")}`;
 }
@@ -89,7 +89,7 @@ async function sendLogBatches(receiver: TestReceiver) {
     await receiver.send(
       createLogsRequest({
         service: "service-a",
-        logs: Array.from({ length: LOG_BATCH_SIZE }, () => ({ time, body: createRandomLog() })),
+        logs: Array.from({ length: LOG_BATCH_SIZE }, () => ({ time, body: createRandomBody() })),
       }),
     );
   }

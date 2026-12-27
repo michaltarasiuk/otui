@@ -82,30 +82,30 @@ export function unfoldParents(spans: Span[], foldedSpanIds: ReadonlySet<string>,
 }
 
 function addCriticalPath(
-  criticalIds: Set<string>,
+  criticalSpanIds: Set<string>,
   children: Map<string | null, Span[]>,
   span: Span,
   maxEnd: number,
 ) {
-  criticalIds.add(span.span_id);
+  criticalSpanIds.add(span.span_id);
   let end = Math.min(getSpanEnd(span), maxEnd);
   const childrenByEnd = (children.get(span.span_id) ?? []).toSorted(
     (a, b) => getSpanEnd(b) - getSpanEnd(a),
   );
   for (const child of childrenByEnd) {
     if (child.offset_ms < end) {
-      addCriticalPath(criticalIds, children, child, end);
+      addCriticalPath(criticalSpanIds, children, child, end);
       end = child.offset_ms;
     }
   }
 }
 
-export function getCriticalPath(spans: Span[]) {
+export function getCriticalSpanIds(spans: Span[]) {
   const children = Map.groupBy(spans, (span) => span.parent_span_id);
-  const criticalIds = new Set<string>();
+  const criticalSpanIds = new Set<string>();
   const [root] = spans;
   if (isDefined(root)) {
-    addCriticalPath(criticalIds, children, root, getSpanEnd(root));
+    addCriticalPath(criticalSpanIds, children, root, getSpanEnd(root));
   }
-  return criticalIds;
+  return criticalSpanIds;
 }

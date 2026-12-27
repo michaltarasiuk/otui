@@ -24,7 +24,7 @@ import { MarkKeys } from "./MarkKeys.tsx";
 import type { Span, SpanLink } from "./span.ts";
 import { SpanDetails } from "./SpanDetails.tsx";
 import {
-  getCriticalPath,
+  getCriticalSpanIds,
   getNestedCount,
   unfoldParents,
   getHiddenCounts,
@@ -57,11 +57,11 @@ export function TracePage() {
   const { data: matchedSpanIds } = spanMatches;
   const [root] = spans;
   const durationMs = getTraceDuration(spans);
-  const criticalIds = showCriticalPath ? getCriticalPath(spans) : undefined;
+  const criticalSpanIds = showCriticalPath ? getCriticalSpanIds(spans) : undefined;
   const highlightedSpanIds =
-    isDefined(criticalIds) && isDefined(matchedSpanIds)
-      ? criticalIds.intersection(matchedSpanIds)
-      : (criticalIds ?? matchedSpanIds);
+    isDefined(criticalSpanIds) && isDefined(matchedSpanIds)
+      ? criticalSpanIds.intersection(matchedSpanIds)
+      : (criticalSpanIds ?? matchedSpanIds);
 
   const visibleSpans = getVisibleSpans(spans, foldedSpanIds);
   const table = useTable({
