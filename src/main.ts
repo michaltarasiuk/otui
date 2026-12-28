@@ -37,10 +37,11 @@ async function run(options: Options) {
     : undefined;
 
   if (options.headless) {
-    console.log(
-      `otui ${pkg.version} is receiving OTLP/HTTP on ${receiver.httpUrl} and OTLP/gRPC on ${receiver.grpcUrl}`,
-    );
-    console.log(isDefined(mcp) ? `MCP: ${mcp.url}` : "MCP is off; turn it on with --mcp");
+    console.log(`OTLP/HTTP: ${receiver.httpUrl}`);
+    console.log(`OTLP/gRPC: ${receiver.grpcUrl}`);
+    if (isDefined(mcp)) {
+      console.log(`MCP: ${mcp.url}`);
+    }
     console.log("Press ctrl+c to stop.");
     await waitForStop();
   } else {
