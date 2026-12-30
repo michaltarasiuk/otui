@@ -5,7 +5,7 @@ import { type Direction, getLast } from "#utils/list.ts";
 
 import { FocusScope } from "./Focus.tsx";
 
-export interface Regions<T> {
+interface Regions<T> {
   active: T;
   focus(name: T): void;
   enter(direction: Direction): void;

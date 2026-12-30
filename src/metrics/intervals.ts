@@ -72,7 +72,7 @@ export function getDistributionIntervals(points: DistributionPoint[], isDelta: b
   );
 }
 
-export function getRatePerSecond(interval: Interval<number>) {
+function getRatePerSecond(interval: Interval<number>) {
   return (interval.value * SECOND_MS) / (interval.end - interval.start);
 }
 

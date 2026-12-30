@@ -35,5 +35,3 @@ export function useTimeRange() {
     },
   };
 }
-
-export type TimeRangeState = ReturnType<typeof useTimeRange>;

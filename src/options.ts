@@ -35,7 +35,7 @@ export interface Options {
   headless: boolean;
 }
 
-export function createProgram() {
+function createProgram() {
   return new Command("otui")
     .description("A terminal app for viewing OpenTelemetry traces, metrics, and logs.")
     .version(pkg.version, "-v, --version")
