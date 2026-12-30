@@ -6,6 +6,7 @@ import { LineChart } from "#ui/LineChart.tsx";
 import { QueryErrorBoundary } from "#ui/QueryErrorBoundary.tsx";
 import { Section } from "#ui/Section.tsx";
 import { THEME } from "#ui/theme.ts";
+import { assertNever } from "#utils/error.ts";
 import { formatTime } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
 import { MINUTE_MS } from "#utils/time.ts";
@@ -121,8 +122,11 @@ function getChartTitle(metric: Metric) {
     case "histogram":
     case "exponential_histogram":
       return "Percentiles";
-    default:
+    case "gauge":
+    case "updowncounter":
       return "Value";
+    default:
+      return assertNever(metric.type);
   }
 }
 

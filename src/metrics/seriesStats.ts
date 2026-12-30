@@ -1,3 +1,4 @@
+import { assertNever } from "#utils/error.ts";
 import { formatInteger } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
@@ -27,6 +28,8 @@ export function getStatLabels(type: MetricType): StatLabel[] {
     case "histogram":
     case "exponential_histogram":
       return ["Count", ...PERCENTILES, "Max"];
+    default:
+      return assertNever(type);
   }
 }
 
