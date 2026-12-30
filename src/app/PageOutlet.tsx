@@ -28,13 +28,13 @@ interface PageOutletProps {
   router: Router;
 }
 
-export function PageOutlet({ entries: latestEntries, router }: PageOutletProps) {
-  const entries = useDeferredValue(latestEntries);
+export function PageOutlet({ entries, router }: PageOutletProps) {
+  const deferredEntries = useDeferredValue(entries);
 
   return (
     <box flexGrow={1}>
       <Suspense fallback={<PageLoading />}>
-        {entries.map((entry, i) => (
+        {deferredEntries.map((entry, i) => (
           <Activity key={entry.key} mode={i === 0 ? "visible" : "hidden"}>
             <BackContext value={entry.canGoBack ? () => router.back() : undefined}>
               <QueryErrorBoundary fallback={<PageError text={ERROR_TEXTS[entry.route.page]} />}>
@@ -54,47 +54,49 @@ interface PageProps {
 }
 
 function Page({ route, router }: PageProps) {
-  function openTrace({ traceId, spanId }: { traceId: string; spanId?: string }) {
+  function handleOpenTrace({ traceId, spanId }: { traceId: string; spanId?: string }) {
     router.push({ page: "trace", traceId, spanId });
   }
 
-  function openCompare({ before, after }: { before: string; after: string }) {
+  function handleOpenCompare({ before, after }: { before: string; after: string }) {
     router.push({ page: "compare", before, after });
   }
 
-  function openLogs({ traceId, spanId }: { traceId: string; spanId?: string }) {
+  function handleOpenLogs({ traceId, spanId }: { traceId: string; spanId?: string }) {
     router.push({ page: "logs", traceId, spanId });
   }
 
-  function openMetric(metric: Metric) {
+  function handleOpenMetric(metric: Metric) {
     router.push({ page: "series", metric });
   }
 
   switch (route.page) {
     case "traces":
-      return <TracesPage onOpenTrace={openTrace} onOpenCompare={openCompare} />;
+      return <TracesPage onOpenTrace={handleOpenTrace} onOpenCompare={handleOpenCompare} />;
     case "trace":
       return (
         <TracePage
           traceId={route.traceId}
           spanId={route.spanId}
-          onOpenTrace={openTrace}
-          onOpenCompare={openCompare}
-          onOpenLogs={openLogs}
+          onOpenTrace={handleOpenTrace}
+          onOpenCompare={handleOpenCompare}
+          onOpenLogs={handleOpenLogs}
         />
       );
     case "compare":
-      return <TraceComparePage before={route.before} after={route.after} onOpenTrace={openTrace} />;
+      return (
+        <TraceComparePage before={route.before} after={route.after} onOpenTrace={handleOpenTrace} />
+      );
     case "metrics":
-      return <MetricsPage onOpenMetric={openMetric} />;
+      return <MetricsPage onOpenMetric={handleOpenMetric} />;
     case "series":
-      return <SeriesPage metric={route.metric} onOpenTrace={openTrace} />;
+      return <SeriesPage metric={route.metric} onOpenTrace={handleOpenTrace} />;
     case "logs":
       return (
         <LogsPage
           traceId={route.traceId}
           spanId={route.spanId}
-          onOpenTrace={openTrace}
+          onOpenTrace={handleOpenTrace}
           onTraceChange={(traceId) => router.replace({ page: "logs", traceId })}
         />
       );

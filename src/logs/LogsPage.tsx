@@ -1,6 +1,6 @@
 import type { ScrollBoxRenderable } from "@opentui/core";
 import { usePrefetchQuery, useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { use, useDeferredValue, useRef, useState } from "react";
+import { useDeferredValue, useRef, useState } from "react";
 
 import { useConnection } from "#query/ConnectionContext.ts";
 import { useQueryData } from "#query/useQueryData.ts";
@@ -11,7 +11,7 @@ import { HistogramErrorBoundary } from "#ui/histogram/HistogramErrorBoundary.tsx
 import { formatTimeRange } from "#ui/histogram/timeColumns.ts";
 import { canFitHistogram, TimeHistogram } from "#ui/histogram/TimeHistogram.tsx";
 import { useTimeRange } from "#ui/histogram/useTimeRange.ts";
-import { BackContext, BackKey } from "#ui/keys/BackKey.tsx";
+import { BackKey, useCanGoBack } from "#ui/keys/BackKey.tsx";
 import { CopyKey } from "#ui/keys/Clipboard.tsx";
 import { Key, KeyHints } from "#ui/keys/KeyHints.tsx";
 import { PaddedBox } from "#ui/PaddedBox.tsx";
@@ -49,7 +49,7 @@ interface LogsPageProps {
 }
 
 export function LogsPage({ traceId, spanId, onOpenTrace, onTraceChange }: LogsPageProps) {
-  const canGoBack = isDefined(use(BackContext));
+  const canGoBack = useCanGoBack();
   const connection = useConnection();
   const { height = 0 } = useAvailableSize();
   const search = useSearchField();
@@ -198,7 +198,7 @@ export function LogsPage({ traceId, spanId, onOpenTrace, onTraceChange }: LogsPa
           description="lower the minimum severity"
           onPress={() => setMinSeverity((ms) => cycle(MIN_SEVERITIES, ms, -1))}
         />
-        {isDefined(selected) && <ScrollKeys target={detailsRef} />}
+        {isDefined(selected) && <ScrollKeys scrollRef={detailsRef} />}
       </KeyHints>
     </box>
   );

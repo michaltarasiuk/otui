@@ -162,7 +162,7 @@ export function SeriesPage({ metric, onOpenTrace }: SeriesPageProps) {
                 description="widen the chart window"
                 onPress={() => setWindowMs((wm) => cycle(CHART_WINDOWS_MS, wm, -1))}
               />
-              <ScrollKeys target={detailsRef} />
+              <ScrollKeys scrollRef={detailsRef} />
             </>
           )}
         </KeyHints>

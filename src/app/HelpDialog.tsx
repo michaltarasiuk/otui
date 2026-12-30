@@ -63,7 +63,7 @@ export function HelpDialog({ entries, onClose }: HelpDialogProps) {
           close
         </Key>
         <Key name="?" onPress={() => onClose()} />
-        <ScrollKeys target={scrollRef} />
+        <ScrollKeys scrollRef={scrollRef} />
       </box>
     </Dialog>
   );

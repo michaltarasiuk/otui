@@ -261,7 +261,7 @@ export function TracePage({
                   <CopyKey name="shift+y" text={traceId} description="copy the trace's ID" />
                 </>
               )}
-              <ScrollKeys target={detailsRef} />
+              <ScrollKeys scrollRef={detailsRef} />
             </>
           )}
           {regions.active === "links" && (

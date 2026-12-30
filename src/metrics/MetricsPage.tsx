@@ -88,7 +88,7 @@ export function MetricsPage({ onOpenMetric }: MetricsPageProps) {
         <Key name="shift+o" onPress={() => setSort((s) => ({ ...s, descending: !s.descending }))}>
           reverse
         </Key>
-        {isDefined(selected) && <ScrollKeys target={detailsRef} />}
+        {isDefined(selected) && <ScrollKeys scrollRef={detailsRef} />}
       </KeyHints>
     </box>
   );

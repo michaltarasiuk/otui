@@ -14,7 +14,7 @@ import { ConsoleKey } from "./ConsoleKey.tsx";
 import { getHelpEntries, type HelpEntry, HelpDialog } from "./HelpDialog.tsx";
 import { PageOutlet } from "./PageOutlet.tsx";
 import { type AppRegion, RegionKeys } from "./RegionKeys.tsx";
-import { useRouter } from "./router.ts";
+import { useAppRouter } from "./router.ts";
 import { TabBar, TabKeys, TABS_WIDTH } from "./TabBar.tsx";
 
 const TAB_BAR_HEIGHT = 1;
@@ -30,7 +30,7 @@ export function Shell({ status, onClear }: ShellProps) {
   const keymap = useKeymap();
   const { width, height } = useTerminalSize();
   const { unmark } = useTraceMark();
-  const { entries, tab, router, selectTab, reset } = useRouter();
+  const { entries, tab, router, selectTab, reset } = useAppRouter();
   const [region, setRegion] = useState<AppRegion>("tabs");
   const [helpEntries, setHelpEntries] = useState<HelpEntry[]>();
   const [clearCount, setClearCount] = useState(0);

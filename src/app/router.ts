@@ -56,7 +56,7 @@ function moveTabToFront(entries: Entries, tab: Tab): Entries {
   return [current, ...rest, ...entries.filter((entry) => getTab(entry) !== tab)];
 }
 
-export function useRouter() {
+export function useAppRouter() {
   const [entries, setEntries] = useState(INITIAL_ENTRIES);
   const nextKeyRef = useRef(INITIAL_ENTRIES.length);
 

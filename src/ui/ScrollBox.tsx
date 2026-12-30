@@ -4,23 +4,23 @@ import { Key } from "./keys/KeyHints.tsx";
 import { PaddedBox } from "./PaddedBox.tsx";
 
 interface ScrollKeysProps {
-  target: React.RefObject<ScrollBoxRenderable | null>;
+  scrollRef: React.RefObject<ScrollBoxRenderable | null>;
 }
 
-export function ScrollKeys({ target }: ScrollKeysProps) {
+export function ScrollKeys({ scrollRef }: ScrollKeysProps) {
   return (
     <>
       <Key
         name="ctrl+d"
         description="scroll down"
-        onPress={() => target.current?.scrollBy(0.5, "viewport")}
+        onPress={() => scrollRef.current?.scrollBy(0.5, "viewport")}
       >
         scroll
       </Key>
       <Key
         name="ctrl+u"
         description="scroll up"
-        onPress={() => target.current?.scrollBy(-0.5, "viewport")}
+        onPress={() => scrollRef.current?.scrollBy(-0.5, "viewport")}
       />
     </>
   );
