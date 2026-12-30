@@ -9,10 +9,9 @@ import { TracesPage } from "#traces/TracesPage.tsx";
 import { QueryErrorBoundary } from "#ui/QueryErrorBoundary.tsx";
 import { CanGoBackContext, type Route } from "#ui/router.tsx";
 import { assertNever } from "#utils/error.ts";
-import { isDefined } from "#utils/isDefined.ts";
 
 import { PageError, PageLoading } from "./PageFallback.tsx";
-import { getCurrentEntry, type PageName, type RouterState } from "./router.ts";
+import type { Entry, PageName } from "./router.ts";
 
 const ERROR_TEXTS: Record<PageName, string> = {
   traces: "Failed to load traces",
@@ -24,19 +23,18 @@ const ERROR_TEXTS: Record<PageName, string> = {
 };
 
 interface PageOutletProps {
-  state: RouterState;
+  entries: Entry[];
 }
 
-export function PageOutlet({ state: latestState }: PageOutletProps) {
-  const state = useDeferredValue(latestState);
-  const current = getCurrentEntry(state);
+export function PageOutlet({ entries: latestEntries }: PageOutletProps) {
+  const entries = useDeferredValue(latestEntries);
 
   return (
     <box flexGrow={1}>
       <Suspense fallback={<PageLoading />}>
-        {state.entries.map((entry) => (
-          <Activity key={entry.key} mode={entry === current ? "visible" : "hidden"}>
-            <CanGoBackContext value={isDefined(entry.returnTo)}>
+        {entries.map((entry, i) => (
+          <Activity key={entry.key} mode={i === 0 ? "visible" : "hidden"}>
+            <CanGoBackContext value={entry.canGoBack}>
               <QueryErrorBoundary fallback={<PageError text={ERROR_TEXTS[entry.route.page]} />}>
                 <Page route={entry.route} />
               </QueryErrorBoundary>

@@ -31,9 +31,7 @@ export function Shell({ status, onClear }: ShellProps) {
   const keymap = useKeymap();
   const { width, height } = useTerminalSize();
   const { unmark } = useTraceMark();
-  const appRouter = useAppRouter();
-  const { state, router } = appRouter;
-  const { tab } = state;
+  const { entries, tab, router, selectTab, reset } = useAppRouter();
   const [region, setRegion] = useState<AppRegion>("tabs");
   const [helpEntries, setHelpEntries] = useState<HelpEntry[]>();
   const [clearCount, setClearCount] = useState(0);
@@ -45,7 +43,7 @@ export function Shell({ status, onClear }: ShellProps) {
       console.error("Failed to clear telemetry", error);
       return;
     }
-    appRouter.reset();
+    reset();
     unmark();
     setClearCount((cc) => cc + 1);
     await queryClient.resetQueries();
@@ -53,7 +51,7 @@ export function Shell({ status, onClear }: ShellProps) {
 
   const appKeys = (
     <>
-      {region === "tabs" && <TabKeys active={tab} onSelect={(next) => appRouter.selectTab(next)} />}
+      {region === "tabs" && <TabKeys active={tab} onSelect={(next) => selectTab(next)} />}
       <PauseKey />
       <RegionKeys region={region} onChange={(next) => setRegion(next)} />
       <Key name="?" global onPress={() => setHelpEntries(getHelpEntries(keymap))}>
@@ -84,7 +82,7 @@ export function Shell({ status, onClear }: ShellProps) {
             focused={region === "tabs"}
             onSelect={(next) => {
               setRegion("tabs");
-              appRouter.selectTab(next);
+              selectTab(next);
             }}
           />
           <AvailableSizeContext
@@ -97,7 +95,7 @@ export function Shell({ status, onClear }: ShellProps) {
           <AppKeysContext value={appKeys}>
             <RouterContext value={router}>
               <AvailableSizeContext value={{ width, height: height - TAB_BAR_HEIGHT }}>
-                <PageOutlet state={state} />
+                <PageOutlet entries={entries} />
               </AvailableSizeContext>
             </RouterContext>
           </AppKeysContext>

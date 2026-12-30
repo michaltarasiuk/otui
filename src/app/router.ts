@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import type { Metric } from "#metrics/metric.ts";
 import type { Router } from "#ui/router.tsx";
@@ -31,94 +31,60 @@ const PAGE_TABS: Record<PageName, Tab> = {
   logs: "logs",
 };
 
-interface Entry {
+export interface Entry {
   key: number;
   route: AppRoute;
-  returnTo?: Tab;
+  canGoBack: boolean;
 }
 
-export interface RouterState {
-  tab: Tab;
-  entries: Entry[];
-  nextKey: number;
-}
+type Entries = [current: Entry, ...rest: Entry[]];
 
-const INITIAL_ENTRIES: Entry[] = [
-  { key: 0, route: { page: "traces" } },
-  { key: 1, route: { page: "metrics" } },
-  { key: 2, route: { page: "logs" } },
+const INITIAL_ENTRIES: Entries = [
+  { key: 0, route: { page: "traces" }, canGoBack: false },
+  { key: 1, route: { page: "metrics" }, canGoBack: false },
+  { key: 2, route: { page: "logs" }, canGoBack: false },
 ];
 
-const INITIAL_STATE: RouterState = { tab: "traces", entries: INITIAL_ENTRIES, nextKey: 3 };
-
-export function getCurrentEntry({ tab, entries }: RouterState) {
-  return entries.findLast(({ route }) => PAGE_TABS[route.page] === tab);
+function getTab({ route }: Entry) {
+  return PAGE_TABS[route.page];
 }
 
-function push({ tab, entries, nextKey }: RouterState, route: AppRoute): RouterState {
-  return {
-    tab: PAGE_TABS[route.page],
-    entries: [...entries, { key: nextKey, route, returnTo: tab }],
-    nextKey: nextKey + 1,
-  };
-}
-
-function replace(state: RouterState, route: AppRoute): RouterState {
-  const current = getCurrentEntry(state);
-  return {
-    ...state,
-    entries: state.entries.map((entry) => (entry === current ? { ...entry, route } : entry)),
-  };
-}
-
-function back(state: RouterState): RouterState {
-  const current = getCurrentEntry(state);
-  if (!isDefined(current?.returnTo)) {
-    return state;
+function moveTabToFront(entries: Entries, tab: Tab): Entries {
+  const [current, ...rest] = entries.filter((entry) => getTab(entry) === tab);
+  if (!isDefined(current) || current === entries[0]) {
+    return entries;
   }
-  return {
-    ...state,
-    tab: current.returnTo,
-    entries: state.entries.filter((entry) => entry !== current),
-  };
-}
-
-function selectTab(state: RouterState, tab: Tab): RouterState {
-  if (tab === state.tab) {
-    return state;
-  }
-  return {
-    ...state,
-    tab,
-    entries: state.entries.map((entry) =>
-      isDefined(entry.returnTo) ? { ...entry, returnTo: PAGE_TABS[entry.route.page] } : entry,
-    ),
-  };
+  return [current, ...rest, ...entries.filter((entry) => getTab(entry) !== tab)];
 }
 
 export function useAppRouter() {
-  const [state, setState] = useState(INITIAL_STATE);
+  const [entries, setEntries] = useState(INITIAL_ENTRIES);
+  const nextKey = useRef(INITIAL_ENTRIES.length);
 
-  const router: Router = {
-    push(route) {
-      setState((s) => push(s, route));
-    },
-    replace(route) {
-      setState((s) => replace(s, route));
-    },
-    back() {
-      setState((s) => back(s));
-    },
-  };
+  function push(route: AppRoute) {
+    const key = nextKey.current++;
+    setEntries((e) => [{ key, route, canGoBack: true }, ...e]);
+  }
 
-  return {
-    state,
-    router,
-    selectTab(tab: Tab) {
-      setState((s) => selectTab(s, tab));
-    },
-    reset() {
-      setState((s) => ({ ...s, entries: INITIAL_ENTRIES }));
-    },
-  };
+  function replace(route: AppRoute) {
+    setEntries(([current, ...rest]) => [{ ...current, route }, ...rest]);
+  }
+
+  function back() {
+    setEntries((e) => {
+      const [current, prev, ...rest] = e;
+      return current.canGoBack && isDefined(prev) ? [prev, ...rest] : e;
+    });
+  }
+
+  function selectTab(tab: Tab) {
+    setEntries((e) => moveTabToFront(e, tab));
+  }
+
+  function reset() {
+    setEntries((e) => moveTabToFront(INITIAL_ENTRIES, getTab(e[0])));
+  }
+
+  const router: Router = { push, replace, back };
+  return { entries, tab: getTab(entries[0]), router, selectTab, reset };
 }
