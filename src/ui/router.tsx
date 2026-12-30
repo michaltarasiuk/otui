@@ -6,10 +6,6 @@ export interface RouteRegistry {}
 
 export type Route = RouteRegistry["route"];
 
-type PageName = Route["page"];
-
-type RouteOf<T extends PageName> = Extract<Route, { page: T }>;
-
 export interface Router {
   push: (route: Route) => void;
   replace: (route: Route) => void;
@@ -26,34 +22,8 @@ export function useRouter() {
   return router;
 }
 
-interface Page {
-  route: Route;
-  canGoBack: boolean;
-}
-
-export const PageContext = createContext<Page | undefined>(undefined);
-
-function usePage() {
-  const page = use(PageContext);
-  if (!isDefined(page)) {
-    throw new Error("Route hooks must be used within a page");
-  }
-  return page;
-}
-
-function isRouteOf<T extends PageName>(route: Route, name: T): route is RouteOf<T> {
-  return route.page === name;
-}
-
-export function useRoute<T extends PageName>(name: T) {
-  const { route } = usePage();
-  const { page } = route;
-  if (!isRouteOf(route, name)) {
-    throw new Error(`Expected the ${name} page, but the page is ${page}`);
-  }
-  return route;
-}
+export const CanGoBackContext = createContext(false);
 
 export function useCanGoBack() {
-  return usePage().canGoBack;
+  return use(CanGoBackContext);
 }

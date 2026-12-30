@@ -10,7 +10,7 @@ import { Region, RegionsContext, useRegions } from "#ui/keys/Region.tsx";
 import { PaddedBox } from "#ui/PaddedBox.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
-import { useRoute, useRouter } from "#ui/router.tsx";
+import { useRouter } from "#ui/router.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
 import { Search } from "#ui/search/Search.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
@@ -36,8 +36,12 @@ import { TraceHeader } from "./TraceHeader.tsx";
 import { useTraceMark } from "./TraceMarkContext.tsx";
 import { spanContentOptions, spanMatchesOptions, spansOptions } from "./traceQueries.ts";
 
-export function TracePage() {
-  const { traceId, spanId } = useRoute("trace");
+interface TracePageProps {
+  traceId: string;
+  spanId?: string;
+}
+
+export function TracePage({ traceId, spanId }: TracePageProps) {
   const router = useRouter();
   const connection = useConnection();
   const { marked, mark, unmark } = useTraceMark();

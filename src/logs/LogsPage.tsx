@@ -17,7 +17,7 @@ import { Key, KeyHints } from "#ui/keys/KeyHints.tsx";
 import { PaddedBox } from "#ui/PaddedBox.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
-import { useCanGoBack, useRoute, useRouter } from "#ui/router.tsx";
+import { useCanGoBack, useRouter } from "#ui/router.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
 import { Search } from "#ui/search/Search.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
@@ -42,8 +42,12 @@ function isError(log: Log) {
   return isErrorLevel(log.severity);
 }
 
-export function LogsPage() {
-  const { traceId, spanId } = useRoute("logs");
+interface LogsPageProps {
+  traceId?: string;
+  spanId?: string;
+}
+
+export function LogsPage({ traceId, spanId }: LogsPageProps) {
   const router = useRouter();
   const canGoBack = useCanGoBack();
   const connection = useConnection();

@@ -9,7 +9,7 @@ import { Region, RegionsContext, useRegions } from "#ui/keys/Region.tsx";
 import { PaddedBox } from "#ui/PaddedBox.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
-import { useRoute, useRouter } from "#ui/router.tsx";
+import { useRouter } from "#ui/router.tsx";
 import { SplitPane } from "#ui/SplitPane.tsx";
 import { useTable } from "#ui/table/useTable.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -27,8 +27,12 @@ import { SpanDiffTable } from "./SpanDiffTable.tsx";
 import { TraceCompareHeader } from "./TraceCompareHeader.tsx";
 import { spansOptions } from "./traceQueries.ts";
 
-export function TraceComparePage() {
-  const { before, after } = useRoute("compare");
+interface TraceComparePageProps {
+  before: string;
+  after: string;
+}
+
+export function TraceComparePage({ before, after }: TraceComparePageProps) {
   const router = useRouter();
   const connection = useConnection();
   const [isReversed, setIsReversed] = useState(false);

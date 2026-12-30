@@ -10,7 +10,7 @@ import { PaddedBox } from "#ui/PaddedBox.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
 import { QueryErrorBoundary } from "#ui/QueryErrorBoundary.tsx";
-import { useRoute, useRouter } from "#ui/router.tsx";
+import { useRouter } from "#ui/router.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
 import { SplitPane } from "#ui/SplitPane.tsx";
 import { useTable } from "#ui/table/useTable.ts";
@@ -21,6 +21,7 @@ import { cycle } from "#utils/list.ts";
 import { MINUTE_MS } from "#utils/time.ts";
 
 import { ExemplarList } from "./ExemplarList.tsx";
+import type { Metric } from "./metric.ts";
 import { MetricHeader } from "./MetricHeader.tsx";
 import { seriesOptions, exemplarsOptions } from "./metricQueries.ts";
 import { getAttributeColumns, getSeriesLabel, sortByColumns } from "./seriesColumns.ts";
@@ -29,8 +30,11 @@ import { SeriesTable } from "./SeriesTable.tsx";
 
 const CHART_WINDOWS_MS = [undefined, 15 * MINUTE_MS, 5 * MINUTE_MS, MINUTE_MS] as const;
 
-export function SeriesPage() {
-  const { metric } = useRoute("series");
+interface SeriesPageProps {
+  metric: Metric;
+}
+
+export function SeriesPage({ metric }: SeriesPageProps) {
   const router = useRouter();
   const connection = useConnection();
   const [windowMs, setWindowMs] = useState<(typeof CHART_WINDOWS_MS)[number]>();

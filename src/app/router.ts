@@ -34,82 +34,52 @@ const PAGE_TABS: Record<PageName, Tab> = {
 interface Entry {
   key: number;
   route: AppRoute;
-  returnTo: Tab | undefined;
+  returnTo?: Tab;
 }
-
-interface History {
-  past: Entry[];
-  current: Entry;
-}
-
-type Histories = Record<Tab, History>;
 
 export interface RouterState {
   tab: Tab;
-  histories: Histories;
+  entries: Entry[];
   nextKey: number;
 }
 
-function createHistory(tab: Tab, key: number): History {
-  return { past: [], current: { key, route: { page: tab }, returnTo: undefined } };
+const INITIAL_ENTRIES: Entry[] = [
+  { key: 0, route: { page: "traces" } },
+  { key: 1, route: { page: "metrics" } },
+  { key: 2, route: { page: "logs" } },
+];
+
+const INITIAL_STATE: RouterState = { tab: "traces", entries: INITIAL_ENTRIES, nextKey: 3 };
+
+export function getCurrentEntry({ tab, entries }: RouterState) {
+  return entries.findLast(({ route }) => PAGE_TABS[route.page] === tab);
 }
 
-const INITIAL_HISTORIES: Histories = {
-  traces: createHistory("traces", 0),
-  metrics: createHistory("metrics", 1),
-  logs: createHistory("logs", 2),
-};
-
-const INITIAL_STATE: RouterState = { tab: "traces", histories: INITIAL_HISTORIES, nextKey: 3 };
-
-export function getCurrentEntry({ tab, histories }: RouterState) {
-  return histories[tab].current;
-}
-
-export function getAllEntries({ histories }: RouterState) {
-  return [histories.traces, histories.metrics, histories.logs].flatMap(({ past, current }) =>
-    [...past, current].map((entry, i) => ({ entry, canGoBack: i > 0 })),
-  );
-}
-
-function push(state: RouterState, route: AppRoute): RouterState {
-  const tab = PAGE_TABS[route.page];
-  const { past, current } = state.histories[tab];
-  const entry = { key: state.nextKey, route, returnTo: tab === state.tab ? undefined : state.tab };
+function push({ tab, entries, nextKey }: RouterState, route: AppRoute): RouterState {
   return {
-    tab,
-    histories: { ...state.histories, [tab]: { past: [...past, current], current: entry } },
-    nextKey: state.nextKey + 1,
+    tab: PAGE_TABS[route.page],
+    entries: [...entries, { key: nextKey, route, returnTo: tab }],
+    nextKey: nextKey + 1,
   };
 }
 
 function replace(state: RouterState, route: AppRoute): RouterState {
-  const { tab, histories } = state;
-  const history = histories[tab];
+  const current = getCurrentEntry(state);
   return {
     ...state,
-    histories: { ...histories, [tab]: { ...history, current: { ...history.current, route } } },
+    entries: state.entries.map((entry) => (entry === current ? { ...entry, route } : entry)),
   };
 }
 
 function back(state: RouterState): RouterState {
-  const { tab, histories } = state;
-  const { past, current } = histories[tab];
-  const prev = past.at(-1);
-  if (!isDefined(prev)) {
+  const current = getCurrentEntry(state);
+  if (!isDefined(current?.returnTo)) {
     return state;
   }
   return {
     ...state,
-    tab: current.returnTo ?? tab,
-    histories: { ...histories, [tab]: { past: past.slice(0, -1), current: prev } },
-  };
-}
-
-function clearReturnTo({ past, current }: History): History {
-  return {
-    past: past.map((entry) => ({ ...entry, returnTo: undefined })),
-    current: { ...current, returnTo: undefined },
+    tab: current.returnTo,
+    entries: state.entries.filter((entry) => entry !== current),
   };
 }
 
@@ -117,15 +87,12 @@ function selectTab(state: RouterState, tab: Tab): RouterState {
   if (tab === state.tab) {
     return state;
   }
-  const { traces, metrics, logs } = state.histories;
   return {
     ...state,
     tab,
-    histories: {
-      traces: clearReturnTo(traces),
-      metrics: clearReturnTo(metrics),
-      logs: clearReturnTo(logs),
-    },
+    entries: state.entries.map((entry) =>
+      isDefined(entry.returnTo) ? { ...entry, returnTo: PAGE_TABS[entry.route.page] } : entry,
+    ),
   };
 }
 
@@ -151,7 +118,7 @@ export function useAppRouter() {
       setState((s) => selectTab(s, tab));
     },
     reset() {
-      setState((s) => ({ ...s, histories: INITIAL_HISTORIES }));
+      setState((s) => ({ ...s, entries: INITIAL_ENTRIES }));
     },
   };
 }
