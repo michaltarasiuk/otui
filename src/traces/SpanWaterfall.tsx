@@ -1,9 +1,10 @@
 import { createServiceColumn } from "#ui/ServiceName.tsx";
-import { Cell, type Column, MutedText, Table } from "#ui/table/Table.tsx";
+import { Cell, CellText, type Column, Table, TreeCell } from "#ui/table/Table.tsx";
 import type { TableState } from "#ui/table/useTable.ts";
 import { THEME } from "#ui/theme.ts";
-import { formatDuration } from "#utils/format.ts";
+import { formatDuration, formatInteger } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
+import { toOneLine } from "#utils/text.ts";
 
 import type { Span } from "./span.ts";
 import { WaterfallBar, WaterfallScale } from "./WaterfallBar.tsx";
@@ -46,11 +47,10 @@ export function SpanWaterfall({
       cell(span) {
         const hiddenCount = hiddenCounts.get(span.span_id);
         return (
-          <Cell color={getNameColor(span, highlightedSpanIds)}>
-            {"  ".repeat(span.depth)}
-            {span.name}
-            {isDefined(hiddenCount) && <MutedText> +{hiddenCount}</MutedText>}
-          </Cell>
+          <TreeCell depth={span.depth} color={getNameColor(span, highlightedSpanIds)}>
+            {toOneLine(span.name)}
+            {isDefined(hiddenCount) && <CellText muted> +{formatInteger(hiddenCount)}</CellText>}
+          </TreeCell>
         );
       },
     },

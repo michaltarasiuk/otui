@@ -7,8 +7,8 @@ import { BackKey } from "#ui/keys/BackKey.tsx";
 import { CopyKey } from "#ui/keys/Clipboard.tsx";
 import { Key, KeyHints } from "#ui/keys/KeyHints.tsx";
 import { Region, RegionsContext, useRegions } from "#ui/keys/Region.tsx";
+import { PaddedBox } from "#ui/PaddedBox.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
-import { PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
 import { useRoute, useRouter } from "#ui/router.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
@@ -134,7 +134,7 @@ export function TracePage() {
             <Placeholder text="This trace is no longer stored" />
           ) : (
             <>
-              <PageHeader>
+              <PaddedBox>
                 <TraceHeader
                   traceId={traceId}
                   root={root}
@@ -142,7 +142,7 @@ export function TracePage() {
                   matchCount={matchedSpanIds?.size}
                   durationMs={durationMs}
                 />
-              </PageHeader>
+              </PaddedBox>
               <SplitPane>
                 <Region name="spans">
                   <SpanWaterfall

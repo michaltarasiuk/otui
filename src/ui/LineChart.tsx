@@ -1,6 +1,6 @@
 import type { ColorInput } from "@opentui/core";
 
-import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
+import { LabeledRow, useRowWidths } from "#ui/LabeledRow.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
@@ -13,8 +13,6 @@ const DOT_BITS = [
   [0x04, 0x20],
   [0x40, 0x80],
 ];
-
-const MIN_LABEL_WIDTH = 9;
 
 interface ChartLine {
   color: ColorInput;
@@ -126,20 +124,6 @@ function groupByColor(row: Cell[]) {
 
 type GetLines = (slotCount: number) => { lines: ChartLine[]; maxGap: number };
 
-function createPlot(width: number, labelWidth: number, includeZero: boolean, getLines: GetLines) {
-  const columns = Math.max(0, width - labelWidth - 1);
-  const { lines, maxGap } = getLines(columns * DOT_COLUMNS);
-  return { labelWidth, columns, lines, maxGap, range: getValueRange(lines, includeZero) };
-}
-
-function getMaxLabelWidth(range: ValueRange | undefined, formatValue: (value: number) => string) {
-  if (!isDefined(range)) {
-    return MIN_LABEL_WIDTH;
-  }
-  const labels = [formatValue(range.high), formatValue(range.low)];
-  return Math.max(MIN_LABEL_WIDTH, ...labels.map((label) => Bun.stringWidth(label)));
-}
-
 interface LineChartProps {
   height: number;
   includeZero: boolean;
@@ -157,68 +141,41 @@ export function LineChart({
   formatValue,
   getLines,
 }: LineChartProps) {
-  const { width } = useAvailableSize();
+  const { content: columns } = useRowWidths();
+  const { lines, maxGap } = getLines(columns * DOT_COLUMNS);
+  const range = getValueRange(lines, includeZero);
 
-  const narrowPlot = createPlot(width, MIN_LABEL_WIDTH, includeZero, getLines);
-  const labelWidth = getMaxLabelWidth(narrowPlot.range, formatValue);
-  const plot =
-    labelWidth === MIN_LABEL_WIDTH
-      ? narrowPlot
-      : createPlot(width, labelWidth, includeZero, getLines);
-
-  return (
-    <box>
-      <box height={height}>
-        <Plot plot={plot} height={height} formatValue={formatValue} />
-      </box>
-      <box flexDirection="row" justifyContent="space-between" paddingLeft={labelWidth + 1}>
-        <text fg={THEME.textMuted}>{startLabel}</text>
-        <text fg={THEME.textMuted}>{endLabel}</text>
-      </box>
-    </box>
-  );
-}
-
-interface PlotProps {
-  plot: ReturnType<typeof createPlot>;
-  height: number;
-  formatValue: (value: number) => string;
-}
-
-function Plot({ plot, height, formatValue }: PlotProps) {
-  const { labelWidth, columns, lines, maxGap, range } = plot;
-  if (columns === 0) {
-    return null;
-  }
   if (!isDefined(range)) {
     return (
-      <box flexGrow={1} justifyContent="center" alignItems="center">
+      <LabeledRow label="">
         <text fg={THEME.textMuted}>Not enough data points to plot yet</text>
-      </box>
+      </LabeledRow>
     );
   }
 
   const lastRow = height - 1;
-  return drawLines(lines, columns, height, maxGap, range).map((row, i) => (
-    <box key={i} flexDirection="row" gap={1}>
-      <text
-        width={labelWidth}
-        flexShrink={0}
-        fg={THEME.textMuted}
-        textAlign="right"
-        wrapMode="none"
-        truncate
-      >
-        {i === 0 && formatValue(range.high)}
-        {i === lastRow && formatValue(range.low)}
-      </text>
-      <text wrapMode="none">
-        {groupByColor(row).map((part, j) => (
-          <span key={j} fg={part.color ?? THEME.textMuted}>
-            {part.text}
-          </span>
-        ))}
-      </text>
+  return (
+    <box>
+      {drawLines(lines, columns, height, maxGap, range).map((row, i) => (
+        <LabeledRow
+          key={i}
+          label={i === 0 ? formatValue(range.high) : i === lastRow && formatValue(range.low)}
+        >
+          <text wrapMode="none">
+            {groupByColor(row).map((part, j) => (
+              <span key={j} fg={part.color ?? THEME.textMuted}>
+                {part.text}
+              </span>
+            ))}
+          </text>
+        </LabeledRow>
+      ))}
+      <LabeledRow label="">
+        <box flexDirection="row" justifyContent="space-between">
+          <text fg={THEME.textMuted}>{startLabel}</text>
+          <text fg={THEME.textMuted}>{endLabel}</text>
+        </box>
+      </LabeledRow>
     </box>
-  ));
+  );
 }

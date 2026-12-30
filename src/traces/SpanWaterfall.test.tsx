@@ -76,9 +76,8 @@ test("points out a span whose parent never arrived", async () => {
   app.press("end");
   const frame = await app.waitForText("not received");
 
-  expect(frame.lines).toContain(
-    `• service-e consumer 12:00:01.460 +460.0ms 40.0ms parent ${missingParentId} not received`,
-  );
+  expect(frame.lines).toContain("• service-e consumer 12:00:01.460 +460.0ms 40.0ms");
+  expect(frame.lines).toContain(`parent ${missingParentId} not received`);
 });
 
 test("opens a trace whose spans have no kind", async () => {

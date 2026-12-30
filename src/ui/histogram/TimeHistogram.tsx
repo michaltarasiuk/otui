@@ -33,18 +33,18 @@ interface TimeHistogramProps {
 export function TimeHistogram({ title, buckets, newestBucketMs, selected }: TimeHistogramProps) {
   const { width } = useAvailableSize();
 
-  const columnCount = Math.max(0, Math.floor((width - 2) / HISTOGRAM_COLUMN_WIDTH));
+  const columnCount = Math.max(0, Math.floor(width / HISTOGRAM_COLUMN_WIDTH));
   const columns = getTimeColumns(buckets, newestBucketMs, columnCount, selected);
   const hidden = getHiddenSides(buckets, columns);
   const hasErrors = columns.some((column) => column.errorCount > 0);
 
   if (buckets.length === 0 || columns.length === 0) {
-    return <box paddingX={1} />;
+    return null;
   }
 
   return (
-    <box paddingX={1}>
-      <box flexDirection="row" gap={2}>
+    <box>
+      <box height={1} flexDirection="row" flexWrap="wrap" columnGap={2} overflow="hidden">
         <text fg={THEME.textMuted} attributes={TextAttributes.BOLD} flexShrink={0}>
           {title}
         </text>

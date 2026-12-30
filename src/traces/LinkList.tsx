@@ -1,16 +1,17 @@
 import { KeyValueList } from "#ui/KeyValueList.tsx";
+import { LabeledRow } from "#ui/LabeledRow.tsx";
+import { FullWidthBox } from "#ui/PaddedBox.tsx";
 import { Section } from "#ui/Section.tsx";
-import { Cell, type Column, TableRow } from "#ui/table/Table.tsx";
+import { Cell, CellText, type Column, TableRow } from "#ui/table/Table.tsx";
 import type { TableState } from "#ui/table/useTable.ts";
 
 import type { Span, SpanLink } from "./span.ts";
 
-function getLinkLabel(link: SpanLink, traceId: string) {
-  const ids = `${link.trace_id} ${link.span_id}`;
-  if (link.trace_id === traceId) {
-    return `${ids} (this trace)`;
+function getLinkedSpanLabel({ trace_id, span_id, is_trace_stored }: SpanLink, traceId: string) {
+  if (trace_id === traceId) {
+    return `${span_id} (this trace)`;
   }
-  return link.is_trace_stored ? ids : `${ids} (not stored)`;
+  return is_trace_stored ? span_id : `${span_id} (not stored)`;
 }
 
 export function getLinkKey(link: SpanLink) {
@@ -42,12 +43,10 @@ export function LinkList({ traceId, table }: LinkListProps) {
       cell(link) {
         return (
           <>
-            <Cell muted={!link.is_trace_stored}>{getLinkLabel(link, traceId)}</Cell>
-            {link.attributes.length > 0 && (
-              <box paddingLeft={2}>
-                <KeyValueList entries={link.attributes} />
-              </box>
-            )}
+            <LabeledRow label={<CellText muted={!link.is_trace_stored}>{link.trace_id}</CellText>}>
+              <Cell muted={!link.is_trace_stored}>{getLinkedSpanLabel(link, traceId)}</Cell>
+            </LabeledRow>
+            <KeyValueList nested entries={link.attributes} />
           </>
         );
       },
@@ -56,9 +55,11 @@ export function LinkList({ traceId, table }: LinkListProps) {
 
   return (
     <Section title="Links">
-      {table.rows.map((link, i) => (
-        <TableRow key={table.getId(link)} table={table} columns={columns} row={link} index={i} />
-      ))}
+      <FullWidthBox>
+        {table.rows.map((link, i) => (
+          <TableRow key={table.getId(link)} table={table} columns={columns} row={link} index={i} />
+        ))}
+      </FullWidthBox>
     </Section>
   );
 }

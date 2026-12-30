@@ -2,7 +2,8 @@ import { createServiceColumn } from "#ui/ServiceName.tsx";
 import { Cell, type Column, Table } from "#ui/table/Table.tsx";
 import type { TableState } from "#ui/table/useTable.ts";
 import { THEME } from "#ui/theme.ts";
-import { formatDuration, formatTime } from "#utils/format.ts";
+import { formatDuration, formatInteger, formatTime } from "#utils/format.ts";
+import { toOneLine } from "#utils/text.ts";
 
 import type { Trace, TraceSort } from "./trace.ts";
 
@@ -27,7 +28,7 @@ const COLUMNS: Column<Trace>[] = [
     width: { grow: 1, min: 12 },
     hideOrder: 1,
     cell(trace) {
-      return <Cell>{trace.name}</Cell>;
+      return <Cell>{toOneLine(trace.name)}</Cell>;
     },
   },
   {
@@ -37,7 +38,7 @@ const COLUMNS: Column<Trace>[] = [
     align: "right",
     hideOrder: 2,
     cell(trace) {
-      return <Cell muted>{trace.span_count}</Cell>;
+      return <Cell muted>{formatInteger(trace.span_count)}</Cell>;
     },
   },
   {
@@ -47,7 +48,11 @@ const COLUMNS: Column<Trace>[] = [
     align: "right",
     hideOrder: 3,
     cell(trace) {
-      return <Cell color={THEME.textError}>{trace.error_count > 0 && trace.error_count}</Cell>;
+      return (
+        <Cell color={THEME.textError}>
+          {trace.error_count > 0 && formatInteger(trace.error_count)}
+        </Cell>
+      );
     },
   },
   {

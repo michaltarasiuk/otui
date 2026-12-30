@@ -87,14 +87,14 @@ describe("formatSeriesStats", () => {
     });
   });
 
-  test("leaves the rate blank before a cumulative counter's second export", () => {
+  test("shows a dash for the rate before a cumulative counter's second export", () => {
     const series = NumberSeries.parse({
       ...seriesFields,
       stats: { value: 100, min: 100, max: 100, latest_points: [createPoint(10, 100)] },
     });
 
     expect(formatSeriesStats(createMetric("counter", "metric.a", "{request}"), series)).toEqual({
-      Rate: "",
+      Rate: "-",
       Total: "100",
     });
   });
@@ -121,7 +121,7 @@ describe("formatSeriesStats", () => {
     });
   });
 
-  test("leaves percentiles blank when the buckets cannot place them", () => {
+  test("shows a dash for percentiles when the buckets cannot place them", () => {
     const series = HistogramSeries.parse({
       ...seriesFields,
       stats: { count: 5, sum: null, min: null, max: null, bounds: [], bucket_counts: [5] },
@@ -129,10 +129,10 @@ describe("formatSeriesStats", () => {
 
     expect(formatSeriesStats(createMetric("histogram", "metric.a", "ms"), series)).toEqual({
       Count: "5",
-      p50: "",
-      p95: "",
-      p99: "",
-      Max: "",
+      p50: "-",
+      p95: "-",
+      p99: "-",
+      Max: "-",
     });
   });
 });

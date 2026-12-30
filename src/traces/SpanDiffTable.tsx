@@ -1,10 +1,11 @@
-import { DeltaBar, DeltaScale } from "#ui/DeltaBar.tsx";
+import { DELTA_BAR_WIDTH, DeltaBar, DeltaScale } from "#ui/DeltaBar.tsx";
 import { createServiceColumn } from "#ui/ServiceName.tsx";
-import { Cell, type Column, Table } from "#ui/table/Table.tsx";
+import { Cell, type Column, Table, TreeCell } from "#ui/table/Table.tsx";
 import type { TableState } from "#ui/table/useTable.ts";
 import { THEME } from "#ui/theme.ts";
 import { formatDuration, formatSignedDuration } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
+import { toOneLine } from "#utils/text.ts";
 
 import type { Span } from "./span.ts";
 import { getSelfDelta, type SpanDiff } from "./spanDiff.ts";
@@ -33,13 +34,12 @@ export function SpanDiffTable({ table, maxDeltaMs }: SpanDiffTableProps) {
     {
       id: "name",
       header: "Name",
-      width: { grow: 3, min: 12 },
+      width: { grow: 1, min: 20 },
       cell(diff) {
         return (
-          <Cell color={isError(diff) ? THEME.textError : undefined}>
-            {"  ".repeat(diff.depth)}
-            {diff.name}
-          </Cell>
+          <TreeCell depth={diff.depth} color={isError(diff) ? THEME.textError : undefined}>
+            {toOneLine(diff.name)}
+          </TreeCell>
         );
       },
     },
@@ -75,7 +75,7 @@ export function SpanDiffTable({ table, maxDeltaMs }: SpanDiffTableProps) {
     {
       id: "bar",
       header: <DeltaScale maxDeltaMs={maxDeltaMs} />,
-      width: { grow: 2, min: 8 },
+      width: DELTA_BAR_WIDTH,
       hideOrder: 1,
       cell(diff) {
         return <DeltaBar deltaMs={getSelfDelta(diff)} maxDeltaMs={maxDeltaMs} />;

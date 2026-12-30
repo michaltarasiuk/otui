@@ -1,5 +1,5 @@
 import { createServiceColumn } from "#ui/ServiceName.tsx";
-import { Cell, type Column, MutedText, Table } from "#ui/table/Table.tsx";
+import { Cell, CellText, type Column, Table } from "#ui/table/Table.tsx";
 import type { TableState } from "#ui/table/useTable.ts";
 import { formatTime } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -41,7 +41,7 @@ const COLUMNS: Column<Log>[] = [
     cell(log) {
       return (
         <Cell>
-          {isDefined(log.event_name) && <MutedText>{log.event_name} </MutedText>}
+          {isDefined(log.event_name) && <CellText muted>{log.event_name} </CellText>}
           {isDefined(log.body) && toOneLine(log.body)}
         </Cell>
       );

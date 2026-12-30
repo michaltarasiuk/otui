@@ -7,7 +7,7 @@ import { createLogsRequest } from "#testing/fixtures/otlp.ts";
 import { failedTraceId, failedRootSpanId } from "#testing/fixtures/traces.ts";
 
 test("shows the selected log's body, attributes, resource, and scope", async () => {
-  const app = await renderLogList();
+  const app = await renderLogList({ size: { width: 120, height: 45 } });
 
   app.press("end");
   const frame = await app.waitFor((frame) => frame.details.includes("attribute.a value-a"));
@@ -22,7 +22,7 @@ test("shows the selected log's body, attributes, resource, and scope", async () 
     "resource.a value-a",
     "service.name service-c",
     "Scope",
-    "scope-a",
+    "name scope-a",
   ]);
 });
 
@@ -39,7 +39,7 @@ test("lists the scope's attributes under its name", async () => {
 
   const frame = await app.waitForText("Scope");
 
-  expect(frame.details.slice(-3)).toEqual(["Scope", "scope-a", "attribute.s value-s"]);
+  expect(frame.details.slice(-3)).toEqual(["Scope", "name scope-a", "attribute.s value-s"]);
 });
 
 test("pretty-prints a JSON body", async () => {

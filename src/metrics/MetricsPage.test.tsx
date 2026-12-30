@@ -131,7 +131,7 @@ test("summarizes the selected metric's attribute values", async () => {
   const app = await renderMetricList();
 
   app.press("down");
-  const frame = await app.waitFor((frame) => frame.details.includes("scope-c 1.0.0"));
+  const frame = await app.waitFor((frame) => frame.details.includes("name scope-c"));
 
   expect(frame.details).toEqual([
     "metric.b counter",
@@ -142,7 +142,8 @@ test("summarizes the selected metric's attribute values", async () => {
     "Resource",
     "service.name service-b",
     "Scope",
-    "scope-c 1.0.0",
+    "name scope-c",
+    "version 1.0.0",
   ]);
 });
 

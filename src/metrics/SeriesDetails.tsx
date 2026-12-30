@@ -2,6 +2,7 @@ import type { ScrollBoxRenderable } from "@opentui/core";
 
 import { Header } from "#ui/Header.tsx";
 import { AttributesSection, ScopeSection } from "#ui/KeyValueList.tsx";
+import { PaddedBox } from "#ui/PaddedBox.tsx";
 import { ScrollBox } from "#ui/ScrollBox.tsx";
 import { Section } from "#ui/Section.tsx";
 import { Stat } from "#ui/Text.tsx";
@@ -42,7 +43,9 @@ export function SeriesDetails({
 
   return (
     <>
-      <SeriesHeader metric={metric} series={series} label={label} nowMs={nowMs} />
+      <PaddedBox>
+        <SeriesHeader metric={metric} series={series} label={label} nowMs={nowMs} />
+      </PaddedBox>
       <ScrollBox ref={ref}>
         <SeriesChart
           metric={metric}
@@ -61,6 +64,7 @@ export function SeriesDetails({
           </Section>
         )}
         {children}
+
         <AttributesSection title="Attributes" entries={series.attributes} />
         <AttributesSection title="Resource" entries={series.resource_attributes} />
         <ScopeSection

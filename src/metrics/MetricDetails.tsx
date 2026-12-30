@@ -2,8 +2,9 @@ import type { ScrollBoxRenderable } from "@opentui/core";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
 import { useConnection } from "#query/ConnectionContext.ts";
-import type { Attributes } from "#telemetry/attributes.ts";
+import { type Attributes, formatAttributeValue } from "#telemetry/attributes.ts";
 import { AttributesSection, ScopeName } from "#ui/KeyValueList.tsx";
+import { PaddedBox } from "#ui/PaddedBox.tsx";
 import { QueryErrorBoundary } from "#ui/QueryErrorBoundary.tsx";
 import { ScrollBox } from "#ui/ScrollBox.tsx";
 import { Section } from "#ui/Section.tsx";
@@ -11,6 +12,7 @@ import { Paragraph } from "#ui/Text.tsx";
 import { THEME } from "#ui/theme.ts";
 import { formatInteger } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
+import { toOneLine } from "#utils/text.ts";
 
 import { getAttributeValues } from "./attributeValues.ts";
 import type { Metric } from "./metric.ts";
@@ -21,7 +23,10 @@ import type { Series } from "./series.ts";
 const MAX_LISTED_VALUES = 3;
 
 function formatValues(values: string[]) {
-  const listed = values.slice(0, MAX_LISTED_VALUES).join(", ");
+  const listed = values
+    .slice(0, MAX_LISTED_VALUES)
+    .map((value) => toOneLine(formatAttributeValue(value)))
+    .join(", ");
   const hiddenCount = values.length - MAX_LISTED_VALUES;
   return hiddenCount > 0 ? `${listed} and ${formatInteger(hiddenCount)} more` : listed;
 }
@@ -52,7 +57,9 @@ interface MetricDetailsProps {
 export function MetricDetails({ ref, metric }: MetricDetailsProps) {
   return (
     <>
-      <MetricHeader metric={metric} seriesCount={metric.series_count} />
+      <PaddedBox>
+        <MetricHeader metric={metric} seriesCount={metric.series_count} />
+      </PaddedBox>
       <ScrollBox ref={ref}>
         <QueryErrorBoundary fallback={<SeriesError />}>
           <MetricSections metric={metric} />

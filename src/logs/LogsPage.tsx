@@ -14,6 +14,7 @@ import { useTimeRange } from "#ui/histogram/useTimeRange.ts";
 import { BackKey } from "#ui/keys/BackKey.tsx";
 import { CopyKey } from "#ui/keys/Clipboard.tsx";
 import { Key, KeyHints } from "#ui/keys/KeyHints.tsx";
+import { PaddedBox } from "#ui/PaddedBox.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
 import { useCanGoBack, useRoute, useRouter } from "#ui/router.tsx";
@@ -220,11 +221,13 @@ function LogsHistogram({ filters, selected }: LogsHistogramProps) {
   const { buckets, newestBucketMs } = useQueryData(logHistogramOptions(connection, filters));
 
   return (
-    <TimeHistogram
-      title="Logs over time"
-      buckets={buckets}
-      newestBucketMs={newestBucketMs}
-      selected={selected}
-    />
+    <PaddedBox>
+      <TimeHistogram
+        title="Logs over time"
+        buckets={buckets}
+        newestBucketMs={newestBucketMs}
+        selected={selected}
+      />
+    </PaddedBox>
   );
 }

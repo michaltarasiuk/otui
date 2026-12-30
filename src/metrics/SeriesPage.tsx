@@ -6,8 +6,8 @@ import { useConnection } from "#query/ConnectionContext.ts";
 import { BackKey } from "#ui/keys/BackKey.tsx";
 import { Key, KeyHints } from "#ui/keys/KeyHints.tsx";
 import { Region, RegionsContext, useRegions } from "#ui/keys/Region.tsx";
+import { PaddedBox } from "#ui/PaddedBox.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
-import { PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
 import { QueryErrorBoundary } from "#ui/QueryErrorBoundary.tsx";
 import { useRoute, useRouter } from "#ui/router.tsx";
@@ -81,9 +81,9 @@ export function SeriesPage() {
             <Placeholder text="This metric is no longer stored" />
           ) : (
             <>
-              <PageHeader>
+              <PaddedBox>
                 <MetricHeader metric={metric} seriesCount={series.length} />
-              </PageHeader>
+              </PaddedBox>
               <SplitPane>
                 <Region name="series">
                   <SeriesTable

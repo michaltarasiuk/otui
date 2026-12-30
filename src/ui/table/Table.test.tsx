@@ -8,7 +8,7 @@ import { FocusScope } from "#ui/keys/Focus.tsx";
 import { THEME } from "#ui/theme.ts";
 
 import type { Sort } from "./sort.ts";
-import { Cell, type Column, MutedText, Table } from "./Table.tsx";
+import { Cell, CellText, type Column, Table } from "./Table.tsx";
 import { useTable } from "./useTable.ts";
 
 const SCREEN_SIZE = { width: 40, height: 4 };
@@ -32,7 +32,7 @@ const NAME_COLUMN: Column<Row> = {
     return (
       <Cell>
         {row.name}
-        <MutedText> muted</MutedText>
+        <CellText muted> muted</CellText>
       </Cell>
     );
   },
@@ -82,18 +82,18 @@ test("lines cells up under their headers", async () => {
   const frame = await screen.waitForText("operation-c");
 
   expect(frame.text.split("\n").slice(0, 4)).toEqual([
-    " Name                   Count ",
-    " operation-a muted          1 ",
-    " operation-b muted          2 ",
-    " operation-c muted          3 ",
+    " Name                  Count  ",
+    " operation-a muted         1  ",
+    " operation-b muted         2  ",
+    " operation-c muted         3  ",
   ]);
 });
 
 test.each([
-  { width: 24, header: "a b c d" },
-  { width: 23, header: "a b d" },
-  { width: 18, header: "a b d" },
-  { width: 17, header: "b" },
+  { width: 25, header: "a b c d" },
+  { width: 24, header: "a b d" },
+  { width: 19, header: "a b d" },
+  { width: 18, header: "b" },
   { width: 3, header: "b" },
 ])("shows columns $header when $width wide", async ({ width, header }) => {
   const columns = [
@@ -121,7 +121,7 @@ test.each([
 
   expect(frame.lines[0]).toBe(header);
   const arrow = frame.getPosition(sort.descending ? "▾" : "▴");
-  expect(arrow.x).toBe(sort.column === "name" ? 6 : 32);
+  expect(arrow.x).toBe(sort.column === "name" ? 6 : 31);
 });
 
 test("renders a header that is not text as it is", async () => {

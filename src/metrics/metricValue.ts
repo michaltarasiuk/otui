@@ -33,6 +33,7 @@ const MIN_ROUNDED_VALUE = 1000;
 
 const compactFormatter = new Intl.NumberFormat(undefined, {
   notation: "compact",
+  minimumSignificantDigits: 3,
   maximumSignificantDigits: 3,
 });
 const integerFormatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
@@ -71,6 +72,21 @@ export function formatMetricValue(value: number, unit: string): string {
     return `${formatNumber(value)}%`;
   }
   return `${formatNumber(value)} ${unit}`;
+}
+
+function isKnownUnit(unit: string) {
+  return (
+    isDefined(MS_PER_UNIT[unit]) ||
+    isDefined(BYTES_PER_UNIT[unit]) ||
+    EMPTY_UNITS.has(unit) ||
+    bracesUnitRe.test(unit) ||
+    unit === "%"
+  );
+}
+
+export function removeCustomUnit(unit: string) {
+  const baseUnit = unit.endsWith(PER_SECOND) ? unit.slice(0, -PER_SECOND.length) : unit;
+  return isKnownUnit(baseUnit) ? unit : "";
 }
 
 export function formatMetricRate(perSecond: number, unit: string) {

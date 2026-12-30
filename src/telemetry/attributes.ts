@@ -5,3 +5,7 @@ export const Attributes = z
   .nullish()
   .transform((attributes) => attributes ?? []);
 export type Attributes = z.infer<typeof Attributes>;
+
+export function formatAttributeValue(value: string | null) {
+  return value === "" ? '""' : (value ?? "null");
+}

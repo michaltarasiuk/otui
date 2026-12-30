@@ -1,7 +1,7 @@
 import type { ScrollBoxRenderable } from "@opentui/core";
 
-import { AvailableSizeContext, useAvailableSize } from "./AvailableSizeContext.tsx";
 import { Key } from "./keys/KeyHints.tsx";
+import { PaddedBox } from "./PaddedBox.tsx";
 
 interface ScrollKeysProps {
   target: React.RefObject<ScrollBoxRenderable | null>;
@@ -32,19 +32,14 @@ interface ScrollBoxProps {
 }
 
 export function ScrollBox({ ref, children }: ScrollBoxProps) {
-  const { width } = useAvailableSize();
-
   return (
     <scrollbox
       ref={ref}
       flexGrow={1}
       flexBasis={0}
-      scrollbarOptions={{ showArrows: false }}
-      contentOptions={{ paddingRight: 1 }}
+      scrollbarOptions={{ showArrows: false, position: "absolute" }}
     >
-      <AvailableSizeContext value={{ width: width - 2, height: undefined }}>
-        {children}
-      </AvailableSizeContext>
+      <PaddedBox>{children}</PaddedBox>
     </scrollbox>
   );
 }

@@ -64,8 +64,10 @@ export function getSeriesSummary(metric: Metric, { stats }: Series) {
   return metric.type === "counter" ? getCounterSummary(metric, stats) : getValueSummary(stats);
 }
 
+const MISSING_STAT = "-";
+
 function formatStat(value: number | undefined, unit: string) {
-  return isDefined(value) ? formatMetricValue(value, unit) : "";
+  return isDefined(value) ? formatMetricValue(value, unit) : MISSING_STAT;
 }
 
 export function formatSeriesStats(
@@ -73,19 +75,19 @@ export function formatSeriesStats(
   { stats }: Series,
 ): Partial<Record<StatLabel, string>> {
   if (stats.kind === "distribution") {
-    const summary = getDistributionSummary(stats.distribution);
+    const { distribution } = stats;
     return {
-      Count: formatInteger(summary.count),
-      p50: formatStat(summary.p50, metric.unit),
-      p95: formatStat(summary.p95, metric.unit),
-      p99: formatStat(summary.p99, metric.unit),
-      Max: formatStat(summary.max, metric.unit),
+      Count: formatInteger(distribution.count),
+      p50: formatStat(getQuantile(distribution, QUANTILES.p50), metric.unit),
+      p95: formatStat(getQuantile(distribution, QUANTILES.p95), metric.unit),
+      p99: formatStat(getQuantile(distribution, QUANTILES.p99), metric.unit),
+      Max: formatStat(distribution.max, metric.unit),
     };
   }
   if (metric.type === "counter") {
     const { rate_per_second: rate, total } = getCounterSummary(metric, stats);
     return {
-      Rate: isDefined(rate) ? formatMetricRate(rate, metric.unit) : "",
+      Rate: isDefined(rate) ? formatMetricRate(rate, metric.unit) : MISSING_STAT,
       Total: formatStat(total, metric.unit),
     };
   }

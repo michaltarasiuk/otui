@@ -42,7 +42,7 @@ test("opens a counter's series with their rates and totals", async () => {
   const panel = frame.details;
   expect(panel.slice(0, 3)).toEqual(["value-a 12:00:30.000", "rate 10/s total 250", "Rate"]);
   expect(panel[3]).toStartWith("10/s ");
-  expect(panel.slice(-8)).toEqual([
+  expect(panel.slice(-9)).toEqual([
     "0/s",
     "12:00:00.000 now",
     "Attributes",
@@ -50,7 +50,8 @@ test("opens a counter's series with their rates and totals", async () => {
     "Resource",
     "service.name service-b",
     "Scope",
-    "scope-c 1.0.0",
+    "name scope-c",
+    "version 1.0.0",
   ]);
 });
 
@@ -115,11 +116,10 @@ test("shows a histogram's percentiles, buckets, and exemplars", async () => {
   ]);
 
   const panel = frame.details;
-  expect(panel.slice(0, 4)).toEqual([
+  expect(panel.slice(0, 3)).toEqual([
     "no attributes stopped 40s ago · 12:00:20.000",
     "count 10 p50 42.0ms p95 125.0ms p99 145.0ms max 150.0ms",
-    "Percentiles",
-    "• p50 • p95 • p99",
+    "Percentiles • p50 • p95 • p99",
   ]);
   expect(panel.filter((line) => line.includes("■")).map((line) => line.replace(/ ■+/, ""))).toEqual(
     ["≤ 10.0ms 1", "≤ 50.0ms 5", "≤ 100.0ms 3", "> 100.0ms 1"],
@@ -138,7 +138,7 @@ test("shows an exponential histogram's buckets", async () => {
 
   const frame = await app.waitForText("Buckets");
 
-  expect(frame.details[1]).toBe("count 6 p50 1.3 KiB p95 1.9 KiB p99 2.0 KiB max");
+  expect(frame.details[1]).toBe("count 6 p50 1.3 KiB p95 1.9 KiB p99 2.0 KiB max -");
   expect(
     frame.details.filter((line) => line.includes("■")).map((line) => line.replace(/ ■+/, "")),
   ).toEqual(["≤ 1.0 KiB 2", "≤ 2.0 KiB 4"]);
@@ -166,7 +166,7 @@ test("waits for a second export before plotting a counter's rate", async () => {
   app.press("return");
 
   const frame = await app.waitForText("Not enough data points");
-  expect(frame.details.slice(0, 2)).toEqual(["no attributes 12:00:10.000", "rate total 5"]);
+  expect(frame.details.slice(0, 2)).toEqual(["no attributes 12:00:10.000", "rate - total 5"]);
 });
 
 test("lists the scope's attributes under its name", async () => {
@@ -185,7 +185,12 @@ test("lists the scope's attributes under its name", async () => {
   app.press("return");
   const frame = await app.waitFor((frame) => frame.isOnDetails && frame.details.includes("Scope"));
 
-  expect(frame.details.slice(-3)).toEqual(["Scope", "scope-a 1.0.0", "attribute.s value-s"]);
+  expect(frame.details.slice(-4)).toEqual([
+    "Scope",
+    "name scope-a",
+    "version 1.0.0",
+    "attribute.s value-s",
+  ]);
 });
 
 test("goes back to the list with the opened metric still selected", async () => {
@@ -266,10 +271,10 @@ test("opens a delta histogram that exports no buckets", async () => {
 
   app.press("return");
 
-  const frame = await app.waitFor((frame) => frame.lines.includes("none 5"));
+  const frame = await app.waitFor((frame) => frame.lines.includes("none 5 - - - -"));
   expect(frame.details.slice(0, 2)).toEqual([
     "no attributes stopped 40s ago · 12:00:20.000",
-    "count 5 p50 p95 p99 max",
+    "count 5 p50 - p95 - p99 - max -",
   ]);
 });
 
@@ -280,10 +285,10 @@ test("scrolls the series panel down and back up", async () => {
   await app.waitFor((frame) => frame.details.includes("Exemplars") && frame.hasChart);
 
   app.press("ctrl+d");
-  await app.waitFor((frame) => !frame.details.includes("Percentiles"));
+  await app.waitFor((frame) => !frame.details.includes("Percentiles • p50 • p95 • p99"));
 
   app.press("ctrl+u");
-  await app.waitFor((frame) => frame.details.includes("Percentiles"));
+  await app.waitFor((frame) => frame.details.includes("Percentiles • p50 • p95 • p99"));
 });
 
 test("says when an open metric is no longer stored", async () => {
@@ -349,7 +354,7 @@ test("narrows the stats, buckets, and exemplars to the chart window", async () =
   app.press("w");
   const frame = await app.waitFor(
     (frame) =>
-      frame.details.includes("Percentiles · last 1 min") &&
+      frame.details.includes("Percentiles · last 1 min • p50 • p95 • p99") &&
       frame.details.some((line) => line.startsWith("count 5 ")),
   );
 

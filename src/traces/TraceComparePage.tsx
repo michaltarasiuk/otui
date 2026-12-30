@@ -6,8 +6,8 @@ import { BackKey } from "#ui/keys/BackKey.tsx";
 import { CopyKey } from "#ui/keys/Clipboard.tsx";
 import { Key, KeyHints } from "#ui/keys/KeyHints.tsx";
 import { Region, RegionsContext, useRegions } from "#ui/keys/Region.tsx";
+import { PaddedBox } from "#ui/PaddedBox.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
-import { PageHeader } from "#ui/PageHeader.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
 import { useRoute, useRouter } from "#ui/router.tsx";
 import { SplitPane } from "#ui/SplitPane.tsx";
@@ -90,7 +90,7 @@ export function TraceComparePage() {
             <Placeholder text="A compared trace is no longer stored" />
           ) : (
             <>
-              <PageHeader>
+              <PaddedBox>
                 <TraceCompareHeader
                   beforeId={beforeId}
                   afterId={afterId}
@@ -98,7 +98,7 @@ export function TraceComparePage() {
                   beforeSpans={beforeSpans.data}
                   afterSpans={afterSpans.data}
                 />
-              </PageHeader>
+              </PaddedBox>
               <SplitPane>
                 <Region name="spans">
                   {diffs.length === 0 ? (

@@ -11,7 +11,7 @@ import {
 } from "./distribution.ts";
 
 const MAX_BAR_LENGTH = 20;
-const LABEL_AND_COUNT_WIDTH = 24;
+const LABEL_AND_COUNT_WIDTH = 45;
 
 function createDistribution(buckets: Distribution["buckets"]): Distribution {
   return { count: 0, sum: undefined, min: undefined, max: undefined, buckets };
@@ -39,9 +39,9 @@ test("scales each bar to the largest bucket and drops empty buckets at the edges
   );
 
   expect(bars.rows).toEqual([
-    "≤ 50.0ms     ■■■■■                         1",
-    "≤ 100.0ms    ■■■■■■■■■■■■■■■■■■■■          4",
-    "≤ 500.0ms    ■■■■■■■■■■                    2",
+    "≤ 50.0ms                          ■■■■■                         1",
+    "≤ 100.0ms                         ■■■■■■■■■■■■■■■■■■■■          4",
+    "≤ 500.0ms                         ■■■■■■■■■■                    2",
   ]);
 });
 
@@ -52,9 +52,9 @@ test("keeps empty buckets between others and labels the overflow bucket by its l
   );
 
   expect(bars.rows).toEqual([
-    "≤ 10.0ms     ■■■■■■■■■■                    3",
-    "≤ 50.0ms                                   0",
-    "> 50.0ms     ■■■■■■■■■■■■■■■■■■■■          6",
+    "≤ 10.0ms                          ■■■■■■■■■■                    3",
+    "≤ 50.0ms                                                        0",
+    "> 50.0ms                          ■■■■■■■■■■■■■■■■■■■■          6",
   ]);
 });
 
@@ -62,8 +62,8 @@ test("gives a nearly empty bucket at least one mark", async () => {
   const bars = await renderBars(createDistribution(createExplicitBuckets([10], [1, 1000])), "ms");
 
   expect(bars.rows).toEqual([
-    "≤ 10.0ms     ■                             1",
-    "> 10.0ms     ■■■■■■■■■■■■■■■■■■■■      1,000",
+    "≤ 10.0ms                          ■                             1",
+    "> 10.0ms                          ■■■■■■■■■■■■■■■■■■■■      1,000",
   ]);
 });
 

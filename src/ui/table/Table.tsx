@@ -4,6 +4,7 @@ import { createContext, use } from "react";
 
 import { useAvailableSize } from "#ui/AvailableSizeContext.tsx";
 import { useFocus } from "#ui/keys/Focus.tsx";
+import { PAGE_PADDING_LEFT, PAGE_PADDING_RIGHT, PaddedBox } from "#ui/PaddedBox.tsx";
 import type { Sort } from "#ui/table/sort.ts";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -12,7 +13,6 @@ import { TableBody } from "./TableBody.tsx";
 import type { TableState } from "./useTable.ts";
 
 const COLUMN_GAP = 2;
-const ROW_PADDING = 1;
 
 export interface Column<T> {
   id: string;
@@ -28,12 +28,15 @@ function getMinWidth<T>({ width }: Column<T>) {
 }
 
 function getColumnSize<T>({ width }: Column<T>) {
-  return typeof width === "number" ? { width } : { flexGrow: width.grow, flexBasis: 0 };
+  return typeof width === "number"
+    ? { width }
+    : { flexGrow: width.grow, flexBasis: 0, minWidth: width.min };
 }
 
 function canFit<T>(columns: readonly Column<T>[], width: number) {
   const columnsWidth = columns.reduce((acc, column) => acc + getMinWidth(column), 0);
-  return columnsWidth + (columns.length - 1) * COLUMN_GAP + ROW_PADDING * 2 <= width;
+  const gapsWidth = (columns.length - 1) * COLUMN_GAP;
+  return columnsWidth + gapsWidth + PAGE_PADDING_LEFT + PAGE_PADDING_RIGHT <= width;
 }
 
 function fitColumns<T>(columns: readonly Column<T>[], width: number) {
@@ -97,18 +100,21 @@ interface RowProps<T> extends Omit<BoxProps, "children"> {
 }
 
 function Row<T>({ columns, children, ...props }: RowProps<T>) {
+  const firstRightColumn = columns.find(({ align }) => align === "right");
+
   return (
-    <box flexDirection="row" gap={COLUMN_GAP} paddingX={ROW_PADDING} {...props}>
+    <PaddedBox flexDirection="row" gap={COLUMN_GAP} {...props}>
       {columns.map((column) => (
         <box
           key={column.id}
           {...getColumnSize(column)}
+          marginLeft={column === firstRightColumn ? "auto" : undefined}
           alignItems={column.align === "right" ? "flex-end" : "stretch"}
         >
           {children(column)}
         </box>
       ))}
-    </box>
+    </PaddedBox>
   );
 }
 
@@ -166,10 +172,28 @@ export function Cell({ muted = false, color, children }: CellProps) {
   );
 }
 
-interface MutedTextProps {
+const INDENT_WIDTH = 2;
+
+interface TreeCellProps extends CellProps {
+  depth: number;
+}
+
+export function TreeCell({ depth, ...props }: TreeCellProps) {
+  return (
+    <box flexDirection="row">
+      <box width={depth * INDENT_WIDTH} maxWidth="50%" flexShrink={0} />
+      <Cell {...props} />
+    </box>
+  );
+}
+
+interface CellTextProps {
+  muted?: boolean;
   children: React.ReactNode;
 }
 
-export function MutedText({ children }: MutedTextProps) {
-  return <span fg={use(RowColorsContext).muted}>{children}</span>;
+export function CellText({ muted = false, children }: CellTextProps) {
+  const colors = use(RowColorsContext);
+
+  return <span fg={muted ? colors.muted : colors.text}>{children}</span>;
 }

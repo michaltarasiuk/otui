@@ -1,5 +1,7 @@
 import { type ColorInput, TextAttributes } from "@opentui/core";
 
+import { toOneLine } from "#utils/text.ts";
+
 import { Text } from "./Text.tsx";
 import { THEME } from "./theme.ts";
 
@@ -22,11 +24,11 @@ export function Header({ title, titleColor = THEME.text, subtitle, children }: H
           wrapMode="none"
           truncate
         >
-          {title}
+          {toOneLine(title)}
         </text>
         <Text>{subtitle}</Text>
       </box>
-      <box flexDirection="row" gap={2} overflow="hidden">
+      <box height={1} flexDirection="row" flexWrap="wrap" columnGap={2} overflow="hidden">
         {children}
       </box>
     </>

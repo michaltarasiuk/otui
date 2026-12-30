@@ -7,6 +7,7 @@ import { AvailableSizeContext, useTerminalSize } from "#ui/AvailableSizeContext.
 import { FocusScope } from "#ui/keys/Focus.tsx";
 import { AppKeysContext, Key } from "#ui/keys/KeyHints.tsx";
 import { PauseKey } from "#ui/keys/PauseKey.tsx";
+import { PAGE_PADDING_RIGHT } from "#ui/PaddedBox.tsx";
 import { RouterContext } from "#ui/router.tsx";
 import { isDefined } from "#utils/isDefined.ts";
 
@@ -19,7 +20,6 @@ import { TabBar, TabKeys, TABS_WIDTH } from "./TabBar.tsx";
 
 const TAB_BAR_HEIGHT = 1;
 const STATUS_GAP = 2;
-const STATUS_PADDING = 1;
 
 interface ShellProps {
   status: React.ReactNode;
@@ -77,7 +77,7 @@ export function Shell({ status, onClear }: ShellProps) {
           flexDirection="row"
           justifyContent="space-between"
           gap={STATUS_GAP}
-          paddingRight={STATUS_PADDING}
+          paddingRight={PAGE_PADDING_RIGHT}
         >
           <TabBar
             active={tab}
@@ -87,7 +87,9 @@ export function Shell({ status, onClear }: ShellProps) {
               appRouter.selectTab(next);
             }}
           />
-          <AvailableSizeContext value={{ width: width - TABS_WIDTH - STATUS_GAP - STATUS_PADDING }}>
+          <AvailableSizeContext
+            value={{ width: width - TABS_WIDTH - STATUS_GAP - PAGE_PADDING_RIGHT }}
+          >
             {status}
           </AvailableSizeContext>
         </box>

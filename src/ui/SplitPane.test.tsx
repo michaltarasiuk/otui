@@ -40,7 +40,7 @@ test("gives the top only the rows it has and the rest to the details", async () 
 
   const frame = await screen.waitForText("details");
 
-  expect(frame.lines).toEqual(["row 1", "row 2", "─".repeat(20), "details 18"]);
+  expect(frame.lines).toEqual(["row 1", "row 2", "─".repeat(20), "details 20"]);
 });
 
 test("caps the top at half the height when it has more rows", async () => {
@@ -68,5 +68,5 @@ test("keeps the details in a tiny terminal", async () => {
 
   const frame = await screen.waitForText("details");
 
-  expect(frame.lines).toEqual(["row 1", "row 2", "─".repeat(12), "details 10"]);
+  expect(frame.lines).toEqual(["row 1", "row 2", "─".repeat(12), "details 12"]);
 });

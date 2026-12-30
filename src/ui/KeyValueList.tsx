@@ -1,26 +1,22 @@
-import type { Attributes } from "#telemetry/attributes.ts";
+import { type Attributes, formatAttributeValue } from "#telemetry/attributes.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
+import { LabeledRow } from "./LabeledRow.tsx";
 import { Section } from "./Section.tsx";
 import { THEME } from "./theme.ts";
 
+const NESTED_INDENT = "  ";
+
 interface KeyValueListProps {
   entries: Attributes;
+  nested?: boolean;
 }
 
-export function KeyValueList({ entries }: KeyValueListProps) {
-  const maxKeyWidth = Math.max(...entries.map(({ key }) => Bun.stringWidth(key)));
-  const keyWidth = Math.min(32, maxKeyWidth);
-
+export function KeyValueList({ entries, nested = false }: KeyValueListProps) {
   return entries.map(({ key, value }) => (
-    <box key={key} flexDirection="row" gap={2}>
-      <text width={keyWidth} fg={THEME.textMuted} wrapMode="none" truncate>
-        {key}
-      </text>
-      <text flexGrow={1} flexBasis={0} fg={THEME.text}>
-        {value ?? "null"}
-      </text>
-    </box>
+    <LabeledRow key={key} label={nested ? NESTED_INDENT + key : key}>
+      <text fg={THEME.text}>{formatAttributeValue(value)}</text>
+    </LabeledRow>
   ));
 }
 
@@ -65,8 +61,9 @@ interface ScopeNameProps {
 
 export function ScopeName({ name, version }: ScopeNameProps) {
   return (
-    <text fg={THEME.text}>
-      {name} <span fg={THEME.textMuted}>{version}</span>
-    </text>
+    <>
+      <KeyValueList entries={[{ key: "name", value: name }]} />
+      {isDefined(version) && <KeyValueList entries={[{ key: "version", value: version }]} />}
+    </>
   );
 }

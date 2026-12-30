@@ -2,6 +2,7 @@ import { createServiceColumn } from "#ui/ServiceName.tsx";
 import { Cell, type Column, Table } from "#ui/table/Table.tsx";
 import type { TableState } from "#ui/table/useTable.ts";
 import { formatInteger, formatTime } from "#utils/format.ts";
+import { toOneLine } from "#utils/text.ts";
 
 import { type Metric, type MetricSort, getTypeLabel } from "./metric.ts";
 
@@ -25,7 +26,7 @@ const COLUMNS: Column<Metric>[] = [
     header: "Name",
     width: { grow: 1, min: 12 },
     cell(metric) {
-      return <Cell>{metric.name}</Cell>;
+      return <Cell>{toOneLine(metric.name)}</Cell>;
     },
   },
   {

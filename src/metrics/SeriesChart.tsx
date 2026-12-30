@@ -140,8 +140,10 @@ export function SeriesChart({ metric, series, color, firstTime, windowMs }: Seri
     : getChartTitle(metric);
 
   return (
-    <Section title={title}>
-      {series.stats.kind === "distribution" && <PercentileLegend color={color} />}
+    <Section
+      title={title}
+      legend={series.stats.kind === "distribution" && <PercentileLegend color={color} />}
+    >
       <QueryErrorBoundary fallback={<PointsError />}>
         <SeriesPlot
           metric={metric}

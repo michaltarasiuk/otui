@@ -41,7 +41,9 @@ export function HelpDialog({ entries, onClose }: HelpDialogProps) {
     <Dialog title="Keys">
       <scrollbox
         ref={scrollRef}
-        width={keysWidth + descriptionWidth + 3}
+        width={keysWidth + descriptionWidth + 4}
+        marginRight={-1}
+        scrollbarOptions={{ position: "absolute" }}
         height={entries.length}
         flexShrink={1}
       >

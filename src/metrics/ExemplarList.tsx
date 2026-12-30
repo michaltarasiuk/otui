@@ -1,8 +1,10 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 
 import { useConnection } from "#query/ConnectionContext.ts";
+import { LabeledRow } from "#ui/LabeledRow.tsx";
+import { FullWidthBox } from "#ui/PaddedBox.tsx";
 import { Section } from "#ui/Section.tsx";
-import { Cell, type Column, TableRow } from "#ui/table/Table.tsx";
+import { Cell, CellText, type Column, TableRow } from "#ui/table/Table.tsx";
 import type { TableState } from "#ui/table/useTable.ts";
 import { Paragraph } from "#ui/Text.tsx";
 import { THEME } from "#ui/theme.ts";
@@ -11,7 +13,7 @@ import { isDefined } from "#utils/isDefined.ts";
 
 import type { Metric } from "./metric.ts";
 import { exemplarsOptions } from "./metricQueries.ts";
-import { formatMetricValue } from "./metricValue.ts";
+import { formatMetricValue, removeCustomUnit } from "./metricValue.ts";
 import type { Exemplar } from "./series.ts";
 
 function getTraceLabel({ trace_id, span_id, is_trace_stored }: Exemplar) {
@@ -42,45 +44,43 @@ export function ExemplarList({ metric, seriesId, windowMs, table }: ExemplarList
     return null;
   }
 
+  const unit = removeCustomUnit(metric.unit);
   const columns: Column<Exemplar>[] = [
     {
-      id: "time",
-      header: "Time",
-      width: 12,
-      cell(exemplar) {
-        return <Cell muted>{formatTime(exemplar.time)}</Cell>;
-      },
-    },
-    {
-      id: "value",
-      header: "Value",
-      width: 10,
-      align: "right",
-      cell(exemplar) {
-        return <Cell>{formatMetricValue(exemplar.value, metric.unit)}</Cell>;
-      },
-    },
-    {
-      id: "trace",
-      header: "Trace",
+      id: "exemplar",
+      header: "Exemplar",
       width: { grow: 1 },
       cell(exemplar) {
-        return <Cell muted={!exemplar.is_trace_stored}>{getTraceLabel(exemplar)}</Cell>;
+        return (
+          <LabeledRow
+            label={
+              <>
+                <CellText muted>{formatTime(exemplar.time)}</CellText>
+                {"  "}
+                <CellText>{formatMetricValue(exemplar.value, unit)}</CellText>
+              </>
+            }
+          >
+            <Cell muted={!exemplar.is_trace_stored}>{getTraceLabel(exemplar)}</Cell>
+          </LabeledRow>
+        );
       },
     },
   ];
 
   return (
     <Section title="Exemplars">
-      {table.rows.map((exemplar, i) => (
-        <TableRow
-          key={table.getId(exemplar)}
-          table={table}
-          columns={columns}
-          row={exemplar}
-          index={i}
-        />
-      ))}
+      <FullWidthBox>
+        {table.rows.map((exemplar, i) => (
+          <TableRow
+            key={table.getId(exemplar)}
+            table={table}
+            columns={columns}
+            row={exemplar}
+            index={i}
+          />
+        ))}
+      </FullWidthBox>
     </Section>
   );
 }

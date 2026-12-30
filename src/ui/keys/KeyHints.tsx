@@ -1,6 +1,7 @@
 import { useKeymap } from "@opentui/keymap/react";
 import { createContext, use, useEffect, useEffectEvent, useId } from "react";
 
+import { PaddedBox } from "#ui/PaddedBox.tsx";
 import { THEME } from "#ui/theme.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
@@ -14,10 +15,17 @@ interface KeyHintsProps {
 
 export function KeyHints({ children }: KeyHintsProps) {
   return (
-    <box height={1} flexShrink={0} flexDirection="row" gap={2} paddingX={1} overflow="hidden">
+    <PaddedBox
+      height={1}
+      flexShrink={0}
+      flexDirection="row"
+      flexWrap="wrap"
+      columnGap={2}
+      overflow="hidden"
+    >
       {children}
       {use(AppKeysContext)}
-    </box>
+    </PaddedBox>
   );
 }
 

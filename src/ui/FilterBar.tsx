@@ -1,6 +1,6 @@
 import type { ColorInput } from "@opentui/core";
 
-import { PageHeader } from "./PageHeader.tsx";
+import { PaddedBox } from "./PaddedBox.tsx";
 import { THEME } from "./theme.ts";
 
 interface FilterBarProps {
@@ -9,11 +9,9 @@ interface FilterBarProps {
 
 export function FilterBar({ children }: FilterBarProps) {
   return (
-    <PageHeader>
-      <box flexDirection="row" gap={2} overflow="hidden">
-        {children}
-      </box>
-    </PageHeader>
+    <PaddedBox flexDirection="row" gap={2} overflow="hidden">
+      {children}
+    </PaddedBox>
   );
 }
 
@@ -24,7 +22,7 @@ interface BadgeProps {
 
 export function Badge({ color = THEME.text, children }: BadgeProps) {
   return (
-    <text fg={color} flexShrink={0}>
+    <text fg={color} wrapMode="none" truncate>
       {children}
     </text>
   );

@@ -1,10 +1,17 @@
-import { DeltaBar, DeltaScale } from "#ui/DeltaBar.tsx";
+import { DELTA_BAR_WIDTH, DeltaBar, DeltaScale } from "#ui/DeltaBar.tsx";
 import { createServiceColumn } from "#ui/ServiceName.tsx";
 import { Cell, type Column, Table } from "#ui/table/Table.tsx";
 import type { TableState } from "#ui/table/useTable.ts";
-import { formatDuration, formatSignedDuration } from "#utils/format.ts";
+import { formatDuration, formatInteger, formatSignedDuration } from "#utils/format.ts";
+import { toOneLine } from "#utils/text.ts";
 
 import { type OperationDiff, getSelfDelta } from "./spanDiff.ts";
+
+const MIN_SPANS_WIDTH = 11;
+
+function formatSpanCounts({ beforeCount, afterCount }: OperationDiff) {
+  return `${formatInteger(beforeCount)} → ${formatInteger(afterCount)}`;
+}
 
 interface OperationDiffTableProps {
   table: TableState<OperationDiff>;
@@ -12,6 +19,10 @@ interface OperationDiffTableProps {
 }
 
 export function OperationDiffTable({ table, maxDeltaMs }: OperationDiffTableProps) {
+  const spansWidth = Math.max(
+    MIN_SPANS_WIDTH,
+    ...table.rows.map((operation) => formatSpanCounts(operation).length),
+  );
   const columns: Column<OperationDiff>[] = [
     createServiceColumn({
       hideOrder: 4,
@@ -22,23 +33,19 @@ export function OperationDiffTable({ table, maxDeltaMs }: OperationDiffTableProp
     {
       id: "name",
       header: "Operation",
-      width: { grow: 3, min: 12 },
+      width: { grow: 1, min: 20 },
       cell(operation) {
-        return <Cell>{operation.name}</Cell>;
+        return <Cell>{toOneLine(operation.name)}</Cell>;
       },
     },
     {
       id: "spans",
       header: "Spans",
-      width: 11,
+      width: spansWidth,
       align: "right",
-      hideOrder: 3,
+      hideOrder: 1,
       cell(operation) {
-        return (
-          <Cell muted>
-            {operation.beforeCount} → {operation.afterCount}
-          </Cell>
-        );
+        return <Cell muted>{formatSpanCounts(operation)}</Cell>;
       },
     },
     {
@@ -46,9 +53,9 @@ export function OperationDiffTable({ table, maxDeltaMs }: OperationDiffTableProp
       header: "Self before",
       width: 11,
       align: "right",
-      hideOrder: 2,
+      hideOrder: 3,
       cell(operation) {
-        return <Cell>{formatDuration(operation.beforeSelfMs)}</Cell>;
+        return <SelfTimeCell count={operation.beforeCount} selfMs={operation.beforeSelfMs} />;
       },
     },
     {
@@ -56,9 +63,9 @@ export function OperationDiffTable({ table, maxDeltaMs }: OperationDiffTableProp
       header: "Self after",
       width: 11,
       align: "right",
-      hideOrder: 2,
+      hideOrder: 3,
       cell(operation) {
-        return <Cell>{formatDuration(operation.afterSelfMs)}</Cell>;
+        return <SelfTimeCell count={operation.afterCount} selfMs={operation.afterSelfMs} />;
       },
     },
     {
@@ -73,8 +80,8 @@ export function OperationDiffTable({ table, maxDeltaMs }: OperationDiffTableProp
     {
       id: "bar",
       header: <DeltaScale maxDeltaMs={maxDeltaMs} />,
-      width: { grow: 2, min: 8 },
-      hideOrder: 1,
+      width: DELTA_BAR_WIDTH,
+      hideOrder: 2,
       cell(operation) {
         return <DeltaBar deltaMs={getSelfDelta(operation)} maxDeltaMs={maxDeltaMs} />;
       },
@@ -82,4 +89,13 @@ export function OperationDiffTable({ table, maxDeltaMs }: OperationDiffTableProp
   ];
 
   return <Table table={table} columns={columns} />;
+}
+
+interface SelfTimeCellProps {
+  count: number;
+  selfMs: number;
+}
+
+function SelfTimeCell({ count, selfMs }: SelfTimeCellProps) {
+  return count > 0 ? <Cell>{formatDuration(selfMs)}</Cell> : <Cell muted>-</Cell>;
 }

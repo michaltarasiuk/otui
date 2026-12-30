@@ -46,9 +46,13 @@ export function WaterfallBar({ span, traceDurationMs, muted }: WaterfallBarProps
 
   return (
     <box flexDirection="row" flexGrow={1}>
-      <box flexGrow={start} flexBasis={0} />
-      <box flexGrow={width} flexBasis={0} minWidth={1} backgroundColor={getBarColor(span, muted)} />
-      <box flexGrow={Math.max(0, 1 - start - width)} flexBasis={0} />
+      <box width={`${start * 100}%`} flexShrink={1} />
+      <box
+        width={`${width * 100}%`}
+        minWidth={1}
+        flexShrink={0}
+        backgroundColor={getBarColor(span, muted)}
+      />
     </box>
   );
 }

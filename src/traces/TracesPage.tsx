@@ -13,6 +13,7 @@ import { useTimeRange } from "#ui/histogram/useTimeRange.ts";
 import { BackKey } from "#ui/keys/BackKey.tsx";
 import { CopyKey } from "#ui/keys/Clipboard.tsx";
 import { Key, KeyHints } from "#ui/keys/KeyHints.tsx";
+import { PaddedBox } from "#ui/PaddedBox.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
 import { useRouter } from "#ui/router.tsx";
@@ -23,6 +24,7 @@ import { useTable } from "#ui/table/useTable.ts";
 import { THEME } from "#ui/theme.ts";
 import { formatFilteredCount, formatDuration } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
+import { toOneLine } from "#utils/text.ts";
 
 import { MarkKeys } from "./MarkKeys.tsx";
 import { TRACE_SORT_COLUMNS, type Trace, type TraceSort } from "./trace.ts";
@@ -84,7 +86,7 @@ export function TracesPage() {
           {isDefined(timeRange.selected) && <Badge>{formatTimeRange(timeRange.selected)}</Badge>}
           {isDefined(marked) && (
             <Badge>
-              vs {marked.root.name}
+              vs {toOneLine(marked.root.name)}
               {markedDuration.isError
                 ? " (failed to load)"
                 : isDefined(markedDuration.data) && ` ${formatDuration(markedDuration.data)}`}
@@ -195,11 +197,13 @@ function TracesHistogram({ filters, selected }: TracesHistogramProps) {
   const { buckets, newestBucketMs } = useQueryData(traceHistogramOptions(connection, filters));
 
   return (
-    <TimeHistogram
-      title="Traces over time"
-      buckets={buckets}
-      newestBucketMs={newestBucketMs}
-      selected={selected}
-    />
+    <PaddedBox>
+      <TimeHistogram
+        title="Traces over time"
+        buckets={buckets}
+        newestBucketMs={newestBucketMs}
+        selected={selected}
+      />
+    </PaddedBox>
   );
 }

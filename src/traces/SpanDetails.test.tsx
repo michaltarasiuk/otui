@@ -28,7 +28,8 @@ test("shows the selected span's attributes, resource, and scope", async () => {
     "resource.a value-a",
     "service.name service-a",
     "Scope",
-    "scope-a 1.0.0",
+    "name scope-a",
+    "version 1.0.0",
   ]);
 });
 
@@ -56,7 +57,12 @@ test("lists the scope's attributes under its name", async () => {
   app.press("return");
   const frame = await app.waitForText("Scope");
 
-  expect(frame.details.slice(-3)).toEqual(["Scope", "scope-a 1.0.0", "attribute.s value-s"]);
+  expect(frame.details.slice(-4)).toEqual([
+    "Scope",
+    "name scope-a",
+    "version 1.0.0",
+    "attribute.s value-s",
+  ]);
 });
 
 test("shows the selected span's events with their offsets", async () => {
@@ -73,7 +79,7 @@ test("shows the selected span's events with their offsets", async () => {
     "-2.0ms event-a",
     "+5.0ms event-b",
     "attribute.b value-b",
-    "event-c",
+    "- event-c",
     "Resource",
     "service.name service-b",
   ]);
@@ -203,7 +209,7 @@ test("opens a link once its trace arrives", async () => {
   });
   await app.waitFor((frame) => frame.hints.includes("return open"));
   app.press("return");
-  await app.waitForText(`${linkedTraceId} ${linkedSpanId} (not stored)`);
+  await app.waitForText(`${linkedTraceId}  ${linkedSpanId} (not stored)`);
   app.press("tab");
 
   await app.receiver.send(
