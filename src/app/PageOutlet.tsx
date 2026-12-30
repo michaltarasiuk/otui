@@ -1,6 +1,7 @@
 import { Activity, Suspense, useDeferredValue } from "react";
 
 import { LogsPage } from "#logs/LogsPage.tsx";
+import type { Metric } from "#metrics/metric.ts";
 import { MetricsPage } from "#metrics/MetricsPage.tsx";
 import { SeriesPage } from "#metrics/SeriesPage.tsx";
 import { TraceComparePage } from "#traces/TraceComparePage.tsx";
@@ -53,12 +54,20 @@ interface PageProps {
 }
 
 function Page({ route, router }: PageProps) {
-  function openTrace(traceId: string, spanId?: string) {
+  function openTrace({ traceId, spanId }: { traceId: string; spanId?: string }) {
     router.push({ page: "trace", traceId, spanId });
   }
 
-  function openCompare(before: string, after: string) {
+  function openCompare({ before, after }: { before: string; after: string }) {
     router.push({ page: "compare", before, after });
+  }
+
+  function openLogs({ traceId, spanId }: { traceId: string; spanId?: string }) {
+    router.push({ page: "logs", traceId, spanId });
+  }
+
+  function openMetric(metric: Metric) {
+    router.push({ page: "series", metric });
   }
 
   switch (route.page) {
@@ -71,13 +80,13 @@ function Page({ route, router }: PageProps) {
           spanId={route.spanId}
           onOpenTrace={openTrace}
           onOpenCompare={openCompare}
-          onOpenLogs={(traceId, spanId) => router.push({ page: "logs", traceId, spanId })}
+          onOpenLogs={openLogs}
         />
       );
     case "compare":
       return <TraceComparePage before={route.before} after={route.after} onOpenTrace={openTrace} />;
     case "metrics":
-      return <MetricsPage onOpenMetric={(metric) => router.push({ page: "series", metric })} />;
+      return <MetricsPage onOpenMetric={openMetric} />;
     case "series":
       return <SeriesPage metric={route.metric} onOpenTrace={openTrace} />;
     case "logs":

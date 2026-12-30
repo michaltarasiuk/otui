@@ -29,7 +29,7 @@ import { spansOptions } from "./traceQueries.ts";
 interface TraceComparePageProps {
   before: string;
   after: string;
-  onOpenTrace: (traceId: string, spanId?: string) => void;
+  onOpenTrace: (target: { traceId: string; spanId?: string }) => void;
 }
 
 export function TraceComparePage({ before, after, onOpenTrace }: TraceComparePageProps) {
@@ -73,9 +73,9 @@ export function TraceComparePage({ before, after, onOpenTrace }: TraceComparePag
 
   function openSpan({ before, after }: SpanDiff) {
     if (isDefined(after) && (!isDefined(before) || after.duration_ms >= before.duration_ms)) {
-      onOpenTrace(afterId, after.span_id);
+      onOpenTrace({ traceId: afterId, spanId: after.span_id });
     } else if (isDefined(before)) {
-      onOpenTrace(beforeId, before.span_id);
+      onOpenTrace({ traceId: beforeId, spanId: before.span_id });
     }
   }
 

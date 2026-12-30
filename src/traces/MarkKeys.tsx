@@ -8,7 +8,7 @@ interface MarkKeysProps {
   marked?: MarkedTrace;
   onMark: (trace: MarkedTrace) => void;
   onUnmark: () => void;
-  onOpenCompare: (before: string, after: string) => void;
+  onOpenCompare: (traces: { before: string; after: string }) => void;
 }
 
 export function MarkKeys({ trace, marked, onMark, onUnmark, onOpenCompare }: MarkKeysProps) {
@@ -29,7 +29,7 @@ export function MarkKeys({ trace, marked, onMark, onUnmark, onOpenCompare }: Mar
         <Key
           name="v"
           description="compare with the marked trace, which has the same root span"
-          onPress={() => onOpenCompare(marked.traceId, trace.traceId)}
+          onPress={() => onOpenCompare({ before: marked.traceId, after: trace.traceId })}
         >
           compare
         </Key>

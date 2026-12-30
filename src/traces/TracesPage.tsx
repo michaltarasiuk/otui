@@ -37,8 +37,8 @@ function hasErrors(trace: Trace) {
 }
 
 interface TracesPageProps {
-  onOpenTrace: (traceId: string, spanId?: string) => void;
-  onOpenCompare: (before: string, after: string) => void;
+  onOpenTrace: (target: { traceId: string; spanId?: string }) => void;
+  onOpenCompare: (traces: { before: string; after: string }) => void;
 }
 
 export function TracesPage({ onOpenTrace, onOpenCompare }: TracesPageProps) {
@@ -117,7 +117,10 @@ export function TracesPage({ onOpenTrace, onOpenCompare }: TracesPageProps) {
             <Key
               name="return"
               onPress={() =>
-                onOpenTrace(selected.trace_id, selected.operation_span_id ?? undefined)
+                onOpenTrace({
+                  traceId: selected.trace_id,
+                  spanId: selected.operation_span_id ?? undefined,
+                })
               }
             >
               open

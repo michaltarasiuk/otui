@@ -44,7 +44,7 @@ function isError(log: Log) {
 interface LogsPageProps {
   traceId?: string;
   spanId?: string;
-  onOpenTrace: (traceId: string, spanId?: string) => void;
+  onOpenTrace: (target: { traceId: string; spanId?: string }) => void;
   onTraceChange: (traceId?: string) => void;
 }
 
@@ -80,7 +80,7 @@ export function LogsPage({ traceId, spanId, onOpenTrace, onTraceChange }: LogsPa
   const selected = table.selected;
   const selectedTrace =
     isDefined(selected) && isDefined(selected.trace_id)
-      ? { traceId: selected.trace_id, spanId: selected.span_id }
+      ? { traceId: selected.trace_id, spanId: selected.span_id ?? undefined }
       : undefined;
 
   const isFiltered =
@@ -133,10 +133,7 @@ export function LogsPage({ traceId, spanId, onOpenTrace, onTraceChange }: LogsPa
         )}
         {isDefined(selectedTrace) && (
           <>
-            <Key
-              name="return"
-              onPress={() => onOpenTrace(selectedTrace.traceId, selectedTrace.spanId ?? undefined)}
-            >
+            <Key name="return" onPress={() => onOpenTrace(selectedTrace)}>
               open trace
             </Key>
             <Key

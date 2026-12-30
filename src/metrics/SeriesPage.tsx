@@ -31,7 +31,7 @@ const CHART_WINDOWS_MS = [undefined, 15 * MINUTE_MS, 5 * MINUTE_MS, MINUTE_MS] a
 
 interface SeriesPageProps {
   metric: Metric;
-  onOpenTrace: (traceId: string, spanId?: string) => void;
+  onOpenTrace: (target: { traceId: string; spanId?: string }) => void;
 }
 
 export function SeriesPage({ metric, onOpenTrace }: SeriesPageProps) {
@@ -69,7 +69,7 @@ export function SeriesPage({ metric, onOpenTrace }: SeriesPageProps) {
   const exemplar = exemplarTable.selected;
   const exemplarTrace =
     isDefined(exemplar) && exemplar.is_trace_stored && isDefined(exemplar.trace_id)
-      ? { traceId: exemplar.trace_id, spanId: exemplar.span_id }
+      ? { traceId: exemplar.trace_id, spanId: exemplar.span_id ?? undefined }
       : undefined;
 
   const regions = useRegions(exemplars.length > 0 ? ["series", "exemplars"] : ["series"]);
@@ -142,12 +142,7 @@ export function SeriesPage({ metric, onOpenTrace }: SeriesPageProps) {
                 onPress={() => exemplarTable.move(-1)}
               />
               {isDefined(exemplarTrace) && (
-                <Key
-                  name="return"
-                  onPress={() =>
-                    onOpenTrace(exemplarTrace.traceId, exemplarTrace.spanId ?? undefined)
-                  }
-                >
+                <Key name="return" onPress={() => onOpenTrace(exemplarTrace)}>
                   open trace
                 </Key>
               )}

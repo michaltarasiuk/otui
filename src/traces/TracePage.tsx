@@ -38,9 +38,9 @@ import { spanContentOptions, spanMatchesOptions, spansOptions } from "./traceQue
 interface TracePageProps {
   traceId: string;
   spanId?: string;
-  onOpenTrace: (traceId: string, spanId?: string) => void;
-  onOpenCompare: (before: string, after: string) => void;
-  onOpenLogs: (traceId: string, spanId?: string) => void;
+  onOpenTrace: (target: { traceId: string; spanId?: string }) => void;
+  onOpenCompare: (traces: { before: string; after: string }) => void;
+  onOpenLogs: (target: { traceId: string; spanId?: string }) => void;
 }
 
 export function TracePage({
@@ -131,7 +131,7 @@ export function TracePage({
       selectSpan(link.span_id);
       regions.focus("spans");
     } else {
-      onOpenTrace(link.trace_id, link.span_id);
+      onOpenTrace({ traceId: link.trace_id, spanId: link.span_id });
     }
   }
 
@@ -184,7 +184,7 @@ export function TracePage({
             onApply={() => setIsJumping(true)}
           />
           {search.text === "" && <BackKey />}
-          <Key name="l" onPress={() => onOpenLogs(traceId)}>
+          <Key name="l" onPress={() => onOpenLogs({ traceId })}>
             logs
           </Key>
           {isDefined(root) && (
@@ -203,7 +203,7 @@ export function TracePage({
                   <Key
                     name="shift+l"
                     description="logs of the selected span"
-                    onPress={() => onOpenLogs(traceId, selected.span_id)}
+                    onPress={() => onOpenLogs({ traceId, spanId: selected.span_id })}
                   />
                   {isDefined(matchedSpanIds) && matchedSpanIds.size > 0 && (
                     <>
