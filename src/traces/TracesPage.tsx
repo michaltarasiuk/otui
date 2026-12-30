@@ -16,7 +16,6 @@ import { Key, KeyHints } from "#ui/keys/KeyHints.tsx";
 import { PaddedBox } from "#ui/PaddedBox.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
-import { useRouter } from "#ui/router.tsx";
 import { Search } from "#ui/search/Search.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
 import { getNextSort } from "#ui/table/sort.ts";
@@ -37,8 +36,12 @@ function hasErrors(trace: Trace) {
   return trace.error_count > 0;
 }
 
-export function TracesPage() {
-  const router = useRouter();
+interface TracesPageProps {
+  onOpenTrace: (traceId: string, spanId?: string) => void;
+  onOpenCompare: (before: string, after: string) => void;
+}
+
+export function TracesPage({ onOpenTrace, onOpenCompare }: TracesPageProps) {
   const connection = useConnection();
   const { marked, mark, unmark } = useTraceMark();
   const { height = 0 } = useAvailableSize();
@@ -114,11 +117,7 @@ export function TracesPage() {
             <Key
               name="return"
               onPress={() =>
-                router.push({
-                  page: "trace",
-                  traceId: selected.trace_id,
-                  spanId: selected.operation_span_id ?? undefined,
-                })
+                onOpenTrace(selected.trace_id, selected.operation_span_id ?? undefined)
               }
             >
               open
@@ -131,6 +130,7 @@ export function TracesPage() {
               marked={isMarkedStored ? marked : undefined}
               onMark={(trace) => mark(trace)}
               onUnmark={() => unmark()}
+              onOpenCompare={onOpenCompare}
             />
             <CopyKey name="y" text={selected.trace_id}>
               copy id

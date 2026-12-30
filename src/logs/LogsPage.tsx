@@ -1,6 +1,6 @@
 import type { ScrollBoxRenderable } from "@opentui/core";
 import { usePrefetchQuery, useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { useDeferredValue, useRef, useState } from "react";
+import { use, useDeferredValue, useRef, useState } from "react";
 
 import { useConnection } from "#query/ConnectionContext.ts";
 import { useQueryData } from "#query/useQueryData.ts";
@@ -11,13 +11,12 @@ import { HistogramErrorBoundary } from "#ui/histogram/HistogramErrorBoundary.tsx
 import { formatTimeRange } from "#ui/histogram/timeColumns.ts";
 import { canFitHistogram, TimeHistogram } from "#ui/histogram/TimeHistogram.tsx";
 import { useTimeRange } from "#ui/histogram/useTimeRange.ts";
-import { BackKey } from "#ui/keys/BackKey.tsx";
+import { BackContext, BackKey } from "#ui/keys/BackKey.tsx";
 import { CopyKey } from "#ui/keys/Clipboard.tsx";
 import { Key, KeyHints } from "#ui/keys/KeyHints.tsx";
 import { PaddedBox } from "#ui/PaddedBox.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
-import { useCanGoBack, useRouter } from "#ui/router.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
 import { Search } from "#ui/search/Search.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
@@ -45,11 +44,12 @@ function isError(log: Log) {
 interface LogsPageProps {
   traceId?: string;
   spanId?: string;
+  onOpenTrace: (traceId: string, spanId?: string) => void;
+  onTraceChange: (traceId?: string) => void;
 }
 
-export function LogsPage({ traceId, spanId }: LogsPageProps) {
-  const router = useRouter();
-  const canGoBack = useCanGoBack();
+export function LogsPage({ traceId, spanId, onOpenTrace, onTraceChange }: LogsPageProps) {
+  const canGoBack = isDefined(use(BackContext));
   const connection = useConnection();
   const { height = 0 } = useAvailableSize();
   const search = useSearchField();
@@ -135,13 +135,7 @@ export function LogsPage({ traceId, spanId }: LogsPageProps) {
           <>
             <Key
               name="return"
-              onPress={() =>
-                router.push({
-                  page: "trace",
-                  traceId: selectedTrace.traceId,
-                  spanId: selectedTrace.spanId ?? undefined,
-                })
-              }
+              onPress={() => onOpenTrace(selectedTrace.traceId, selectedTrace.spanId ?? undefined)}
             >
               open trace
             </Key>
@@ -153,9 +147,7 @@ export function LogsPage({ traceId, spanId }: LogsPageProps) {
                   : "show only the logs in this trace"
               }
               onPress={() =>
-                traceId === selectedTrace.traceId
-                  ? router.replace({ page: "logs" })
-                  : router.replace({ page: "logs", traceId: selectedTrace.traceId })
+                onTraceChange(traceId === selectedTrace.traceId ? undefined : selectedTrace.traceId)
               }
             >
               trace
@@ -176,7 +168,7 @@ export function LogsPage({ traceId, spanId }: LogsPageProps) {
             <BackKey />
           ) : (
             isDefined(traceId) && (
-              <Key name="escape" onPress={() => router.replace({ page: "logs" })}>
+              <Key name="escape" onPress={() => onTraceChange()}>
                 all logs
               </Key>
             )

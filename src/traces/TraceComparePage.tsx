@@ -9,7 +9,6 @@ import { Region, RegionsContext, useRegions } from "#ui/keys/Region.tsx";
 import { PaddedBox } from "#ui/PaddedBox.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
-import { useRouter } from "#ui/router.tsx";
 import { SplitPane } from "#ui/SplitPane.tsx";
 import { useTable } from "#ui/table/useTable.ts";
 import { isDefined } from "#utils/isDefined.ts";
@@ -30,10 +29,10 @@ import { spansOptions } from "./traceQueries.ts";
 interface TraceComparePageProps {
   before: string;
   after: string;
+  onOpenTrace: (traceId: string, spanId?: string) => void;
 }
 
-export function TraceComparePage({ before, after }: TraceComparePageProps) {
-  const router = useRouter();
+export function TraceComparePage({ before, after, onOpenTrace }: TraceComparePageProps) {
   const connection = useConnection();
   const [isReversed, setIsReversed] = useState(false);
   const deferredIsReversed = useDeferredValue(isReversed);
@@ -72,15 +71,11 @@ export function TraceComparePage({ before, after }: TraceComparePageProps) {
 
   const regions = useRegions(["spans", "operations"]);
 
-  function openTrace(traceId: string, spanId: string) {
-    router.push({ page: "trace", traceId, spanId });
-  }
-
   function openSpan({ before, after }: SpanDiff) {
     if (isDefined(after) && (!isDefined(before) || after.duration_ms >= before.duration_ms)) {
-      openTrace(afterId, after.span_id);
+      onOpenTrace(afterId, after.span_id);
     } else if (isDefined(before)) {
-      openTrace(beforeId, before.span_id);
+      onOpenTrace(beforeId, before.span_id);
     }
   }
 

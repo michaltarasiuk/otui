@@ -1,14 +1,17 @@
-import { useCanGoBack, useRouter } from "#ui/router.tsx";
+import { createContext, use } from "react";
+
+import { isDefined } from "#utils/isDefined.ts";
 
 import { Key } from "./KeyHints.tsx";
 
+export const BackContext = createContext<(() => void) | undefined>(undefined);
+
 export function BackKey() {
-  const router = useRouter();
-  const canGoBack = useCanGoBack();
+  const onBack = use(BackContext);
 
   return (
-    canGoBack && (
-      <Key name="escape" onPress={() => router.back()}>
+    isDefined(onBack) && (
+      <Key name="escape" onPress={() => onBack()}>
         back
       </Key>
     )

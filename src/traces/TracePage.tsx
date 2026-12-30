@@ -10,7 +10,6 @@ import { Region, RegionsContext, useRegions } from "#ui/keys/Region.tsx";
 import { PaddedBox } from "#ui/PaddedBox.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
-import { useRouter } from "#ui/router.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
 import { Search } from "#ui/search/Search.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
@@ -39,10 +38,18 @@ import { spanContentOptions, spanMatchesOptions, spansOptions } from "./traceQue
 interface TracePageProps {
   traceId: string;
   spanId?: string;
+  onOpenTrace: (traceId: string, spanId?: string) => void;
+  onOpenCompare: (before: string, after: string) => void;
+  onOpenLogs: (traceId: string, spanId?: string) => void;
 }
 
-export function TracePage({ traceId, spanId }: TracePageProps) {
-  const router = useRouter();
+export function TracePage({
+  traceId,
+  spanId,
+  onOpenTrace,
+  onOpenCompare,
+  onOpenLogs,
+}: TracePageProps) {
   const connection = useConnection();
   const { marked, mark, unmark } = useTraceMark();
   const search = useSearchField();
@@ -124,7 +131,7 @@ export function TracePage({ traceId, spanId }: TracePageProps) {
       selectSpan(link.span_id);
       regions.focus("spans");
     } else {
-      router.push({ page: "trace", traceId: link.trace_id, spanId: link.span_id });
+      onOpenTrace(link.trace_id, link.span_id);
     }
   }
 
@@ -177,7 +184,7 @@ export function TracePage({ traceId, spanId }: TracePageProps) {
             onApply={() => setIsJumping(true)}
           />
           {search.text === "" && <BackKey />}
-          <Key name="l" onPress={() => router.push({ page: "logs", traceId })}>
+          <Key name="l" onPress={() => onOpenLogs(traceId)}>
             logs
           </Key>
           {isDefined(root) && (
@@ -186,6 +193,7 @@ export function TracePage({ traceId, spanId }: TracePageProps) {
               marked={marked}
               onMark={(trace) => mark(trace)}
               onUnmark={() => unmark()}
+              onOpenCompare={onOpenCompare}
             />
           )}
           {isDefined(selected) && (
@@ -195,7 +203,7 @@ export function TracePage({ traceId, spanId }: TracePageProps) {
                   <Key
                     name="shift+l"
                     description="logs of the selected span"
-                    onPress={() => router.push({ page: "logs", traceId, spanId: selected.span_id })}
+                    onPress={() => onOpenLogs(traceId, selected.span_id)}
                   />
                   {isDefined(matchedSpanIds) && matchedSpanIds.size > 0 && (
                     <>

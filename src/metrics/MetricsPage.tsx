@@ -8,7 +8,6 @@ import { CopyKey } from "#ui/keys/Clipboard.tsx";
 import { Key, KeyHints } from "#ui/keys/KeyHints.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
-import { useRouter } from "#ui/router.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
 import { Search } from "#ui/search/Search.tsx";
 import { useSearchField } from "#ui/search/useSearchField.ts";
@@ -18,14 +17,17 @@ import { useTable } from "#ui/table/useTable.ts";
 import { formatFilteredCount } from "#utils/format.ts";
 import { isDefined } from "#utils/isDefined.ts";
 
-import { BY_NAME, METRIC_SORT_COLUMNS } from "./metric.ts";
+import { BY_NAME, type Metric, METRIC_SORT_COLUMNS } from "./metric.ts";
 import type { MetricListView } from "./metricData.ts";
 import { MetricDetails } from "./MetricDetails.tsx";
 import { metricListOptions } from "./metricQueries.ts";
 import { MetricTable } from "./MetricTable.tsx";
 
-export function MetricsPage() {
-  const router = useRouter();
+interface MetricsPageProps {
+  onOpenMetric: (metric: Metric) => void;
+}
+
+export function MetricsPage({ onOpenMetric }: MetricsPageProps) {
   const connection = useConnection();
   const search = useSearchField();
   const [sort, setSort] = useState(BY_NAME);
@@ -72,7 +74,7 @@ export function MetricsPage() {
         <Search search={search} placeholder="name, description, service, or key=value" />
         {isDefined(selected) && (
           <>
-            <Key name="return" onPress={() => router.push({ page: "series", metric: selected })}>
+            <Key name="return" onPress={() => onOpenMetric(selected)}>
               open
             </Key>
             <CopyKey name="y" text={selected.name}>

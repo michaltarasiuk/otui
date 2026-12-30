@@ -8,14 +8,13 @@ import { FocusScope } from "#ui/keys/Focus.tsx";
 import { AppKeysContext, Key } from "#ui/keys/KeyHints.tsx";
 import { PauseKey } from "#ui/keys/PauseKey.tsx";
 import { PAGE_PADDING_RIGHT } from "#ui/PaddedBox.tsx";
-import { RouterContext } from "#ui/router.tsx";
 import { isDefined } from "#utils/isDefined.ts";
 
 import { ConsoleKey } from "./ConsoleKey.tsx";
 import { getHelpEntries, type HelpEntry, HelpDialog } from "./HelpDialog.tsx";
 import { PageOutlet } from "./PageOutlet.tsx";
 import { type AppRegion, RegionKeys } from "./RegionKeys.tsx";
-import { useAppRouter } from "./router.ts";
+import { useRouter } from "./router.ts";
 import { TabBar, TabKeys, TABS_WIDTH } from "./TabBar.tsx";
 
 const TAB_BAR_HEIGHT = 1;
@@ -31,7 +30,7 @@ export function Shell({ status, onClear }: ShellProps) {
   const keymap = useKeymap();
   const { width, height } = useTerminalSize();
   const { unmark } = useTraceMark();
-  const { entries, tab, router, selectTab, reset } = useAppRouter();
+  const { entries, tab, router, selectTab, reset } = useRouter();
   const [region, setRegion] = useState<AppRegion>("tabs");
   const [helpEntries, setHelpEntries] = useState<HelpEntry[]>();
   const [clearCount, setClearCount] = useState(0);
@@ -93,11 +92,9 @@ export function Shell({ status, onClear }: ShellProps) {
         </box>
         <FocusScope key={clearCount} focused={region === "page"} onFocus={() => setRegion("page")}>
           <AppKeysContext value={appKeys}>
-            <RouterContext value={router}>
-              <AvailableSizeContext value={{ width, height: height - TAB_BAR_HEIGHT }}>
-                <PageOutlet entries={entries} />
-              </AvailableSizeContext>
-            </RouterContext>
+            <AvailableSizeContext value={{ width, height: height - TAB_BAR_HEIGHT }}>
+              <PageOutlet entries={entries} router={router} />
+            </AvailableSizeContext>
           </AppKeysContext>
         </FocusScope>
       </FocusScope>

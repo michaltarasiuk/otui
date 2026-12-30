@@ -10,7 +10,6 @@ import { PaddedBox } from "#ui/PaddedBox.tsx";
 import { PageBody } from "#ui/PageBody.tsx";
 import { Placeholder } from "#ui/Placeholder.tsx";
 import { QueryErrorBoundary } from "#ui/QueryErrorBoundary.tsx";
-import { useRouter } from "#ui/router.tsx";
 import { ScrollKeys } from "#ui/ScrollBox.tsx";
 import { SplitPane } from "#ui/SplitPane.tsx";
 import { useTable } from "#ui/table/useTable.ts";
@@ -32,10 +31,10 @@ const CHART_WINDOWS_MS = [undefined, 15 * MINUTE_MS, 5 * MINUTE_MS, MINUTE_MS] a
 
 interface SeriesPageProps {
   metric: Metric;
+  onOpenTrace: (traceId: string, spanId?: string) => void;
 }
 
-export function SeriesPage({ metric }: SeriesPageProps) {
-  const router = useRouter();
+export function SeriesPage({ metric, onOpenTrace }: SeriesPageProps) {
   const connection = useConnection();
   const [windowMs, setWindowMs] = useState<(typeof CHART_WINDOWS_MS)[number]>();
   const deferredWindowMs = useDeferredValue(windowMs);
@@ -146,11 +145,7 @@ export function SeriesPage({ metric }: SeriesPageProps) {
                 <Key
                   name="return"
                   onPress={() =>
-                    router.push({
-                      page: "trace",
-                      traceId: exemplarTrace.traceId,
-                      spanId: exemplarTrace.spanId ?? undefined,
-                    })
+                    onOpenTrace(exemplarTrace.traceId, exemplarTrace.spanId ?? undefined)
                   }
                 >
                   open trace

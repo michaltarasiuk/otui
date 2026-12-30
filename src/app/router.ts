@@ -1,12 +1,11 @@
 import { useRef, useState } from "react";
 
 import type { Metric } from "#metrics/metric.ts";
-import type { Router } from "#ui/router.tsx";
 import { isDefined } from "#utils/isDefined.ts";
 
 export type Tab = "traces" | "metrics" | "logs";
 
-type AppRoute =
+export type Route =
   | { page: "traces" }
   | { page: "trace"; traceId: string; spanId?: string }
   | { page: "compare"; before: string; after: string }
@@ -14,13 +13,7 @@ type AppRoute =
   | { page: "series"; metric: Metric }
   | { page: "logs"; traceId?: string; spanId?: string };
 
-declare module "#ui/router.tsx" {
-  interface RouteRegistry {
-    route: AppRoute;
-  }
-}
-
-export type PageName = AppRoute["page"];
+export type PageName = Route["page"];
 
 const PAGE_TABS: Record<PageName, Tab> = {
   traces: "traces",
@@ -33,8 +26,14 @@ const PAGE_TABS: Record<PageName, Tab> = {
 
 export interface Entry {
   key: number;
-  route: AppRoute;
+  route: Route;
   canGoBack: boolean;
+}
+
+export interface Router {
+  push: (route: Route) => void;
+  replace: (route: Route) => void;
+  back: () => void;
 }
 
 type Entries = [current: Entry, ...rest: Entry[]];
@@ -57,16 +56,16 @@ function moveTabToFront(entries: Entries, tab: Tab): Entries {
   return [current, ...rest, ...entries.filter((entry) => getTab(entry) !== tab)];
 }
 
-export function useAppRouter() {
+export function useRouter() {
   const [entries, setEntries] = useState(INITIAL_ENTRIES);
   const nextKeyRef = useRef(INITIAL_ENTRIES.length);
 
-  function push(route: AppRoute) {
+  function push(route: Route) {
     const key = nextKeyRef.current++;
     setEntries((e) => [{ key, route, canGoBack: true }, ...e]);
   }
 
-  function replace(route: AppRoute) {
+  function replace(route: Route) {
     setEntries(([current, ...rest]) => [{ ...current, route }, ...rest]);
   }
 

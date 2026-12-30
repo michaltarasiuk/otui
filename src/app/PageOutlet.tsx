@@ -6,12 +6,12 @@ import { SeriesPage } from "#metrics/SeriesPage.tsx";
 import { TraceComparePage } from "#traces/TraceComparePage.tsx";
 import { TracePage } from "#traces/TracePage.tsx";
 import { TracesPage } from "#traces/TracesPage.tsx";
+import { BackContext } from "#ui/keys/BackKey.tsx";
 import { QueryErrorBoundary } from "#ui/QueryErrorBoundary.tsx";
-import { CanGoBackContext, type Route } from "#ui/router.tsx";
 import { assertNever } from "#utils/error.ts";
 
 import { PageError, PageLoading } from "./PageFallback.tsx";
-import type { Entry, PageName } from "./router.ts";
+import type { Entry, PageName, Route, Router } from "./router.ts";
 
 const ERROR_TEXTS: Record<PageName, string> = {
   traces: "Failed to load traces",
@@ -24,9 +24,10 @@ const ERROR_TEXTS: Record<PageName, string> = {
 
 interface PageOutletProps {
   entries: Entry[];
+  router: Router;
 }
 
-export function PageOutlet({ entries: latestEntries }: PageOutletProps) {
+export function PageOutlet({ entries: latestEntries, router }: PageOutletProps) {
   const entries = useDeferredValue(latestEntries);
 
   return (
@@ -34,11 +35,11 @@ export function PageOutlet({ entries: latestEntries }: PageOutletProps) {
       <Suspense fallback={<PageLoading />}>
         {entries.map((entry, i) => (
           <Activity key={entry.key} mode={i === 0 ? "visible" : "hidden"}>
-            <CanGoBackContext value={entry.canGoBack}>
+            <BackContext value={entry.canGoBack ? () => router.back() : undefined}>
               <QueryErrorBoundary fallback={<PageError text={ERROR_TEXTS[entry.route.page]} />}>
-                <Page route={entry.route} />
+                <Page route={entry.route} router={router} />
               </QueryErrorBoundary>
-            </CanGoBackContext>
+            </BackContext>
           </Activity>
         ))}
       </Suspense>
@@ -48,22 +49,46 @@ export function PageOutlet({ entries: latestEntries }: PageOutletProps) {
 
 interface PageProps {
   route: Route;
+  router: Router;
 }
 
-function Page({ route }: PageProps) {
+function Page({ route, router }: PageProps) {
+  function openTrace(traceId: string, spanId?: string) {
+    router.push({ page: "trace", traceId, spanId });
+  }
+
+  function openCompare(before: string, after: string) {
+    router.push({ page: "compare", before, after });
+  }
+
   switch (route.page) {
     case "traces":
-      return <TracesPage />;
+      return <TracesPage onOpenTrace={openTrace} onOpenCompare={openCompare} />;
     case "trace":
-      return <TracePage traceId={route.traceId} spanId={route.spanId} />;
+      return (
+        <TracePage
+          traceId={route.traceId}
+          spanId={route.spanId}
+          onOpenTrace={openTrace}
+          onOpenCompare={openCompare}
+          onOpenLogs={(traceId, spanId) => router.push({ page: "logs", traceId, spanId })}
+        />
+      );
     case "compare":
-      return <TraceComparePage before={route.before} after={route.after} />;
+      return <TraceComparePage before={route.before} after={route.after} onOpenTrace={openTrace} />;
     case "metrics":
-      return <MetricsPage />;
+      return <MetricsPage onOpenMetric={(metric) => router.push({ page: "series", metric })} />;
     case "series":
-      return <SeriesPage metric={route.metric} />;
+      return <SeriesPage metric={route.metric} onOpenTrace={openTrace} />;
     case "logs":
-      return <LogsPage traceId={route.traceId} spanId={route.spanId} />;
+      return (
+        <LogsPage
+          traceId={route.traceId}
+          spanId={route.spanId}
+          onOpenTrace={openTrace}
+          onTraceChange={(traceId) => router.replace({ page: "logs", traceId })}
+        />
+      );
     default:
       return assertNever(route);
   }

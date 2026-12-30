@@ -1,5 +1,4 @@
 import { Key } from "#ui/keys/KeyHints.tsx";
-import { useRouter } from "#ui/router.tsx";
 import { isDefined } from "#utils/isDefined.ts";
 
 import { type MarkedTrace, hasSameRoot } from "./trace.ts";
@@ -9,10 +8,10 @@ interface MarkKeysProps {
   marked?: MarkedTrace;
   onMark: (trace: MarkedTrace) => void;
   onUnmark: () => void;
+  onOpenCompare: (before: string, after: string) => void;
 }
 
-export function MarkKeys({ trace, marked, onMark, onUnmark }: MarkKeysProps) {
-  const router = useRouter();
+export function MarkKeys({ trace, marked, onMark, onUnmark, onOpenCompare }: MarkKeysProps) {
   const isMarked = marked?.traceId === trace.traceId;
 
   return (
@@ -30,9 +29,7 @@ export function MarkKeys({ trace, marked, onMark, onUnmark }: MarkKeysProps) {
         <Key
           name="v"
           description="compare with the marked trace, which has the same root span"
-          onPress={() =>
-            router.push({ page: "compare", before: marked.traceId, after: trace.traceId })
-          }
+          onPress={() => onOpenCompare(marked.traceId, trace.traceId)}
         >
           compare
         </Key>
