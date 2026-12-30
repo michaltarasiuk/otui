@@ -17,7 +17,7 @@ interface TableBodyProps<T> {
 export function TableBody<T>({ table, halfPageKeys = false, children }: TableBodyProps<T>) {
   const { rows, getId, selectedIndex } = table;
   const terminal = useTerminalSize();
-  const ref = useRef<BoxRenderable>(null);
+  const bodyRef = useRef<BoxRenderable>(null);
   const count = rows.length;
   const [measured, setMeasured] = useState({ height: count, count });
 
@@ -28,7 +28,7 @@ export function TableBody<T>({ table, halfPageKeys = false, children }: TableBod
   const halfPage = Math.max(1, Math.floor(pageSize / 2));
 
   function measure() {
-    setMeasured({ height: ref.current?.height ?? 0, count });
+    setMeasured({ height: bodyRef.current?.height ?? 0, count });
   }
 
   return (
@@ -46,7 +46,7 @@ export function TableBody<T>({ table, halfPageKeys = false, children }: TableBod
         </>
       )}
       <box
-        ref={ref}
+        ref={bodyRef}
         flexGrow={1}
         flexBasis={0}
         maxHeight={count}

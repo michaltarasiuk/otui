@@ -59,10 +59,10 @@ function moveTabToFront(entries: Entries, tab: Tab): Entries {
 
 export function useAppRouter() {
   const [entries, setEntries] = useState(INITIAL_ENTRIES);
-  const nextKey = useRef(INITIAL_ENTRIES.length);
+  const nextKeyRef = useRef(INITIAL_ENTRIES.length);
 
   function push(route: AppRoute) {
-    const key = nextKey.current++;
+    const key = nextKeyRef.current++;
     setEntries((e) => [{ key, route, canGoBack: true }, ...e]);
   }
 
